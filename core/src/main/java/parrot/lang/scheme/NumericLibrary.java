@@ -132,8 +132,11 @@ final class NumericLibrary {
                     throw new Source.Error("unsupported", "Complex transcendental result is not implemented yet", s);
                 if (a.size() == 2) {
                     Value second = real(a.get(1), s);
-                    return new Value.Real(mode.equals("atan") ? atan2(a.get(0), second)
-                        : logPositive(a.get(0)) / logPositive(second));
+                    if (mode.equals("atan")) return new Value.Real(atan2(input, second));
+                    Value top = logForDivision(input), bottom = logForDivision(second);
+                    if (Primitives.exact(top) && Primitives.exact(bottom))
+                        return new Value.Real(Primitives.real(Primitives.exactCalculation(top, bottom, '/')));
+                    return Primitives.calculate(top, bottom, '/', s);
                 }
                 if (mode.equals("sqrt") && Primitives.exact(a.get(0)) && x >= 0) {
                     BigInteger n = Primitives.numerator(a.get(0)), d = Primitives.denominator(a.get(0));
@@ -191,6 +194,17 @@ final class NumericLibrary {
         return Value.rectangular(new Value.Real(real), new Value.Real(Math.copySign(height, cosine ? x : -x)));
     }
 
+    private static Value logForDivision(Value value) {
+        double logarithm = logPositive(value);
+        if (Primitives.exact(value) && Math.abs(logarithm) < Double.MIN_NORMAL) {
+            BigInteger d = Primitives.denominator(value);
+            BigInteger difference = Primitives.numerator(value).subtract(d);
+            // For subnormal x, the relative correction in log(1+x)/x is below binary64
+            // precision. Keep x as a ratio so that division precedes subnormal rounding.
+            if (difference.signum() != 0) return Value.rational(difference, d);
+        }
+        return new Value.Real(logarithm);
+    }
     static double logPositive(Value value) {
         if (!Primitives.exact(value) || Primitives.numerator(value).signum() == 0) return StrictMath.log(Primitives.real(value));
         BigInteger n = Primitives.numerator(value), d = Primitives.denominator(value);

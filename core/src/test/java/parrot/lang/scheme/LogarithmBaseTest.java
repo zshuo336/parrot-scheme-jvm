@@ -57,4 +57,15 @@ class LogarithmBaseTest {
             + "(guard (c ((assertion-violation? c) #t)) (log 'bad 2)) "
             + "(guard (c ((assertion-violation? c) #t)) (log 2 3 4)))").toString());
     }
+    @Test void changeOfBasePreservesExactOffsetsBelowBinary64Range() {
+        assertEquals("(0.5 2.0 -0.5 -2.0 1.0 1.0)", evaluate(
+            "(let* ((d (/ (expt 10 400))) (x (+ 1 d)) (y (+ 1 (* 2 d))) (z (- 1 (* 2 d)))) "
+            + "(list (log x y) (log y x) (log x z) (log z x) (log x x) (log z z)))").toString());
+        assertEquals("(#t #t #t #t #t #t)", evaluate(
+            "(let ((x (+ 1 (/ (expt 2 1075)))) (y (+ 1 (/ (expt 2 1074)))) "
+            + "(z (- 1 (/ (expt 2 1075))))) "
+            + "(list (= (log x y) 0.5) (= (log y x) 2.0) "
+            + "(eqv? (log 1 z) -0.0) (= (log x 1) +inf.0) "
+            + "(= (log z 1) -inf.0) (nan? (log 1 1))))").toString());
+    }
 }
