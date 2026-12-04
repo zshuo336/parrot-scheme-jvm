@@ -38,4 +38,10 @@ java -cp "target/classes:$(cat target/classpath.txt)" EmbeddingExample
 
 示例输出 `(42 "strasse" #t)`。当前拆分制品使用开发版本号，完整 R6RS 符合性仍在验收。
 
+## 生成独立发布包
+
+在源码仓库运行 `python3 -B tools/release.py ../releases/版本目录`。入口使用 Git 的当前提交、Python 3.9+、Maven、JDK 及 tar；需要随包发布的修改应先提交。可通过 `--seed-repository /路径/Maven缓存` 复制已有第三方依赖和插件以加快构建。构建在临时缓存中安装和部署项目制品。
+
+目标目录包含源码归档、SDK、Maven 文件仓库、固定版本消费示例、Git 提交和校验和。业务接入说明为包内的 `MAVEN.md`。发布完成后可将整个版本目录移动到交付位置。
+
 需要无 Maven 的 Java 运行环境时，先执行 `mvn install`，再执行 `python3 tools/package_sdk.py target/parrot-scheme-jvm-sdk.zip`。已预热依赖的构建机可加入 `--offline`。解压后即可编译并运行独立 Java 示例。[二进制包与嵌入约定](docs/JAVA-SDK.md)
