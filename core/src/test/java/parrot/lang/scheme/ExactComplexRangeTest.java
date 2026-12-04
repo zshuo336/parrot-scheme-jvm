@@ -94,6 +94,26 @@ class ExactComplexRangeTest {
             }
         }
     }
+    @Test void exactComplexAtanKeepsTheDistanceToBothPoles() {
+        for (int y : new int[]{-1, 1}) for (int side : new int[]{-1, 1}) {
+            Value result = evaluate("(atan (make-rectangular (/ " + side + " (expt 2 1200)) " + y + "))");
+            closeTo(side * Math.PI / 4, ComplexNumbers.realPart(result));
+            closeTo(y * 600.5 * StrictMath.log(2), ComplexNumbers.imaginaryPart(result));
+        }
+        for (int side : new int[]{-1, 1}) {
+            Value result = evaluate("(let ((u (/ 1 (expt 2 1200)))) "
+                + "(atan (make-rectangular u (+ 1 (* " + side + " u)))))");
+            closeTo((side < 0 ? 1 : 3) * Math.PI / 8, ComplexNumbers.realPart(result));
+            closeTo(600.25 * StrictMath.log(2), ComplexNumbers.imaginaryPart(result));
+        }
+    }
+    @Test void exactImaginaryAxisAtanAgreesWithThePrincipalLogFormula() {
+        for (int sign : new int[]{-1, 1}) {
+            Value result = evaluate("(atan (make-rectangular 0 " + (2 * sign) + "))");
+            closeTo(sign * Math.PI / 2, ComplexNumbers.realPart(result));
+            closeTo(sign * StrictMath.log(3) / 2, ComplexNumbers.imaginaryPart(result));
+        }
+    }
     @Test void mixedExactAndFiniteInexactAtanArgumentsKeepRelativeScale() {
         closeTo(1e-92, evaluate("(atan 1e308 (expt 10 400))"));
         closeTo(1e-92, evaluate("(atan (/ 1 (expt 10 400)) 1e-308)"));

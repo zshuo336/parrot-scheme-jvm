@@ -47,13 +47,41 @@ final class ComplexNumbers {
         return approximate(v).log();
     }
     private static Value squaredMagnitude(Value v) {
-        Value re=realPart(v),im=imaginaryPart(v);
+        return squaredMagnitude(realPart(v),imaginaryPart(v));
+    }
+    private static Value squaredMagnitude(Value re,Value im) {
         BigInteger a=Primitives.numerator(re),b=Primitives.denominator(re);
         BigInteger c=Primitives.numerator(im),d=Primitives.denominator(im);
         BigInteger common=b.gcd(d),left=d.divide(common),right=b.divide(common);
         BigInteger x=a.multiply(left),y=c.multiply(right),denominator=b.multiply(left);
         // Internal exact intermediates may be wider than the public exact result limit.
         return Value.rational(x.multiply(x).add(y.multiply(y)),denominator.multiply(denominator));
+    }
+    private static Value exactArcTangent(Value z) {
+        Value x = realPart(z), y = imaginaryPart(z);
+        int sign = Primitives.numerator(y).signum();
+        Value one = new Value.Int(1);
+        Value absY = Value.rational(Primitives.numerator(y).abs(), Primitives.denominator(y));
+        Value offset = Primitives.exactCalculation(absY, one, '-');
+        Value near = squaredMagnitude(x, offset);
+        if (zero(near)) return value(approximate(z).atan());
+
+        // Re atan(z) = atan2(2x, 1-|z|^2)/2. On the imaginary axis the
+        // principal logs of exact negative reals both use argument +pi.
+        double real;
+        if (zero(x)) {
+            real = Primitives.numerator(offset).signum() > 0 ? sign * (Math.PI / 2) : 0.0;
+        } else {
+            Value denominator = Primitives.exactCalculation(one, squaredMagnitude(z), '-');
+            real = NumericLibrary.atan2Product(NumericLibrary.scaleExact(x, 1), denominator,
+                Value.rational(BigInteger.ONE, BigInteger.TWO));
+        }
+        // The far/near squared-distance ratio is 1 + 4|y|/near. Form it
+        // before taking a logarithm, including when 1 +/- y rounds to zero.
+        Value excess = Primitives.exactCalculation(NumericLibrary.scaleExact(absY, 2), near, '/');
+        Value ratio = Primitives.exactCalculation(one, excess, '+');
+        double imaginary = NumericLibrary.logProduct(ratio, NumericLibrary.scaleExact(one, -2));
+        return value(Complex.ofCartesian(real, Math.copySign(imaginary, sign)));
     }
     private static Value squareRoot(Value v) {
         Value re=realPart(v),im=imaginaryPart(v);
@@ -275,6 +303,7 @@ final class ComplexNumbers {
                         throw new Source.Error("assertion","log is undefined for exact zero",s);
                 }
                 if (a.size()==2 && op.equals("atan")) return original.call(a,s);
+                if (op.equals("atan") && input instanceof Value.Cpx && exact(input)) return exactArcTangent(input);
                 if (!(input instanceof Value.Cpx) && (a.size()==1 || !(require(a.get(1),s) instanceof Value.Cpx))) {
                     try {
                         if (op.equals("log") && a.size()==2) {
