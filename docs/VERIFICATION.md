@@ -11,6 +11,16 @@ python3 -B tools/run_public_r6rs_cases.py --jar "$JAR" --java "$JAVA_HOME/bin/ja
 
 公开用例逐个启动 CLI，并核对输出、错误流、退出码和输入摘要。每次验证选择新的输出目录。
 
+## 仓外 Java 调用方升级与回退
+
+在 Linux 或 macOS 上，将选定 JDK 的 `bin` 加入 `PATH`。指定两个独立发布目录和一个尚不存在的证据目录，运行以下命令。
+
+```sh
+bash tools/verify_sdk_upgrade.sh /path/to/old-release /path/to/new-release /path/to/evidence
+```
+
+工具从两个 SDK 解压并核对校验和，只用旧 SDK 编译一次 Java 调用方。三个独立进程按旧版、新版、旧版的顺序启动，每步核对加载的 VM JAR、原调用方字节和持久化记录。最后一个旧版进程读回新版写出的全部历史。证据目录保存 VM 与调用方摘要、三个阶段的实际输出和数据文件。
+
 ## 核对 R6RS 条文与测试方法
 
 完成一次 `mvn clean verify` 后，在同一份源码中执行以下命令。工具使用 Python 3.9+，报告文件名应为新路径。
