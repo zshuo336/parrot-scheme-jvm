@@ -823,7 +823,11 @@ with-input/from-output 动态端口和文件包装的关闭规则要按标准及
 
 **文件选项、缓存和转码器：**
 
-- `(file-options option ...)`：标准选项 `no-create no-fail no-truncate`，组合影响创建、已存在及截断策略。
+- 用 `(file-options)` 打开输出或读写端口时，文件不存在就新建，文件已存在就引发 `&i/o-file-already-exists`，原内容保留。
+- `(file-options no-create)` 要求文件已存在。打开成功时文件立即截断为零字节，即使随后没有执行写入。文件不存在会引发 `&i/o-file-does-not-exist`。
+- `(file-options no-fail)` 在文件不存在时新建，在已存在时截断。若同时指定 `no-create`，文件仍须已存在。
+- 要改写现有文件的开头并保留后续字节，用 `(file-options no-create no-truncate)`。要在文件缺失时也允许新建，用 `(file-options no-fail no-truncate)`。两者的初始位置都是零。单独使用 `no-truncate` 打开已有文件仍会引发 `&i/o-file-already-exists`。
+- `open-file-input-port` 只读打开时忽略这三个选项，已有文件内容保持完整，缺失文件会引发 `&i/o-file-does-not-exist`。
 - `(buffer-mode none/line/block)`、`buffer-mode?`、`output-port-buffer-mode`。
 - `latin-1-codec utf-8-codec utf-16-codec`。
 - `(eol-style none/lf/cr/crlf/nel/crnel/ls)`、`native-eol-style`。

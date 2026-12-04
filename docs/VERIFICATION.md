@@ -11,6 +11,14 @@ python3 -B tools/run_public_r6rs_cases.py --jar "$JAR" --java "$JAVA_HOME/bin/ja
 
 公开用例逐个启动 CLI，并核对输出、错误流、退出码和输入摘要。每次验证选择新的输出目录。
 
+## 文件打开选项
+
+在独立源码根目录指定待测 CLI 的绝对路径和一个新证据目录。驱动在临时目录准备真实文件，按 R6RS 库报告 8.2.2 核对八组选项、三种端口方向和两种文件初态。每一项都比较 Scheme 的打开结果、错误类型或初始位置，并从操作系统读取最终字节。可将 `--` 后面的命令换成其他 R6RS 实现的程序入口，运行同一份 Scheme 源码。
+
+```sh
+python3 -B tools/verify_file_options.py --output target/file-options -- java -jar "$PWD/cli/target/parrot-scheme-jvm-cli-0.2.0-SNAPSHOT.jar"
+```
+
 ## 仓外 Java 调用方升级与回退
 
 在 Linux 或 macOS 上，将选定 JDK 的 `bin` 加入 `PATH`。指定两个独立发布目录和一个尚不存在的证据目录，运行以下命令。
