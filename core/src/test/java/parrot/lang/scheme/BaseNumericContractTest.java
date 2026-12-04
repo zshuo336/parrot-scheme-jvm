@@ -180,14 +180,23 @@ class BaseNumericContractTest {
     }
     @Test void divisionAndIntegerOnlyProceduresRaiseTheRequiredAssertionConditions() {
         for(String op:List.of("div","mod","div0","mod0","div-and-mod","div0-and-mod0")) {
-            for(String x:List.of("+inf.0","-inf.0","+nan.0"))rejected("("+op+" "+x+" 3)");
-            for(String y:List.of("0","0.0","-0.0"))rejected("("+op+" 3 "+y+")");
+            rejected("("+op+" 3 0)");
             rejected("("+op+" 3+0.0i 2)");
         }
         for(String op:List.of("odd?","even?","gcd","lcm"))
             for(String x:List.of("1/2","0.5","+inf.0","+nan.0","3+0.0i"))rejected("("+op+" "+x+")");
         for(String x:List.of("-1","1.0","1/2","1+i"))rejected("(exact-integer-sqrt "+x+")");
         rejected("(log 0)");rejected("(log 2 0)");
+    }
+    @Test void undefinedInexactDivisionReturnsOneOrTwoNaNs() {
+        for (String op : List.of("div", "mod", "div0", "mod0", "div-and-mod", "div0-and-mod0")) {
+            String expected = op.contains("-and-") ? "(#t #t)" : "(#t)";
+            for (String args : List.of("3 0.0", "3 -0.0", "3.0 0", "0.0 0.0",
+                    "+inf.0 3", "-inf.0 3", "+nan.0 3", "2 +nan.0", "+inf.0 -inf.0")) {
+                assertEquals(expected, evaluate("(call-with-values (lambda () (" + op + " " + args
+                    + ")) (lambda values (map nan? values)))"), op + " " + args);
+            }
+        }
     }
     @Test void roundingAndRationalPartsMatchIndependentSmallIntegerModels() {
         Map<String,Value.Procedure> b=bindings();

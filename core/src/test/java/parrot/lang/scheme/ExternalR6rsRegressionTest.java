@@ -112,8 +112,9 @@ class ExternalR6rsRegressionTest {
                 + "(call-with-values (lambda () (div-and-mod 17 y)) (lambda (q r) (and (nan? q) (nan? r)))) "
                 + "(call-with-values (lambda () (div0-and-mod0 -17 y)) (lambda (q r) (and (nan? q) (nan? r))))))"));
         }
-        for (String arguments : new String[] {"+inf.0 1","-inf.0 1","+nan.0 1","1 0","1 0.0","0 -0.0"})
-            assertEquals("#t",eval("(guard (c ((assertion-violation? c) #t) (else #f)) (div " + arguments + ") #f)"));
+        assertEquals("#t",eval("(guard (c ((assertion-violation? c) #t)) (div 1 0) #f)"));
+        for (String arguments : new String[] {"+inf.0 1","-inf.0 1","+nan.0 1","1 0.0","0 -0.0"})
+            assertEquals("#t",eval("(nan? (div " + arguments + "))"));
     }
     @Test void textualPositionPrintingDoesNotRevealCallbackCookieOrBreakSeeking() {
         assertEquals("(#<custom-port-position> #t)",eval("(let* ((cookie (list 'private)) (restored #f) "

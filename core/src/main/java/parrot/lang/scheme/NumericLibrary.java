@@ -34,10 +34,11 @@ final class NumericLibrary {
     }
     static List<Value> division(Value x, Value y, boolean balanced, Source.Span span) {
         real(x,span); real(y,span);
-        if (x instanceof Value.Real && !Double.isFinite(Primitives.real(x)))
-            throw new Source.Error("assertion","Integer division requires a finite dividend",span);
-        if (ComplexNumbers.zero(y)) throw new Source.Error("assertion","Integer division requires a nonzero divisor",span);
-        if (y instanceof Value.Real && !Double.isFinite(Primitives.real(y)))
+        boolean zeroDivisor = ComplexNumbers.zero(y);
+        if (zeroDivisor && Primitives.exact(x) && Primitives.exact(y))
+            throw new Source.Error("assertion","Exact integer division requires a nonzero divisor",span);
+        if (zeroDivisor || x instanceof Value.Real && !Double.isFinite(Primitives.real(x))
+                || y instanceof Value.Real && !Double.isFinite(Primitives.real(y)))
             return List.of(new Value.Real(Double.NaN),new Value.Real(Double.NaN));
         Value a = exact(x, span), b = exact(y, span);
         // Lift both inputs to a common denominator. Only returned Scheme values have the public size limit.

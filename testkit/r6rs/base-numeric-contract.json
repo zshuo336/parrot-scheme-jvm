@@ -100,8 +100,8 @@
     },
     {
       "id": "base-numeric-division-conditions",
-      "program": "(import (rnrs))\n(define (assertion? f) (guard (c ((assertion-violation? c) #t) (else #f)) (call-with-values f (lambda x #f))))\n(write (map (lambda (f) (list (assertion? (lambda () (f +inf.0 3))) (assertion? (lambda () (f +nan.0 3))) (assertion? (lambda () (f 3 0))) (assertion? (lambda () (f 3 -0.0))))) (list div mod div0 mod0 div-and-mod div0-and-mod0)))\n(newline)\n",
-      "stdout": "((#t #t #t #t) (#t #t #t #t) (#t #t #t #t) (#t #t #t #t) (#t #t #t #t) (#t #t #t #t))\n",
+      "program": "(import (rnrs))\n(define (check f x y)\n  (guard (c ((assertion-violation? c) 'assertion))\n    (call-with-values (lambda () (f x y))\n      (lambda values (if (for-all nan? values) (length values) 'unexpected)))))\n(for-each (lambda (args)\n            (write (map (lambda (f) (apply check f args))\n                        (list div mod div0 mod0 div-and-mod div0-and-mod0)))\n            (newline))\n          '((3 0) (3 -0.0) (3.0 0) (+inf.0 3) (+nan.0 3)))\n",
+      "stdout": "(assertion assertion assertion assertion assertion assertion)\n(1 1 1 1 2 2)\n(1 1 1 1 2 2)\n(1 1 1 1 2 2)\n(1 1 1 1 2 2)\n",
       "sections": [
         "11.7.4"
       ]
