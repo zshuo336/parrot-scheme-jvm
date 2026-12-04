@@ -304,6 +304,9 @@ final class ComplexNumbers {
                 }
                 if (a.size()==2 && op.equals("atan")) return original.call(a,s);
                 if (op.equals("atan") && input instanceof Value.Cpx && exact(input)) return exactArcTangent(input);
+                if (input instanceof Value.Cpx && exact(input)
+                        && (op.equals("exp") || op.equals("sin") || op.equals("cos") || op.equals("tan")))
+                    return ExactComplexTrig.evaluate(op, (Value.Cpx) input, s);
                 if (!(input instanceof Value.Cpx) && (a.size()==1 || !(require(a.get(1),s) instanceof Value.Cpx))) {
                     try {
                         if (op.equals("log") && a.size()==2) {

@@ -41,6 +41,29 @@ class ExactComplexRangeTest {
         closeTo(Double.POSITIVE_INFINITY, evaluate("(tan " + below + ")"));
         closeTo(Double.NEGATIVE_INFINITY, evaluate("(tan " + above + ")"));
     }
+    @Test void exactComplexExponentialAndSineReduceTheUnroundedPhase() {
+        Value phasor = evaluate("(exp (make-rectangular 0 (expt 2 1024)))");
+        closeTo(0.36577420712042863, ComplexNumbers.realPart(phasor));
+        closeTo(-0.9307036206040147, ComplexNumbers.imaginaryPart(phasor));
+        Value sine = evaluate("(sin (make-rectangular (expt 2 1024) 1))");
+        closeTo(-1.436150733706489, ComplexNumbers.realPart(sine));
+        closeTo(0.42985828481204275, ComplexNumbers.imaginaryPart(sine));
+    }
+    @Test void exactComplexTangentRetainsTheSmallRealComponent() {
+        for (int sign : new int[]{-1, 1}) {
+            Value z = evaluate("(tan (make-rectangular 3 (/ " + sign * 58 + " 3)))");
+            closeTo(-9.006592630354538e-18, ComplexNumbers.realPart(z));
+            closeTo(sign, ComplexNumbers.imaginaryPart(z));
+        }
+    }
+    @Test void complexGrowthPreservesAFiniteComponentWhenItsPartnerOverflows() {
+        Value cosine = evaluate("(cos (make-rectangular (expt 2 -1200) 830))");
+        closeTo(Double.POSITIVE_INFINITY, ComplexNumbers.realPart(cosine));
+        closeTo(-0.08460483586368675, ComplexNumbers.imaginaryPart(cosine));
+        Value exponential = evaluate("(exp (make-rectangular 830 (expt 2 -1200)))");
+        closeTo(Double.POSITIVE_INFINITY, ComplexNumbers.realPart(exponential));
+        closeTo(0.1692096717273735, ComplexNumbers.imaginaryPart(exponential));
+    }
     @Test void hugeAndTinyComplexRootsKeepBothFiniteComponents() {
         double real = StrictMath.sqrt((StrictMath.sqrt(2) + 1) / 2);
         double imaginary = 1 / (2 * real);
