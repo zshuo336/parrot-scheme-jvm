@@ -81,7 +81,14 @@ final class PortOperations {
         put(b,"read",0,1,(a,s)->datum(channel(a.isEmpty() ? current[0] : a.get(0),true,true,s),s));
     }
     private static Step render(Port p,Value value,boolean display,Source.Span span) {
-        Value.Str text=new Value.Str(Printer.render(value,display),false); return write(p,text,0,text.length(),span);
+        String rendered;
+        try {
+            rendered = Printer.render(value, display);
+        } catch (Printer.LimitExceeded limit) {
+            throw new Source.Error("restriction", limit.getMessage(), span);
+        }
+        Value.Str text = new Value.Str(rendered, false);
+        return write(p, text, 0, text.length(), span);
     }
     private static Step write(Port p,Value source,int offset,int end,Source.Span span) {
         if(offset==end)return done(Value.UNSPECIFIED);

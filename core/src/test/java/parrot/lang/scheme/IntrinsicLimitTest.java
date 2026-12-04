@@ -35,6 +35,17 @@ class IntrinsicLimitTest {
         restricted("(string-upcase (make-string 400000 #\\xFB03))",
             "(string-append (make-string 600000 #\\a) (make-string 600000 #\\b))");
     }
+    @Test void datumOutputLimitsAreCatchableBeforeWritingToThePort() {
+        try (Engine engine = new Engine()) {
+            String program = "(let-values (((p extract) (open-string-output-port))) "
+                + "(let* ((data (make-bytevector 262144 255)) "
+                + "(a " + classify("(write data p)") + ") "
+                + "(b " + classify("(display data p)") + ") "
+                + "(c " + classify("(put-datum p data)") + ")) "
+                + "(put-datum p 42) (list a b c (extract))))";
+            assertEquals("(restriction restriction restriction \"42\")", evaluate(engine, program));
+        }
+    }
     @Test void ordinaryAndCallbackReadersRaiseRestrictionsForLegalDeepData() {
         String data = "(string-append (make-string 150 #\\() \"0\" (make-string 150 #\\)))";
         restricted("(get-datum (open-string-input-port " + data + "))",

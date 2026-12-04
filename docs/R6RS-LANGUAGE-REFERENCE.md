@@ -886,6 +886,8 @@ UTF-16转码输入只消费编码头的一个BOM；紧接着的U+FEFF是正文�
 
 **输出：** `flush-output-port put-u8 put-bytevector put-char put-string put-datum`，范围可选参数形状见索引。
 
+开发版中，`write`、`display` 和 `put-datum` 生成的单个对象表示最多包含 1,048,576 个 UTF-16 码元。超出打印长度或遍历预算时，`guard` 可通过 `implementation-restriction-violation?` 捕获该实现限制。触及打印器自身的这两项上限时，本次对象还没有写入目标端口。RC8 将这两种打印上限报告为断言违反。
+
 **双向端口：** `open-file-input/output-port make-custom-binary-input/output-port make-custom-textual-input/output-port`。
 
 自定义文本输入或双向端口可以预读字符。底层回调报告的位置可能已经越过用户读到的字符；在支持定位的端口上，保存 `port-position` 的结果并把它交还给同一个端口，无须把位置转换成整数。文本双向端口即使提供两个定位回调，从读切换到写时也可能无法确定精确的底层偏移。

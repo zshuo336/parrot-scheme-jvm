@@ -5,6 +5,9 @@ import java.util.Deque;
 import java.util.IdentityHashMap;
 
 final class Printer {
+    static final class LimitExceeded extends IllegalArgumentException {
+        LimitExceeded(String message) { super(message); }
+    }
     private interface Work {}
     private static final class Text implements Work {
         final String text; Text(String text) { ResourceBudget.allocate(32); this.text = text; }
@@ -25,7 +28,7 @@ final class Printer {
             ResourceBudget.allocate(32);
             RuntimeChecks.check();
             if (++steps > 4_194_304 || out.length() > 1_048_576)
-                throw new IllegalArgumentException("Printed value exceeds resource limit");
+                throw new LimitExceeded("Printed value exceeds resource limit");
             Work next = work.pop();
             if (next instanceof Text) { out.append(((Text) next).text); continue; }
             if (next instanceof Leave) { active.remove(((Leave) next).value); continue; }
@@ -103,7 +106,7 @@ final class Printer {
                 else throw new IllegalArgumentException("Unknown Scheme value");
             }
         }
-        if (out.length() > 1_048_576) throw new IllegalArgumentException("Printed value exceeds output limit");
+        if (out.length() > 1_048_576) throw new LimitExceeded("Printed value exceeds output limit");
         return out.toString();
     }
     private static String symbol(String name) {
