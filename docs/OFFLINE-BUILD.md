@@ -1,0 +1,17 @@
+# 离线复建独立 Scheme JVM
+
+复建包内含指定版本的发布源码、第三方 Maven 依赖、插件及校验清单。在目标机器预先安装 JDK 11 或 21、Maven 3.9、Bash、tar 和 SHA-256 命令。解压发布的 `parrot-scheme-jvm-offline-build.zip` 后，在解压目录执行以下命令。输出目录须尚未创建。
+
+```sh
+bash rebuild.sh ../scheme-build
+```
+
+构建会向输出目录复制包内依赖并在 Maven 离线模式下运行核心单元测试、CLI 单元测试和 CLI 集成测试。随后运行尾递归求和示例，检查实际输出。源码、复建的 JAR、Maven 日志、测试 XML 和工具链版本均保存在输出目录。命令从系统 PATH 选择 Maven 和 Java，请将其配置为同一 JDK。
+
+`byte-comparison.txt` 分别记录核心 JAR 和 CLI JAR 与发布版的 SHA-256 比对结果。不同版本的编译器可能生成不同字节。要求逐字节一致的发行复核，还需在输出目录的 `parrot-scheme-jvm` 子目录用 `sha256sum -c /解压目录/published-jars.sha256` 检查退出码；macOS 可用 `shasum -a 256 -c`。完整标准验收另有公开程序、外部套件和差分报告。
+
+在独立源码主仓中可用下列命令生成配套复建包。工具使用一个空 Maven 缓存执行验收，只打包该次解析到的第三方 POM 和 JAR。使用只读文件镜像时可追加 `--mirror /镜像绝对路径`。
+
+```sh
+python3 -B tools/package_offline_build.py /发布目录 /输出目录/parrot-scheme-jvm-offline-build.zip
+```

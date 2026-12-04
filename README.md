@@ -4,6 +4,8 @@
 
 从闭包、宏和多值入手，再运行词频统计、表达式求值器和多库账本。[分级示例与运行方式](examples/README.md)
 
+在已安装 JDK 和 Maven 的机器上复建发布版本，可使用配套的[离线源码构建包说明](docs/OFFLINE-BUILD.md)。
+
 语法、标准库和导入规则见[R6RS 中文手册](docs/R6RS-LANGUAGE-REFERENCE.md)。按过程名称查询参数形式见[官方声明索引](docs/reference/R6RS-DECLARATIONS.md)。
 
 运行完整 Maven 测试、公开 R6RS 程序、Chez 差分及外部原样套件的命令见[独立验证](docs/VERIFICATION.md)。

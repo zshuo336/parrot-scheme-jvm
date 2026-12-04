@@ -1,0 +1,82 @@
+"""从发布源码和一次空缓存 Maven 构建制作可搬移的离线复建包。"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from xml.etree import ElementTree as ET
+
+TOOLS = Path(__file__).resolve().parent
+SOURCE = "parrot-scheme-jvm-source.tar.gz"
+SDK = "parrot-scheme-jvm-sdk.zip"
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def package(release, output, mirror):
+    if output.exists():
+        raise FileExistsError(output)
+    expected = dict(line.split(maxsplit=1)[::-1] for line in (release / "SHA256SUMS").read_text().splitlines())
+    for name in (SOURCE, SDK):
+        if digest((release / name).read_bytes()) != expected[name]:
+            raise ValueError("发布输入摘要不一致：" + name)
+    version = json.loads((release / "release.json").read_text())["version"]
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]*", version):
+        raise ValueError("版本无效")
+    with ZipFile(release / SDK) as sdk:
+        core_name = "parrot-scheme-jvm-" + version + ".jar"
+        published = (digest(sdk.read("lib/" + core_name)) + "  core/target/" + core_name + "\n"
+                     + digest(sdk.read("cli.jar")) + "  cli/target/parrot-scheme-jvm-cli-" + version + ".jar\n")
+    with tempfile.TemporaryDirectory(dir=output.parent) as directory:
+        work = Path(directory)
+        cache = work / "cache"
+        subprocess.run(["tar", "-xzf", release / SOURCE], cwd=work, check=True)
+        settings = ET.Element("settings")
+        if mirror:
+            item = ET.SubElement(ET.SubElement(settings, "mirrors"), "mirror")
+            for key, value in [("id", "offline-build-inputs"), ("mirrorOf", "*"), ("url", mirror.as_uri())]:
+                ET.SubElement(item, key).text = value
+        settings_path = work / "resolve.xml"
+        ET.ElementTree(settings).write(settings_path, encoding="utf-8")
+        subprocess.run(["mvn", "-B", "-ntp", "-s", settings_path, "-gs", settings_path,
+                        f"-Dmaven.repo.local={cache}", "clean", "verify"], cwd=work / "parrot-scheme-jvm", check=True)
+        inputs = {SOURCE: release / SOURCE, "rebuild.sh": TOOLS / "rebuild_offline.sh",
+                  "README.md": TOOLS.parent / "docs/OFFLINE-BUILD.md", "release.json": release / "release.json"}
+        for path in cache.rglob("*"):
+            if path.is_file() and path.suffix in {".jar", ".pom"}:
+                rel = path.relative_to(cache)
+                if rel.parts[:3] == ("parrot", "lang", "scheme"):
+                    raise ValueError("复建缓存意外包含本项目制品：" + str(rel))
+                inputs["repository/" + rel.as_posix()] = path
+        payload = work / "bundle.zip"
+        with ZipFile(payload, "w") as archive:
+            hashes = []
+
+            def add(name, data):
+                info = ZipInfo(name)
+                info.compress_type = ZIP_DEFLATED
+                archive.writestr(info, data)
+                hashes.append(f"{digest(data)}  {name}\n")
+
+            for name, path in sorted(inputs.items()):
+                add(name, path.read_bytes())
+            add("settings.xml", b"<settings/>\n")
+            add("published-jars.sha256", published.encode("ascii"))
+            add("SHA256SUMS", "".join(hashes).encode("utf-8"))
+        os.link(payload, output)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("release", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--mirror", type=Path, help="只读 Maven 文件仓库，省略时从公共仓库解析")
+    args = parser.parse_args()
+    package(args.release.resolve(strict=True), args.output.absolute(),
+            args.mirror.resolve(strict=True) if args.mirror else None)
