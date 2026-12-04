@@ -47,7 +47,7 @@ final class Enumerations {
         put(b,"enum-set-indexer",1,(a,s) -> {
             Universe universe = set(a.get(0),s).universe;
             return new Primitives.Native(1,1,(args,span) -> {
-                Integer index = args.get(0) instanceof Value.Sym ? universe.positions.get(((Value.Sym)args.get(0)).name) : null;
+                Integer index = universe.positions.get(symbol(args.get(0),span).name);
                 return index == null ? Value.FALSE : new Value.Int(index);
             });
         });

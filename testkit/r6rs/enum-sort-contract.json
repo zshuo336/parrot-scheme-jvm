@@ -8,8 +8,8 @@
       "sections": [
         "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html"
       ],
-      "program": "(import (rnrs) (rnrs eval))\n(define u (make-enumeration '(c a c b a))) (define i (enum-set-indexer u)) (write (list (enum-set->list u) (i 'c) (i 'a) (i 'b) (i 'x) (i 0) (i #f) (i \"c\"))) (newline)\n",
-      "stdout": "((c a b) 0 1 2 #f #f #f #f)\n"
+      "program": "(import (rnrs) (rnrs eval))\n(define u (make-enumeration '(c a c b a))) (define i (enum-set-indexer u)) (define (lookup value) (guard (c ((assertion-violation? c) 'assertion)) (i value))) (write (cons (enum-set->list u) (map lookup '(c a b x 0 #f \"c\")))) (newline)\n",
+      "stdout": "((c a b) 0 1 2 #f assertion assertion assertion)\n"
     },
     {
       "id": "enum-sort-whole-universe",

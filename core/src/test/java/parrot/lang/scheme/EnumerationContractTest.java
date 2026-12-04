@@ -40,11 +40,17 @@ class EnumerationContractTest {
             +"(list (enum-set=? a b) (enum-set-subset? a b))"));
     }
     @Test void indexersAndConstructorsUseTheWholeUniverseAndCanonicalFirstOccurrenceOrder() {
-        assertEquals("((c a b) 0 1 2 #f #f #f #f #f (c b))",eval("(define u (make-enumeration '(c a c b a))) "
+        assertEquals("((c a b) 0 1 2 #f (c b))",eval("(define u (make-enumeration '(c a c b a))) "
             +"(define c (enum-set-constructor ((enum-set-constructor u) '()))) "
             +"(define i (enum-set-indexer (c '(b)))) "
             +"(list (enum-set->list (enum-set-universe (c '()))) (i 'c) (i 'a) (i 'b) "
-            +"(i 'missing) (i 0) (i #f) (i \"c\") (i '(c)) (enum-set->list (c '(b c b))))"));
+            +"(i 'missing) (enum-set->list (c '(b c b))))"));
+    }
+    @Test void indexerRequiresSymbolsEvenForTheEmptyUniverse() {
+        assertEquals("(#f assertion assertion assertion assertion assertion assertion)",eval(
+            "(define index (enum-set-indexer (make-enumeration '()))) "
+            + "(map (lambda (v) (guard (c ((assertion-violation? c) 'assertion)) (index v))) "
+            + "(list 'unknown 42 #f \"red\" '(red) '#(red) (lambda () 'red)))"));
     }
     @Test void everyProcedureRejectsWrongArityAndNonSetArguments() {
         for(String entry:new String[]{"make-enumeration:1","enum-set-universe:1","enum-set-indexer:1", "enum-set-constructor:1",

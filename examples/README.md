@@ -12,6 +12,7 @@
 
 - `bin/parrot-scheme examples/medium/word-count.ss` 对不同大小写和 Unicode 拼写做词频统计。程序用散列表累加，以次数和单词排序，输出 `(("scheme" . 2) ("strasse" . 2) ("λ" . 1))`。
 - `bin/parrot-scheme examples/medium/expression.ss` 解释一门四则运算子语言中的加法、乘法和单变量绑定。内层变量可遮蔽外层变量，未绑定变量通过条件处理。输出 `(51 unbound)`。
+- `bin/parrot-scheme examples/medium/identifier-syntax.ss` 运行 R6RS 勘误给出的标识符宏定义。示例通过宏读取点对的首元素，以普通调用和 `apply` 两种方式调用过程，再通过 `set!` 将点对改成 `(15 . 5)`。
 
 ## 大型综合示例
 
@@ -28,4 +29,4 @@ bin/parrot-scheme \
 
 在 `examples/medium/include` 目录运行 `../../../bin/parrot-scheme main.ss`，可看到库报告 12.6 的宏展开示例输出 `50`。宏从文本端口读入两个文件的定义，使 `f` 在同一局部作用域中调用 `g`。
 
-运行 `python3 examples/check.py` 可核对七个程序、默认文件入口和空账本。Java 消费者示例见[独立 Maven 项目](embedding/pom.xml)。
+运行 `python3 examples/check.py` 可核对上述程序、默认文件入口和空账本。Java 消费者示例见[独立 Maven 项目](embedding/pom.xml)。

@@ -970,7 +970,9 @@ hashtable-ref 的默认值是参数，不是缺省时偷偷调用的 thunk；upd
 
 define-enumeration 同时定义元素校验语法和集合构造语法。过程接口完整清单：`make-enumeration enum-set-universe enum-set-indexer enum-set-constructor enum-set->list enum-set-member? enum-set-subset? enum-set=? enum-set-union enum-set-intersection enum-set-difference enum-set-complement enum-set-projection`。
 
-枚举类型有自己的 universe，不是任意符号列表。indexer 返回全集内符号的零起始下标，对任意域外值（包括非符号）返回`#f`；从空子集取得的indexer和constructor仍针对完整全集。constructor接受全集内符号列表，允许重复，结果按全集首次出现顺序排列。subset?同时检查全集包含和成员包含；=?要求两者各自相等而不要求类型相同。union/intersection/difference要求同一枚举类型。projection取源成员与目标全集的交集，结果使用目标类型和顺序，不受目标实际成员限制。完整例子和参考分歧见[枚举与排序专项](../testkit/r6rs/enum-sort-contract.json)。
+枚举索引器接受一个符号。全集内的符号返回从零开始的下标，全集外的符号返回 `#f`。传入字符串、数字等其他类型会引发 `&assertion`。例如，若 `i` 是上例中 `selected` 的索引器，`(i 'green)` 得到 `1`，`(i 'white)` 得到 `#f`，`(i "green")` 引发异常。从空子集取得的索引器和构造器也使用完整全集。[官方枚举勘误](https://www.r6rs.org/r6rs-errata.html)
+
+枚举构造器接受全集内的符号列表，允许重复，结果按全集首次出现的顺序排列。`enum-set-subset?` 同时检查全集和成员的包含关系。`enum-set=?` 检查两者各自相等。并集、交集和差集要求两个参数属于同一枚举类型。投影取源成员与目标全集的交集，结果使用目标类型及其顺序。[枚举与排序专项](../testkit/r6rs/enum-sort-contract.json)
 
 ### 14.3 `(rnrs eval (6))`
 

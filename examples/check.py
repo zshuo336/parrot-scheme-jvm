@@ -23,6 +23,7 @@ def main():
         ("small/hygienic-macro.ss", "(new original)"),
         ("medium/word-count.ss", '(("scheme" . 2) ("strasse" . 2) ("λ" . 1))'),
         ("medium/expression.ss", "(51 unbound)"),
+        ("medium/identifier-syntax.ss", "(4 () (2 3) (7 8) (4 3 4))\n(15 . 5)"),
     ):
         check(script, ROOT, [EXAMPLES / script], expected)
     include = EXAMPLES / "medium/include"

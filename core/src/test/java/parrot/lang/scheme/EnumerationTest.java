@@ -6,10 +6,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class EnumerationTest {
     private String eval(String text) { return new Engine().evaluate("enums.ss","(import (rnrs)) "+text).value.toString(); }
     @Test void constructorsRemoveDuplicatesAndKeepUniverseOrder() {
-        assertEquals("((red green blue) (red blue) 2 #f #f)",eval(
+        assertEquals("((red green blue) (red blue) 2 #f)",eval(
             "(define e (make-enumeration '(red green red blue))) (define new (enum-set-constructor e)) "
             + "(define index (enum-set-indexer e)) (list (enum-set->list e) (enum-set->list (new '(blue red red))) "
-            + "(index 'blue) (index 'unknown) (index 3))"));
+            + "(index 'blue) (index 'unknown))"));
         assertEquals("(#t #f)",eval("(define e (make-enumeration '(a b))) (list (enum-set-member? 'a e) (enum-set-member? 'x e))"));
         assertEquals("#t",eval("(guard (c ((assertion-violation? c) #t)) ((enum-set-constructor (make-enumeration '(a))) '(b)))"));
     }
