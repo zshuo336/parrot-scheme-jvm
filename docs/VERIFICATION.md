@@ -19,6 +19,16 @@ python3 -B tools/run_public_r6rs_cases.py --jar "$JAR" --java "$JAVA_HOME/bin/ja
 python3 -B tools/verify_file_options.py --output target/file-options -- java -jar "$PWD/cli/target/parrot-scheme-jvm-cli-0.2.0-SNAPSHOT.jar"
 ```
 
+## UTF-8 与 UTF-16 的输入错误
+
+在解压或构建 CLI 后运行以下命令，输出目录使用新路径。驱动只依赖 Python 标准库。它在临时工作目录中准备字节，使用直接转换、内存端口、磁盘和每次只返回一个字节的回调读取同一输入。包装其他 Scheme 实现或容器的启动命令时，需让 Scheme 进程以探针文件所在目录为当前工作目录，以便读取 `cases.scm`。
+
+```sh
+python3 -B tools/verify_stream_decoding.py --output target/stream-decoding -- java -jar "$PWD/cli/target/parrot-scheme-jvm-cli-0.2.0-SNAPSHOT.jar"
+```
+
+31 种输入覆盖起始标记和正文 U+FEFF、代理对、过长 UTF-8 序列、孤代理、截断及有效后缀。389 项观测逐项核对 Unicode 标量、错误模式以及 `raise` 后从同一端口继续读取的结果。UTF-8 使用 Python 的严格解码错误边界。UTF-16 将最后一个不完整码元作为单独错误处理，反映本 VM 的分组选择。原始输出、每一条预期与实际值以及比较失败均写入结果目录。
+
 ## 仓外 Java 调用方升级与回退
 
 在 Linux 或 macOS 上，将选定 JDK 的 `bin` 加入 `PATH`。指定两个独立发布目录和一个尚不存在的证据目录，运行以下命令。
