@@ -151,7 +151,9 @@ class BaseNumericContractTest {
             +"3 2 3.0 4.0 0 1)",evaluate("(list (exact 0.1) (exact 0.125) (exact 0.5+0.25i) "
             +"(inexact 1/2+1/4i) (exact -0.0) (numerator 6/4) (denominator 6/4) "
             +"(numerator 0.75) (denominator 0.75) (numerator 0) (denominator 0))"));
-        for(String expression:List.of("(numerator +inf.0)","(denominator +nan.0)","(exact +inf.0)","(exact 1.0+nan.0i)"))rejected(expression);
+        for(String expression:List.of("(numerator +inf.0)","(denominator +nan.0)","(exact 'bad)"))rejected(expression);
+        for(String value:List.of("+inf.0","-inf.0","+nan.0","1.0+nan.0i","+inf.0+1.0i"))
+            assertEquals("#t",evaluate("(guard (c ((implementation-restriction-violation? c) #t)) (exact "+value+") #f)"));
         assertEquals("(#t #t)",evaluate("(define tiny (inexact (/ 1 (expt 2 1074)))) "
             +"(list (= (exact tiny) (/ 1 (expt 2 1074))) (= (inexact (exact tiny)) tiny))"));
     }

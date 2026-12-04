@@ -28,6 +28,12 @@ def main():
         check(script, ROOT, [EXAMPLES / script], expected)
     include = EXAMPLES / "medium/include"
     check("展开期读取定义", include, [include / "main.ss"], "50")
+    oscillator = EXAMPLES / "large/runge-kutta"
+    check("四阶振荡器", oscillator,
+          ["--library", oscillator / "runge-kutta.sls", oscillator / "main.ss"],
+          "#(1 0)\n#(0.998950533570875 9.994835082916667E-6)\n"
+          "#(0.9978022717932012 1.997868135089848E-5)\n"
+          "#(0.9965554281807733 2.9950551909982803E-5)")
     ledger = EXAMPLES / "large/ledger"
     run = ["--library", ledger / "demo/entry.sls", "--library", ledger / "demo/ledger.sls", ledger / "main.ss"]
     summary = "((accepted 4) (balances ((cash 950) (reserve 50))) (rejected ((4 duplicate) (5 amount) (7 shape))))"

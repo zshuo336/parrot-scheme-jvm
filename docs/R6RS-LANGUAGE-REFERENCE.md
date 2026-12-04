@@ -197,7 +197,11 @@ datum 包括布尔、数值、字符、字符串、符号、列表/点对、向�
 
 ### 5.1 变量、常量与 quote
 
+宏展开中的 `bound-identifier=?` 检查标识符的名称和引入标记。两个同名输入标识符即使引用不同的局部绑定，也可能在这项检查中相等。`free-identifier=?` 检查它们引用的绑定。[遮蔽作用域的运行例](../testkit/r6rs/errata-conversions-and-ports.json)
+
 从变量、点对或向量取回过程时，取回的过程应保持存入时的行为。`(eq? car car)` 的结果由实现决定，程序应允许两个布尔结果。数值的 `eqv?` 规则中，用算术组合区分非精确数的判据只适用于计算过程未涉及 NaN 的情形。R6RS 允许不同源位置上的字面常量共享存储；程序可以依照标准中各对象的等价规则判断取回的值。
+
+主报告第 11.5 节勘误删除了关于实现可在任意时刻复制常量的说法。需要跟踪某个对象身份时，可把已经得到的值存入变量并引用它。比较两个分别写出的字面常量时，按对应种类的等价规则处理。
 
 例如，`(list-ref '(a b c) 1)` 取得元素 `b`，`(list-tail '(a b c) 1)` 取得尾部 `(b c)`。示范 `case` 的素数与合数分支时，1 应单独归为两者之外。`for-all` 的列表参数应是正规列表，对带点尾的输入，求值可以在短路前报告参数错误。[取值、列表与 case 示例](../testkit/r6rs/errata-language-forms.json)
 
@@ -523,6 +527,8 @@ run 为层级 0，expand 为层级 1，`(meta n)` 指明确层级。transformer 
 - 整数与有理数：`gcd lcm numerator denominator`。
 - 舍入：`floor ceiling truncate round`；round 的正中间情形采用偶数舍入。
 - 逼近：`(rationalize x tolerance)`。
+
+对于 `inexact`、`exact`、`min` 和 `max`，若无法产生规范要求的数值表示，标准列出的实现限制条件是 `&implementation-restriction`。本 VM 对无穷、NaN 或含有这些分量的复数执行 `exact` 时引发该条件。传入符号等非数值实参时引发 `&assertion`。
 
 数值比较按相邻实参检查整条序列。`=`、`<`、`<=`、`>`、`>=` 分别要求全相等、严格递增、非递减、严格递减和非递增。浮点比较使用 `fl=?`、`fl<?`、`fl<=?`、`fl>?`、`fl>=?`。`(< -inf.0 0 +inf.0)` 和 `(> +inf.0 0 -inf.0)` 都返回 `#t`。
 
@@ -877,6 +883,10 @@ UTF-16转码输入只消费编码头的一个BOM；紧接着的U+FEFF是正文�
 **输出：** `flush-output-port put-u8 put-bytevector put-char put-string put-datum`，范围可选参数形状见索引。
 
 **双向端口：** `open-file-input/output-port make-custom-binary-input/output-port make-custom-textual-input/output-port`。
+
+自定义文本输入或双向端口可以预读字符。底层回调报告的位置可能已经越过用户读到的字符；在支持定位的端口上，保存 `port-position` 的结果并把它交还给同一个端口，无须把位置转换成整数。文本双向端口即使提供两个定位回调，从读切换到写时也可能无法确定精确的底层偏移。
+
+自定义二进制双向端口需要同时提供取位置和设位置回调，才能在预读后精确衔接写入。输出回调以字符数或字节数作为写入长度。零长度调用无需向接收端发送 EOF；最终释放资源由关闭回调处理。[自定义端口运行示例](../testkit/r6rs/errata-conversions-and-ports.json)
 
 custom 构造器接收标识及读/写回调、位置读写回调和关闭回调，回调计数、EOF、异常、方向和关闭约定须精确遵循标准，不是简单包装任意 Java Stream。
 

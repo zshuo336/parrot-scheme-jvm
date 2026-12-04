@@ -16,6 +16,12 @@
 
 ## 大型综合示例
 
+四阶 Runge–Kutta 示例使用 R6RS 附录 D 的阻尼振荡器、初始条件和步长，通过向量计算导数，以惰性流产生连续系统状态。运行下列命令可打印初始状态和随后三步的电压、电流。驱动程序在最后一次换行后显式关闭当前输出端口。
+
+```sh
+bin/parrot-scheme --library examples/large/runge-kutta/runge-kutta.sls examples/large/runge-kutta/main.ss
+```
+
 账本程序由入口 `main.ss`、记录解析库 `(demo entry)` 和对账库 `(demo ledger)` 组成。每笔输入是 `(交易号 账户 金额)`，金额为最小货币单位的非零精确整数。程序按交易号去重，保留有效交易，返回各账户余额以及被拒绝的记录序号和原因。错误记录不会占用交易号，后续修正记录仍能入账。
 
 ```sh

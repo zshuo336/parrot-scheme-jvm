@@ -93,7 +93,7 @@ class ComplexNumberTest {
     @Test void nonRealArgumentsAreRejectedAtRealOnlyBoundaries() {
         for (String expression : new String[]{"(< 1+i 2)","(positive? 1+i)","(abs 1+i)","(round 1+i)",
                 "(real->flonum 1+i)","(make-rectangular 1+i 2)","(make-polar 1 1+i)","(atan 1+i 2)",
-                "(number->string 1.0 16 1)","(string->number \"10\" 3)","(exact +inf.0+1.0i)"})
+                "(number->string 1.0 16 1)","(string->number \"10\" 3)"})
             assertEquals("#t",eval("(guard (c ((assertion-violation? c) #t)) "+expression+")"),expression);
     }
 }

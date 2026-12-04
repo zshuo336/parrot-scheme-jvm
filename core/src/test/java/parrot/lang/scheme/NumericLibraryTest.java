@@ -16,7 +16,7 @@ class NumericLibraryTest {
         assertEquals("3602879701896397/36028797018963968", eval("(exact 0.1)"));
         assertEquals("(1/8 0.125)", eval("(list (exact 0.125) (inexact 1/8))"));
         assertEquals("(#t #t)", eval("(list (odd? 3.0) (even? 4.0))"));
-        assertEquals("#t", eval("(guard (c ((assertion-violation? c) #t)) (exact +inf.0))"));
+        assertEquals("#t", eval("(guard (c ((implementation-restriction-violation? c) #t)) (exact +inf.0))"));
     }
     @Test void rationalizeFindsTheSimplestRationalInTheExactInterval() {
         assertEquals("(1/3 -1/3 3/10 0 0.3333333333333333 0.0)",eval("(list (rationalize 3/10 1/10) "

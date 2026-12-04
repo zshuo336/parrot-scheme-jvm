@@ -341,8 +341,8 @@ final class Primitives {
             || ComplexNumbers.realPart(v) instanceof Value.Real && Double.isFinite(real(ComplexNumbers.realPart(v))) && Math.rint(real(ComplexNumbers.realPart(v)))==real(ComplexNumbers.realPart(v))));
         fixed("exact?",1,(a,s) -> Value.bool(ComplexNumbers.exact(ComplexNumbers.require(a.get(0),s))));
         fixed("inexact?",1,(a,s) -> Value.bool(!ComplexNumbers.exact(ComplexNumbers.require(a.get(0),s))));
-        fixed("inexact",1,(a,s) -> ComplexNumbers.convert(ComplexNumbers.require(a.get(0),s),false));
-        fixed("exact",1,(a,s) -> ComplexNumbers.convert(ComplexNumbers.require(a.get(0),s),true));
+        fixed("inexact",1,(a,s) -> ComplexNumbers.convert(ComplexNumbers.require(a.get(0),s),false,s));
+        fixed("exact",1,(a,s) -> ComplexNumbers.convert(ComplexNumbers.require(a.get(0),s),true,s));
         for (String name : List.of("zero?","positive?","negative?","finite?","infinite?","nan?")) fixed(name,1,(a,s) -> {
             Value v = number(a.get(0),s); double x = real(v);
             return Value.bool(name.equals("zero?") ? compare(v,new Value.Int(0)) == 0 : name.equals("positive?") ? exact(v) ? numerator(v).signum() > 0 : x > 0

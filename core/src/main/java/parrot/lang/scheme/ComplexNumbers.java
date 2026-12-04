@@ -24,9 +24,15 @@ final class ComplexNumbers {
         if (x instanceof Value.Real && Double.isNaN(Primitives.real(x)) || y instanceof Value.Real && Double.isNaN(Primitives.real(y))) return false;
         return Primitives.compare(x,y)==0;
     }
-    static Value convert(Value v,boolean exact) {
-        if (v instanceof Value.Cpx) return Value.rectangular(convert(realPart(v),exact),convert(imaginaryPart(v),exact));
-        return exact ? Primitives.exact(v) ? v : Primitives.exactReal(Primitives.real(v)) : new Value.Real(Primitives.real(v));
+    static Value convert(Value v,boolean exact,Source.Span span) {
+        if (v instanceof Value.Cpx)
+            return Value.rectangular(convert(realPart(v),exact,span),convert(imaginaryPart(v),exact,span));
+        if (!exact) return new Value.Real(Primitives.real(v));
+        if (Primitives.exact(v)) return v;
+        double number = Primitives.real(v);
+        if (!Double.isFinite(number))
+            throw new Source.Error("restriction","Non-finite number has no exact representation",span);
+        return Primitives.exactReal(number);
     }
     private static Complex approximate(Value v) { return Complex.ofCartesian(Primitives.real(realPart(v)),Primitives.real(imaginaryPart(v))); }
     private static Complex logarithm(Value v) {
@@ -133,7 +139,7 @@ final class ComplexNumbers {
         require(x,s); require(y,s);
         if ((op=='*' || op=='/') && exact(x)!=exact(y) && finiteComponents(x) && finiteComponents(y)
                 && losesExactComponent(exact(x)?x:y) && (op=='*' || !(zero(realPart(y)) && zero(imaginaryPart(y)))))
-            return convert(exactCartesian(convert(x,true),convert(y,true),op),false);
+            return convert(exactCartesian(convert(x,true,s),convert(y,true,s),op),false,s);
         if (op=='/' && (!exact(x) || !exact(y))) return value(approximate(x).divide(approximate(y)));
         if (op=='*' && (!exact(x) || !exact(y))) return value(approximate(x).multiply(approximate(y)));
         Value a = realPart(x), b = imaginaryPart(x), c = realPart(y), d = imaginaryPart(y);

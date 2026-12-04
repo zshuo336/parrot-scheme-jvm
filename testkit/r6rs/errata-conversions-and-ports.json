@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "errata-text-direction-switch",
+      "sections": [
+        "library 8.2.13"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-strings))\n(define source \"abc\")\n(define cursor 0)\n(define out '())\n(define (read! dst start count)\n  (let ((n (min count (- 3 cursor))))\n    (do ((i 0 (+ i 1))) ((= i n))\n      (string-set! dst (+ start i) (string-ref source (+ cursor i))))\n    (set! cursor (+ cursor n)) n))\n(define (write! src start count)\n  (do ((i 0 (+ i 1))) ((= i count))\n    (set! out (cons (string-ref src (+ start i)) out)))\n  count)\n(define p (make-custom-textual-input/output-port \"both\" read! write!\n            (lambda () cursor) (lambda (v) (set! cursor v)) #f))\n(define first (get-char p))\n(define pending (lookahead-char p))\n(put-char p #\\Z)\n(flush-output-port p)\n(close-port p)\n(write (list (char->integer first) (char->integer pending)\n             (map char->integer (reverse out))))\n(newline)\n",
+      "stdout": "(97 98 (90))\n"
+    },
+    {
+      "id": "errata-exact-nonfinite-condition",
+      "sections": [
+        "report 11.7.4"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (only (rnrs r5rs) inexact->exact))\n(define (check proc arg)\n  (guard (c ((implementation-restriction-violation? c) 'restriction)\n            ((assertion-violation? c) 'assertion))\n    (proc arg)))\n(write (map (lambda (x) (check exact x))\n            (list +inf.0 -inf.0 +nan.0 1.0+nan.0i +inf.0+1.0i 'bad 0.125)))\n(newline)\n(write (list (check inexact->exact -inf.0) (check inexact 'bad)\n             (min 4 1.5) (max -2 1.5) (= (inexact (expt 2 1200)) +inf.0)))\n(newline)\n",
+      "stdout": "(restriction restriction restriction restriction restriction assertion 1/8)\n(restriction assertion 1.5 1.5 #t)\n"
+    },
+    {
+      "id": "errata-procedural-point-examples",
+      "sections": [
+        "library 6.3"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(define point (make-record-type-descriptor 'point #f #f #f #f '#((mutable x) (mutable y))))\n(define cd (make-record-constructor-descriptor point #f #f))\n(define make-point/abs\n  (record-constructor\n   (make-record-constructor-descriptor point #f\n     (lambda (new) (lambda (x y) (new (abs x) (abs y)))))))\n(define point-x (record-accessor point 0))\n(define point-y (record-accessor point 1))\n(define cpoint (make-record-type-descriptor 'cpoint point #f #f #f '#((mutable rgb))))\n(define make-cpoint\n  (record-constructor\n   (make-record-constructor-descriptor cpoint cd\n     (lambda (parent) (lambda (x y c) ((parent x y) (cons 'rgb c)))))))\n(define cpoint-rgb (record-accessor cpoint 0))\n(write (list (point-x (make-point/abs -1 -2)) (point-y (make-point/abs -1 -2))\n             (cpoint-rgb (make-cpoint -1 -3 'red))))\n(newline)\n",
+      "stdout": "(1 2 (rgb . red))\n"
+    },
+    {
+      "id": "errata-hygiene-name-and-marks",
+      "sections": [
+        "library 12.1"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(define-syntax compare-ids\n  (let ((saved #f))\n    (lambda (s)\n      (syntax-case s ()\n        ((_ id)\n         (let ((answer (and saved\n                        (list (bound-identifier=? saved #'id)\n                              (free-identifier=? saved #'id)))))\n           (set! saved #'id)\n           (datum->syntax #'id (list 'quote answer))))))))\n(let ((value 'outer))\n  (write (compare-ids value))\n  (newline)\n  (let ((value 'inner))\n    (write (compare-ids value))\n    (newline)))\n",
+      "stdout": "#f\n(#t #f)\n"
+    },
+    {
+      "id": "errata-text-position-restore-after-lookahead",
+      "sections": [
+        "library 8.2.7",
+        "library 8.2.13"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-strings))\n(define (make-reader inout?)\n  (let ((data \"aλz\") (index 0))\n    (define (read! dst start count)\n      (let ((n (min count (- 3 index))))\n        (do ((i 0 (+ i 1))) ((= i n)) (string-set! dst (+ start i) (string-ref data (+ index i))))\n        (set! index (+ index n)) n))\n    (define (get) index)\n    (define (put v) (set! index v))\n    (if inout?\n        (make-custom-textual-input/output-port \"both\" read! (lambda (s start n) n) get put #f)\n        (make-custom-textual-input-port \"source\" read! get put #f))))\n(define (roundtrip both)\n  (let* ((p (make-reader both)) (a (get-char p)) (b (lookahead-char p))\n         (saved (port-position p)) (c (get-char p)) (d (get-char p)))\n    (set-port-position! p saved)\n    (let ((again (get-char p)))\n      (close-port p)\n      (map char->integer (list a b c d again)))))\n(write (list (roundtrip #f) (roundtrip #t)))\n(newline)\n",
+      "stdout": "((97 955 955 122 955) (97 955 955 122 955))\n"
+    },
+    {
+      "id": "errata-output-close-protocol",
+      "sections": [
+        "library 8.2.10"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(define (exercise text?)\n  (let ((received '()) (closed 0) (zeros 0))\n    (define (write! source start count)\n      (if (= count 0) (set! zeros (+ zeros 1))\n          (do ((i start (+ i 1))) ((= i (+ start count)))\n            (set! received (cons (if text? (char->integer (string-ref source i))\n                                     (bytevector-u8-ref source i)) received))))\n      count)\n    (let ((p ((if text? make-custom-textual-output-port make-custom-binary-output-port)\n              \"sink\" write! #f #f (lambda () (set! closed (+ closed 1))))))\n      (if text? (begin (put-string p \"\") (put-string p \"A\"))\n          (begin (put-bytevector p #vu8()) (put-u8 p 65)))\n      (flush-output-port p)\n      (if text? (put-char p #\\B) (put-u8 p 66))\n      (close-port p)\n      (list (reverse received) closed))))\n(write (list (exercise #f) (exercise #t)))\n(newline)\n",
+      "stdout": "(((65 66) 1) ((65 66) 1))\n"
+    },
+    {
+      "id": "errata-binary-direction-and-position",
+      "sections": [
+        "library 8.2.13"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(define (exercise get? set?)\n  (let ((data (u8-list->bytevector '(65 66 67))) (pos 0) (writes 0))\n    (define (read! v start n)\n      (let ((k (min n (- 3 pos))))\n        (bytevector-copy! data pos v start k)\n        (set! pos (+ pos k)) k))\n    (define (write! v start n)\n      (when (> n 0) (set! writes (+ writes n))\n        (when (< pos 3) (bytevector-u8-set! data pos (bytevector-u8-ref v start))))\n      n)\n    (let* ((p (make-custom-binary-input/output-port \"bytes\" read! write!\n                (and get? (lambda () pos)) (and set? (lambda (n) (set! pos n))) #f))\n           (first (get-u8 p)) (next (lookahead-u8 p)))\n      (put-u8 p 90) (flush-output-port p) (close-port p)\n      (list first next writes (if (and get? set?) (bytevector-u8-ref data 1) 'unspecified)))))\n(write (list (exercise #t #t) (exercise #f #f) (exercise #t #f) (exercise #f #t)))\n(newline)\n",
+      "stdout": "((65 66 1 90) (65 66 1 unspecified) (65 66 1 unspecified) (65 66 1 unspecified))\n"
+    }
+  ]
+}
