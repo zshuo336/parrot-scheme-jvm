@@ -46,6 +46,8 @@ def seed_cache(seed, dest):
 def consumer(source, output, version, pin):
     example = output / "maven-example"
     shutil.copytree(source / "examples/embedding/src", example / "src")
+    (example / ".mvn").mkdir()
+    shutil.copyfile(source / "examples/embedding/.mvn/maven.config", example / ".mvn/maven.config")
     pom = ET.parse(source / "examples/embedding/pom.xml")
     ET.register_namespace("", "http://maven.apache.org/POM/4.0.0")
     root = pom.getroot()
