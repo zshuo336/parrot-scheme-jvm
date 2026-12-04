@@ -1,6 +1,6 @@
 # Scheme 示例
 
-先在项目根目录运行 `mvn package`。以下命令均从项目根目录执行。
+从源码运行时，先在项目根目录执行 `mvn package`。使用二进制 SDK 时，解压后即可运行，将下文的 `bin/parrot-scheme` 换为 `java -jar cli.jar`。命令均从源码或 SDK 的根目录执行，展开期读取文件的示例另行指定工作目录。
 
 ## 小型语法示例
 
@@ -33,6 +33,6 @@ bin/parrot-scheme \
 
 随附七条记录，四条入账。输出为 `((accepted 4) (balances ((cash 950) (reserve 50))) (rejected ((4 duplicate) (5 amount) (7 shape))))`。可以替换最后一个参数，将自己的文件传给程序。在 `examples/large/ledger` 内运行时，省略输入参数会读取当前目录的 `entries.dat`。
 
-在 `examples/medium/include` 目录运行 `../../../bin/parrot-scheme main.ss`，可看到库报告 12.6 的宏展开示例输出 `50`。宏从文本端口读入两个文件的定义，使 `f` 在同一局部作用域中调用 `g`。
+在 `examples/medium/include` 目录运行 `../../../bin/parrot-scheme main.ss`，SDK 用户运行 `java -jar ../../../cli.jar main.ss`。两者均输出 `50`。这个库报告 12.6 的示例在宏展开时读入两个文件的定义，使 `f` 在同一局部作用域中调用 `g`。
 
-运行 `python3 examples/check.py` 可核对上述程序、默认文件入口和空账本。Java 消费者示例见[独立 Maven 项目](embedding/pom.xml)。
+运行 `python3 examples/check.py` 可核对尾调用求和、上述分级程序、默认文件入口和空账本。Java 嵌入示例位于源码的 `examples/embedding` 和二进制 SDK 的 `examples/*.java`。

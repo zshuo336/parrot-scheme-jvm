@@ -16,6 +16,8 @@ java -cp 'classes:lib/*' EmbeddingContracts
 java -jar cli.jar examples/tail-sum-display.ss
 ```
 
+SDK 含小型语法示例、中型用法示例和大型多库程序。解压后，按 `examples/README.md` 中的说明可运行各个程序；安装了 Python 3 的环境也可以直接执行 `python3 examples/check.py` 核对输出。运行 Scheme 示例只需要 Java。
+
 Windows 的 Java 类路径分隔符为分号。第一个 Java 示例输出 `(42 "strasse" #t)`。第二个示例展示应用提供库源码、接收输出、读取多值、捕获带源码位置的 Scheme 条件以及出错后重新求值。CLI 脚本输出 `Hello World` 和 `5000050000`。
 
 ## 生命周期

@@ -115,6 +115,9 @@ def release(destination, seed):
             cli_path = cli_dir / f"{ARTIFACT}-cli-{pinned_version(cli_dir, version)}.jar"
             if data.read("cli.jar") != cli_path.read_bytes():
                 raise ValueError("Maven CLI 与 SDK 不同")
+            extracted = scratch / "unpacked-sdk"
+            data.extractall(extracted)
+        subprocess.run([sys.executable, "-B", "examples/check.py"], cwd=extracted, check=True)
         consumer(source, output, version, pin)
         instructions = (source / "docs/MAVEN-RELEASE.md").read_text().replace("@VERSION@", pin)
         (output / "MAVEN.md").write_text(instructions, encoding="utf-8")

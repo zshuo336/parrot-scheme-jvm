@@ -37,7 +37,12 @@ def package(out, repository, offline):
         files = {"lib/" + jar.name: jar for jar in jars}
         files.update({"cli.jar": cli, "README.md": ROOT / "docs/JAVA-SDK.md",
                       "licenses/gson/LICENSE": ROOT / "licenses/gson/LICENSE",
-                      "examples/tail-sum-display.ss": ROOT / "examples/tail-sum-display.ss"})
+                      "examples/README.md": ROOT / "examples/README.md",
+                      "examples/check.py": ROOT / "examples/check.py"})
+        for pattern in ("*", "libraries/**/*", "small/**/*", "medium/**/*", "large/**/*"):
+            for path in (ROOT / "examples").glob(pattern):
+                if path.suffix in {".ss", ".sps", ".sls", ".scm", ".dat"} and path.is_file():
+                    files[path.relative_to(ROOT).as_posix()] = path
         for path in sorted((example / "src/main/java").glob("*.java")):
             files["examples/" + path.name] = path
         archive = scratch / "sdk.zip"

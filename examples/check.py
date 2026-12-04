@@ -1,22 +1,26 @@
 """用独立 CLI 逐个核对入门示例和综合程序的输出。"""
+import os
 from pathlib import Path
 import subprocess
 import tempfile
 
 EXAMPLES = Path(__file__).resolve().parent
 ROOT = EXAMPLES.parent
-CLI = ROOT / "bin/parrot-scheme"
+SDK_CLI = ROOT / "cli.jar"
+JAVA = Path(os.environ["JAVA_HOME"]) / "bin/java" if os.environ.get("JAVA_HOME") else "java"
+CLI = [str(JAVA), "-jar", str(SDK_CLI)] if SDK_CLI.is_file() else [str(ROOT / "bin/parrot-scheme")]
 
 
 def check(name, cwd, arguments, expected):
-    result = subprocess.run([str(CLI), *map(str, arguments)], cwd=cwd,
-                            capture_output=True, text=True, timeout=30)
+    result = subprocess.run([*CLI, *map(str, arguments)], cwd=cwd,
+                            capture_output=True, encoding="utf-8", timeout=30)
     if result.returncode or result.stderr or result.stdout != expected + "\n":
         raise SystemExit(f"{name} 未通过\n{result.stdout}{result.stderr}")
     print(f"{name} 通过")
 
 
 def main():
+    check("尾调用求和", ROOT, [EXAMPLES / "tail-sum-display.ss"], "Hello World\n5000050000")
     for script, expected in (
         ("small/closure.ss", "(12 5 13)"),
         ("small/multiple-values.ss", "(3 9 6)"),
