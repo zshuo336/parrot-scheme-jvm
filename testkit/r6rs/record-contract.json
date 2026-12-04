@@ -45,8 +45,8 @@
         "lib:6.2",
         "lib:6.3"
       ],
-      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) #t) (else (list 'wrong-condition (syntax-violation? c)))) (eval '(let () (define-record-type t (parent-rtd #f #f) (fields x)) (make-t 1)) (environment '(rnrs))) #f)) (newline)\n",
-      "stdout": "#t\n"
+      "program": "(import (rnrs))\n(define-record-type t (parent-rtd #f #f) (fields x))\n(write (t-x (make-t 41))) (newline)\n",
+      "stdout": "41\n"
     },
     {
       "id": "record-parent-rtd-false-constructor",
@@ -54,8 +54,14 @@
         "lib:6.2",
         "lib:6.3"
       ],
-      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) #t) (else (list 'wrong-condition (syntax-violation? c)))) (eval '(let () (define-record-type t (fields x)) (define-record-type u (parent-rtd (record-type-descriptor t) #f) (fields y)) (make-u 1 2)) (environment '(rnrs))) #f)) (newline)\n",
-      "stdout": "#t\n"
+      "program": "(import (rnrs))\n(define-record-type t (fields x))\n(define-record-type u (parent-rtd (record-type-descriptor t) #f) (fields y) (protocol (lambda (n) (lambda (v) ((n v) (+ v 1))))))\n(define r (make-u 41)) (write (list (t-x r) (u-y r))) (newline)\n",
+      "stdout": "(41 42)\n"
+    },
+    {
+      "id": "record-procedural-custom-child-implicit-parent",
+      "sections": ["lib:6.3"],
+      "program": "(import (rnrs))\n(define-record-type root (fields x))\n(define-record-type middle (parent root) (fields y))\n(define leaf (make-record-type-descriptor 'leaf (record-type-descriptor middle) #f #f #f '#((immutable z))))\n(define cd (make-record-constructor-descriptor leaf #f (lambda (n) (lambda (v) ((n v (+ v 1)) (+ v 2))))))\n(define r ((record-constructor cd) 40))\n(write (list (root-x r) (middle-y r) ((record-accessor leaf 0) r))) (newline)\n",
+      "stdout": "(40 41 42)\n"
     },
     {
       "id": "record-custom-child-default-parent",

@@ -52,7 +52,11 @@ class RecordTest {
             + "(lambda (n) (lambda (x c) ((n (+ x 1)) (if c 'BLUE 'RED)))))) "
             + "(define p ((record-constructor cc) 2 #t)) "
             + "(list ((record-accessor point 0) p) ((record-accessor point 1) p) ((record-accessor color 0) p))"));
-        error("assertion",TYPES+"(make-record-constructor-descriptor color #f (lambda (n) n))");
+        assertEquals("(10 20 red)",eval(TYPES
+            +"(define cc (make-record-constructor-descriptor color #f "
+            +"(lambda (n) (lambda (v) ((n v (* v 2)) 'red))))) "
+            +"(define r ((record-constructor cc) 10)) "
+            +"(list ((record-accessor point 0) r) ((record-accessor point 1) r) ((record-accessor color 0) r))"));
         error("assertion",TYPES+"(define pc (make-record-constructor-descriptor point #f (lambda (p) p))) "
             + "(make-record-constructor-descriptor color pc #f)");
         assertEquals("#t",eval(TYPES+"(guard (c ((assertion-violation? c) #t)) "

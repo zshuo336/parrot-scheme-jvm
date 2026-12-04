@@ -93,10 +93,15 @@ class RecordContractTest {
         }
         assertEquals("42",eval("(define-record-type t (fields x)) (t-x (make-t 42))"));
     }
-    @Test void parentRtdClauseRequiresBothDescriptorsAndMatchingTypes() {
-        invalid("(let () (define-record-type t (parent-rtd #f #f) (fields x)) (make-t 1))");
-        invalid("(let () (define-record-type t (fields x)) (define-record-type u "
-            +"(parent-rtd (record-type-descriptor t) #f) (fields y)) (make-u 1 2))");
+    @Test void parentRtdClauseSupportsDefaultsAndValidatesExplicitDescriptors() {
+        assertEquals("1",eval("(define-record-type t (parent-rtd #f #f) (fields x)) (t-x (make-t 1))"));
+        assertEquals("(1 2)",eval("(define-record-type t (fields x)) (define-record-type u "
+            +"(parent-rtd (record-type-descriptor t) #f) (fields y)) (define r (make-u 1 2)) (list (t-x r) (u-y r))"));
+        invalid("(let () (define-record-type base) (define-record-type t "
+            +"(parent-rtd #f (record-constructor-descriptor base))) (make-t))");
+        invalid("(let () (define-record-type t (parent-rtd 0 #f)) (make-t))");
+        invalid("(let () (define-record-type base) (define-record-type t "
+            +"(parent-rtd (record-type-descriptor base) 0)) (make-t))");
         invalid("(let () (define-record-type t) (define-record-type other) (define-record-type u "
             +"(parent-rtd (record-type-descriptor t) (record-constructor-descriptor other))) (make-u))");
         assertEquals("(41 42)",eval("(define-record-type t (fields x)) "
@@ -122,9 +127,10 @@ class RecordContractTest {
             +"(define uc (make-record-constructor-descriptor u tc "
             +"(lambda (n) (lambda (v) ((n v) (+ v 1)))))) "
             +"(define r ((record-constructor uc) 41)) (list ((record-accessor t 0) r) ((record-accessor u 0) r))"));
-        invalid("(let* ((t (make-record-type-descriptor 't #f #f #f #f '#())) "
+        assertEquals("#t",eval("(let* ((t (make-record-type-descriptor 't #f #f #f #f '#())) "
             +"(u (make-record-type-descriptor 'u t #f #f #f '#()))) "
-            +"(make-record-constructor-descriptor u #f (lambda (n) n)))");
+            +"(let ((make (record-constructor (make-record-constructor-descriptor u #f "
+            +"(lambda (n) (lambda () ((n)))))))) ((record-predicate u) (make))))"));
     }
     @Test void nongenerativeCompatibilityChecksEveryComponentButIgnoresDisplayName() {
         String first="(make-record-type-descriptor 'one #f 'same #f #f '#((mutable x) (immutable x))) ";

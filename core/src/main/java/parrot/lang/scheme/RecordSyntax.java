@@ -138,10 +138,6 @@ final class RecordSyntax {
         } else code.records.put(key,record);
         code.bind(symbol(name));
         List<Datum> definitions = new ArrayList<>();
-        if (clauses.contains("parent-rtd")) {
-            parent = call("%record-require-rtd",parent,parent);
-            parentCd = call("%record-require-cd",parentCd,parentCd);
-        }
         if (clauses.contains("protocol")) protocol = call("%record-require-protocol",protocol,protocol);
         if (condition) parent = call("%condition-type",form,parent);
         parent = new Datum(new Initializer(record,parent),parent.span);
@@ -149,7 +145,7 @@ final class RecordSyntax {
         protocol = new Datum(new Initializer(record,protocol),protocol.span);
         definitions.add(define(type,call("make-record-type-descriptor",form,constant(new Value.Sym(symbol(name).name),name),
             parent,uid,sealed,opaque,constant(new Value.Vec(fieldSpecs,false),form)),form));
-        definitions.add(define(cd,call("%make-syntactic-constructor-descriptor",form,type,parentCd,protocol),form));
+        definitions.add(define(cd,call("make-record-constructor-descriptor",form,type,parentCd,protocol),form));
         definitions.add(define(maker,call("record-constructor",form,cd),form));
         definitions.add(define(predicate,call(condition ? "condition-predicate" : "record-predicate",form,type),form));
         definitions.addAll(accessors); return definitions;

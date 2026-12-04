@@ -76,12 +76,6 @@ final class Records {
         });
         put(b, "record-type-descriptor?",1,(a,s) -> Value.bool(a.get(0) instanceof Type));
         put(b, "make-record-constructor-descriptor",3,(a,s) -> constructor(type(a.get(0),s),a.get(1),a.get(2),s));
-        put(b, "%make-syntactic-constructor-descriptor",3,(a,s) -> constructor(type(a.get(0),s),a.get(1),a.get(2),s,true));
-        put(b, "%record-require-rtd",1,(a,s) -> type(a.get(0),s));
-        put(b, "%record-require-cd",1,(a,s) -> {
-            if (!(a.get(0) instanceof Constructor)) throw assertion("Expected record constructor descriptor",s);
-            return a.get(0);
-        });
         put(b, "%record-require-protocol",1,(a,s) -> Primitives.procedure(a.get(0),s));
         put(b, "record-predicate",1,(a,s) -> {
             Type type = type(a.get(0),s);
@@ -132,22 +126,13 @@ final class Records {
         });
     }
     private Constructor constructor(Type type, Value parentValue, Value protocol, Source.Span s) {
-        return constructor(type,parentValue,protocol,s,false);
-    }
-    private Constructor constructor(Type type, Value parentValue, Value protocol, Source.Span s, boolean syntactic) {
         if (protocol != Value.FALSE) Primitives.procedure(protocol,s);
         if (parentValue != Value.FALSE && !(parentValue instanceof Constructor)) throw assertion("Expected parent constructor descriptor",s);
         Constructor parent = parentValue == Value.FALSE ? null : (Constructor)parentValue;
-        if (type.parent == null) {
-            if (parent != null) throw assertion("Base record cannot have parent constructor descriptor",s);
-        } else {
-            if (parent != null && parent.type != type.parent) throw assertion("Parent constructor type mismatch",s);
-            if (parent == null) {
-                if (protocol != Value.FALSE && !syntactic) throw assertion("Custom child protocol requires explicit parent descriptor",s);
-            } else if (parent.protocol != Value.FALSE && protocol == Value.FALSE)
-                throw assertion("Default child protocol cannot extend custom parent protocol",s);
-            if (parent == null) parent = constructor(type.parent,Value.FALSE,Value.FALSE,s);
-        }
+        if (parent != null && parent.type != type.parent) throw assertion("Parent constructor type mismatch",s);
+        if (parent != null && parent.protocol != Value.FALSE && protocol == Value.FALSE)
+            throw assertion("Default child protocol cannot extend custom parent protocol",s);
+        if (parent == null && type.parent != null) parent = constructor(type.parent,Value.FALSE,Value.FALSE,s);
         return new Constructor(type,parent,protocol);
     }
     private static Instance instance(Type type, Value value, Source.Span s) {
