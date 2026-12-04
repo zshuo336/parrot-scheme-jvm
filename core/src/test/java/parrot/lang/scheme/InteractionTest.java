@@ -9,6 +9,44 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class InteractionTest {
+    @Test void rejectedSubmissionReleasesNewDeclarationsAndTheirCachedImports() {
+        String existing = "(library (bridge) (export price) (import (prices)))";
+        String declaration = "(library (prices) (export price) (import (rnrs)) (define price 1))";
+        try (Engine engine = new Engine(text -> {}, Map.of("bridge.sls", existing));
+             Engine.Interaction session = engine.interaction()) {
+            assertThrows(Source.Error.class, () -> value(session, declaration + "(import (bridge)) (if #t)"));
+            assertThrows(Source.Error.class, () -> value(session, "(import (bridge)) price"));
+            assertThrows(Source.Error.class, () -> value(session, "(import (prices)) price"));
+            assertEquals("42", value(session, declaration.replace("price 1", "price 42") + "(import (bridge)) price"));
+            assertThrows(Source.Error.class, () -> value(session, declaration));
+            assertEquals("42", value(session, "(import (prices)) price"));
+        }
+    }
+
+    @Test void rejectedDeclarationBatchPreservesPreviouslyLoadedVersionAndLiveState() {
+        String prefix = "(library (counter (1)) (export next) (import (rnrs)) "
+                + "(define n 0) (define (next) (set! n (+ 1 n)) n))";
+        String newer = "(library (counter (2)) (export next) (import (rnrs)) (define (next) 42))";
+        try (Engine engine = new Engine(); Engine.Interaction session = engine.interaction()) {
+            assertEquals("1", value(session, prefix + "(import (counter)) (next)"));
+            assertThrows(Source.Error.class, () -> value(session, newer + prefix));
+            assertEquals("2", value(session, "(import (counter)) (next)"));
+            assertEquals("42", value(session, newer + "(import (prefix (counter (2)) new:)) (new:next)"));
+        }
+    }
+
+    @Test void preflightRejectsNewLibrariesAfterAnEarlierInitializerFailed() {
+        String failing = "(library (bad) (export) (import (rnrs)) (assert #f))";
+        String fresh = "(library (fresh) (export answer) (import (rnrs)) (define answer 42))";
+        try (Engine engine = new Engine(); Engine.Interaction session = engine.interaction()) {
+            assertThrows(Source.Error.class, () -> value(session, failing + "(import (bad))"));
+            assertThrows(Source.Error.class, () -> value(session, fresh + "(import (fresh) (bad)) answer"));
+            assertThrows(Source.Error.class, () -> value(session, "(import (fresh)) answer"));
+            assertEquals("42", value(session, fresh + "(import (fresh)) answer"));
+            assertThrows(Source.Error.class, () -> value(session, failing));
+        }
+    }
+
     @Test void independentEnvironmentsDoNotExhaustLaterImportsOrDeclarations() {
         String lib = "(library (lifetime one) (export answer) (import (rnrs base)) (define answer 42))";
         try (Engine engine = new Engine(text -> {}, Map.of("one.sls", lib));

@@ -56,7 +56,7 @@ final class Libraries {
     private final List<Compiler.Code> initializers = new ArrayList<>();
     private final Map<List<String>,NativeLibrary> nativeLibraries = new HashMap<>();
     private final Map<List<String>,Map<String,Binding>> nativeBindings = new HashMap<>();
-    private int declarationCount;
+    private final List<Library> declarations = new ArrayList<>();
     private static final class Resolution {
         int importSets;
     }
@@ -177,6 +177,31 @@ final class Libraries {
         if(failure!=null)Engine.throwFailure(failure);
     }
     Map<Object,Binding> environment(List<Datum> specifications) { return imports(specifications); }
+    final class InteractionCheckpoint {
+        private final int registered = declarations.size();
+        private final int compiled = initializers.size();
+
+        void rollback(Throwable failure) {
+            if (registered == declarations.size()) return;
+            // Earlier, unresolved libraries may have compiled against this submission too.
+            Set<Compiler.Code> discarded = new HashSet<>(initializers.subList(compiled, initializers.size()));
+            for (Library library : declarations) {
+                if (library.resolved != null && !java.util.Collections.disjoint(library.resolved.units, discarded))
+                    library.resolved = null;
+            }
+            while (initializers.size() > compiled) {
+                Compiler.Code code = initializers.remove(initializers.size() - 1);
+                try { code.closeExpansions(); }
+                catch (RuntimeException | Error cleanup) { failure.addSuppressed(cleanup); }
+            }
+            while (declarations.size() > registered) {
+                Library library = declarations.remove(declarations.size() - 1);
+                List<Library> versions = libraries.get(library.name);
+                versions.remove(versions.size() - 1);
+                if (versions.isEmpty()) libraries.remove(library.name);
+            }
+        }
+    }
     Compiler.Code interaction(String name, String source, Compiler.Code previous) {
         List<Datum> forms = new Reader(name, source, cancelled).readAll();
         ResourceBudget.array(forms.size(),24);
@@ -208,11 +233,11 @@ final class Libraries {
             fail("Library requires export then import declarations", datum.span);
         for (Library candidate : libraries.getOrDefault(name, List.of()))
             if (candidate.version.equals(version)) fail("Duplicate library identity: " + name, datum.span);
-        if (declarationCount >= 1024) fail("Library declaration limit exceeded", datum.span);
+        if (declarations.size() >= 1024) fail("Library declaration limit exceeded", datum.span);
         Library declared = new Library(name, List.copyOf(version), exports.subList(1, exports.size()),
             imports.subList(1, imports.size()), form.subList(4, form.size()), datum.span);
         libraries.computeIfAbsent(name, unused -> new ArrayList<>()).add(declared);
-        declarationCount++;
+        declarations.add(declared);
     }
     private ImportScope imports(List<Datum> specifications) {
         return imports(specifications, new Resolution());

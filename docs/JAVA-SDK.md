@@ -28,3 +28,5 @@ Windows 的 Java 类路径分隔符为分号。第一个 Java 示例输出 `(42 
 使用 `new Engine(io, libraries, nativeLibraries, ResourceLimits.DEFAULT, workingDirectory)` 可为实例指定相对文件名的解析目录，宏展开和运行时使用同一目录。
 
 用 `try (Engine engine = new Engine(...))` 管理引擎。首次执行后在所属线程上求值和关闭。每次 `evaluate` 都提供来源文件名，诊断通过 `Source.Error` 返回；需要跨次保留交互定义时使用引擎的 `Interaction` 接口。Scheme 文件 I/O 使用宿主进程的权限，业务需要授权、事务和隔离时由调用方提供。
+
+在同一 `Interaction` 中可将库声明、导入和首次调用一并提交。提交在登记、导入或编译期间被拒绝时，可以修改库源码后用相同库名和版本重试。此前成功加载的库继续使用原有状态。已开始执行的库初始化器若抛错，该会话会记录初始化失败，后续导入会继续报告错误。此时需要重新初始化库的应用可创建新会话。宏展开期间的宿主输出、文件写入等外部效果由应用管理。

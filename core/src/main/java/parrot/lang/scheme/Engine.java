@@ -427,10 +427,22 @@ public final class Engine implements AutoCloseable {
             if(!fiber.cleanupFailures.isEmpty())throw new IllegalStateException("Resource cleanup failed; reset the session");
             if(fiber.knownUnits.size()>=10000)throw new IllegalStateException("Interaction unit limit exceeded; reset the session");
             if(ownsCancellation)fiber.cancelled.set(false);
-            Compiler.Code next=fiber.program.resolver.interaction(name,source,syntax);
-            List<Compiler.Code> units=new ArrayList<>(fiber.uninitialized(fiber.program.resolver.unitsFor(next))); units.add(next);
-            fiber.span=next.instructions.get(0).span;
-            installGlobals(units,fiber.userGlobals,fiber.globals,fiber.span);
+            Libraries resolver=fiber.program.resolver;
+            Libraries.InteractionCheckpoint checkpoint=resolver.new InteractionCheckpoint();
+            Compiler.Code next=null;
+            List<Compiler.Code> units;
+            try {
+                next=resolver.interaction(name,source,syntax);
+                units=new ArrayList<>(fiber.uninitialized(resolver.unitsFor(next)));
+                units.add(next);
+                fiber.span=next.instructions.get(0).span;
+                installGlobals(units,fiber.userGlobals,fiber.globals,fiber.span);
+            } catch (RuntimeException | Error failure) {
+                if (next!=null) try { next.closeExpansions(); }
+                catch (RuntimeException | Error cleanup) { failure.addSuppressed(cleanup); }
+                checkpoint.rollback(failure);
+                throw failure;
+            }
             fiber.knownUnits.addAll(units); syntax=next;
             fiber.interactionCode=next;
             fiber.targets=new Targets(); fiber.current=null; fiber.scheduled=null; fiber.args=List.of(); fiber.delivered=null;
