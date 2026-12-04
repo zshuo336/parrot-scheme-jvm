@@ -197,13 +197,13 @@ class PackagedCliIT {
             +"(eval '(exists even? '(1 2 . bad)) (environment '(rnrs))))) (newline)");
         assertEquals("(#f 4 (4 . bad) (2 . b) #t)\n",execute(0,program.toString()));
     }
-    @Test void evalAssignmentAssertionsSurvivePackagingWithoutChangingSyntaxErrors() throws Exception {
+    @Test void evalRejectsImportedAssignmentsAsSyntaxErrorsInPackagedCli() throws Exception {
         Path program=source("eval-condition.ss","(import (rnrs) (rnrs eval)) "
             +"(define env (environment '(rnrs))) "
             +"(define (check form) (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval form env))) "
             +"(write (list (check '(set! + 2)) (check '(lambda () (set! + 2))) "
             +"(check '(define x 1)) (check '(let ((+ 1)) (set! + 42) +)) (check '(+ 40 2)))) (newline)");
-        assertEquals("((#t #f) (#t #f) (#f #t) 42 42)\n",execute(0,program.toString()));
+        assertEquals("((#f #t) (#f #t) (#f #t) 42 42)\n",execute(0,program.toString()));
     }
     @Test void packagedOrdinaryBindingsCaptureEquivalentIdentifiersAcrossLibrariesAndEval() throws Exception {
         Path library=source("binding-maker.sls","(library (binding maker) (export build) (import (rnrs)) "

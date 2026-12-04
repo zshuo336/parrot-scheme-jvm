@@ -207,7 +207,7 @@ final class ComplexNumbers {
                     return exact(base) && exact(exponent) ? new Value.Int(1) : new Value.Real(1);
                 Value re=realPart(exponent);
                 if (Primitives.exact(re) ? Primitives.numerator(re).signum()>0 : Primitives.real(re)>0)
-                    return exact(base) ? ZERO : new Value.Real(0);
+                    return exact(base) && exact(exponent) ? ZERO : new Value.Real(0);
                 throw new Source.Error("unsupported","Zero base requires a zero exponent or a positive real exponent component",s);
             }
             if (base instanceof Value.Cpx && exact(base) && exponent instanceof Value.Int) {

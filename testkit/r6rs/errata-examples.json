@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "r6rs-errata-number-case",
+      "sections": [
+        "report 4.2.1",
+        "report 4.2.8"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(write (list (= #XfF 255) (= 1E2 100) (= +I 0+1i) (nan? -NaN.0)))\n(newline)\n",
+      "stdout": "(#t #t #t #t)\n"
+    },
+    {
+      "id": "r6rs-errata-string-gap",
+      "sections": [
+        "report 4.2.1"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(write (list (equal? \"a\\\nb\" \"ab\") (equal? \"a\\  \n  b\" \"ab\")))\n(newline)\n",
+      "stdout": "(#t #t)\n"
+    },
+    {
+      "id": "r6rs-errata-numeric-examples",
+      "sections": [
+        "report 11.7.4"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(write (list (imag-part 1.1+2.2i) (inexact? (expt 0 5+.0000312i)) (zero? (expt 0 5+.0000312i)) (max -inf.0 5.5) (min +inf.0 -4.5) (string->number \"bad\" 8)))\n(newline)\n",
+      "stdout": "(2.2 #t #t 5.5 -4.5 #f)\n"
+    },
+    {
+      "id": "r6rs-errata-append",
+      "sections": [
+        "report 11.9"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(write (let* ((head (list 1 2)) (tail (list 3 4)) (r (append head tail))) (list (append) (eq? tail (list-tail r 2)) (eq? head r) (eq? (cdr head) (cdr r)) (equal? r '(1 2 3 4)))))\n(newline)\n",
+      "stdout": "(() #t #f #f #t)\n"
+    },
+    {
+      "id": "r6rs-errata-vector-pattern",
+      "sections": [
+        "report 11.19"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(write (let-syntax ((length-two (syntax-rules () ((_ #(a b)) #t) ((_ x) #f)))) (list (length-two #(1 2)) (length-two #(1 2 3)) (length-two #(1)))))\n(newline)\n",
+      "stdout": "(#t #f #f)\n"
+    },
+    {
+      "id": "r6rs-errata-unicode-titlecase",
+      "sections": [
+        "library 1.2"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(write (list (string-titlecase \"r6rs\") (string-titlecase \"R6RS\") (string-titlecase \"\\xDF;\")))\n(newline)\n",
+      "stdout": "(\"R6rs\" \"R6rs\" \"Ss\")\n"
+    },
+    {
+      "id": "r6rs-errata-bytevector-width",
+      "sections": [
+        "library 2.4",
+        "library 2.6",
+        "library 2.7"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(write (let ((b (make-bytevector 8 0))) (define (reject? thunk) (guard (c ((assertion-violation? c) #t)) (thunk) #f)) (list (equal? (uint-list->bytevector '(258) (endianness big) 2) #vu8(1 2)) (begin (bytevector-s32-native-set! b 0 (- (expt 2 31))) (= (bytevector-s32-native-ref b 0) (- (expt 2 31)))) (reject? (lambda () (bytevector-s32-native-set! b 0 (expt 2 31)))) (begin (bytevector-s64-native-set! b 0 (- (expt 2 63) 1)) (= (bytevector-s64-native-ref b 0) (- (expt 2 63) 1))) (reject? (lambda () (bytevector-s64-native-set! b 0 (expt 2 63)))))))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t)\n"
+    },
+    {
+      "id": "r6rs-errata-sort",
+      "sections": [
+        "library 4"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(write (let ((v (vector 3 5 2 1))) (vector-sort! < v) v))\n(newline)\n",
+      "stdout": "#(1 2 3 5)\n"
+    },
+    {
+      "id": "r6rs-errata-mutable-record",
+      "sections": [
+        "library 6.1"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(write (let () (define-record-type box (fields (mutable item))) (let ((a (make-box 7)) (b (make-box 7))) (box-item-set! a 8) (list (eqv? a b) (box-item a) (box-item b)))))\n(newline)\n",
+      "stdout": "(#f 8 7)\n"
+    },
+    {
+      "id": "r6rs-errata-io-condition-fields",
+      "sections": [
+        "library 8.1",
+        "library 8.2.4"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(write (list (i/o-error-port (make-i/o-port-error 'sink)) (i/o-error-port (make-i/o-decoding-error 'source)) (i/o-error-port (make-i/o-encoding-error 'dest #\\x)) (char->integer (i/o-encoding-error-char (make-i/o-encoding-error 'dest #\\x)))))\n(newline)\n",
+      "stdout": "(sink source dest 120)\n"
+    },
+    {
+      "id": "r6rs-errata-flonum",
+      "sections": [
+        "library 11.3"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(write (list (flexpt 0.0 0.0) (flexpt 0.0 2.0) (flonum? (flexpt 0.0 -2.0)) (no-infinities-violation? (make-no-infinities-violation)) (no-nans-violation? (make-no-nans-violation))))\n(newline)\n",
+      "stdout": "(1.0 0.0 #t #t #t)\n"
+    },
+    {
+      "id": "r6rs-errata-hashtable",
+      "sections": [
+        "library 13.2"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(write (let ((t (make-eq-hashtable))) (hashtable-set! t 'a 10) (hashtable-set! t 'b 20) (call-with-values (lambda () (hashtable-entries t)) (lambda (k v) (list (hashtable? 'other) (hashtable? t) (vector-length k) (vector-length v) (for-all (lambda (key value) (equal? (hashtable-ref t key #f) value)) (vector->list k) (vector->list v)))))))\n(newline)\n",
+      "stdout": "(#f #t 2 2 #t)\n"
+    }
+  ]
+}

@@ -10,7 +10,7 @@ class ZeroExponentiationTest {
         }
     }
     @Test void exactZeroWithPositiveRealComplexExponentsIsZero() {
-        assertEquals("#t", evaluate("(for-all (lambda (z) (let ((n (expt 0 z))) (and (= n 0) (exact? n)))) "
+        assertEquals("#t", evaluate("(for-all (lambda (z) (let ((n (expt 0 z))) (and (= n 0) (eq? (exact? z) (exact? n))))) "
             + "'(1+i 1-i 1.0+1.0i 1.0-1.0i 5+.0000312i))").toString());
     }
     @Test void constructedZerosAndRealExponentsUseTheSamePath() {

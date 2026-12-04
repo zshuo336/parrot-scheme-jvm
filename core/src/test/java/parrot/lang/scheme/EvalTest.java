@@ -18,7 +18,7 @@ class EvalTest {
     }
     @Test void evalCompilesExpressionsAndRejectsDefinitionsAndAssignmentsToImports() {
         assertEquals("#t",eval("(guard (c ((syntax-violation? c) #t)) (eval '(define x 1) (environment '(rnrs))))"));
-        assertEquals("#t",eval("(guard (c ((assertion-violation? c) (not (syntax-violation? c)))) (eval '(set! + 2) (environment '(rnrs))))"));
+        assertEquals("#t",eval("(guard (c ((syntax-violation? c) (not (assertion-violation? c)))) (eval '(set! + 2) (environment '(rnrs))))"));
         assertEquals("3",eval("(eval '((lambda () (define x 1) (set! x 3) x)) (environment '(rnrs)))"));
         assertEquals("#t",eval("(guard (c ((syntax-violation? c) #t)) (eval '(if #t) (environment '(rnrs))))"));
         assertEquals("#t",eval("(define expr '(if #t)) (guard (c ((syntax-violation? c) (eq? expr (syntax-violation-form c)))) "
@@ -109,7 +109,7 @@ class EvalTest {
         assertEquals("(9)",new Engine().evaluate("report","(import (rnrs) (rnrs eval) (rnrs r5rs)) "
             + "(eval '(let ((p (list 1))) (set-car! p 9) p) (scheme-report-environment 5))").value.toString());
         assertEquals("#t",new Engine().evaluate("report","(import (rnrs) (rnrs eval) (rnrs r5rs)) "
-            + "(guard (c ((assertion-violation? c) (not (syntax-violation? c)))) (eval '(set! car #f) (scheme-report-environment 5)))").value.toString());
+            + "(guard (c ((syntax-violation? c) (not (assertion-violation? c)))) (eval '(set! car #f) (scheme-report-environment 5)))").value.toString());
     }
     @Test void compatibilityEvaluationSharesCurrentPortsAndTheVmBudget() {
         StringBuilder output=new StringBuilder();

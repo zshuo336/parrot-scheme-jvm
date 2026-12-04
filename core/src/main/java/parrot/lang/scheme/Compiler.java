@@ -95,7 +95,6 @@ final class Compiler {
         final boolean strict;
         boolean interaction;
         boolean topLevelProgram;
-        boolean evalExpression;
         String debugName = "lambda";
         Code bodyScope;
         Object rest;
@@ -184,7 +183,6 @@ final class Compiler {
     }
     Code compileExpression(Datum form,java.util.Map<Object,Binding> imports) {
         Code code=configure(new Code(ImportScope.copy(imports)));
-        code.evalExpression=true;
         return compileSingle(form,code);
     }
     Code compileTransformer(Datum form,Code definition) {
@@ -736,8 +734,7 @@ final class Compiler {
                 Address address = resolveSymbol(code, (Datum.Symbol) xs.get(1).value);
                 Object operand = address == null ? globalOperand(code, (Datum.Symbol) xs.get(1).value, span) : address;
                 if (operand instanceof Binding && ((Binding) operand).owner != code.root())
-                    throw new Source.Error(code.root().evalExpression ? "assertion" : "compile",
-                        "Cannot assign an imported binding: " + name, span);
+                    throw error("Cannot assign an imported binding: " + name, span);
                 if (operand instanceof Binding) ((Binding) operand).assignment = span;
                 emit(code, address == null ? Op.SET : Op.STORE_LOCAL,
                     operand, span); return;
