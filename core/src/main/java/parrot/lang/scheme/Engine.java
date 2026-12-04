@@ -627,10 +627,12 @@ public final class Engine implements AutoCloseable {
         }
         Value evaluate(Compiler.Code code,List<Compiler.Code> dependencies) {
             return invoke(()-> {
-                List<Compiler.Code> units=new ArrayList<>(fiber.uninitialized(dependencies)); units.add(code);
+                List<Compiler.Code> units=new ArrayList<>(fiber.uninitialized(dependencies));
+                // Transformer compilation uses the resolver's shared expansion VM.
+                fiber.knownUnits.addAll(units);
+                units.add(code);
                 fiber.span=units.get(0).instructions.get(0).span;
                 installGlobals(units,fiber.userGlobals,fiber.globals,fiber.span);
-                fiber.knownUnits.addAll(units);
                 for(int i=units.size()-1;i>=1;i--)fiber.targets.push(new StartCode(units.get(i),fiber.userGlobals,i<units.size()-1));
                 fiber.enterCode(new StartCode(units.get(0),fiber.userGlobals,units.size()>1));
                 return run();
@@ -1190,7 +1192,8 @@ public final class Engine implements AutoCloseable {
                                 knownUnits.addAll(dependencies);
                                 installGlobals(dependencies,userGlobals,globals,span);
                                 Map<Object,Cell> evaluationGlobals=new HashMap<>(userGlobals);
-                                knownUnits.add(evaluated);
+                                // Frames, escaped closures and continuations retain the code they use.
+                                // The resolver owns its macro expansion resources.
                                 installGlobals(List.of(evaluated),evaluationGlobals,globals,span);
                                 if(dependencies.isEmpty())current=new Frame(evaluated,new Env(evaluationGlobals));
                                 else {

@@ -59,6 +59,18 @@ class InteractionTest {
         }
     }
 
+    @Test void temporaryEvalCodeDoesNotExhaustTheInteractionUnitLimit() {
+        try (Engine engine = new Engine(); Engine.Interaction session = engine.interaction()) {
+            assertEquals("42", value(session, "(define saved (eval '(lambda () 42) "
+                + "(environment '(only (rnrs) lambda)))) (saved)"));
+            int retained = session.snapshot().units;
+            assertEquals("10001", value(session, "(let ((env (environment))) (let loop ((n 0)) "
+                + "(if (= n 10001) n (loop (+ n (eval 1 env))))))"));
+            assertEquals(retained + 1, session.snapshot().units);
+            assertEquals("42", value(session, "(saved)"));
+        }
+    }
+
     @Test void transitiveImportsShareOneLimitAndFailureAllowsIndependentRetry() {
         String leaf = "(library (leaf) (export) (import))";
         String repeated = "(leaf) ".repeat(5000);
