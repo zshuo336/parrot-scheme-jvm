@@ -1,5 +1,7 @@
 package parrot.lang.scheme;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -28,6 +30,25 @@ class FileProgramContractTest {
             assertEquals("(43 #f 42 #f #f #f \"missing\" #t #t)", engine.evaluate("main.ss", source).value.toString());
             assertFalse(Files.exists(directory.resolve("out")));
         }
+    }
+    @Test void binaryHostStreamsAndMacroExpansionUseTheRequestedWorkingDirectory() throws Exception {
+        byte[] expected = {0, (byte) 255, 13, 10, (byte) 128};
+        Files.write(directory.resolve("payload"), expected);
+        Files.writeString(directory.resolve("name"), "\"payload\"");
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ByteArrayOutputStream err = new ByteArrayOutputStream();
+        HostIO io = new HostIO(new ByteArrayInputStream(new byte[]{85}), out, err);
+        try (Engine engine = new Engine(io, Map.of(), List.of(), ResourceLimits.DEFAULT, directory)) {
+            String source = "(import (for (rnrs) run expand)) "
+                + "(define-syntax filename (lambda (s) (syntax-case s () [(k) "
+                + "(datum->syntax #'k (call-with-input-file \"name\" read))]))) "
+                + "(call-with-port (standard-output-port) (lambda (out) "
+                + "(put-bytevector out (call-with-port (open-file-input-port (filename)) get-bytevector-all)))) "
+                + "(put-u8 (standard-error-port) (get-u8 (standard-input-port)))";
+            engine.evaluate("binary-host.ss", source);
+        }
+        assertArrayEquals(expected, out.toByteArray());
+        assertArrayEquals(new byte[]{85}, err.toByteArray());
     }
     @Test void fileAndProgramProceduresCheckEveryPublicCallShape() {
         for (String form : List.of("(file-exists?)", "(file-exists? #f #f)", "(file-exists? #f)", "(file-exists? 'x)",

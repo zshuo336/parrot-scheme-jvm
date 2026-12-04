@@ -20,4 +20,7 @@ Windows 的 Java 类路径分隔符为分号。第一个 Java 示例输出 `(42 
 
 ## 生命周期
 
+需要处理二进制输入输出时，使用 `new HostIO(input, output, error)` 传入三个 Java 流。
+使用 `new Engine(io, libraries, nativeLibraries, ResourceLimits.DEFAULT, workingDirectory)` 可为实例指定相对文件名的解析目录，宏展开和运行时使用同一目录。
+
 用 `try (Engine engine = new Engine(...))` 管理引擎。首次执行后在所属线程上求值和关闭。每次 `evaluate` 都提供来源文件名，诊断通过 `Source.Error` 返回；需要跨次保留交互定义时使用引擎的 `Interaction` 接口。Scheme 文件 I/O 使用宿主进程的权限，业务需要授权、事务和隔离时由调用方提供。

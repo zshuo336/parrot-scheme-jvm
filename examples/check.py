@@ -25,6 +25,8 @@ def main():
         ("medium/expression.ss", "(51 unbound)"),
     ):
         check(script, ROOT, [EXAMPLES / script], expected)
+    include = EXAMPLES / "medium/include"
+    check("展开期读取定义", include, [include / "main.ss"], "50")
     ledger = EXAMPLES / "large/ledger"
     run = ["--library", ledger / "demo/entry.sls", "--library", ledger / "demo/ledger.sls", ledger / "main.ss"]
     summary = "((accepted 4) (balances ((cash 950) (reserve 50))) (rejected ((4 duplicate) (5 amount) (7 shape))))"

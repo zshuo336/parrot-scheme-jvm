@@ -73,8 +73,13 @@ public final class Engine implements AutoCloseable {
         this(io,librarySources,nativeLibraries,ResourceLimits.DEFAULT);
     }
     public Engine(HostIO io,Map<String,String> librarySources,List<NativeLibrary> nativeLibraries,ResourceLimits limits) {
+        this(io,librarySources,nativeLibraries,limits,null);
+    }
+    /** Use the supplied host streams and resolve relative Scheme files against the host directory. */
+    public Engine(HostIO io,Map<String,String> librarySources,List<NativeLibrary> nativeLibraries,
+                  ResourceLimits limits,Path workingDirectory) {
         warmRuntime(); this.resourceLimits=Objects.requireNonNull(limits);
-        this.workingDirectory=null;
+        this.workingDirectory=workingDirectory==null ? null : workingDirectory.toAbsolutePath();
         this.io=Objects.requireNonNull(io); this.librarySources=Map.copyOf(librarySources); this.output=text->{};
         this.nativeLibraries=NativeLibrary.checked(nativeLibraries);
     }

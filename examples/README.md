@@ -26,4 +26,6 @@ bin/parrot-scheme \
 
 随附七条记录，四条入账。输出为 `((accepted 4) (balances ((cash 950) (reserve 50))) (rejected ((4 duplicate) (5 amount) (7 shape))))`。可以替换最后一个参数，将自己的文件传给程序。在 `examples/large/ledger` 内运行时，省略输入参数会读取当前目录的 `entries.dat`。
 
-运行 `python3 examples/check.py` 可核对六个程序、默认文件入口和空账本。Java 消费者示例见[独立 Maven 项目](embedding/pom.xml)。
+在 `examples/medium/include` 目录运行 `../../../bin/parrot-scheme main.ss`，可看到库报告 12.6 的宏展开示例输出 `50`。宏从文本端口读入两个文件的定义，使 `f` 在同一局部作用域中调用 `g`。
+
+运行 `python3 examples/check.py` 可核对七个程序、默认文件入口和空账本。Java 消费者示例见[独立 Maven 项目](embedding/pom.xml)。
