@@ -226,14 +226,17 @@ final class NumericLibrary {
         return Primitives.real(multiplyExact(Primitives.exactReal(approximation), exactMultiplier));
     }
     static double logProduct(Value positive, Value exactMultiplier) {
+        return Primitives.real(unroundedLogProduct(positive,exactMultiplier));
+    }
+    static Value unroundedLogProduct(Value positive, Value exactMultiplier) {
         BigInteger n=Primitives.numerator(positive), d=Primitives.denominator(positive);
         if (n.shiftLeft(1).compareTo(d)>=0 && n.compareTo(d.shiftLeft(1))<=0) {
             Value offset=Value.rational(n.subtract(d),d);
             double x=Primitives.real(offset);
             // Retain log(1+x) as x times a finite correction until after the large multiplier.
-            return multiplyApproximation(x==0 ? 1 : StrictMath.log1p(x)/x, multiplyExact(offset,exactMultiplier));
+            return multiplyExact(Primitives.exactReal(x==0 ? 1 : StrictMath.log1p(x)/x), multiplyExact(offset,exactMultiplier));
         }
-        return multiplyApproximation(logPositive(positive),exactMultiplier);
+        return multiplyExact(Primitives.exactReal(logPositive(positive)),exactMultiplier);
     }
     static double atan2Product(Value y, Value x, Value exactMultiplier) {
         if (Primitives.numerator(x).signum()>0 && Primitives.compare(

@@ -69,6 +69,17 @@ class ExactAxisExponentiationTest {
         components(-Math.PI/2,Double.POSITIVE_INFINITY,
             evaluate("(let ((n (expt 10 400))) (expt (make-rectangular 0 n) (+ 1 (/ 1 n))))"));
     }
+    @Test void smallLogarithmicRotationsKeepBothComponents() {
+        double projection=StrictMath.sqrt(2)*StrictMath.log(2)*1e-20;
+        components(-projection,StrictMath.sqrt(2),evaluate("(expt -2 (make-rectangular 1/2 (expt 10 -20)))"));
+        components(projection,StrictMath.sqrt(2),evaluate("(expt -2 (make-rectangular 1/2 (- (expt 10 -20))))"));
+        components(projection,-StrictMath.sqrt(2),evaluate("(expt -2.0-0.0i (make-rectangular 1/2 (expt 10 -20)))"));
+        components(2*StrictMath.log(2)*1e-20,-2,evaluate("(expt 0-2i (make-rectangular 1 (expt 10 -20)))"));
+    }
+    @Test void underflowedLogarithmicRotationSurvivesAnOverflowedRadius() {
+        components(-800*StrictMath.log(10),Double.POSITIVE_INFINITY,evaluate(
+            "(let ((n (expt 10 400))) (expt (- (* n n)) (make-rectangular 1/2 (/ 1 n))))"));
+    }
     @Test void overflowedRadiusCanStillProduceTwoFiniteComponents() {
         double component=Math.scalb(StrictMath.pow(2,.75),1023);
         components(component,component,evaluate("(expt (- (expt 2 4097)) 1/4)"));

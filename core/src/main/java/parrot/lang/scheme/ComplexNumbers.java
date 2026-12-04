@@ -114,7 +114,15 @@ final class ComplexNumbers {
             -NumericLibrary.multiplyApproximation(Math.PI,NumericLibrary.multiplyExact(phase,q));
         Value turn=NumericLibrary.multiplyExact(phase,p);
         if (zero(q) || Primitives.compare(magnitude,new Value.Int(1))==0) return piPhasePower(real,turn);
-        double imaginary=NumericLibrary.logProduct(magnitude,q)+Math.PI*Primitives.real(piMultiple(turn));
+        Value rotation=NumericLibrary.unroundedLogProduct(magnitude,q);
+        double radians=Primitives.real(rotation);
+        if (Math.abs(radians)<=Math.PI) {
+            // Combine a bounded rotation before reducing the quadrant. A component can survive
+            // magnitude scaling even when the rotation by itself underflows binary64.
+            Value fraction=Primitives.exactCalculation(rotation,Primitives.exactReal(Math.PI),'/');
+            return piPhasePower(real,Primitives.exactCalculation(turn,fraction,'+'));
+        }
+        double imaginary=radians+Math.PI*Primitives.real(piMultiple(turn));
         return value(Complex.ofCartesian(real,imaginary).exp());
     }
     private static Value exactBasePower(Value base, Value exponent) {
