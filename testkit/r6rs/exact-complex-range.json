@@ -3,6 +3,12 @@
   "standard": "R6RS",
   "cases": [
     {
+      "id": "exact-angle-quadrants-survive-binary64-overflow-and-lost-low-bits",
+      "sections": ["report 11.7.3"],
+      "program": "(import (rnrs))\n(define n (+ 1 (expt 2 53)))\n(define x (expt 2 1024))\n(define z (make-polar 1 x))\n(write (list (< (cos (- n 1)) 0) (> (cos n) 0) (< -0.94 (sin x) -0.92) (< -2.55 (tan x) -2.54) (= (sin x) (imag-part z)) (= (cos x) (real-part z))))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t)\n"
+    },
+    {
       "id": "exact-complex-magnitude-temporary-range",
       "sections": ["report 11.7.3"],
       "program": "(import (rnrs)) (define scale (bitwise-arithmetic-shift 1 40000)) (write (= (magnitude (make-rectangular (* 3 scale) (* 4 scale))) (* 5 scale))) (newline)",

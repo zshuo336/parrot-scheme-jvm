@@ -13,6 +13,15 @@ python3 -B tools/run_public_r6rs_cases.py --jar "$JAR" --java "$JAVA_HOME/bin/ja
 
 公开清单 `testkit/r6rs/report-derived-forms.json` 包含 15 个由 R6RS 示例构成的完整程序。附录 B 的八个派生形式覆盖命名循环、递归初始化、同时和顺序多值绑定、辅助关键字及卫生宏。库报告 §12.6 至 §12.8 的七个程序覆盖受控捕获、生成临时变量、过程宏及跨库展开；`identifier-syntax` 使用官方勘误中的修订定义。报告用 `<undefined>` 表示实现内部的未初始化位置；这些示例仅在初始化结束后读取，测试中将占位符绑定为 `#f`。可使用下文的 Chez 差分工具单独运行该清单。[附录 B](https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-16.html) · [库报告第 12 章](https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html) · [官方勘误](https://www.r6rs.org/r6rs-errata.html)
 
+## 精确角度约化
+
+实数三角函数与极坐标对精确整数或有理数先约化角度。JDK 运行时从核心 JAR 读取定点 π/2，生成器以两个反正切级数的整数上下界确定其全部位，不需要额外的运行时库。从源码根目录可重新生成并比对该数据。
+
+```sh
+python3 -B tools/generate_half_pi.py /tmp/parrot-scheme-half-pi.bin
+cmp /tmp/parrot-scheme-half-pi.bin core/src/main/resources/parrot/lang/scheme/half-pi.bin
+```
+
 ## Unicode 15.1 验收
 
 在独立源码仓准备 Python 3.9+、JDK 11 或 21 及 Bash。下载官方 [UCD.zip](https://www.unicode.org/Public/15.1.0/ucd/UCD.zip)，使用生成工具核对发布数据的 SHA-256。下面的 `cli.jar` 来自待验证的 SDK，两个输出目录使用新路径。

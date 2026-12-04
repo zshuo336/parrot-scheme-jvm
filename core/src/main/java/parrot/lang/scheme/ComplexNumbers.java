@@ -334,17 +334,16 @@ final class ComplexNumbers {
     static Value polar(Value radius,Value angle,Source.Span span) {
         if (!Primitives.number(radius) || !Primitives.number(angle)) throw new Source.Error("assertion","Expected real polar components",span);
         if (Primitives.exact(angle) && zero(angle)) return radius;
-        double r = Primitives.real(radius), theta = Primitives.real(angle);
-        double re = polarComponent(radius,r,StrictMath.cos(theta));
-        double im;
-        if (Primitives.exact(angle) && Math.abs(theta) < Double.MIN_NORMAL && !zero(angle)
-                && !zero(radius) && (Primitives.exact(radius) || Double.isFinite(r))) {
-            // sin(theta)/theta is indistinguishable from one here. Rounding theta first can erase the component.
-            im = Primitives.real(NumericLibrary.multiplyExact(exactFinite(radius),angle));
-        } else {
-            im = polarComponent(radius,r,StrictMath.sin(theta));
-        }
-        return Value.rectangular(new Value.Real(re),new Value.Real(im));
+        double r = Primitives.real(radius);
+        ReducedAngle reduced = ReducedAngle.of(angle, span);
+        return Value.rectangular(new Value.Real(polarComponent(radius, r, reduced, true)),
+                                 new Value.Real(polarComponent(radius, r, reduced, false)));
+    }
+    private static double polarComponent(Value radius, double roundedRadius, ReducedAngle angle, boolean cosine) {
+        Value tiny = angle.tinySine(cosine);
+        if (tiny != null && !zero(radius) && (Primitives.exact(radius) || Double.isFinite(roundedRadius)))
+            return Primitives.real(NumericLibrary.multiplyExact(exactFinite(radius), tiny));
+        return polarComponent(radius, roundedRadius, angle.component(cosine));
     }
     private static double polarComponent(Value radius,double roundedRadius,double direction) {
         if (Primitives.exact(radius) && Double.isInfinite(roundedRadius) && Double.isFinite(direction)) {

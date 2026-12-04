@@ -14,6 +14,33 @@ class ExactComplexRangeTest {
         if (Double.isInfinite(expected)) assertEquals(expected, actual);
         else assertEquals(expected, actual, Math.ulp(expected) * 3);
     }
+    @Test void trigonometryReducesExactAnglesBeforeBinary64Rounding() {
+        String angle = "(+ (expt 2 53) 1)";
+        closeTo(-0.9034039880133538, evaluate("(sin " + angle + ")"));
+        closeTo(0.4287904318447045, evaluate("(cos (- " + angle + "))"));
+        closeTo(-2.106866014073142, evaluate("(tan " + angle + ")"));
+        closeTo(-0.9307036206040147, evaluate("(sin (expt 2 1024))"));
+        closeTo(-3.2845715795684645, evaluate("(tan (/ (+ (expt 2 65534) 1) 7))"));
+        Value polar = evaluate("1@9007199254740993");
+        closeTo(0.4287904318447045, ComplexNumbers.realPart(polar));
+        closeTo(-0.9034039880133538, ComplexNumbers.imaginaryPart(polar));
+    }
+    @Test void polarRadiusRetainsTinyComponentOnBothSidesOfQuarterTurn() {
+        // floor((pi/2) * 2^1200), independently computed at 2800-bit precision.
+        String numerator = "#x1921fb54442d18469898cc51701b839a252049c1114cf98e804177d4c76273644a29410f31c680"
+                + "9bbdf2a33679a748636605614dbe4be286e9fc26adadaa3848bc90b6aecc4bcfd8de89885d34c6fd"
+                + "ad617feb96de80d6fdbdc70d7f6b5133f4b5d3e4822f8963fcc9250cca3d9c8b67b8400f97142c77"
+                + "e0b31b4906c38aba734d22c7f51fa499ebf06caba47b9475b2c38c5e6ac410a";
+        String scale = "(expt 2 1200)";
+        String below = "(/ " + numerator + " " + scale + ")";
+        String above = "(/ (+ 1 " + numerator + ") " + scale + ")";
+        closeTo(Double.longBitsToDouble(4153637066544660956L),
+                evaluate("(real-part (make-polar (expt 2 1100) " + below + "))"));
+        closeTo(Double.longBitsToDouble(0xb996a230956b7c48L),
+                evaluate("(real-part (make-polar (expt 2 1100) " + above + "))"));
+        closeTo(Double.POSITIVE_INFINITY, evaluate("(tan " + below + ")"));
+        closeTo(Double.NEGATIVE_INFINITY, evaluate("(tan " + above + ")"));
+    }
     @Test void hugeAndTinyComplexRootsKeepBothFiniteComponents() {
         double real = StrictMath.sqrt((StrictMath.sqrt(2) + 1) / 2);
         double imaginary = 1 / (2 * real);

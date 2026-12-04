@@ -125,6 +125,10 @@ final class NumericLibrary {
         for (String mode : List.of("exp", "log", "sin", "cos", "tan", "asin", "acos", "atan", "sqrt"))
             bindings.put(mode, new Primitives.Native(1, mode.equals("atan") || mode.equals("log") ? 2 : 1, (a,s) -> {
                 Value input = real(a.get(0), s);
+                if (Primitives.exact(input) && (mode.equals("sin") || mode.equals("cos") || mode.equals("tan"))) {
+                    ReducedAngle angle = ReducedAngle.of(input, s);
+                    return new Value.Real(mode.equals("tan") ? angle.tangent() : angle.component(mode.equals("cos")));
+                }
                 double x = Primitives.real(input);
                 if (mode.equals("asin") || mode.equals("acos")) return inverseCircular(input, x, mode.equals("acos"));
                 int sign = Primitives.exact(a.get(0)) ? Primitives.numerator(a.get(0)).signum() : Double.compare(x, 0);
