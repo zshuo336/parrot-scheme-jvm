@@ -1,0 +1,679 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "哈希表21过程/26声明形状及13章叙述逐项核对；未关闭完整R6RS、全部资源边界或发布",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "storage": {
+      "path": "core/src/main/java/parrot/lang/scheme/Hashtables.java",
+      "symbol": "static void install(Map<String,Value.Procedure> b)"
+    },
+    "callbacks": {
+      "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
+      "symbol": "(define (%hashtable-find table key)"
+    },
+    "hash": {
+      "path": "core/src/main/java/parrot/lang/scheme/Hashtables.java",
+      "symbol": "private static final class StructuralHash"
+    }
+  },
+  "tests": {
+    "metadata": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableContractTest.java",
+      "class": "parrot.lang.scheme.HashtableContractTest",
+      "method": "everyCapacityAndMutabilityCallShapeHasTheSpecifiedMetadata"
+    },
+    "immutable": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableContractTest.java",
+      "class": "parrot.lang.scheme.HashtableContractTest",
+      "method": "allMutationShapesRejectImmutableTablesWithoutChangingTheOriginal"
+    },
+    "domains": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableContractTest.java",
+      "class": "parrot.lang.scheme.HashtableContractTest",
+      "method": "tableParametersConstructorsAndHashFunctionDomainsAreChecked"
+    },
+    "model": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableContractTest.java",
+      "class": "parrot.lang.scheme.HashtableContractTest",
+      "method": "collisionsAndUpdatesAgreeWithAnIndependentAssociationModel"
+    },
+    "false": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableContractTest.java",
+      "class": "parrot.lang.scheme.HashtableContractTest",
+      "method": "unboundedHashValuesTruthResultsAndFalseDefaultsDoNotLoseEntries"
+    },
+    "snapshots": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableContractTest.java",
+      "class": "parrot.lang.scheme.HashtableContractTest",
+      "method": "entriesKeysAndShallowCopiesKeepCorrespondenceWithoutStorageAliasing"
+    },
+    "hashes": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableContractTest.java",
+      "class": "parrot.lang.scheme.HashtableContractTest",
+      "method": "standardHashesAgreeWithTheirEquivalencePredicatesAndTerminateOnCycles"
+    },
+    "control": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableContractTest.java",
+      "class": "parrot.lang.scheme.HashtableContractTest",
+      "method": "hashEquivalenceAndUpdateCallbacksResumeThroughContinuableExceptions"
+    },
+    "arity": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableContractTest.java",
+      "class": "parrot.lang.scheme.HashtableContractTest",
+      "method": "everyStandardProcedureRejectsInvalidArity"
+    },
+    "callback-errors": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableTest.java",
+      "class": "parrot.lang.scheme.HashtableTest",
+      "method": "invalidHashResultsAndCallbackArityBecomeSchemeConditions"
+    },
+    "mutating-callbacks": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableTest.java",
+      "class": "parrot.lang.scheme.HashtableTest",
+      "method": "modifyingTheTableInAnyCallbackIsDetected"
+    },
+    "continuation": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableTest.java",
+      "class": "parrot.lang.scheme.HashtableTest",
+      "method": "continuationReentryCannotUseStaleEntryAfterAWrite"
+    },
+    "identity": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableTest.java",
+      "class": "parrot.lang.scheme.HashtableTest",
+      "method": "identityTablesPreserveKeysAndDistinguishFreshObjects"
+    },
+    "eqv": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableTest.java",
+      "class": "parrot.lang.scheme.HashtableTest",
+      "method": "eqvTablesHandleNumbersAndInexactSignedZero"
+    }
+  },
+  "obligations": [
+    {
+      "id": "HASH-01",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html",
+      "quote": "This section uses the hashtable parameter name for arguments that must be hashtables",
+      "requirement": "哈希表形参必须为哈希表；hashtable?对任意对象给出布尔值。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "storage",
+        "callbacks",
+        "hash"
+      ],
+      "tests": [
+        "domains",
+        "arity"
+      ],
+      "positive": "相应方法使用独立集合模型、身份/等价/Unicode/循环或元数据断言。",
+      "negative": "域/arity/不可变表检查及回调错误；纯函数与变异key由调用方保证，不附加必需输出。",
+      "rationale": "按13章各调用形状及叙述核对；不固定迭代序、callback次数、hash数值、容量实现或未指定值。"
+    },
+    {
+      "id": "HASH-02",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html#node_sec_13.1",
+      "quote": "Returns a newly allocated mutable hashtable that accepts arbitrary objects as keys, and compares those keys with eq?.",
+      "requirement": "身份表/eqv表及自定义构造器返回新可变表，支持可选容量形式。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "storage",
+        "callbacks",
+        "hash"
+      ],
+      "tests": [
+        "metadata",
+        "identity",
+        "eqv"
+      ],
+      "positive": "相应方法使用独立集合模型、身份/等价/Unicode/循环或元数据断言。",
+      "negative": "域/arity/不可变表检查及回调错误；纯函数与变异key由调用方保证，不附加必需输出。",
+      "rationale": "按13章各调用形状及叙述核对；不固定迭代序、callback次数、hash数值、容量实现或未指定值。"
+    },
+    {
+      "id": "HASH-03",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html#node_sec_13.1",
+      "quote": "Hash-function and equiv must be procedures.",
+      "requirement": "自定义hash/equiv是过程，实际调用检查其arity与hash非负精确整数结果。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "storage",
+        "callbacks",
+        "hash"
+      ],
+      "tests": [
+        "domains",
+        "callback-errors",
+        "false"
+      ],
+      "positive": "相应方法使用独立集合模型、身份/等价/Unicode/循环或元数据断言。",
+      "negative": "域/arity/不可变表检查及回调错误；纯函数与变异key由调用方保证，不附加必需输出。",
+      "rationale": "按13章各调用形状及叙述核对；不固定迭代序、callback次数、hash数值、容量实现或未指定值。"
+    },
+    {
+      "id": "HASH-04",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html#node_sec_13.1",
+      "quote": "Both hash-function and equiv should behave like pure functions on the domain of keys.",
+      "requirement": "调用方保证等价关系和hash一致性，不修改key或表，不依赖调用次数。",
+      "strength": "建议",
+      "status": "已映射",
+      "implementation": [
+        "storage",
+        "callbacks",
+        "hash"
+      ],
+      "tests": [
+        "model",
+        "mutating-callbacks"
+      ],
+      "positive": "相应方法使用独立集合模型、身份/等价/Unicode/循环或元数据断言。",
+      "negative": "域/arity/不可变表检查及回调错误；纯函数与变异key由调用方保证，不附加必需输出。",
+      "rationale": "按13章各调用形状及叙述核对；不固定迭代序、callback次数、hash数值、容量实现或未指定值。"
+    },
+    {
+      "id": "HASH-05",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html#node_sec_13.2",
+      "quote": "Returns the value in hashtable associated with key.",
+      "requirement": "读取/contains/size处理不存在、存在且#f的值及默认对象身份。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "storage",
+        "callbacks",
+        "hash"
+      ],
+      "tests": [
+        "model",
+        "false"
+      ],
+      "positive": "相应方法使用独立集合模型、身份/等价/Unicode/循环或元数据断言。",
+      "negative": "域/arity/不可变表检查及回调错误；纯函数与变异key由调用方保证，不附加必需输出。",
+      "rationale": "按13章各调用形状及叙述核对；不固定迭代序、callback次数、hash数值、容量实现或未指定值。"
+    },
+    {
+      "id": "HASH-06",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html#node_sec_13.2",
+      "quote": "adding a new association or replacing any existing association for key",
+      "requirement": "碰撞不覆盖异键；相同等价key替换值，delete不存在不改变集合。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "storage",
+        "callbacks",
+        "hash"
+      ],
+      "tests": [
+        "model",
+        "false"
+      ],
+      "positive": "相应方法使用独立集合模型、身份/等价/Unicode/循环或元数据断言。",
+      "negative": "域/arity/不可变表检查及回调错误；纯函数与变异key由调用方保证，不附加必需输出。",
+      "rationale": "按13章各调用形状及叙述核对；不固定迭代序、callback次数、hash数值、容量实现或未指定值。"
+    },
+    {
+      "id": "HASH-07",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html#node_sec_13.2",
+      "quote": "or to default if hashtable does not contain an association for key.",
+      "requirement": "update对现值或default应用proc，再保存单值结果；default不是thunk。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "storage",
+        "callbacks",
+        "hash"
+      ],
+      "tests": [
+        "model",
+        "false",
+        "control"
+      ],
+      "positive": "相应方法使用独立集合模型、身份/等价/Unicode/循环或元数据断言。",
+      "negative": "域/arity/不可变表检查及回调错误；纯函数与变异key由调用方保证，不附加必需输出。",
+      "rationale": "按13章各调用形状及叙述核对；不固定迭代序、callback次数、hash数值、容量实现或未指定值。"
+    },
+    {
+      "id": "HASH-08",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html#node_sec_13.2",
+      "quote": "If the mutable argument is provided and is true, the returned hashtable is mutable; otherwise it is immutable.",
+      "requirement": "copy默认和#f不可变，任意真值可变，表存储独立而key/value浅共享。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "storage",
+        "callbacks",
+        "hash"
+      ],
+      "tests": [
+        "metadata",
+        "immutable",
+        "snapshots"
+      ],
+      "positive": "相应方法使用独立集合模型、身份/等价/Unicode/循环或元数据断言。",
+      "negative": "域/arity/不可变表检查及回调错误；纯函数与变异key由调用方保证，不附加必需输出。",
+      "rationale": "按13章各调用形状及叙述核对；不固定迭代序、callback次数、hash数值、容量实现或未指定值。"
+    },
+    {
+      "id": "HASH-09",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html#node_sec_13.2",
+      "quote": "Removes all associations from hashtable and returns unspecified values.",
+      "requirement": "clear两形式均清空；set/delete/clear不限制未指定返回值数。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "storage",
+        "callbacks",
+        "hash"
+      ],
+      "tests": [
+        "metadata",
+        "model"
+      ],
+      "positive": "相应方法使用独立集合模型、身份/等价/Unicode/循环或元数据断言。",
+      "negative": "域/arity/不可变表检查及回调错误；纯函数与变异key由调用方保证，不附加必需输出。",
+      "rationale": "按13章各调用形状及叙述核对；不固定迭代序、callback次数、hash数值、容量实现或未指定值。"
+    },
+    {
+      "id": "HASH-10",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html#node_sec_13.2",
+      "quote": "Returns two values, a vector of the keys in hashtable, and a vector of the corresponding values.",
+      "requirement": "keys不要求顺序；entries两值向量按位置对应，快照不暴露内部表槽。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "storage",
+        "callbacks",
+        "hash"
+      ],
+      "tests": [
+        "snapshots",
+        "metadata"
+      ],
+      "positive": "相应方法使用独立集合模型、身份/等价/Unicode/循环或元数据断言。",
+      "negative": "域/arity/不可变表检查及回调错误；纯函数与变异key由调用方保证，不附加必需输出。",
+      "rationale": "按13章各调用形状及叙述核对；不固定迭代序、callback次数、hash数值、容量实现或未指定值。"
+    },
+    {
+      "id": "HASH-11",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html#node_sec_13.3",
+      "quote": "For hashtables created by make-eq-hashtable or make-eqv-hashtable, #f is returned.",
+      "requirement": "检查函数返回原hash/equiv，身份表hash为#f，mutable?反映copy选择。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "storage",
+        "callbacks",
+        "hash"
+      ],
+      "tests": [
+        "metadata",
+        "false"
+      ],
+      "positive": "相应方法使用独立集合模型、身份/等价/Unicode/循环或元数据断言。",
+      "negative": "域/arity/不可变表检查及回调错误；纯函数与变异key由调用方保证，不附加必需输出。",
+      "rationale": "按13章各调用形状及叙述核对；不固定迭代序、callback次数、hash数值、容量实现或未指定值。"
+    },
+    {
+      "id": "HASH-12",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html#node_sec_13.4",
+      "quote": "This hash function is suitable for use with string-ci=? as an equivalence function.",
+      "requirement": "四hash基于相应结构/字符串/忽略大小写/符号内容，对等价对象一致；不固定数值。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "storage",
+        "callbacks",
+        "hash"
+      ],
+      "tests": [
+        "hashes"
+      ],
+      "positive": "相应方法使用独立集合模型、身份/等价/Unicode/循环或元数据断言。",
+      "negative": "域/arity/不可变表检查及回调错误；纯函数与变异key由调用方保证，不附加必需输出。",
+      "rationale": "按13章各调用形状及叙述核对；不固定迭代序、callback次数、hash数值、容量实现或未指定值。"
+    },
+    {
+      "id": "HASH-13",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html#node_sec_13.4",
+      "quote": "the equal-hash procedure must always terminate, even if its arguments contain cycles.",
+      "requirement": "循环结构hash终止，双模拟等价且共享形状不同仍hash一致。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "storage",
+        "callbacks",
+        "hash"
+      ],
+      "tests": [
+        "hashes"
+      ],
+      "positive": "相应方法使用独立集合模型、身份/等价/Unicode/循环或元数据断言。",
+      "negative": "域/arity/不可变表检查及回调错误；纯函数与变异key由调用方保证，不附加必需输出。",
+      "rationale": "按13章各调用形状及叙述核对；不固定迭代序、callback次数、hash数值、容量实现或未指定值。"
+    },
+    {
+      "id": "HASH-14",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html#node_sec_13.1",
+      "quote": "Neither procedure should mutate the hashtable returned by make-hashtable.",
+      "requirement": "本VM检测回调修改和旧continuation的revision冲突，抛assertion而不使用过期entry。",
+      "strength": "实现政策",
+      "status": "已映射",
+      "implementation": [
+        "storage",
+        "callbacks",
+        "hash"
+      ],
+      "tests": [
+        "mutating-callbacks",
+        "continuation"
+      ],
+      "positive": "相应方法使用独立集合模型、身份/等价/Unicode/循环或元数据断言。",
+      "negative": "域/arity/不可变表检查及回调错误；纯函数与变异key由调用方保证，不附加必需输出。",
+      "rationale": "按13章各调用形状及叙述核对；不固定迭代序、callback次数、hash数值、容量实现或未指定值。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-b2965dd093b349368023",
+      "signature": "(make-eq-hashtable) procedure",
+      "positive": [
+        "metadata"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-19b3e99a826f7391d863",
+      "signature": "(make-eq-hashtable k) procedure",
+      "positive": [
+        "metadata"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-68637eb7b00cc8967051",
+      "signature": "(make-eqv-hashtable) procedure",
+      "positive": [
+        "metadata"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-5a3d8924f4925a8ea5aa",
+      "signature": "(make-eqv-hashtable k) procedure",
+      "positive": [
+        "metadata"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-7487e69fc26b85358ccf",
+      "signature": "(make-hashtable hash-function equiv) procedure",
+      "positive": [
+        "metadata"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-8d0128eff1f85c1bdb2f",
+      "signature": "(make-hashtable hash-function equiv k) procedure",
+      "positive": [
+        "metadata"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-682576f801325d30e03c",
+      "signature": "(hashtable? hashtable) procedure",
+      "positive": [
+        "domains",
+        "model",
+        "false"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-999081591ecd07cd2e8e",
+      "signature": "(hashtable-size hashtable) procedure",
+      "positive": [
+        "domains",
+        "model",
+        "false"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-4f44594f39854e5d8be9",
+      "signature": "(hashtable-ref hashtable key default) procedure",
+      "positive": [
+        "domains",
+        "model",
+        "false"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-186cefc4d31fdc09d579",
+      "signature": "(hashtable-set! hashtable key obj) procedure",
+      "positive": [
+        "domains",
+        "model",
+        "false"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-ec591a98f4ccac93dd86",
+      "signature": "(hashtable-delete! hashtable key) procedure",
+      "positive": [
+        "domains",
+        "model",
+        "false"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-b7cadf0a7fcb2c084ad4",
+      "signature": "(hashtable-contains? hashtable key) procedure",
+      "positive": [
+        "domains",
+        "model",
+        "false"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-867f7e5c9f9afe8c51f4",
+      "signature": "(hashtable-update! hashtable key proc default) procedure",
+      "positive": [
+        "domains",
+        "model",
+        "false"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-798d629a4ad549a8866e",
+      "signature": "(hashtable-copy hashtable) procedure",
+      "positive": [
+        "metadata"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-41728b5fe654152a5378",
+      "signature": "(hashtable-copy hashtable mutable) procedure",
+      "positive": [
+        "metadata"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-9cc8bb251aa1aee33185",
+      "signature": "(hashtable-clear! hashtable) procedure",
+      "positive": [
+        "metadata"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-f7eac8b902785aba6b41",
+      "signature": "(hashtable-clear! hashtable k) procedure",
+      "positive": [
+        "metadata"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-f4bb016adedc5369972e",
+      "signature": "(hashtable-keys hashtable) procedure",
+      "positive": [
+        "snapshots"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-0a715fdb0d482c88a089",
+      "signature": "(hashtable-entries hashtable) procedure",
+      "positive": [
+        "snapshots"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-72e141fe65be7365b497",
+      "signature": "(hashtable-equivalence-function hashtable) procedure",
+      "positive": [
+        "metadata"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-87bfa8effed27d6208ac",
+      "signature": "(hashtable-hash-function hashtable) procedure",
+      "positive": [
+        "metadata"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-1fd6d4366e1ff246c27f",
+      "signature": "(hashtable-mutable? hashtable) procedure",
+      "positive": [
+        "metadata"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-dd4cb102fcd7f7fec432",
+      "signature": "(equal-hash obj) procedure",
+      "positive": [
+        "hashes"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-1f6238ae35866d7c9564",
+      "signature": "(string-hash string) procedure",
+      "positive": [
+        "hashes"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-9b12e7af7cbc59bfc2b2",
+      "signature": "(string-ci-hash string) procedure",
+      "positive": [
+        "hashes"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-d1f5509861a0e9f74fbe",
+      "signature": "(symbol-hash symbol) procedure",
+      "positive": [
+        "hashes"
+      ],
+      "negative": [
+        "arity",
+        "domains"
+      ]
+    }
+  ]
+}

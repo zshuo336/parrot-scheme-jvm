@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "宏字面量列表、卫生身份及输入绑定比较专项，不覆盖完整宏展开与库阶段。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "rules": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxRules.java",
+      "symbol": "private Datum.Symbol literal(Datum.Symbol symbol, Datum location)"
+    },
+    "case": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxPattern.java",
+      "symbol": "private Datum.Symbol literal(Datum.Symbol symbol)"
+    },
+    "core": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "static String coreHead(Code code, Datum datum)"
+    },
+    "identity": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "static Object bindingIdentity(Code code, Datum.Symbol symbol)"
+    },
+    "marks": {
+      "path": "core/src/main/java/parrot/lang/scheme/Datum.java",
+      "symbol": "static boolean sameMarks(Symbol a,Symbol b)"
+    }
+  },
+  "tests": {
+    "rules-list": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroLiteralIdentityTest.java",
+      "class": "parrot.lang.scheme.MacroLiteralIdentityTest",
+      "method": "repeatedLiteralEntriesAreLegalInBothRulesPaths"
+    },
+    "case-list": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroLiteralIdentityTest.java",
+      "class": "parrot.lang.scheme.MacroLiteralIdentityTest",
+      "method": "repeatedLiteralEntriesAreLegalInSyntaxCaseAndEmptyClauses"
+    },
+    "rules-marks": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroLiteralIdentityTest.java",
+      "class": "parrot.lang.scheme.MacroLiteralIdentityTest",
+      "method": "generatedRulesDistinguishPatternVariablesFromSameNamedLiterals"
+    },
+    "case-marks": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroLiteralIdentityTest.java",
+      "class": "parrot.lang.scheme.MacroLiteralIdentityTest",
+      "method": "generatedSyntaxCaseUsesMarksToRecognizeLiteralMembership"
+    },
+    "coexist": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroLiteralIdentityTest.java",
+      "class": "parrot.lang.scheme.MacroLiteralIdentityTest",
+      "method": "sameNamedLiteralsWithDifferentMarksCanCoexist"
+    },
+    "aliases": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroLiteralIdentityTest.java",
+      "class": "parrot.lang.scheme.MacroLiteralIdentityTest",
+      "method": "literalMembershipDoesNotUseImportAliasBindingEquality"
+    },
+    "bindings": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroLiteralIdentityTest.java",
+      "class": "parrot.lang.scheme.MacroLiteralIdentityTest",
+      "method": "matchedLiteralsStillCompareTheUseSiteLexicalBinding"
+    },
+    "invalid": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroLiteralIdentityTest.java",
+      "class": "parrot.lang.scheme.MacroLiteralIdentityTest",
+      "method": "auxiliaryAndNonIdentifierLiteralsRemainSyntaxViolations"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "macroLiteralMarksSurviveLibraryExpansionAndEval"
+    }
+  },
+  "obligations": [
+    {
+      "id": "MAC-001",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.4",
+      "quote": "Each <literal> must be an identifier.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "接受合法标识符列表；标准没有要求列表元素互异，不可额外拒绝重复条目或同名异标记条目。",
+      "implementation": [
+        "rules",
+        "case"
+      ],
+      "tests": [
+        "rules-list",
+        "case-list",
+        "coexist",
+        "packaged"
+      ],
+      "positive": [
+        "(tag tag)列表在直接规则、过程式规则及syntax-case中有效；无匹配子句仍按正常运行期语法条件失败"
+      ],
+      "negative": [
+        "非标识符仍拒绝；不能将字面量的重复条目误用为模式变量的重复定义限制"
+      ],
+      "rationale": "以官方允许的列表语法及明确列出的限制为准；八个可移植资产由冻结Chez独立验证，旧候选七个失败保留。"
+    },
+    {
+      "id": "MAC-002",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.5",
+      "quote": "they have the same name and same marks",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "模式标识符属于哪个字面量按名称及卫生标记判定，生成宏中原输入与引入的同名符号不能混淆；语法分类仅需绑定身份。",
+      "implementation": [
+        "rules",
+        "case",
+        "marks",
+        "core"
+      ],
+      "tests": [
+        "rules-marks",
+        "case-marks",
+        "coexist",
+        "aliases",
+        "packaged"
+      ],
+      "positive": [
+        "生成规则的原输入p可作为与引入x不同的模式变量；两个同名异标记字面量独立匹配"
+      ],
+      "negative": [
+        "不能仅按字符串名称归类；不能把共享导入绑定但名字不同的car/first归成同一模式标识符；不能为字面量分类要求跨阶段运行期地址"
+      ],
+      "rationale": "12.1卫生条件与12.5绑定位置比较共同约束；字面量成员识别和输入匹配是两个不同步骤，后者继续使用free-identifier=?语义。"
+    },
+    {
+      "id": "MAC-003",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.5",
+      "quote": "The syntax-case and syntax-rules forms internally use free-identifier=? to compare identifiers listed in the literals list against input identifiers.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "确定字面量成员后，与输入按词法绑定身份匹配；无绑定时同名相等，局部遮蔽则不同。",
+      "implementation": [
+        "rules",
+        "case",
+        "identity"
+      ],
+      "tests": [
+        "bindings",
+        "coexist",
+        "rules-list",
+        "case-list"
+      ],
+      "positive": [
+        "原tag绑定匹配；无绑定的tag在重复字面量列表中仍匹配"
+      ],
+      "negative": [
+        "局部let重新绑定tag后不能再匹配原tag字面量"
+      ],
+      "rationale": "复用绑定身份解析，避免用卫生成员查找代替输入的自由引用比较。"
+    },
+    {
+      "id": "MAC-004",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.4",
+      "quote": "It is a syntax violation if an ellipsis or underscore appears in (<literal> ...).",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "保留对辅助省略号、下划线及非标识符字面量的语法错误检查。",
+      "implementation": [
+        "rules",
+        "case",
+        "core"
+      ],
+      "tests": [
+        "invalid"
+      ],
+      "positive": [
+        "合法重复字面量可通过；辅助语法按真实绑定识别，已有重命名测试保持"
+      ],
+      "negative": [
+        "三种非法列表(_) / (...) / (1)在syntax-rules与syntax-case均报syntax"
+      ],
+      "rationale": "删除的是标准没有规定的互异限制，显式规定的辅助语法限制继续执行。"
+    }
+  ]
+}

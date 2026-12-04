@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "文件存在/删除、命令行和exit；嵌入宿主退出政策与操作系统状态分别验证。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "compiler": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private void expression("
+    },
+    "engine": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "case DYNAMIC_WIND:"
+    },
+    "syntax": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxObjects.java",
+      "symbol": "static void install("
+    },
+    "patterns": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxPattern.java",
+      "symbol": "class SyntaxPattern"
+    },
+    "rules": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxRules.java",
+      "symbol": "class SyntaxRules"
+    },
+    "identifier": {
+      "path": "core/src/main/java/parrot/lang/scheme/IdentifierSyntax.java",
+      "symbol": "class IdentifierSyntax"
+    },
+    "primitives": {
+      "path": "core/src/main/java/parrot/lang/scheme/Primitives.java",
+      "symbol": "def(\"exit\", 0, 1"
+    },
+    "files": {
+      "path": "core/src/main/java/parrot/lang/scheme/StreamPorts.java",
+      "symbol": "static void install("
+    }
+  },
+  "tests": {
+    "FileProgramContractTest.fileExistenceAndDeletionPreserveTheActualFilenameCondition": {
+      "path": "core/src/test/java/parrot/lang/scheme/FileProgramContractTest.java",
+      "class": "parrot.lang.scheme.FileProgramContractTest",
+      "method": "fileExistenceAndDeletionPreserveTheActualFilenameCondition"
+    },
+    "FileProgramContractTest.fileAndProgramProceduresCheckEveryPublicCallShape": {
+      "path": "core/src/test/java/parrot/lang/scheme/FileProgramContractTest.java",
+      "class": "parrot.lang.scheme.FileProgramContractTest",
+      "method": "fileAndProgramProceduresCheckEveryPublicCallShape"
+    },
+    "ProgramContextTest.defaultCommandLineContainsTheSourceName": {
+      "path": "core/src/test/java/parrot/lang/scheme/ProgramContextTest.java",
+      "class": "parrot.lang.scheme.ProgramContextTest",
+      "method": "defaultCommandLineContainsTheSourceName"
+    },
+    "ProgramContextTest.explicitArgumentsPreserveUnicodeEmptyStringsAndOptionSyntax": {
+      "path": "core/src/test/java/parrot/lang/scheme/ProgramContextTest.java",
+      "class": "parrot.lang.scheme.ProgramContextTest",
+      "method": "explicitArgumentsPreserveUnicodeEmptyStringsAndOptionSyntax"
+    },
+    "ProgramContextTest.returnedArgumentListsAndStringsAreIndependentSnapshots": {
+      "path": "core/src/test/java/parrot/lang/scheme/ProgramContextTest.java",
+      "class": "parrot.lang.scheme.ProgramContextTest",
+      "method": "returnedArgumentListsAndStringsAreIndependentSnapshots"
+    },
+    "ProgramContextTest.evalSeesTheSameExplicitProgramContext": {
+      "path": "core/src/test/java/parrot/lang/scheme/ProgramContextTest.java",
+      "class": "parrot.lang.scheme.ProgramContextTest",
+      "method": "evalSeesTheSameExplicitProgramContext"
+    },
+    "FileProgramContractTest.exitTerminatesOnlyItsOwnEvaluationAndUsesDocumentedStatusTranslation": {
+      "path": "core/src/test/java/parrot/lang/scheme/FileProgramContractTest.java",
+      "class": "parrot.lang.scheme.FileProgramContractTest",
+      "method": "exitTerminatesOnlyItsOwnEvaluationAndUsesDocumentedStatusTranslation"
+    },
+    "ProgramContextTest.invalidContextsAreRejectedAtTheHostBoundary": {
+      "path": "core/src/test/java/parrot/lang/scheme/ProgramContextTest.java",
+      "class": "parrot.lang.scheme.ProgramContextTest",
+      "method": "invalidContextsAreRejectedAtTheHostBoundary"
+    }
+  },
+  "obligations": [
+    {
+      "id": "FP-FILE",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-10.html",
+      "quote": "an exception with condition type &i/o-filename is raised",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "实际文件存在/删除，重复删除返回含原filename的I/O条件；参数数目/类型拒绝。",
+      "implementation": [
+        "files"
+      ],
+      "tests": [
+        "FileProgramContractTest.fileAndProgramProceduresCheckEveryPublicCallShape",
+        "FileProgramContractTest.fileExistenceAndDeletionPreserveTheActualFilenameCondition"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "FP-CONTEXT",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-11.html",
+      "quote": "Returns a nonempty list of strings",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "command-line包含程序名，保留Unicode/空串/选项，eval共享程序上下文，返回独立快照。",
+      "implementation": [
+        "engine"
+      ],
+      "tests": [
+        "FileProgramContractTest.fileAndProgramProceduresCheckEveryPublicCallShape",
+        "FileProgramContractTest.fileExistenceAndDeletionPreserveTheActualFilenameCondition",
+        "ProgramContextTest.defaultCommandLineContainsTheSourceName",
+        "ProgramContextTest.explicitArgumentsPreserveUnicodeEmptyStringsAndOptionSyntax",
+        "ProgramContextTest.returnedArgumentListsAndStringsAreIndependentSnapshots",
+        "ProgramContextTest.evalSeesTheSameExplicitProgramContext",
+        "ProgramContextTest.invalidContextsAreRejectedAtTheHostBoundary"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "FP-EXIT",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-11.html",
+      "quote": "If obj is #f, the exit is assumed to be abnormal",
+      "strength": "实现政策",
+      "status": "已映射",
+      "requirement": "exit终止本次evaluate而不杀死宿主，默认/#t返回0，#f返回1，整数原值，其它对象0；CLI负责操作系统状态。",
+      "implementation": [
+        "primitives",
+        "engine"
+      ],
+      "tests": [
+        "FileProgramContractTest.fileAndProgramProceduresCheckEveryPublicCallShape",
+        "FileProgramContractTest.fileExistenceAndDeletionPreserveTheActualFilenameCondition",
+        "FileProgramContractTest.exitTerminatesOnlyItsOwnEvaluationAndUsesDocumentedStatusTranslation"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "嵌入调用返回退出状态，CLI 将退出状态传递给操作系统。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-02b36d165895408c6dbf",
+      "signature": "(file-exists? filename) procedure",
+      "positive": [
+        "FileProgramContractTest.fileExistenceAndDeletionPreserveTheActualFilenameCondition"
+      ],
+      "negative": [
+        "FileProgramContractTest.fileAndProgramProceduresCheckEveryPublicCallShape",
+        "FileProgramContractTest.fileExistenceAndDeletionPreserveTheActualFilenameCondition"
+      ]
+    },
+    {
+      "id": "declaration-bf57410fa3268b7c2875",
+      "signature": "(delete-file filename) procedure",
+      "positive": [
+        "FileProgramContractTest.fileExistenceAndDeletionPreserveTheActualFilenameCondition"
+      ],
+      "negative": [
+        "FileProgramContractTest.fileAndProgramProceduresCheckEveryPublicCallShape",
+        "FileProgramContractTest.fileExistenceAndDeletionPreserveTheActualFilenameCondition"
+      ]
+    },
+    {
+      "id": "declaration-85c4851709ad0181563d",
+      "signature": "(command-line) procedure",
+      "positive": [
+        "ProgramContextTest.defaultCommandLineContainsTheSourceName",
+        "ProgramContextTest.explicitArgumentsPreserveUnicodeEmptyStringsAndOptionSyntax",
+        "ProgramContextTest.returnedArgumentListsAndStringsAreIndependentSnapshots",
+        "ProgramContextTest.evalSeesTheSameExplicitProgramContext"
+      ],
+      "negative": [
+        "FileProgramContractTest.fileAndProgramProceduresCheckEveryPublicCallShape",
+        "FileProgramContractTest.fileExistenceAndDeletionPreserveTheActualFilenameCondition"
+      ]
+    },
+    {
+      "id": "declaration-62da4b7cc59a2b0cffba",
+      "signature": "(exit) procedure",
+      "positive": [
+        "FileProgramContractTest.exitTerminatesOnlyItsOwnEvaluationAndUsesDocumentedStatusTranslation"
+      ],
+      "negative": [
+        "FileProgramContractTest.fileAndProgramProceduresCheckEveryPublicCallShape",
+        "FileProgramContractTest.fileExistenceAndDeletionPreserveTheActualFilenameCondition"
+      ]
+    },
+    {
+      "id": "declaration-b1e54dd1a3ea525bf23c",
+      "signature": "(exit obj) procedure",
+      "positive": [
+        "FileProgramContractTest.exitTerminatesOnlyItsOwnEvaluationAndUsesDocumentedStatusTranslation"
+      ],
+      "negative": [
+        "FileProgramContractTest.fileAndProgramProceduresCheckEveryPublicCallShape",
+        "FileProgramContractTest.fileExistenceAndDeletionPreserveTheActualFilenameCondition"
+      ]
+    }
+  ]
+}

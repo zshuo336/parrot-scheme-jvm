@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "主报告11.3正文的五项规范义务；不代表所有绑定、宏或库阶段已经穷尽。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "closure": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private void closure(Code target, Datum parameters, List<Datum> body, Source.Span span)"
+    },
+    "body": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private void finishBody(Code code, List<Datum> body, Source.Span span)"
+    },
+    "expand": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private List<Datum> expandBody(List<Datum> body, Code code)"
+    },
+    "binding": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private Datum bindingForm(String kind, List<Datum> xs, Source.Span span)"
+    }
+  },
+  "tests": {
+    "shape": {
+      "path": "core/src/test/java/parrot/lang/scheme/DerivedSyntaxTest.java",
+      "class": "parrot.lang.scheme.DerivedSyntaxTest",
+      "method": "dottedProperSyntaxHasTheSameMeaningAsListSyntax"
+    },
+    "duplicates": {
+      "path": "core/src/test/java/parrot/lang/scheme/BodyBindingRegionTest.java",
+      "class": "parrot.lang.scheme.BodyBindingRegionTest",
+      "method": "duplicatesWithinEachRegionStillFail"
+    },
+    "formal": {
+      "path": "core/src/test/java/parrot/lang/scheme/BodyBindingRegionTest.java",
+      "class": "parrot.lang.scheme.BodyBindingRegionTest",
+      "method": "internalVariablesAndProceduresShadowFixedAndRestFormals"
+    },
+    "syntax": {
+      "path": "core/src/test/java/parrot/lang/scheme/BodyBindingRegionTest.java",
+      "class": "parrot.lang.scheme.BodyBindingRegionTest",
+      "method": "internalSyntaxShadowsFormalsAndRetainsTheOuterTransformerEnvironment"
+    },
+    "region": {
+      "path": "core/src/test/java/parrot/lang/scheme/BodyBindingRegionTest.java",
+      "class": "parrot.lang.scheme.BodyBindingRegionTest",
+      "method": "bodyDefinitionsHaveTheWholeBodyRegionAndSequentialInitialization"
+    },
+    "capture": {
+      "path": "core/src/test/java/parrot/lang/scheme/BodyBindingRegionTest.java",
+      "class": "parrot.lang.scheme.BodyBindingRegionTest",
+      "method": "assigningAnInternalBindingDoesNotModifyACapturedFormal"
+    },
+    "all-bodies": {
+      "path": "core/src/test/java/parrot/lang/scheme/BodyBindingRegionTest.java",
+      "class": "parrot.lang.scheme.BodyBindingRegionTest",
+      "method": "allSevenStandardBodyFormsHaveRegionsInsideTheirBindings"
+    },
+    "splice": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxBodyTest.java",
+      "class": "parrot.lang.scheme.SyntaxBodyTest",
+      "method": "officialLocalSyntaxDefinitionSplicesIntoItsContainingBody"
+    },
+    "private": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxBodyTest.java",
+      "class": "parrot.lang.scheme.SyntaxBodyTest",
+      "method": "aLocalMacroBindingDoesNotEscapeTheSplicedBody"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "internalDefinitionRegionsSurviveLibraryMacrosAndEval"
+    }
+  },
+  "obligations": [
+    {
+      "id": "BOD-001",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.3",
+      "quote": "consists of zero or more definitions followed by one or more expressions.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "函数及六类绑定正文含零或多个定义，随后必须有至少一个表达式；表达式后不能再定义。",
+      "implementation": [
+        "body",
+        "expand"
+      ],
+      "tests": [
+        "shape",
+        "duplicates"
+      ],
+      "positive": [
+        "(lambda () (define x 1) x)"
+      ],
+      "negative": [
+        "(lambda () (define x 1)) 与先表达式再定义必须拒绝"
+      ],
+      "rationale": "区别内部正文与允许只有定义的库；不把空库规则套给函数正文。"
+    },
+    {
+      "id": "BOD-002",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.3",
+      "quote": "Each identifier defined by a definition is local to the <body>.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "内部定义在正文内另建绑定，可以遮蔽形参、rest形参及各类外层绑定；赋值不改变被遮蔽的单元。",
+      "implementation": [
+        "closure",
+        "binding"
+      ],
+      "tests": [
+        "formal",
+        "syntax",
+        "capture",
+        "all-bodies"
+      ],
+      "positive": [
+        "((lambda (x) (define x 42) x) 1) 返回42"
+      ],
+      "negative": [
+        "不能因与形参同名拒绝合法定义，也不能把内部set!写到外层捕获单元"
+      ],
+      "rationale": "首次Chez对照旧候选1/8，新候选8/8；内部变量、过程、宏、记录及枚举独立验证。"
+    },
+    {
+      "id": "BOD-003",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.3",
+      "quote": "the region of the binding is the entire <body>",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "内部绑定覆盖整个正文，包括前面的初始化式；其初始化前引用不能回退到外层同名变量。",
+      "implementation": [
+        "closure",
+        "expand",
+        "body"
+      ],
+      "tests": [
+        "region",
+        "capture"
+      ],
+      "positive": [
+        "先定义的get闭包读取后定义并初始化的x"
+      ],
+      "negative": [
+        "外层x=7时内部(define x x)仍触发未初始化条件"
+      ],
+      "rationale": "前向闭包和初始化期间立即读取分别覆盖合法递归与检查责任，不能只验证最终值。"
+    },
+    {
+      "id": "BOD-004",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.3",
+      "quote": "When begin, let-syntax, or letrec-syntax forms occur in a body prior to the first expression, they are spliced into the body",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "正文前缀的begin和局部语法拼接到同一正文区域，私有关键字保持局部作用域。",
+      "implementation": [
+        "expand"
+      ],
+      "tests": [
+        "splice",
+        "private",
+        "syntax",
+        "packaged"
+      ],
+      "positive": [
+        "局部宏生成的define在其后的外层正文可见"
+      ],
+      "negative": [
+        "局部关键字不能泄漏至相邻外层表达式"
+      ],
+      "rationale": "拼接变量区域与关键字可见性分别测试；打包进程验证导出宏生成内部遮蔽定义。"
+    },
+    {
+      "id": "BOD-005",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.3",
+      "quote": "containing variable definitions can always be converted into an equivalent letrec* expression.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "内部变量定义采用相互可见、顺序初始化的letrec*语义；原letrec*绑定与其正文内部定义仍是嵌套区域。",
+      "implementation": [
+        "body",
+        "binding",
+        "closure"
+      ],
+      "tests": [
+        "region",
+        "all-bodies",
+        "packaged"
+      ],
+      "positive": [
+        "(letrec* ((x 7)) (define x 44) x) 返回44"
+      ],
+      "negative": [
+        "不能把原letrec*绑定与内部定义合并而错误报告重复绑定"
+      ],
+      "rationale": "修正原降低形式，把原绑定初始化与用户正文分开；相同名称在单一内部区域重复仍拒绝。"
+    }
+  ]
+}

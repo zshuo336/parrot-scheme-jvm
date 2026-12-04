@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "直接规则的模板定义期校验及省略号静态约束；不是完整宏与库阶段符合性。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "rules": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxRules.java",
+      "symbol": "new SyntaxTemplate(rule.get(1), templateContext);"
+    },
+    "templates": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxTemplate.java",
+      "symbol": "private Node compile(Datum datum,int level,boolean ellipses,int nesting)"
+    },
+    "controls": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxTemplate.java",
+      "symbol": "private boolean controls(Node node,int level)"
+    }
+  },
+  "tests": {
+    "unused": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "unusedRuleTemplatesAreCheckedInDirectAndProceduralTransformers"
+    },
+    "unselected": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "unselectedAndEmptyClausesCannotHideInvalidTemplateDimensions"
+    },
+    "side-effects": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "malformedTemplatesPreventAnyTopLevelOrLibraryExecution"
+    },
+    "eval": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "evalConvertsDefinitionTimeErrorsToCatchableSyntaxConditions"
+    },
+    "nested": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "validNestedAndEmptyRepetitionsRemainLegal"
+    },
+    "broadcast": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "lowerRankVariablesCanBroadcastUnderControllingEllipses"
+    },
+    "escape": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "ellipsisEscapesAndShadowedAuxiliariesRemainLegal"
+    },
+    "dynamic-lengths": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "inconsistentInputLengthsAreStillCheckedAtMacroUse"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "unusedMacroTemplateErrorsSurvivePackagingAndPreventSideEffects"
+    }
+  },
+  "obligations": [
+    {
+      "id": "TPL-001",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.5",
+      "quote": "execution of that top-level program or library must not be allowed to begin",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "展开终止后，所有规则的模板语法必须被检查；未使用、未匹配和空重复都不能隐藏静态语法错误；拒绝发生在顶层或库副作用之前。",
+      "implementation": [
+        "rules",
+        "templates"
+      ],
+      "tests": [
+        "unused",
+        "unselected",
+        "side-effects",
+        "eval",
+        "packaged"
+      ],
+      "positive": [
+        "合法未使用宏不受影响；eval可以捕获&syntax条件"
+      ],
+      "negative": [
+        "未使用宏少省略号、无控制变量、游离省略号或无效转义均拒绝；错误前的display不执行"
+      ],
+      "rationale": "12.4模板限制是静态语法义务，不能仅在匹配成功后渲染时检查；冻结Chez独立确认六反例。"
+    },
+    {
+      "id": "TPL-002",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.4",
+      "quote": "Pattern variables that occur in subpatterns followed by one or more ellipses may occur only in subtemplates that are followed by (at least) as many ellipses.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "模板变量的省略号深度至少等于模式绑定深度，定义期依据绑定身份和深度检查，合法嵌套与零次重复均支持。",
+      "implementation": [
+        "rules",
+        "templates"
+      ],
+      "tests": [
+        "unused",
+        "unselected",
+        "nested",
+        "broadcast"
+      ],
+      "positive": [
+        "嵌套展开、空列表及固定变量广播均合法"
+      ],
+      "negative": [
+        "模式x...在模板中直接写x必须拒绝，即使宏不使用"
+      ],
+      "rationale": "构造独立的模式绑定校验上下文，复用过程式模板已有校验器，不伪造运行期捕获。"
+    },
+    {
+      "id": "TPL-003",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.4",
+      "quote": "The subtemplate must contain at least one pattern variable from a subpattern followed by an ellipsis",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "每一重复维度有适当深度的模式变量控制；空输入也不能绕过静态维度约束。输入捕获长度不一致仍在实际展开时报告。",
+      "implementation": [
+        "rules",
+        "templates",
+        "controls"
+      ],
+      "tests": [
+        "unused",
+        "unselected",
+        "nested",
+        "broadcast",
+        "dynamic-lengths"
+      ],
+      "positive": [
+        "x...与两层x嵌套可以确定长度，低阶固定变量可复制"
+      ],
+      "negative": [
+        "常量fixed...、一层变量x......、空输入隐藏超额维度均拒绝；不同捕获长度在使用时拒绝"
+      ],
+      "rationale": "静态模板结构约束与运行期捕获长度约束分别校验，不将所有宏调用条件过早检查。"
+    },
+    {
+      "id": "TPL-004",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.4",
+      "quote": "ellipses within the template have no special meaning",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "(... template)关闭内部省略号特殊含义；保持真实绑定下的省略号遮蔽语义，不能按文本名称误判。",
+      "implementation": [
+        "rules",
+        "templates"
+      ],
+      "tests": [
+        "escape",
+        "unused"
+      ],
+      "positive": [
+        "'(... (x ... ...))保留省略号为符号；局部变量...可作为模式变量"
+      ],
+      "negative": [
+        "转义必须恰有一个模板；(... x x)在未使用宏中仍拒绝"
+      ],
+      "rationale": "直接规则和过程式规则共享结构验证，但原卫生渲染路径保留。"
+    }
+  ]
+}

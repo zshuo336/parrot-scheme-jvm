@@ -1,0 +1,510 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "R5RS兼容9声明、可变对象4声明与symbol不可变语义；不重新实现旧R5RS宏，超范围运行政策单列。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "primitive": {
+      "path": "core/src/main/java/parrot/lang/scheme/Primitives.java",
+      "symbol": "bindings.put(\"exact->inexact\",bindings.get(\"inexact\"))"
+    },
+    "environment": {
+      "path": "core/src/main/java/parrot/lang/scheme/StandardLibraries.java",
+      "symbol": "reportEnvironment(boolean"
+    },
+    "promise": {
+      "path": "core/src/main/java/parrot/lang/scheme/LazyPromises.java",
+      "symbol": "class LazyPromises"
+    },
+    "syntax": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "case \"delay\""
+    },
+    "mutation": {
+      "path": "core/src/main/java/parrot/lang/scheme/Value.java",
+      "symbol": "public static final class Str"
+    }
+  },
+  "tests": {
+    "division": {
+      "path": "core/src/test/java/parrot/lang/scheme/R5rsCompatibilityContractTest.java",
+      "class": "parrot.lang.scheme.R5rsCompatibilityContractTest",
+      "method": "signedDivisionAndExactnessAgreeWithAnIndependent2240CaseIntegerModel"
+    },
+    "large": {
+      "path": "core/src/test/java/parrot/lang/scheme/R5rsCompatibilityContractTest.java",
+      "class": "parrot.lang.scheme.R5rsCompatibilityContractTest",
+      "method": "exactDivisionKeepsPracticallyUnboundedIntegersInsteadOfPassingThroughDouble"
+    },
+    "range": {
+      "path": "core/src/test/java/parrot/lang/scheme/R5rsCompatibilityContractTest.java",
+      "class": "parrot.lang.scheme.R5rsCompatibilityContractTest",
+      "method": "outOfRangeInexactIntegerResultsUseTheExplicitRestrictionPolicy"
+    },
+    "conversion": {
+      "path": "core/src/test/java/parrot/lang/scheme/R5rsCompatibilityContractTest.java",
+      "class": "parrot.lang.scheme.R5rsCompatibilityContractTest",
+      "method": "conversionAliasesPreserveIdentityComplexComponentsAndIdempotence"
+    },
+    "promise": {
+      "path": "core/src/test/java/parrot/lang/scheme/R5rsCompatibilityContractTest.java",
+      "class": "parrot.lang.scheme.R5rsCompatibilityContractTest",
+      "method": "promiseForcingUsesCurrentDynamicHandlersAndCachesOnlyTheCompletedValue"
+    },
+    "environment": {
+      "path": "core/src/test/java/parrot/lang/scheme/R5rsCompatibilityContractTest.java",
+      "class": "parrot.lang.scheme.R5rsCompatibilityContractTest",
+      "method": "environmentKeywordsAreTheSameR6rsBindingsAndAuxiliaryLiterals"
+    },
+    "version": {
+      "path": "core/src/test/java/parrot/lang/scheme/R5rsCompatibilityContractTest.java",
+      "class": "parrot.lang.scheme.R5rsCompatibilityContractTest",
+      "method": "bothEnvironmentConstructorsRequireExactlyFiveAndRejectWrongArity"
+    },
+    "hygiene": {
+      "path": "core/src/test/java/parrot/lang/scheme/R5rsCompatibilityContractTest.java",
+      "class": "parrot.lang.scheme.R5rsCompatibilityContractTest",
+      "method": "delayIsHygienicUnderRenamingAndShadowsWithoutCapturingLambdaOrPrivateNames"
+    },
+    "arity": {
+      "path": "core/src/test/java/parrot/lang/scheme/R5rsCompatibilityContractTest.java",
+      "class": "parrot.lang.scheme.R5rsCompatibilityContractTest",
+      "method": "everyCompatibilityProcedureAndDelayChecksItsCallShape"
+    },
+    "pairs": {
+      "path": "core/src/test/java/parrot/lang/scheme/MutableObjectContractTest.java",
+      "class": "parrot.lang.scheme.MutableObjectContractTest",
+      "method": "pairMutatorsPreserveAliasesAndSupportBothOfficialCyclicExamples"
+    },
+    "strings": {
+      "path": "core/src/test/java/parrot/lang/scheme/MutableObjectContractTest.java",
+      "class": "parrot.lang.scheme.MutableObjectContractTest",
+      "method": "stringMutationUsesScalarIndicesAndCopiesDoNotShareCharacterSlots"
+    },
+    "symbols": {
+      "path": "core/src/test/java/parrot/lang/scheme/MutableObjectContractTest.java",
+      "class": "parrot.lang.scheme.MutableObjectContractTest",
+      "method": "symbolNamesAreImmutableAndExplicitCopiesRemainMutable"
+    },
+    "invalid": {
+      "path": "core/src/test/java/parrot/lang/scheme/MutableObjectContractTest.java",
+      "class": "parrot.lang.scheme.MutableObjectContractTest",
+      "method": "invalidMutatorDomainsAritiesAndImmutableObjectChecksAreConsistent"
+    },
+    "imports": {
+      "path": "core/src/test/java/parrot/lang/scheme/MutableObjectContractTest.java",
+      "class": "parrot.lang.scheme.MutableObjectContractTest",
+      "method": "explicitLibraryRenamingAndTheReportEnvironmentRetainMutationSemantics"
+    }
+  },
+  "obligations": [
+    {
+      "id": "R5M-01",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-20.html",
+      "quote": "These are the same as the inexact and exact procedures",
+      "requirement": "两个转换别名与R6RS过程具有同一数值转换语义，复数/幂等与非法参数覆盖；本VM复用绑定的eq?身份仅作实现合同。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitive"
+      ],
+      "tests": [
+        "conversion",
+        "arity"
+      ],
+      "positive": "方法级模型/别名/卫生/环境/动态处理器与官方循环示例。",
+      "negative": "相应arity/参数域/不可变检查；未指定值及域外行为不制造标准义务。",
+      "rationale": "冻结R6RS正文逐条核对；should与必须分开，具体超范围restriction为独立实现政策。"
+    },
+    {
+      "id": "R5M-02",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-20.html",
+      "quote": "N2 must be non-zero. All three procedures return integer objects.",
+      "requirement": "整数除法拒绝零除数及非整数；精确输入保留任意精度。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitive"
+      ],
+      "tests": [
+        "division",
+        "large",
+        "conversion"
+      ],
+      "positive": "方法级模型/别名/卫生/环境/动态处理器与官方循环示例。",
+      "negative": "相应arity/参数域/不可变检查；未指定值及域外行为不制造标准义务。",
+      "rationale": "冻结R6RS正文逐条核对；should与必须分开，具体超范围restriction为独立实现政策。"
+    },
+    {
+      "id": "R5M-03",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-20.html",
+      "quote": "where nq is n1/n2 rounded towards zero",
+      "requirement": "quotient趋零、remainder随被除数、modulo随除数；2240组合独立模型。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitive"
+      ],
+      "tests": [
+        "division",
+        "large"
+      ],
+      "positive": "方法级模型/别名/卫生/环境/动态处理器与官方循环示例。",
+      "negative": "相应arity/参数域/不可变检查；未指定值及域外行为不制造标准义务。",
+      "rationale": "冻结R6RS正文逐条核对；should与必须分开，具体超范围restriction为独立实现政策。"
+    },
+    {
+      "id": "R5M-04",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-20.html",
+      "quote": "The effect of <expression> returning multiple values is unspecified.",
+      "requirement": "delay捕获词法环境且为卫生语法；多值结果未指定，本VM采用单值检查。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "syntax",
+        "promise"
+      ],
+      "tests": [
+        "hygiene",
+        "arity"
+      ],
+      "positive": "方法级模型/别名/卫生/环境/动态处理器与官方循环示例。",
+      "negative": "相应arity/参数域/不可变检查；未指定值及域外行为不制造标准义务。",
+      "rationale": "冻结R6RS正文逐条核对；should与必须分开，具体超范围restriction为独立实现政策。"
+    },
+    {
+      "id": "R5M-05",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-20.html",
+      "quote": "The value of the promise is cached",
+      "requirement": "force使用当前动态处理器；首次完成值被缓存，逃逸未完成可重试。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "promise"
+      ],
+      "tests": [
+        "promise",
+        "arity"
+      ],
+      "positive": "方法级模型/别名/卫生/环境/动态处理器与官方循环示例。",
+      "negative": "相应arity/参数域/不可变检查；未指定值及域外行为不制造标准义务。",
+      "rationale": "冻结R6RS正文逐条核对；should与必须分开，具体超范围restriction为独立实现政策。"
+    },
+    {
+      "id": "R5M-06",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-20.html",
+      "quote": "N must be the exact integer object 5.",
+      "requirement": "两个环境构造器只接受精确整数5，严格检查arity。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "environment"
+      ],
+      "tests": [
+        "version"
+      ],
+      "positive": "方法级模型/别名/卫生/环境/动态处理器与官方循环示例。",
+      "negative": "相应arity/参数域/不可变检查；未指定值及域外行为不制造标准义务。",
+      "rationale": "冻结R6RS正文逐条核对；should与必须分开，具体超范围restriction为独立实现政策。"
+    },
+    {
+      "id": "R5M-07",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-20.html",
+      "quote": "including bindings for =>, ..., else, and _ that are the same",
+      "requirement": "null环境保留26个语法绑定及辅助literal身份，局部宏可用。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "environment",
+        "syntax"
+      ],
+      "tests": [
+        "environment",
+        "hygiene"
+      ],
+      "positive": "方法级模型/别名/卫生/环境/动态处理器与官方循环示例。",
+      "negative": "相应arity/参数域/不可变检查；未指定值及域外行为不制造标准义务。",
+      "rationale": "冻结R6RS正文逐条核对；should与必须分开，具体超范围restriction为独立实现政策。"
+    },
+    {
+      "id": "R5M-08",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-20.html",
+      "quote": "The variable bindings have as values the procedures of the same names described in this report",
+      "requirement": "report环境使用R6RS对应过程和关键字；排除五个明确省略接口及其余非R5RS名。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "environment"
+      ],
+      "tests": [
+        "environment",
+        "imports"
+      ],
+      "positive": "方法级模型/别名/卫生/环境/动态处理器与官方循环示例。",
+      "negative": "相应arity/参数域/不可变检查；未指定值及域外行为不制造标准义务。",
+      "rationale": "冻结R6RS正文逐条核对；should与必须分开，具体超范围restriction为独立实现政策。"
+    },
+    {
+      "id": "R5M-09",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-18.html",
+      "quote": "Stores obj in the car field of pair.",
+      "requirement": "set-car!/set-cdr!保留别名，支持循环对象及官方equal?示例；返回值未指定。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitive",
+        "mutation"
+      ],
+      "tests": [
+        "pairs",
+        "invalid",
+        "imports"
+      ],
+      "positive": "方法级模型/别名/卫生/环境/动态处理器与官方循环示例。",
+      "negative": "相应arity/参数域/不可变检查；未指定值及域外行为不制造标准义务。",
+      "rationale": "冻结R6RS正文逐条核对；should与必须分开，具体超范围restriction为独立实现政策。"
+    },
+    {
+      "id": "R5M-10",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-18.html",
+      "quote": "an exception with condition type &assertion should be raised.",
+      "requirement": "本VM采纳不可变pair修改检查建议，拒绝修改常量。",
+      "strength": "建议",
+      "status": "已映射",
+      "implementation": [
+        "mutation"
+      ],
+      "tests": [
+        "invalid"
+      ],
+      "positive": "方法级模型/别名/卫生/环境/动态处理器与官方循环示例。",
+      "negative": "相应arity/参数域/不可变检查；未指定值及域外行为不制造标准义务。",
+      "rationale": "冻结R6RS正文逐条核对；should与必须分开，具体超范围restriction为独立实现政策。"
+    },
+    {
+      "id": "R5M-11",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-19.html",
+      "quote": "K must be a valid index of string.",
+      "requirement": "字符串使用Unicode标量索引，边界/类型/arity正确；copy与substring字符槽独立。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitive",
+        "mutation"
+      ],
+      "tests": [
+        "strings",
+        "invalid",
+        "imports"
+      ],
+      "positive": "方法级模型/别名/卫生/环境/动态处理器与官方循环示例。",
+      "negative": "相应arity/参数域/不可变检查；未指定值及域外行为不制造标准义务。",
+      "rationale": "冻结R6RS正文逐条核对；should与必须分开，具体超范围restriction为独立实现政策。"
+    },
+    {
+      "id": "R5M-12",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-19.html",
+      "quote": "Stores char in every element of the given string",
+      "requirement": "fill替换每个标量，空字符串无元素可改；不制造空串必须报错规则。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitive",
+        "mutation"
+      ],
+      "tests": [
+        "strings",
+        "invalid"
+      ],
+      "positive": "方法级模型/别名/卫生/环境/动态处理器与官方循环示例。",
+      "negative": "相应arity/参数域/不可变检查；未指定值及域外行为不制造标准义务。",
+      "rationale": "冻结R6RS正文逐条核对；should与必须分开，具体超范围restriction为独立实现政策。"
+    },
+    {
+      "id": "R5M-13",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-19.html",
+      "quote": "Passing an immutable string to string-set! should cause an exception",
+      "requirement": "采纳不可变字符串修改检查建议。",
+      "strength": "建议",
+      "status": "已映射",
+      "implementation": [
+        "mutation"
+      ],
+      "tests": [
+        "invalid",
+        "symbols"
+      ],
+      "positive": "方法级模型/别名/卫生/环境/动态处理器与官方循环示例。",
+      "negative": "相应arity/参数域/不可变检查；未指定值及域外行为不制造标准义务。",
+      "rationale": "冻结R6RS正文逐条核对；should与必须分开，具体超范围restriction为独立实现政策。"
+    },
+    {
+      "id": "R5M-14",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.10",
+      "quote": "Returns the name of symbol as an immutable string.",
+      "requirement": "symbol->string结果必须不可变，显式string-copy后可以修改。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitive",
+        "mutation"
+      ],
+      "tests": [
+        "symbols",
+        "invalid"
+      ],
+      "positive": "方法级模型/别名/卫生/环境/动态处理器与官方循环示例。",
+      "negative": "相应arity/参数域/不可变检查；未指定值及域外行为不制造标准义务。",
+      "rationale": "冻结R6RS正文逐条核对；should与必须分开，具体超范围restriction为独立实现政策。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-07e2475a96b1d19c7d71",
+      "signature": "(set-car! pair obj) procedure",
+      "positive": [
+        "pairs"
+      ],
+      "negative": [
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-59a1973b790b52656b4e",
+      "signature": "(set-cdr! pair obj) procedure",
+      "positive": [
+        "pairs"
+      ],
+      "negative": [
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-4bda6ef2656f74a62782",
+      "signature": "(string-set! string k char) procedure",
+      "positive": [
+        "strings"
+      ],
+      "negative": [
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-a2dea24e2d6cc383c3ec",
+      "signature": "(string-fill! string char) procedure",
+      "positive": [
+        "strings"
+      ],
+      "negative": [
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-1f339d891b48d7f3c88f",
+      "signature": "(exact->inexact z) procedure",
+      "positive": [
+        "conversion"
+      ],
+      "negative": [
+        "arity",
+        "conversion"
+      ]
+    },
+    {
+      "id": "declaration-2f78d9ffe3f845e5c91b",
+      "signature": "(inexact->exact z) procedure",
+      "positive": [
+        "conversion"
+      ],
+      "negative": [
+        "arity",
+        "conversion"
+      ]
+    },
+    {
+      "id": "declaration-64a9ac8bcbdeb46b3d2e",
+      "signature": "(quotient n1 n2) procedure",
+      "positive": [
+        "division",
+        "large"
+      ],
+      "negative": [
+        "arity",
+        "conversion"
+      ]
+    },
+    {
+      "id": "declaration-6a1d27821fb6d820fca1",
+      "signature": "(remainder n1 n2) procedure",
+      "positive": [
+        "division",
+        "large"
+      ],
+      "negative": [
+        "arity",
+        "conversion"
+      ]
+    },
+    {
+      "id": "declaration-9963e73c048a6ec13791",
+      "signature": "(modulo n1 n2) procedure",
+      "positive": [
+        "division",
+        "large"
+      ],
+      "negative": [
+        "arity",
+        "conversion"
+      ]
+    },
+    {
+      "id": "declaration-e78383e8727373015587",
+      "signature": "(delay <expression>) syntax",
+      "positive": [
+        "promise",
+        "hygiene"
+      ],
+      "negative": [
+        "arity",
+        "conversion"
+      ]
+    },
+    {
+      "id": "declaration-258507e0592ff7bdf267",
+      "signature": "(force promise) procedure",
+      "positive": [
+        "promise",
+        "hygiene"
+      ],
+      "negative": [
+        "arity",
+        "conversion"
+      ]
+    },
+    {
+      "id": "declaration-5c168ee3416bf7b6c760",
+      "signature": "(null-environment n) procedure",
+      "positive": [
+        "environment",
+        "version"
+      ],
+      "negative": [
+        "arity",
+        "version"
+      ]
+    },
+    {
+      "id": "declaration-07135889eb5fe8e77c89",
+      "signature": "(scheme-report-environment n) procedure",
+      "positive": [
+        "environment",
+        "version"
+      ],
+      "negative": [
+        "arity",
+        "version"
+      ]
+    }
+  ]
+}

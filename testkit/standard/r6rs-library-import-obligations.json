@@ -1,0 +1,511 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "主报告7.1/7.2库身份、导入导出集合、阶段和初始化的十四项义务；不自动关闭完整库/宏阶段或整个标准。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "name": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "private static List<String> name(List<Datum> identity, Source.Span span)"
+    },
+    "register": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "private void register(Datum datum)"
+    },
+    "reference": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "private Exports reference(Datum datum, Resolution resolution)"
+    },
+    "sets": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "private Exports importSet(Datum datum, int depth, Resolution resolution)"
+    },
+    "imports": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "private ImportScope imports(List<Datum> specifications)"
+    },
+    "export": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "private void export(Compiler.Code code, Exports exports, Datum local, Datum external)"
+    },
+    "instantiate": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "private Exports instantiate(Library library, Resolution resolution)"
+    },
+    "collect": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "private void collect(Compiler.Code code,List<Compiler.Code> result,Set<Compiler.Code> done,Set<Compiler.Code> active)"
+    },
+    "scope": {
+      "path": "core/src/main/java/parrot/lang/scheme/ImportScope.java",
+      "symbol": "void include(Object name, Binding binding, Set<BigInteger> imported, Source.Span span)"
+    },
+    "standard": {
+      "path": "core/src/main/java/parrot/lang/scheme/StandardLibraries.java",
+      "symbol": "static Map<String, Binding> find(List<String> name)"
+    }
+  },
+  "tests": {
+    "components": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryImportIdentityTest.java",
+      "class": "parrot.lang.scheme.LibraryImportIdentityTest",
+      "method": "componentBoundariesArePartOfLibraryIdentity"
+    },
+    "unicode": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryImportIdentityTest.java",
+      "class": "parrot.lang.scheme.LibraryImportIdentityTest",
+      "method": "escapedWhitespaceAndUnicodeComponentsRemainDistinct"
+    },
+    "standard": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryImportIdentityTest.java",
+      "class": "parrot.lang.scheme.LibraryImportIdentityTest",
+      "method": "standardLibraryLookupRequiresTheExactComponentSequence"
+    },
+    "native": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryImportIdentityTest.java",
+      "class": "parrot.lang.scheme.LibraryImportIdentityTest",
+      "method": "nativeLibraryLookupCannotBeConfusedWithAnEscapedSingleComponent"
+    },
+    "versions": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryImportIdentityTest.java",
+      "class": "parrot.lang.scheme.LibraryImportIdentityTest",
+      "method": "versionSelectionIsIndependentForEachComponentSequence"
+    },
+    "sets": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryImportIdentityTest.java",
+      "class": "parrot.lang.scheme.LibraryImportIdentityTest",
+      "method": "onlyAndExceptAreSetOperationsWithRepeatedSourceNames"
+    },
+    "rename": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryImportIdentityTest.java",
+      "class": "parrot.lang.scheme.LibraryImportIdentityTest",
+      "method": "simultaneousRenameCanSplitOneSourceIntoTwoDifferentAliases"
+    },
+    "conflicts": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryImportIdentityTest.java",
+      "class": "parrot.lang.scheme.LibraryImportIdentityTest",
+      "method": "renameStillRejectsDuplicateTargetsAndIntermediateNameConflicts"
+    },
+    "exports": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryImportIdentityTest.java",
+      "class": "parrot.lang.scheme.LibraryImportIdentityTest",
+      "method": "repeatedExportsOfTheSameBindingAreIdempotentAndRemainImmutable"
+    },
+    "levels": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryImportIdentityTest.java",
+      "class": "parrot.lang.scheme.LibraryImportIdentityTest",
+      "method": "repeatedReexportsCombineEffectiveLevelsWithoutChangingBindingIdentity"
+    },
+    "eval": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryImportIdentityTest.java",
+      "class": "parrot.lang.scheme.LibraryImportIdentityTest",
+      "method": "explicitEvalAndExportedMacrosUseStructuralLibraryIdentity"
+    },
+    "wrappers": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryImportIdentityTest.java",
+      "class": "parrot.lang.scheme.LibraryImportIdentityTest",
+      "method": "wrappersContinueToDisambiguateLibrariesWhoseNamesAreImportSyntax"
+    },
+    "transforms": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryTest.java",
+      "class": "parrot.lang.scheme.LibraryTest",
+      "method": "importTransformationsComposeAndPreserveIdentity"
+    },
+    "import-readonly": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryTest.java",
+      "class": "parrot.lang.scheme.LibraryTest",
+      "method": "importedBindingsAreReadOnlyButMutableObjectsCanBeChanged"
+    },
+    "export-readonly": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryTest.java",
+      "class": "parrot.lang.scheme.LibraryTest",
+      "method": "exportedVariablesAreImmutableEvenInsideTheDefiningLibrary"
+    },
+    "instances": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryTest.java",
+      "class": "parrot.lang.scheme.LibraryTest",
+      "method": "aliasesAndReexportsShareOneLibraryInstance"
+    },
+    "order": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryTest.java",
+      "class": "parrot.lang.scheme.LibraryTest",
+      "method": "dependencyInitializersRunOnceInDependencyOrderAndSkipUnimportedLibraries"
+    },
+    "invalid": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryTest.java",
+      "class": "parrot.lang.scheme.LibraryTest",
+      "method": "malformedExportsCyclesAndImportConflictsAreRejectedBeforeExecution"
+    },
+    "version-forms": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryTest.java",
+      "class": "parrot.lang.scheme.LibraryTest",
+      "method": "versionReferencesSelectTheNewestCompatibleVersion"
+    },
+    "private": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryTest.java",
+      "class": "parrot.lang.scheme.LibraryTest",
+      "method": "exportedMacrosRetainPrivateVariablesAndTransformers"
+    },
+    "phase-aliases": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryPhaseTest.java",
+      "class": "parrot.lang.scheme.LibraryPhaseTest",
+      "method": "standardExceptionsAndAliasLevelsDoNotChangeBindingIdentity"
+    },
+    "phase-sum": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryPhaseTest.java",
+      "class": "parrot.lang.scheme.LibraryPhaseTest",
+      "method": "reexportsAddAllExactIntegerLevelsThroughNestedImportTransforms"
+    },
+    "phase-instances": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryPhaseTest.java",
+      "class": "parrot.lang.scheme.LibraryPhaseTest",
+      "method": "runtimeAndExpansionHaveSeparateCellsAndBothReuseAliases"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "libraryComponentIdentityAndRepeatedImportExportsSurviveThePackagedCli"
+    }
+  },
+  "obligations": [
+    {
+      "id": "LIM-001",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "A <library name> uniquely identifies a library within an implementation",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "库名按标识符组件序列与版本识别；一个含转义空格的组件不能与多个组件混淆。标准和原生库同样按完整组件序列匹配。",
+      "implementation": [
+        "name",
+        "register",
+        "reference",
+        "standard"
+      ],
+      "tests": [
+        "components",
+        "unicode",
+        "standard",
+        "native",
+        "packaged"
+      ],
+      "positive": [
+        "(a b)和(a\\x20;b)同时存在，分别返回11和42"
+      ],
+      "negative": [
+        "未注册(a\\x20;b)不能自动解析为(a b)，也不能借转义空格命中原生库"
+      ],
+      "rationale": "旧代码String.join产生不可逆歧义；使用不可变List<String>作为内部身份键。空格拼接仅用于固定ASCII目录的元数据和展示。"
+    },
+    {
+      "id": "LIM-002",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "An empty <version> is equivalent to ().",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "省略版本和显式空版本表示相同库身份，不能借空版本重复注册同名库；不同组件序列分别选择版本。",
+      "implementation": [
+        "name",
+        "register",
+        "reference"
+      ],
+      "tests": [
+        "versions",
+        "version-forms"
+      ],
+      "positive": [
+        "两个组件序列各自匹配(1)/(2)版本"
+      ],
+      "negative": [
+        "同一程序重复声明(a)和(a ())必须拒绝"
+      ],
+      "rationale": "版本保留BigInteger列表，组件序列结构化后不影响现有版本约束匹配；测试涵盖相同版本别写法。"
+    },
+    {
+      "id": "LIM-003",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "only if the binding exported by each library is the same",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "同名重复导入仅当最终指向同一绑定才允许，再导出和多个level不创建新的绑定身份。",
+      "implementation": [
+        "imports",
+        "scope"
+      ],
+      "tests": [
+        "instances",
+        "invalid",
+        "phase-aliases",
+        "levels"
+      ],
+      "positive": [
+        "源库与relay再导出重复导入共享一个next过程和状态"
+      ],
+      "negative": [
+        "两个库各自定义的同名n不能合并"
+      ],
+      "rationale": "绑定以Binding对象身份比较，不以值相等或外部拼写替代身份。"
+    },
+    {
+      "id": "LIM-004",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "The included <identifier>s must be in the original <import set>.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "only形成导入子集，所有列出的源标识符必须存在；重复列举同一源不构成额外语法错误。",
+      "implementation": [
+        "sets"
+      ],
+      "tests": [
+        "sets",
+        "transforms",
+        "packaged"
+      ],
+      "positive": [
+        "(only (rnrs base) + +)导入一个+绑定"
+      ],
+      "negative": [
+        "(only (rnrs base) missing missing)仍须拒绝"
+      ],
+      "rationale": "规范未要求only源列表互异，集合成员验证与去重分别处理，Chez接受重复项。"
+    },
+    {
+      "id": "LIM-005",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "All of the excluded <identifier>s must be in the original <import set>.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "except从原始导入集合排除列出的名称，重复名称仍以原集合检验，不因第一次删除而视为不存在。",
+      "implementation": [
+        "sets"
+      ],
+      "tests": [
+        "sets",
+        "transforms",
+        "packaged"
+      ],
+      "positive": [
+        "(except (only (rnrs base) + -) - -)合法并保留+"
+      ],
+      "negative": [
+        "原集合没有的名称即使重复也必须拒绝"
+      ],
+      "rationale": "修复人为唯一性限制，不削弱原成员条件。"
+    },
+    {
+      "id": "LIM-006",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "A prefix form adds the <identifier> prefix to each name from another <import set>.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "prefix只改变导入本地名称，不改变库组件、绑定身份或阶段信息；可与only/except/rename组合。",
+      "implementation": [
+        "sets",
+        "imports"
+      ],
+      "tests": [
+        "components",
+        "transforms",
+        "phase-aliases"
+      ],
+      "positive": [
+        "原+和prefix后的m:+为eq?；组合变换后仍可调用"
+      ],
+      "negative": [
+        "prefix不授予未被原集合导出的名称"
+      ],
+      "rationale": "Exports复制保留原单位与Export对象，局部键变换不新建语言过程。"
+    },
+    {
+      "id": "LIM-007",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "removes the bindings for <identifier1> ... to form an intermediate <import set>, then adds the bindings back for the corresponding <identifier2> ...",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "rename按整体两阶段操作：所有源都在原集合查找，先移除全部源，再加入不同目标；可交换名称，也可把同一源分别别名为两个不同目标。",
+      "implementation": [
+        "sets"
+      ],
+      "tests": [
+        "rename",
+        "conflicts",
+        "packaged"
+      ],
+      "positive": [
+        "(+ add)(+ sum)合法且两个过程eq?；(+ -)(- +)交换合法"
+      ],
+      "negative": [
+        "同一目标出现两次，即使绑定相同仍拒绝；目标与未移除名称冲突或源不存在也拒绝"
+      ],
+      "rationale": "7.1仅要求identifier2互异并且不在中间集合，未要求identifier1互异。Chez对重复源报告missing import，原false单独保留；以规范两阶段描述裁定。"
+    },
+    {
+      "id": "LIM-008",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "An <export spec> names a set of imported and locally defined bindings to be exported",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "重复导出同一个绑定和外部名是幂等集合操作；同一外部名不能混入两个不同绑定。重复再导出仍保留身份。",
+      "implementation": [
+        "export"
+      ],
+      "tests": [
+        "exports",
+        "instances",
+        "levels",
+        "packaged"
+      ],
+      "positive": [
+        "(export n n (rename (n v)(n v)))合法，n和v共享值身份"
+      ],
+      "negative": [
+        "(export (rename (a v)(b v)))在a/b为不同绑定时拒绝"
+      ],
+      "rationale": "标准没有要求导出列表每个外部名出现恰一次；同绑定重复不制造歧义，Chez接受。层级集合需合并，不能只忽略后一条。"
+    },
+    {
+      "id": "LIM-009",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "All explicitly exported variables are immutable in both the exporting and importing libraries.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "显式导出变量在定义库和导入库均不可set!；重复导出或更名不能解除限制，对变量指向可变对象的合法修改不误拒绝。",
+      "implementation": [
+        "export",
+        "instantiate"
+      ],
+      "tests": [
+        "exports",
+        "export-readonly",
+        "import-readonly"
+      ],
+      "positive": [
+        "导出的vector可vector-set!，但变量自身不可替换"
+      ],
+      "negative": [
+        "定义库中未调用函数里的set!也必须拒绝；重复导出后导入方set!仍拒绝"
+      ],
+      "rationale": "保留原编译绑定赋值检查，重复集合修复不改变变量可变性。"
+    },
+    {
+      "id": "LIM-010",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "A <library reference> whose first <identifier> is for, library, only, except, prefix, or rename is permitted only within a library <import set>.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "库名可使用导入语法名称，但引用时须用(library (...))消歧；这些名称并非库正文保留关键字。",
+      "implementation": [
+        "sets",
+        "reference"
+      ],
+      "tests": [
+        "wrappers",
+        "transforms"
+      ],
+      "positive": [
+        "(library (only))、(library (for))、(library (library))分别命中实际库"
+      ],
+      "negative": [
+        "直接(only)不能被误解释为普通库引用；畸形modifier仍拒绝"
+      ],
+      "rationale": "结构化名字修复保留已有导入语法分派。"
+    },
+    {
+      "id": "LIM-011",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "An exported macro may, however, implicitly export an otherwise unexported identifier defined within or imported into the library.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "导出宏生成的私有引用保留定义库绑定，可从结构化名称和显式eval环境访问；调用方同名变量不能捕获它。",
+      "implementation": [
+        "instantiate",
+        "export",
+        "collect"
+      ],
+      "tests": [
+        "eval",
+        "private",
+        "export-readonly"
+      ],
+      "positive": [
+        "库(a\\x20;b)的result宏引用私有n=42，另一库(a b)的n=11不混淆"
+      ],
+      "negative": [
+        "私有n不能直接通过普通import获得；隐式导出赋值规则继续检查"
+      ],
+      "rationale": "身份修复不把名称字符串当绑定身份；既有卫生编译与库依赖沿原Binding处理。"
+    },
+    {
+      "id": "LIM-012",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.2",
+      "quote": "Import and export levels are combined by pairwise addition of all level combinations.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "导入level对每个导出level两两相加；同绑定别名和重复再导出合并全部有效level，不丢失任何一个。",
+      "implementation": [
+        "imports",
+        "export",
+        "scope"
+      ],
+      "tests": [
+        "levels",
+        "phase-aliases",
+        "phase-sum"
+      ],
+      "positive": [
+        "不同本地别名的-2和1再导出为同一value后保留{-2,1}；后续再导入继续相加"
+      ],
+      "negative": [
+        "不能只保留最后别名level，也不能因同绑定重复而创建两份状态"
+      ],
+      "rationale": "这是元数据确定性义务，独立于标准允许的宽松阶段引用政策，用实际ImportScope和绑定身份核对。"
+    },
+    {
+      "id": "LIM-013",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.2",
+      "quote": "An implementation may distinguish instances/visits of a library for different phases",
+      "strength": "实现政策",
+      "status": "已映射",
+      "requirement": "实现区分运行与展开库cell，同一realm里的别名和再导出共享实例；不把这一允许选择写成所有实现必需共享或分离。",
+      "implementation": [
+        "instantiate",
+        "imports"
+      ],
+      "tests": [
+        "instances",
+        "phase-instances"
+      ],
+      "positive": [
+        "运行next与展开next分别从1开始，同一运行别名随后递增到2"
+      ],
+      "negative": [
+        "跨阶段是否共享不作为Chez可移植等价断言；同一realm重复导入不得重复运行同一实例"
+      ],
+      "rationale": "规范允许共享或区分实例，明确本实现选择，不制造额外标准义务。"
+    },
+    {
+      "id": "LIM-014",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "The expressions of variable definitions are evaluated from left to right, as if in an implicit letrec*",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "库变量定义和正文表达式按顺序执行，依赖库先初始化，同一运行实例只执行一次；未导入库不因本修复提前执行。",
+      "implementation": [
+        "instantiate",
+        "collect"
+      ],
+      "tests": [
+        "order",
+        "instances",
+        "eval"
+      ],
+      "positive": [
+        "a依赖先运行，b/c正文顺序产生abc；别名共享已初始化过程"
+      ],
+      "negative": [
+        "未导入库的error不执行；同一依赖不会因多次导入重复初始化"
+      ],
+      "rationale": "集合修改保留Exports.units，避免空only/except或重复导出丢失初始化依赖。"
+    }
+  ]
+}

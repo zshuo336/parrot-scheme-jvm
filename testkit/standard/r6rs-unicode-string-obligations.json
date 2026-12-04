@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "Unicode库1.2的标题首字符、完整大小写/折叠与正规化子义务；不代表所有Unicode参数/比较或全标准已关闭。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "install": {
+      "path": "core/src/main/java/parrot/lang/scheme/UnicodeLibrary.java",
+      "symbol": "static void install(Map<String,Value.Procedure> b)"
+    },
+    "map": {
+      "path": "core/src/main/java/parrot/lang/scheme/UnicodeLibrary.java",
+      "symbol": "private static void stringMap(Map<String,Value.Procedure> b,String name,UnaryOperator<String> operation)"
+    },
+    "fold": {
+      "path": "core/src/main/java/parrot/lang/scheme/UnicodeLibrary.java",
+      "symbol": "static String fold(String text)"
+    }
+  },
+  "tests": {
+    "combining": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "titlecaseSelectsCasedCombiningCharactersAtTheStartOfWords"
+    },
+    "context": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "titlecaseCombiningSelectionRespectsWordAndCaseIgnorableContext"
+    },
+    "words": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "titlecaseUsesUnicodeWordBoundaries"
+    },
+    "full": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "fullStringCasingHandlesExpansionAndContextualFinalSigma"
+    },
+    "locale": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "casingIsIndependentOfTheProcessLocale"
+    },
+    "normal": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "normalizationHandlesCanonicalCompatibilityAndSupplementaryCharacters"
+    },
+    "compare": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "comparisonsFoldFullyAndUseUnicodeScalarOrder"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "titlecaseCombiningCharactersSurviveEvalAndPackagedUnicodeData"
+    },
+    "midletter": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "titlecaseUsesDefaultMidLetterIncludingAllColonForms"
+    },
+    "sigma-words": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "titlecaseKeepsSeparateWordsAndOriginalSigmaContext"
+    },
+    "packaged-words": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "titlecaseDefaultWordRulesSurvivePackagingAndEval"
+    }
+  },
+  "obligations": [
+    {
+      "id": "UNI-005",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2",
+      "quote": "Word breaking, as needed for the correct casing of Σ and for string-titlecase, is specified in Unicode Standard Annex #29 [5].",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "字符串标题转换使用语言独立UAX29默认词边界，不能继承ICU root针对冒号的词边界定制；完整上下文大小写仍按原字符串计算。",
+      "implementation": [
+        "install",
+        "map"
+      ],
+      "tests": [
+        "midletter",
+        "sigma-words",
+        "packaged-words"
+      ],
+      "positive": [
+        "a:A转换为A:a，a::A保持两词；ASCII/小写形式/全角三种冒号均按MidLetter，sigma使用未转换原文上下文"
+      ],
+      "negative": [
+        "不得把语言独立大小写误认为Locale.ROOT默认分词必然等于UAX29；不能把官方1826行中的13个失败修改预期为通过"
+      ],
+      "rationale": "固定ICU74.2的规则仅取消三种冒号从MidLetter扣除的定制；词边界算法仍交给现成ICU RuleBasedBreakIterator。独立官方WordBreakTest原边界生成四种完整转换预期，旧候选13差异/新候选零差异；原失败原件保留。"
+    },
+    {
+      "id": "UNI-001",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2",
+      "quote": "The string-titlecase procedure converts the first cased character of each word via char-titlecase, and downcases all other cased characters.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "标题转换定位每个词内首个具有大小写属性的字符，不能把它缩减成首个字母或非组合字符；其它字符按词边界及Unicode版本政策处理。",
+      "implementation": [
+        "install",
+        "map"
+      ],
+      "tests": [
+        "combining",
+        "context",
+        "words",
+        "packaged"
+      ],
+      "positive": [
+        "单独U+0345应标题转换为U+0399；A后同词的U+0345保留小写；数值前缀后首个有大小写字符可为U+0345"
+      ],
+      "negative": [
+        "不能采用ICU默认跳过有大小写组合标记的入口；不能忽略前导Extend与后继ALetter的词边界"
+      ],
+      "rationale": "显式使用CaseMap.toTitle().adjustToCased；版本固定Unicode15.1，完整映射保留既有sharp-s及词边界政策。独立官方全标量发现旧U+0345失败，首轮上下文夹具按UAX29校正后原失败仍保留。"
+    },
+    {
+      "id": "UNI-002",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2",
+      "quote": "They are defined in terms of Unicode's locale-independent case mappings from Unicode scalar-value sequences to scalar-value sequences.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "完整字符串转换支持长度变化和默认语言独立上下文，不能用字符简单映射逐字代替完整转换。",
+      "implementation": [
+        "install",
+        "map"
+      ],
+      "tests": [
+        "full",
+        "locale",
+        "combining"
+      ],
+      "positive": [
+        "sharp-s完整上转换为SS，I-dot完整下转换为i+组合点，希腊末尾sigma按原序列上下文选择"
+      ],
+      "negative": [
+        "不能套用土耳其或立陶宛语言专用规则，也不能用已转后的结果判定Final_Sigma"
+      ],
+      "rationale": "Locale.ROOT固定；独立官方UnicodeData/SpecialCasing/CaseFolding及Cased/Case_Ignorable构建全标量和上下文预期。"
+    },
+    {
+      "id": "UNI-003",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2",
+      "quote": "The string-foldcase procedure converts the string to its case-folded counterpart, using the full case-folding mapping, but without the special mappings for Turkic languages.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "字符串foldcase采用完整C/F映射并排除T，不能误用只返回一个字符的C/S简单折叠。",
+      "implementation": [
+        "install",
+        "map",
+        "fold"
+      ],
+      "tests": [
+        "full",
+        "compare",
+        "locale"
+      ],
+      "positive": [
+        "Straße与STRASSE完整折叠相等，I-dot折叠为i+组合点"
+      ],
+      "negative": [
+        "不能因T规则将I-dot折叠成单个i或把sharp-s保持单字符"
+      ],
+      "rationale": "实际string-foldcase和字符串不区分大小写比较/哈希共用完整默认折叠。"
+    },
+    {
+      "id": "UNI-004",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2",
+      "quote": "These procedures take a string argument and return a string result, which is the input string normalized to Unicode normalization form D, KD, C, or KC, respectively.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "四种字符串正规化分别满足NFD/NFKD/NFC/NFKC，不混淆规范和兼容分解/组合。",
+      "implementation": [
+        "install",
+        "map"
+      ],
+      "tests": [
+        "normal"
+      ],
+      "positive": [
+        "预组é与e+组合重音的规范转换；连字/全角的兼容转换；Hangul和补充字符"
+      ],
+      "negative": [
+        "NFC不得像NFKC一样把连字展开；不能漏掉官方Part1外已分配标量恒等要求"
+      ],
+      "rationale": "除JUnit固定样例，官方NormalizationTest15.1全部19074行20不变量和Part1外270317已分配标量四种恒等性质另有绑定同候选的完整原报告。"
+    }
+  ]
+}

@@ -1,0 +1,1461 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "基础语法、定义、派生控制和完整控制组合；逐声明关联不等于叙述条款全部退出。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "compiler": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private void expression("
+    },
+    "engine": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "case DYNAMIC_WIND:"
+    },
+    "syntax": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxObjects.java",
+      "symbol": "static void install("
+    },
+    "patterns": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxPattern.java",
+      "symbol": "class SyntaxPattern"
+    },
+    "rules": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxRules.java",
+      "symbol": "class SyntaxRules"
+    },
+    "identifier": {
+      "path": "core/src/main/java/parrot/lang/scheme/IdentifierSyntax.java",
+      "symbol": "class IdentifierSyntax"
+    },
+    "primitives": {
+      "path": "core/src/main/java/parrot/lang/scheme/Primitives.java",
+      "symbol": "def(\"exit\", 0, 1"
+    },
+    "files": {
+      "path": "core/src/main/java/parrot/lang/scheme/StreamPorts.java",
+      "symbol": "static void install("
+    }
+  },
+  "tests": {
+    "LanguageFoundationTest.unicodeEscapesCharactersAndAllLineEndings": {
+      "path": "core/src/test/java/parrot/lang/scheme/LanguageFoundationTest.java",
+      "class": "parrot.lang.scheme.LanguageFoundationTest",
+      "method": "unicodeEscapesCharactersAndAllLineEndings"
+    },
+    "LanguageFoundationTest.rationalArithmeticNormalizesAndExactnessIsPreserved": {
+      "path": "core/src/test/java/parrot/lang/scheme/LanguageFoundationTest.java",
+      "class": "parrot.lang.scheme.LanguageFoundationTest",
+      "method": "rationalArithmeticNormalizesAndExactnessIsPreserved"
+    },
+    "LanguageFoundationTest.vectorAndBytevectorMutationsAreTypedAndBounded": {
+      "path": "core/src/test/java/parrot/lang/scheme/LanguageFoundationTest.java",
+      "class": "parrot.lang.scheme.LanguageFoundationTest",
+      "method": "vectorAndBytevectorMutationsAreTypedAndBounded"
+    },
+    "LanguageFoundationTest.strictIdentifiersRejectOtherDialectSyntax": {
+      "path": "core/src/test/java/parrot/lang/scheme/LanguageFoundationTest.java",
+      "class": "parrot.lang.scheme.LanguageFoundationTest",
+      "method": "strictIdentifiersRejectOtherDialectSyntax"
+    },
+    "R6rsLexicalBoundaryTest.abbreviationPrefixesDoNotTerminateIdentifiersNumbersBooleansCharactersOrDots": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsLexicalBoundaryTest.java",
+      "class": "parrot.lang.scheme.R6rsLexicalBoundaryTest",
+      "method": "abbreviationPrefixesDoNotTerminateIdentifiersNumbersBooleansCharactersOrDots"
+    },
+    "R6rsLexicalBoundaryTest.abbreviationCharactersRemainLegalCharacterDataAndEscapedIdentifierCharacters": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsLexicalBoundaryTest.java",
+      "class": "parrot.lang.scheme.R6rsLexicalBoundaryTest",
+      "method": "abbreviationCharactersRemainLegalCharacterDataAndEscapedIdentifierCharacters"
+    },
+    "R6rsLexicalBoundaryTest.actualDelimitersAndCompoundBoundariesStillSeparateData": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsLexicalBoundaryTest.java",
+      "class": "parrot.lang.scheme.R6rsLexicalBoundaryTest",
+      "method": "actualDelimitersAndCompoundBoundariesStillSeparateData"
+    },
+    "DerivedSyntaxTest.definitionsWithoutInitializersCreateAnAssignableLocation": {
+      "path": "core/src/test/java/parrot/lang/scheme/DerivedSyntaxTest.java",
+      "class": "parrot.lang.scheme.DerivedSyntaxTest",
+      "method": "definitionsWithoutInitializersCreateAnAssignableLocation"
+    },
+    "DerivedSyntaxTest.lexicalKeywordsCanBeUsedAsProcedureNames": {
+      "path": "core/src/test/java/parrot/lang/scheme/DerivedSyntaxTest.java",
+      "class": "parrot.lang.scheme.DerivedSyntaxTest",
+      "method": "lexicalKeywordsCanBeUsedAsProcedureNames"
+    },
+    "DerivedSyntaxTest.recursiveInitializationDistinguishesParallelAndSequential": {
+      "path": "core/src/test/java/parrot/lang/scheme/DerivedSyntaxTest.java",
+      "class": "parrot.lang.scheme.DerivedSyntaxTest",
+      "method": "recursiveInitializationDistinguishesParallelAndSequential"
+    },
+    "LanguageFoundationTest.fixedRestAndDottedProcedureDefinitions": {
+      "path": "core/src/test/java/parrot/lang/scheme/LanguageFoundationTest.java",
+      "class": "parrot.lang.scheme.LanguageFoundationTest",
+      "method": "fixedRestAndDottedProcedureDefinitions"
+    },
+    "LanguageFoundationTest.continuationsEscapeAndRestorePendingOperandStacks": {
+      "path": "core/src/test/java/parrot/lang/scheme/LanguageFoundationTest.java",
+      "class": "parrot.lang.scheme.LanguageFoundationTest",
+      "method": "continuationsEscapeAndRestorePendingOperandStacks"
+    },
+    "CoreSyntaxControlContractTest.controlProceduresCheckPublicArityAndActualCallbackRestrictions": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "controlProceduresCheckPublicArityAndActualCallbackRestrictions"
+    },
+    "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "missingBodiesAndMalformedCoreFormsAreSyntaxConditions"
+    },
+    "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxBodyTest.java",
+      "class": "parrot.lang.scheme.SyntaxBodyTest",
+      "method": "emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules"
+    },
+    "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxBodyTest.java",
+      "class": "parrot.lang.scheme.SyntaxBodyTest",
+      "method": "localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions"
+    },
+    "LanguageFoundationTest.unicodeStringIndexesAreScalarsAndLiteralsAreImmutable": {
+      "path": "core/src/test/java/parrot/lang/scheme/LanguageFoundationTest.java",
+      "class": "parrot.lang.scheme.LanguageFoundationTest",
+      "method": "unicodeStringIndexesAreScalarsAndLiteralsAreImmutable"
+    },
+    "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "allStandardTailContextsPropagateZeroOneAndManyValues"
+    },
+    "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+    },
+    "DerivedSyntaxTest.condEvaluatesTestOnceAndSupportsReceiverAndMultipleValues": {
+      "path": "core/src/test/java/parrot/lang/scheme/DerivedSyntaxTest.java",
+      "class": "parrot.lang.scheme.DerivedSyntaxTest",
+      "method": "condEvaluatesTestOnceAndSupportsReceiverAndMultipleValues"
+    },
+    "DerivedSyntaxTest.auxiliaryCondKeywordsRespectLexicalBindings": {
+      "path": "core/src/test/java/parrot/lang/scheme/DerivedSyntaxTest.java",
+      "class": "parrot.lang.scheme.DerivedSyntaxTest",
+      "method": "auxiliaryCondKeywordsRespectLexicalBindings"
+    },
+    "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "standardAuxiliarySyntaxCannotBeUsedIndependently"
+    },
+    "DerivedSyntaxTest.caseUsesEqvAndEvaluatesKeyOnce": {
+      "path": "core/src/test/java/parrot/lang/scheme/DerivedSyntaxTest.java",
+      "class": "parrot.lang.scheme.DerivedSyntaxTest",
+      "method": "caseUsesEqvAndEvaluatesKeyOnce"
+    },
+    "DerivedSyntaxTest.logicalFormsShortCircuitPreserveValuesAndTailCalls": {
+      "path": "core/src/test/java/parrot/lang/scheme/DerivedSyntaxTest.java",
+      "class": "parrot.lang.scheme.DerivedSyntaxTest",
+      "method": "logicalFormsShortCircuitPreserveValuesAndTailCalls"
+    },
+    "DerivedSyntaxTest.namedLetDoesNotExposeLoopNameToInitializers": {
+      "path": "core/src/test/java/parrot/lang/scheme/DerivedSyntaxTest.java",
+      "class": "parrot.lang.scheme.DerivedSyntaxTest",
+      "method": "namedLetDoesNotExposeLoopNameToInitializers"
+    },
+    "DerivedSyntaxTest.multipleValueBindingsRespectScopeAndRestArity": {
+      "path": "core/src/test/java/parrot/lang/scheme/DerivedSyntaxTest.java",
+      "class": "parrot.lang.scheme.DerivedSyntaxTest",
+      "method": "multipleValueBindingsRespectScopeAndRestArity"
+    },
+    "CoreSyntaxControlContractTest.nonfinalSequenceExpressionsDiscardAnyNumberOfValues": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "nonfinalSequenceExpressionsDiscardAnyNumberOfValues"
+    },
+    "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant"
+    },
+    "LanguageFoundationTest.applyIsATailTransferAndChecksProperLists": {
+      "path": "core/src/test/java/parrot/lang/scheme/LanguageFoundationTest.java",
+      "class": "parrot.lang.scheme.LanguageFoundationTest",
+      "method": "applyIsATailTransferAndChecksProperLists"
+    },
+    "LanguageFoundationTest.continuationsAreMultiShotAndPreserveSharedCells": {
+      "path": "core/src/test/java/parrot/lang/scheme/LanguageFoundationTest.java",
+      "class": "parrot.lang.scheme.LanguageFoundationTest",
+      "method": "continuationsAreMultiShotAndPreserveSharedCells"
+    },
+    "CoreSyntaxControlContractTest.dynamicWindDoesNotInspectThunkOrAfterWhenBeforeEscapes": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "dynamicWindDoesNotInspectThunkOrAfterWhenBeforeEscapes"
+    },
+    "CoreSyntaxControlContractTest.dynamicWindChecksDelayedCallsAndDoesNotEnterANonexistentThunk": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "dynamicWindChecksDelayedCallsAndDoesNotEnterANonexistentThunk"
+    },
+    "CoreSyntaxControlContractTest.siblingContinuationTransfersLeaveTheCommonWindExtentInPlace": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "siblingContinuationTransfersLeaveTheCommonWindExtentInPlace"
+    },
+    "CoreSyntaxControlContractTest.beforeCanAbandonAReentryWithoutActivatingThatWind": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "beforeCanAbandonAReentryWithoutActivatingThatWind"
+    },
+    "DerivedSyntaxTest.quasiquoteHandlesNestedMarkersDottedTailsSplicesAndVectors": {
+      "path": "core/src/test/java/parrot/lang/scheme/DerivedSyntaxTest.java",
+      "class": "parrot.lang.scheme.DerivedSyntaxTest",
+      "method": "quasiquoteHandlesNestedMarkersDottedTailsSplicesAndVectors"
+    },
+    "QuasiquoteLiteralTest.whollyStaticListsAndDottedTailsAreLiteral": {
+      "path": "core/src/test/java/parrot/lang/scheme/QuasiquoteLiteralTest.java",
+      "class": "parrot.lang.scheme.QuasiquoteLiteralTest",
+      "method": "whollyStaticListsAndDottedTailsAreLiteral"
+    },
+    "QuasiquoteLiteralTest.staticSubstructuresAndSuffixesRemainLiteralInDynamicLists": {
+      "path": "core/src/test/java/parrot/lang/scheme/QuasiquoteLiteralTest.java",
+      "class": "parrot.lang.scheme.QuasiquoteLiteralTest",
+      "method": "staticSubstructuresAndSuffixesRemainLiteralInDynamicLists"
+    },
+    "QuasiquoteLiteralTest.staticVectorsAndTheirChildrenAreLiteral": {
+      "path": "core/src/test/java/parrot/lang/scheme/QuasiquoteLiteralTest.java",
+      "class": "parrot.lang.scheme.QuasiquoteLiteralTest",
+      "method": "staticVectorsAndTheirChildrenAreLiteral"
+    },
+    "QuasiquoteLiteralTest.dynamicVectorsKeepStaticElementsLiteral": {
+      "path": "core/src/test/java/parrot/lang/scheme/QuasiquoteLiteralTest.java",
+      "class": "parrot.lang.scheme.QuasiquoteLiteralTest",
+      "method": "dynamicVectorsKeepStaticElementsLiteral"
+    },
+    "QuasiquoteLiteralTest.inactiveNestedMarkersAndTheirOperandsAreLiteral": {
+      "path": "core/src/test/java/parrot/lang/scheme/QuasiquoteLiteralTest.java",
+      "class": "parrot.lang.scheme.QuasiquoteLiteralTest",
+      "method": "inactiveNestedMarkersAndTheirOperandsAreLiteral"
+    },
+    "QuasiquoteLiteralTest.nestedActiveUnquotesStillExecuteAndProtectStaticSiblings": {
+      "path": "core/src/test/java/parrot/lang/scheme/QuasiquoteLiteralTest.java",
+      "class": "parrot.lang.scheme.QuasiquoteLiteralTest",
+      "method": "nestedActiveUnquotesStillExecuteAndProtectStaticSiblings"
+    },
+    "QuasiquoteLiteralTest.markerResolutionHonorsRenamingAndLexicalShadowing": {
+      "path": "core/src/test/java/parrot/lang/scheme/QuasiquoteLiteralTest.java",
+      "class": "parrot.lang.scheme.QuasiquoteLiteralTest",
+      "method": "markerResolutionHonorsRenamingAndLexicalShadowing"
+    },
+    "QuasiquoteLiteralTest.macroIntroducedMarkersKeepDefinitionSiteBindings": {
+      "path": "core/src/test/java/parrot/lang/scheme/QuasiquoteLiteralTest.java",
+      "class": "parrot.lang.scheme.QuasiquoteLiteralTest",
+      "method": "macroIntroducedMarkersKeepDefinitionSiteBindings"
+    },
+    "QuasiquoteLiteralTest.insertedMutableObjectsRetainIdentityAndMutability": {
+      "path": "core/src/test/java/parrot/lang/scheme/QuasiquoteLiteralTest.java",
+      "class": "parrot.lang.scheme.QuasiquoteLiteralTest",
+      "method": "insertedMutableObjectsRetainIdentityAndMutability"
+    },
+    "QuasiquoteLiteralTest.repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected": {
+      "path": "core/src/test/java/parrot/lang/scheme/QuasiquoteLiteralTest.java",
+      "class": "parrot.lang.scheme.QuasiquoteLiteralTest",
+      "method": "repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected"
+    },
+    "QuasiquoteLiteralTest.literalFoldingDoesNotHideMalformedMarkersOrMultipleValues": {
+      "path": "core/src/test/java/parrot/lang/scheme/QuasiquoteLiteralTest.java",
+      "class": "parrot.lang.scheme.QuasiquoteLiteralTest",
+      "method": "literalFoldingDoesNotHideMalformedMarkersOrMultipleValues"
+    },
+    "DerivedSyntaxTest.whenUnlessAndDoPreserveSimultaneousUpdates": {
+      "path": "core/src/test/java/parrot/lang/scheme/DerivedSyntaxTest.java",
+      "class": "parrot.lang.scheme.DerivedSyntaxTest",
+      "method": "whenUnlessAndDoPreserveSimultaneousUpdates"
+    },
+    "DerivedSyntaxTest.caseLambdaSelectsTheFirstMatchingClauseAndCapturesLexicalCells": {
+      "path": "core/src/test/java/parrot/lang/scheme/DerivedSyntaxTest.java",
+      "class": "parrot.lang.scheme.DerivedSyntaxTest",
+      "method": "caseLambdaSelectsTheFirstMatchingClauseAndCapturesLexicalCells"
+    },
+    "CoreSyntaxControlContractTest.assertionsReturnTheOriginalTrueValue": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "assertionsReturnTheOriginalTrueValue"
+    },
+    "CoreSyntaxControlContractTest.assertionsReturnTheOnceEvaluatedValueAndDoNotCaptureBindings": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "assertionsReturnTheOnceEvaluatedValueAndDoNotCaptureBindings"
+    }
+  },
+  "obligations": [
+    {
+      "id": "CORE-DEFINE",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.2.1",
+      "quote": "The second form of define is equivalent to",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "四种define形式含未初始化值、固定/不定/点参数，绑定单元在初始化前建立。",
+      "implementation": [
+        "compiler"
+      ],
+      "tests": [
+        "LanguageFoundationTest.fixedRestAndDottedProcedureDefinitions",
+        "DerivedSyntaxTest.definitionsWithoutInitializersCreateAnAssignableLocation"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "CORE-CLOSURE",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.4.2",
+      "quote": "The environment in effect when the lambda expression is evaluated is remembered",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "闭包保留定义处位置，形参每次调用新建位置，正文末项全部值返回。",
+      "implementation": [
+        "compiler",
+        "engine"
+      ],
+      "tests": [
+        "LanguageFoundationTest.fixedRestAndDottedProcedureDefinitions",
+        "LanguageFoundationTest.continuationsAreMultiShotAndPreserveSharedCells",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "CORE-IF",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.4.3",
+      "quote": "If it yields a true value",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "只有#f为假；if只求值被选分支，选中尾分支保持零/多值。",
+      "implementation": [
+        "compiler"
+      ],
+      "tests": [
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames",
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant",
+        "QuasiquoteLiteralTest.whollyStaticListsAndDottedTailsAreLiteral",
+        "QuasiquoteLiteralTest.staticSubstructuresAndSuffixesRemainLiteralInDynamicLists",
+        "QuasiquoteLiteralTest.staticVectorsAndTheirChildrenAreLiteral",
+        "QuasiquoteLiteralTest.dynamicVectorsKeepStaticElementsLiteral",
+        "QuasiquoteLiteralTest.inactiveNestedMarkersAndTheirOperandsAreLiteral",
+        "QuasiquoteLiteralTest.nestedActiveUnquotesStillExecuteAndProtectStaticSiblings",
+        "QuasiquoteLiteralTest.markerResolutionHonorsRenamingAndLexicalShadowing",
+        "QuasiquoteLiteralTest.macroIntroducedMarkersKeepDefinitionSiteBindings",
+        "QuasiquoteLiteralTest.insertedMutableObjectsRetainIdentityAndMutability",
+        "QuasiquoteLiteralTest.repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected",
+        "QuasiquoteLiteralTest.literalFoldingDoesNotHideMalformedMarkersOrMultipleValues",
+        "DerivedSyntaxTest.caseLambdaSelectsTheFirstMatchingClauseAndCapturesLexicalCells"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "CORE-ASSIGN",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.4.4",
+      "quote": "stored in the location to which <variable> is bound",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "赋值更新原词法位置；不可变绑定/非法目标按上下文抛syntax，eval的特殊assertion责任另见eval专项。",
+      "implementation": [
+        "compiler"
+      ],
+      "tests": [
+        "DerivedSyntaxTest.definitionsWithoutInitializersCreateAnAssignableLocation",
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant",
+        "QuasiquoteLiteralTest.whollyStaticListsAndDottedTailsAreLiteral",
+        "QuasiquoteLiteralTest.staticSubstructuresAndSuffixesRemainLiteralInDynamicLists",
+        "QuasiquoteLiteralTest.staticVectorsAndTheirChildrenAreLiteral",
+        "QuasiquoteLiteralTest.dynamicVectorsKeepStaticElementsLiteral",
+        "QuasiquoteLiteralTest.inactiveNestedMarkersAndTheirOperandsAreLiteral",
+        "QuasiquoteLiteralTest.nestedActiveUnquotesStillExecuteAndProtectStaticSiblings",
+        "QuasiquoteLiteralTest.markerResolutionHonorsRenamingAndLexicalShadowing",
+        "QuasiquoteLiteralTest.macroIntroducedMarkersKeepDefinitionSiteBindings",
+        "QuasiquoteLiteralTest.insertedMutableObjectsRetainIdentityAndMutability",
+        "QuasiquoteLiteralTest.repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected",
+        "QuasiquoteLiteralTest.literalFoldingDoesNotHideMalformedMarkersOrMultipleValues",
+        "DerivedSyntaxTest.caseLambdaSelectsTheFirstMatchingClauseAndCapturesLexicalCells",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "CORE-COND",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.4.5",
+      "quote": "the value of the <test> is returned as the result",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "cond单测试返回原值且只求一次，=>调用接收器，case采用eqv?，and/or短路并保持尾位置。",
+      "implementation": [
+        "compiler"
+      ],
+      "tests": [
+        "DerivedSyntaxTest.condEvaluatesTestOnceAndSupportsReceiverAndMultipleValues",
+        "DerivedSyntaxTest.caseUsesEqvAndEvaluatesKeyOnce",
+        "DerivedSyntaxTest.logicalFormsShortCircuitPreserveValuesAndTailCalls",
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant",
+        "QuasiquoteLiteralTest.whollyStaticListsAndDottedTailsAreLiteral",
+        "QuasiquoteLiteralTest.staticSubstructuresAndSuffixesRemainLiteralInDynamicLists",
+        "QuasiquoteLiteralTest.staticVectorsAndTheirChildrenAreLiteral",
+        "QuasiquoteLiteralTest.dynamicVectorsKeepStaticElementsLiteral",
+        "QuasiquoteLiteralTest.inactiveNestedMarkersAndTheirOperandsAreLiteral",
+        "QuasiquoteLiteralTest.nestedActiveUnquotesStillExecuteAndProtectStaticSiblings",
+        "QuasiquoteLiteralTest.markerResolutionHonorsRenamingAndLexicalShadowing",
+        "QuasiquoteLiteralTest.macroIntroducedMarkersKeepDefinitionSiteBindings",
+        "QuasiquoteLiteralTest.insertedMutableObjectsRetainIdentityAndMutability",
+        "QuasiquoteLiteralTest.repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected",
+        "QuasiquoteLiteralTest.literalFoldingDoesNotHideMalformedMarkersOrMultipleValues",
+        "DerivedSyntaxTest.caseLambdaSelectsTheFirstMatchingClauseAndCapturesLexicalCells",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "CORE-BIND",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.4.6",
+      "quote": "the initial values are computed before being assigned to the variables",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "let/let*/letrec/letrec*精确区分作用域及赋值次序，多值形式支持空/点/rest形参及重复名规则。",
+      "implementation": [
+        "compiler",
+        "engine"
+      ],
+      "tests": [
+        "DerivedSyntaxTest.recursiveInitializationDistinguishesParallelAndSequential",
+        "DerivedSyntaxTest.multipleValueBindingsRespectScopeAndRestArity",
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant",
+        "QuasiquoteLiteralTest.whollyStaticListsAndDottedTailsAreLiteral",
+        "QuasiquoteLiteralTest.staticSubstructuresAndSuffixesRemainLiteralInDynamicLists",
+        "QuasiquoteLiteralTest.staticVectorsAndTheirChildrenAreLiteral",
+        "QuasiquoteLiteralTest.dynamicVectorsKeepStaticElementsLiteral",
+        "QuasiquoteLiteralTest.inactiveNestedMarkersAndTheirOperandsAreLiteral",
+        "QuasiquoteLiteralTest.nestedActiveUnquotesStillExecuteAndProtectStaticSiblings",
+        "QuasiquoteLiteralTest.markerResolutionHonorsRenamingAndLexicalShadowing",
+        "QuasiquoteLiteralTest.macroIntroducedMarkersKeepDefinitionSiteBindings",
+        "QuasiquoteLiteralTest.insertedMutableObjectsRetainIdentityAndMutability",
+        "QuasiquoteLiteralTest.repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected",
+        "QuasiquoteLiteralTest.literalFoldingDoesNotHideMalformedMarkersOrMultipleValues",
+        "DerivedSyntaxTest.caseLambdaSelectsTheFirstMatchingClauseAndCapturesLexicalCells",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "CORE-BEGIN",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.4.7",
+      "quote": "the forms inside the <body> are spliced into the surrounding body",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "定义区begin拼接；表达式begin非空，非末项可丢弃任意值。",
+      "implementation": [
+        "compiler"
+      ],
+      "tests": [
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.nonfinalSequenceExpressionsDiscardAnyNumberOfValues"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "CORE-ASSERT",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.14",
+      "quote": "If <expression> returns #f, an exception with condition types &assertion and &message is raised",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "assert只求值一次，真值原样返回；失败保留条件和原表达式irritant。",
+      "implementation": [
+        "compiler"
+      ],
+      "tests": [
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant",
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "QuasiquoteLiteralTest.whollyStaticListsAndDottedTailsAreLiteral",
+        "QuasiquoteLiteralTest.staticSubstructuresAndSuffixesRemainLiteralInDynamicLists",
+        "QuasiquoteLiteralTest.staticVectorsAndTheirChildrenAreLiteral",
+        "QuasiquoteLiteralTest.dynamicVectorsKeepStaticElementsLiteral",
+        "QuasiquoteLiteralTest.inactiveNestedMarkersAndTheirOperandsAreLiteral",
+        "QuasiquoteLiteralTest.nestedActiveUnquotesStillExecuteAndProtectStaticSiblings",
+        "QuasiquoteLiteralTest.markerResolutionHonorsRenamingAndLexicalShadowing",
+        "QuasiquoteLiteralTest.macroIntroducedMarkersKeepDefinitionSiteBindings",
+        "QuasiquoteLiteralTest.insertedMutableObjectsRetainIdentityAndMutability",
+        "QuasiquoteLiteralTest.repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected",
+        "QuasiquoteLiteralTest.literalFoldingDoesNotHideMalformedMarkersOrMultipleValues",
+        "DerivedSyntaxTest.caseLambdaSelectsTheFirstMatchingClauseAndCapturesLexicalCells",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "CORE-APPLY",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15",
+      "quote": "the call to proc is also in a tail context",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "apply组合固定实参及真列表，回调保持尾调用；参数域真实调用时检查。",
+      "implementation": [
+        "engine"
+      ],
+      "tests": [
+        "LanguageFoundationTest.applyIsATailTransferAndChecksProperLists",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames",
+        "CoreSyntaxControlContractTest.controlProceduresCheckPublicArityAndActualCallbackRestrictions",
+        "CoreSyntaxControlContractTest.dynamicWindChecksDelayedCallsAndDoesNotEnterANonexistentThunk"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "CORE-CONTINUATION",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15",
+      "quote": "The escape procedure that is passed to proc has unlimited extent",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "call/cc两名为同一过程，multi-shot恢复操作数/词法共享位置/动态环境，调用结果值数由目标续体决定。",
+      "implementation": [
+        "engine"
+      ],
+      "tests": [
+        "LanguageFoundationTest.continuationsEscapeAndRestorePendingOperandStacks",
+        "LanguageFoundationTest.continuationsAreMultiShotAndPreserveSharedCells",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames",
+        "CoreSyntaxControlContractTest.controlProceduresCheckPublicArityAndActualCallbackRestrictions",
+        "CoreSyntaxControlContractTest.dynamicWindChecksDelayedCallsAndDoesNotEnterANonexistentThunk"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "CORE-VALUES",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15",
+      "quote": "The effect of passing an inappropriate number of values to such a continuation is undefined",
+      "strength": "实现政策",
+      "status": "已映射",
+      "requirement": "零/一/多值沿标准尾上下文和consumer传播；非末序列丢弃；单值上下文错误拒绝为本地政策。",
+      "implementation": [
+        "compiler",
+        "engine"
+      ],
+      "tests": [
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames",
+        "CoreSyntaxControlContractTest.nonfinalSequenceExpressionsDiscardAnyNumberOfValues",
+        "CoreSyntaxControlContractTest.controlProceduresCheckPublicArityAndActualCallbackRestrictions",
+        "CoreSyntaxControlContractTest.dynamicWindChecksDelayedCallsAndDoesNotEnterANonexistentThunk"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "标准允许任意结果的错误值数与必需参数数目检查分别记录，不把本地拒绝强加Chez。"
+    },
+    {
+      "id": "CORE-WIND-LAZY",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15",
+      "quote": "The implementation must check the restrictions on thunk and after only if they are actually called",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "before逃逸时不得提前检查未调用的thunk/after；调用时才验证过程与参数数目，hook返回值忽略。",
+      "implementation": [
+        "engine"
+      ],
+      "tests": [
+        "CoreSyntaxControlContractTest.dynamicWindDoesNotInspectThunkOrAfterWhenBeforeEscapes",
+        "CoreSyntaxControlContractTest.dynamicWindChecksDelayedCallsAndDoesNotEnterANonexistentThunk",
+        "CoreSyntaxControlContractTest.controlProceduresCheckPublicArityAndActualCallbackRestrictions"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "明确only-if调用时机优先于参考实现；Chez提前拒绝的原false单列保留，不篡改比较器。非法thunk未建立动态范围是本地失败顺序政策。"
+    },
+    {
+      "id": "CORE-WIND-TRANSFER",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15",
+      "quote": "Calling the escape procedure may cause the invocation of before and after procedures installed using dynamic-wind",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "兄弟续体切换仅离开/进入非共同wind；before/after可再次逃逸并放弃原切换，父wind不重入。",
+      "implementation": [
+        "engine"
+      ],
+      "tests": [
+        "CoreSyntaxControlContractTest.siblingContinuationTransfersLeaveTheCommonWindExtentInPlace",
+        "CoreSyntaxControlContractTest.beforeCanAbandonAReentryWithoutActivatingThatWind"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "CORE-NAMED-LET",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.16",
+      "quote": "except that <variable> is bound within <body>",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "循环名只在正文内可见，初始化表达式不捕获循环名；尾递归有界帧。",
+      "implementation": [
+        "compiler"
+      ],
+      "tests": [
+        "DerivedSyntaxTest.namedLetDoesNotExposeLoopNameToInitializers",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "CORE-QUASIQUOTE",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.17",
+      "quote": "Substitutions are made only for unquoted components appearing at the same nesting level",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "quasiquote精确按嵌套层展开；列表/向量/点尾splice及不可重建字面量保持规范规则。",
+      "implementation": [
+        "compiler"
+      ],
+      "tests": [
+        "DerivedSyntaxTest.quasiquoteHandlesNestedMarkersDottedTailsSplicesAndVectors",
+        "QuasiquoteLiteralTest.whollyStaticListsAndDottedTailsAreLiteral",
+        "QuasiquoteLiteralTest.staticSubstructuresAndSuffixesRemainLiteralInDynamicLists",
+        "QuasiquoteLiteralTest.staticVectorsAndTheirChildrenAreLiteral",
+        "QuasiquoteLiteralTest.dynamicVectorsKeepStaticElementsLiteral",
+        "QuasiquoteLiteralTest.inactiveNestedMarkersAndTheirOperandsAreLiteral",
+        "QuasiquoteLiteralTest.nestedActiveUnquotesStillExecuteAndProtectStaticSiblings",
+        "QuasiquoteLiteralTest.markerResolutionHonorsRenamingAndLexicalShadowing",
+        "QuasiquoteLiteralTest.macroIntroducedMarkersKeepDefinitionSiteBindings",
+        "QuasiquoteLiteralTest.insertedMutableObjectsRetainIdentityAndMutability",
+        "QuasiquoteLiteralTest.repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected",
+        "QuasiquoteLiteralTest.literalFoldingDoesNotHideMalformedMarkersOrMultipleValues"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "CORE-CONTROL-BODY",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-6.html",
+      "quote": "(when <test> <expression1> <expression2> ...)",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "when/unless至少一个正文；do同步step与可空终止表达式；case-lambda按第一匹配子句选择并支持空子句集合。",
+      "implementation": [
+        "compiler"
+      ],
+      "tests": [
+        "DerivedSyntaxTest.whenUnlessAndDoPreserveSimultaneousUpdates",
+        "DerivedSyntaxTest.caseLambdaSelectsTheFirstMatchingClauseAndCapturesLexicalCells",
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant",
+        "QuasiquoteLiteralTest.whollyStaticListsAndDottedTailsAreLiteral",
+        "QuasiquoteLiteralTest.staticSubstructuresAndSuffixesRemainLiteralInDynamicLists",
+        "QuasiquoteLiteralTest.staticVectorsAndTheirChildrenAreLiteral",
+        "QuasiquoteLiteralTest.dynamicVectorsKeepStaticElementsLiteral",
+        "QuasiquoteLiteralTest.inactiveNestedMarkersAndTheirOperandsAreLiteral",
+        "QuasiquoteLiteralTest.nestedActiveUnquotesStillExecuteAndProtectStaticSiblings",
+        "QuasiquoteLiteralTest.markerResolutionHonorsRenamingAndLexicalShadowing",
+        "QuasiquoteLiteralTest.macroIntroducedMarkersKeepDefinitionSiteBindings",
+        "QuasiquoteLiteralTest.insertedMutableObjectsRetainIdentityAndMutability",
+        "QuasiquoteLiteralTest.repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected",
+        "QuasiquoteLiteralTest.literalFoldingDoesNotHideMalformedMarkersOrMultipleValues",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "CORE-ASSERT-TRUE-VALUE",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.14",
+      "quote": "If <expression> returns a true value, that value is returned from the assert expression.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "assert将原表达式求值一次，成功时返回同一个非false对象。",
+      "implementation": [
+        "compiler"
+      ],
+      "tests": [
+        "CoreSyntaxControlContractTest.assertionsReturnTheOriginalTrueValue",
+        "CoreSyntaxControlContractTest.assertionsReturnTheOnceEvaluatedValueAndDoNotCaptureBindings"
+      ],
+      "positive": "数字/空列表/字符串/符号、可变向量身份、副作用次数、宏及eval逐一断言。",
+      "negative": "false分支仍抛assertion和message；局部if/or/临时名/异常过程绑定不得捕获编译器生成代码。",
+      "rationale": "旧CORE-ASSERT映射遗漏返回值实际断言；本增补以两项旧代码红测和新候选原XML补齐，不追改历史映射快照。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-ca9907d525037e00baaf",
+      "signature": "<number> syntax",
+      "positive": [
+        "LanguageFoundationTest.unicodeEscapesCharactersAndAllLineEndings",
+        "LanguageFoundationTest.rationalArithmeticNormalizesAndExactnessIsPreserved",
+        "LanguageFoundationTest.vectorAndBytevectorMutationsAreTypedAndBounded"
+      ],
+      "negative": [
+        "LanguageFoundationTest.strictIdentifiersRejectOtherDialectSyntax",
+        "R6rsLexicalBoundaryTest.abbreviationPrefixesDoNotTerminateIdentifiersNumbersBooleansCharactersOrDots",
+        "R6rsLexicalBoundaryTest.abbreviationCharactersRemainLegalCharacterDataAndEscapedIdentifierCharacters",
+        "R6rsLexicalBoundaryTest.actualDelimitersAndCompoundBoundariesStillSeparateData"
+      ]
+    },
+    {
+      "id": "declaration-82e936acbf35b412c795",
+      "signature": "<boolean> syntax",
+      "positive": [
+        "LanguageFoundationTest.unicodeEscapesCharactersAndAllLineEndings",
+        "LanguageFoundationTest.rationalArithmeticNormalizesAndExactnessIsPreserved",
+        "LanguageFoundationTest.vectorAndBytevectorMutationsAreTypedAndBounded"
+      ],
+      "negative": [
+        "LanguageFoundationTest.strictIdentifiersRejectOtherDialectSyntax",
+        "R6rsLexicalBoundaryTest.abbreviationPrefixesDoNotTerminateIdentifiersNumbersBooleansCharactersOrDots",
+        "R6rsLexicalBoundaryTest.abbreviationCharactersRemainLegalCharacterDataAndEscapedIdentifierCharacters",
+        "R6rsLexicalBoundaryTest.actualDelimitersAndCompoundBoundariesStillSeparateData"
+      ]
+    },
+    {
+      "id": "declaration-e0682d4b7059abfa8e4b",
+      "signature": "<character> syntax",
+      "positive": [
+        "LanguageFoundationTest.unicodeEscapesCharactersAndAllLineEndings",
+        "LanguageFoundationTest.rationalArithmeticNormalizesAndExactnessIsPreserved",
+        "LanguageFoundationTest.vectorAndBytevectorMutationsAreTypedAndBounded"
+      ],
+      "negative": [
+        "LanguageFoundationTest.strictIdentifiersRejectOtherDialectSyntax",
+        "R6rsLexicalBoundaryTest.abbreviationPrefixesDoNotTerminateIdentifiersNumbersBooleansCharactersOrDots",
+        "R6rsLexicalBoundaryTest.abbreviationCharactersRemainLegalCharacterDataAndEscapedIdentifierCharacters",
+        "R6rsLexicalBoundaryTest.actualDelimitersAndCompoundBoundariesStillSeparateData"
+      ]
+    },
+    {
+      "id": "declaration-8d34af064c56df2ffade",
+      "signature": "<string> syntax",
+      "positive": [
+        "LanguageFoundationTest.unicodeEscapesCharactersAndAllLineEndings",
+        "LanguageFoundationTest.rationalArithmeticNormalizesAndExactnessIsPreserved",
+        "LanguageFoundationTest.vectorAndBytevectorMutationsAreTypedAndBounded"
+      ],
+      "negative": [
+        "LanguageFoundationTest.strictIdentifiersRejectOtherDialectSyntax",
+        "R6rsLexicalBoundaryTest.abbreviationPrefixesDoNotTerminateIdentifiersNumbersBooleansCharactersOrDots",
+        "R6rsLexicalBoundaryTest.abbreviationCharactersRemainLegalCharacterDataAndEscapedIdentifierCharacters",
+        "R6rsLexicalBoundaryTest.actualDelimitersAndCompoundBoundariesStillSeparateData"
+      ]
+    },
+    {
+      "id": "declaration-565496ccea9138535622",
+      "signature": "<bytevector> syntax",
+      "positive": [
+        "LanguageFoundationTest.unicodeEscapesCharactersAndAllLineEndings",
+        "LanguageFoundationTest.rationalArithmeticNormalizesAndExactnessIsPreserved",
+        "LanguageFoundationTest.vectorAndBytevectorMutationsAreTypedAndBounded"
+      ],
+      "negative": [
+        "LanguageFoundationTest.strictIdentifiersRejectOtherDialectSyntax",
+        "R6rsLexicalBoundaryTest.abbreviationPrefixesDoNotTerminateIdentifiersNumbersBooleansCharactersOrDots",
+        "R6rsLexicalBoundaryTest.abbreviationCharactersRemainLegalCharacterDataAndEscapedIdentifierCharacters",
+        "R6rsLexicalBoundaryTest.actualDelimitersAndCompoundBoundariesStillSeparateData"
+      ]
+    },
+    {
+      "id": "declaration-3b6e05ecb1a5a7cbd74a",
+      "signature": "<variable> syntax",
+      "positive": [
+        "DerivedSyntaxTest.definitionsWithoutInitializersCreateAnAssignableLocation",
+        "DerivedSyntaxTest.lexicalKeywordsCanBeUsedAsProcedureNames"
+      ],
+      "negative": [
+        "DerivedSyntaxTest.recursiveInitializationDistinguishesParallelAndSequential"
+      ]
+    },
+    {
+      "id": "declaration-c97fee9a9a3e0f0e117d",
+      "signature": "(<operator> <operand1> ...) syntax",
+      "positive": [
+        "LanguageFoundationTest.fixedRestAndDottedProcedureDefinitions",
+        "LanguageFoundationTest.continuationsEscapeAndRestorePendingOperandStacks"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.controlProceduresCheckPublicArityAndActualCallbackRestrictions"
+      ]
+    },
+    {
+      "id": "declaration-326b996d786af78fd035",
+      "signature": "(define <variable> <expression>) syntax",
+      "positive": [
+        "LanguageFoundationTest.fixedRestAndDottedProcedureDefinitions",
+        "DerivedSyntaxTest.definitionsWithoutInitializersCreateAnAssignableLocation"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions"
+      ]
+    },
+    {
+      "id": "declaration-992bbe0f658ebece1100",
+      "signature": "(define <variable>) syntax",
+      "positive": [
+        "LanguageFoundationTest.fixedRestAndDottedProcedureDefinitions",
+        "DerivedSyntaxTest.definitionsWithoutInitializersCreateAnAssignableLocation"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions"
+      ]
+    },
+    {
+      "id": "declaration-70f4bdb8bc55d9ff4ac0",
+      "signature": "(define (<variable> <formals>) <body>) syntax",
+      "positive": [
+        "LanguageFoundationTest.fixedRestAndDottedProcedureDefinitions",
+        "DerivedSyntaxTest.definitionsWithoutInitializersCreateAnAssignableLocation"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions"
+      ]
+    },
+    {
+      "id": "declaration-5a53c8be27c38926b5d2",
+      "signature": "(define (<variable> . <formal>) <body>) syntax",
+      "positive": [
+        "LanguageFoundationTest.fixedRestAndDottedProcedureDefinitions",
+        "DerivedSyntaxTest.definitionsWithoutInitializersCreateAnAssignableLocation"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions"
+      ]
+    },
+    {
+      "id": "declaration-ab2d0688ebee26946e93",
+      "signature": "(quote <datum>) syntax",
+      "positive": [
+        "LanguageFoundationTest.fixedRestAndDottedProcedureDefinitions",
+        "LanguageFoundationTest.unicodeStringIndexesAreScalarsAndLiteralsAreImmutable",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions"
+      ]
+    },
+    {
+      "id": "declaration-e8345da7fc001447dec8",
+      "signature": "(lambda <formals> <body>) syntax",
+      "positive": [
+        "LanguageFoundationTest.fixedRestAndDottedProcedureDefinitions",
+        "LanguageFoundationTest.unicodeStringIndexesAreScalarsAndLiteralsAreImmutable",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions"
+      ]
+    },
+    {
+      "id": "declaration-6b0086f4c4cc0b5a4adf",
+      "signature": "(if <test> <consequent> <alternate>) syntax",
+      "positive": [
+        "DerivedSyntaxTest.lexicalKeywordsCanBeUsedAsProcedureNames",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions"
+      ]
+    },
+    {
+      "id": "declaration-21e63a5d7efcf5227dd2",
+      "signature": "(if <test> <consequent>) syntax",
+      "positive": [
+        "DerivedSyntaxTest.lexicalKeywordsCanBeUsedAsProcedureNames",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions"
+      ]
+    },
+    {
+      "id": "declaration-48473174bf571f3b906c",
+      "signature": "(set! <variable> <expression>) syntax",
+      "positive": [
+        "DerivedSyntaxTest.lexicalKeywordsCanBeUsedAsProcedureNames",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions"
+      ]
+    },
+    {
+      "id": "declaration-a5b20840f7e5545cc243",
+      "signature": "(cond <cond clause1> <cond clause2> ...) syntax",
+      "positive": [
+        "DerivedSyntaxTest.condEvaluatesTestOnceAndSupportsReceiverAndMultipleValues",
+        "DerivedSyntaxTest.auxiliaryCondKeywordsRespectLexicalBindings",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-142e79dc937aa099f3c6",
+      "signature": "=> auxiliary syntax",
+      "positive": [
+        "DerivedSyntaxTest.condEvaluatesTestOnceAndSupportsReceiverAndMultipleValues",
+        "DerivedSyntaxTest.auxiliaryCondKeywordsRespectLexicalBindings",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-75e5d9a92c876ac9577a",
+      "signature": "else auxiliary syntax",
+      "positive": [
+        "DerivedSyntaxTest.condEvaluatesTestOnceAndSupportsReceiverAndMultipleValues",
+        "DerivedSyntaxTest.auxiliaryCondKeywordsRespectLexicalBindings",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-6dc1da40237c4f2c681d",
+      "signature": "(case <key> <case clause1> <case clause2> ...) syntax",
+      "positive": [
+        "DerivedSyntaxTest.caseUsesEqvAndEvaluatesKeyOnce",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-a7aaf525435a0bddcb28",
+      "signature": "(and <test1> ...) syntax",
+      "positive": [
+        "DerivedSyntaxTest.logicalFormsShortCircuitPreserveValuesAndTailCalls",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "DerivedSyntaxTest.logicalFormsShortCircuitPreserveValuesAndTailCalls",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ]
+    },
+    {
+      "id": "declaration-d5944d44de25f92ef944",
+      "signature": "(or <test1> ...) syntax",
+      "positive": [
+        "DerivedSyntaxTest.logicalFormsShortCircuitPreserveValuesAndTailCalls",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "DerivedSyntaxTest.logicalFormsShortCircuitPreserveValuesAndTailCalls",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ]
+    },
+    {
+      "id": "declaration-da54252dd6ec9201847a",
+      "signature": "(let <bindings> <body>) syntax",
+      "positive": [
+        "DerivedSyntaxTest.namedLetDoesNotExposeLoopNameToInitializers",
+        "DerivedSyntaxTest.recursiveInitializationDistinguishesParallelAndSequential",
+        "DerivedSyntaxTest.multipleValueBindingsRespectScopeAndRestArity",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-321311d91a09e803f863",
+      "signature": "(let* <bindings> <body>) syntax",
+      "positive": [
+        "DerivedSyntaxTest.namedLetDoesNotExposeLoopNameToInitializers",
+        "DerivedSyntaxTest.recursiveInitializationDistinguishesParallelAndSequential",
+        "DerivedSyntaxTest.multipleValueBindingsRespectScopeAndRestArity",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-b0543ddff9fa5b0e5872",
+      "signature": "(letrec <bindings> <body>) syntax",
+      "positive": [
+        "DerivedSyntaxTest.namedLetDoesNotExposeLoopNameToInitializers",
+        "DerivedSyntaxTest.recursiveInitializationDistinguishesParallelAndSequential",
+        "DerivedSyntaxTest.multipleValueBindingsRespectScopeAndRestArity",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-461f77d8daa57b13ffca",
+      "signature": "(letrec* <bindings> <body>) syntax",
+      "positive": [
+        "DerivedSyntaxTest.namedLetDoesNotExposeLoopNameToInitializers",
+        "DerivedSyntaxTest.recursiveInitializationDistinguishesParallelAndSequential",
+        "DerivedSyntaxTest.multipleValueBindingsRespectScopeAndRestArity",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-d745c490b1e06c5769ae",
+      "signature": "(let-values <mv-bindings> <body>) syntax",
+      "positive": [
+        "DerivedSyntaxTest.namedLetDoesNotExposeLoopNameToInitializers",
+        "DerivedSyntaxTest.recursiveInitializationDistinguishesParallelAndSequential",
+        "DerivedSyntaxTest.multipleValueBindingsRespectScopeAndRestArity",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-b75d972f07fa934a1988",
+      "signature": "(let*-values <mv-bindings> <body>) syntax",
+      "positive": [
+        "DerivedSyntaxTest.namedLetDoesNotExposeLoopNameToInitializers",
+        "DerivedSyntaxTest.recursiveInitializationDistinguishesParallelAndSequential",
+        "DerivedSyntaxTest.multipleValueBindingsRespectScopeAndRestArity",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-3ba2084625d9ce7c1edb",
+      "signature": "(begin <form> ...) syntax",
+      "positive": [
+        "CoreSyntaxControlContractTest.nonfinalSequenceExpressionsDiscardAnyNumberOfValues",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions"
+      ]
+    },
+    {
+      "id": "declaration-a756cb8da920acff30bc",
+      "signature": "(begin <expression> <expression> ...) syntax",
+      "positive": [
+        "CoreSyntaxControlContractTest.nonfinalSequenceExpressionsDiscardAnyNumberOfValues",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions"
+      ]
+    },
+    {
+      "id": "declaration-5e42abee1b8fec656b49",
+      "signature": "(assert <expression>) syntax",
+      "positive": [
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant",
+        "CoreSyntaxControlContractTest.assertionsReturnTheOriginalTrueValue",
+        "CoreSyntaxControlContractTest.assertionsReturnTheOnceEvaluatedValueAndDoNotCaptureBindings"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant"
+      ]
+    },
+    {
+      "id": "declaration-cf328573d89983487dfc",
+      "signature": "(apply proc arg1 ... rest-args) procedure",
+      "positive": [
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames",
+        "LanguageFoundationTest.applyIsATailTransferAndChecksProperLists",
+        "LanguageFoundationTest.continuationsAreMultiShotAndPreserveSharedCells"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.controlProceduresCheckPublicArityAndActualCallbackRestrictions"
+      ]
+    },
+    {
+      "id": "declaration-31fbd84460162bf7755c",
+      "signature": "(call-with-current-continuation proc) procedure",
+      "positive": [
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames",
+        "LanguageFoundationTest.applyIsATailTransferAndChecksProperLists",
+        "LanguageFoundationTest.continuationsAreMultiShotAndPreserveSharedCells"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.controlProceduresCheckPublicArityAndActualCallbackRestrictions"
+      ]
+    },
+    {
+      "id": "declaration-003966be137640e033e4",
+      "signature": "(call/cc proc) procedure",
+      "positive": [
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames",
+        "LanguageFoundationTest.applyIsATailTransferAndChecksProperLists",
+        "LanguageFoundationTest.continuationsAreMultiShotAndPreserveSharedCells"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.controlProceduresCheckPublicArityAndActualCallbackRestrictions"
+      ]
+    },
+    {
+      "id": "declaration-e827311fed0858e51f7c",
+      "signature": "(values obj ...) procedure",
+      "positive": [
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames",
+        "LanguageFoundationTest.applyIsATailTransferAndChecksProperLists",
+        "LanguageFoundationTest.continuationsAreMultiShotAndPreserveSharedCells"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.controlProceduresCheckPublicArityAndActualCallbackRestrictions"
+      ]
+    },
+    {
+      "id": "declaration-54c8521e5b9e9b774c26",
+      "signature": "(call-with-values producer consumer) procedure",
+      "positive": [
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames",
+        "LanguageFoundationTest.applyIsATailTransferAndChecksProperLists",
+        "LanguageFoundationTest.continuationsAreMultiShotAndPreserveSharedCells"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.controlProceduresCheckPublicArityAndActualCallbackRestrictions"
+      ]
+    },
+    {
+      "id": "declaration-b8f4f8a7d43e13ed848f",
+      "signature": "(dynamic-wind before thunk after) procedure",
+      "positive": [
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames",
+        "LanguageFoundationTest.applyIsATailTransferAndChecksProperLists",
+        "LanguageFoundationTest.continuationsAreMultiShotAndPreserveSharedCells",
+        "CoreSyntaxControlContractTest.dynamicWindDoesNotInspectThunkOrAfterWhenBeforeEscapes",
+        "CoreSyntaxControlContractTest.dynamicWindChecksDelayedCallsAndDoesNotEnterANonexistentThunk",
+        "CoreSyntaxControlContractTest.siblingContinuationTransfersLeaveTheCommonWindExtentInPlace",
+        "CoreSyntaxControlContractTest.beforeCanAbandonAReentryWithoutActivatingThatWind"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.controlProceduresCheckPublicArityAndActualCallbackRestrictions",
+        "CoreSyntaxControlContractTest.dynamicWindChecksDelayedCallsAndDoesNotEnterANonexistentThunk"
+      ]
+    },
+    {
+      "id": "declaration-0dd23d1411c36d8999ee",
+      "signature": "(let <variable> <bindings> <body>) syntax",
+      "positive": [
+        "DerivedSyntaxTest.namedLetDoesNotExposeLoopNameToInitializers",
+        "DerivedSyntaxTest.recursiveInitializationDistinguishesParallelAndSequential",
+        "DerivedSyntaxTest.multipleValueBindingsRespectScopeAndRestArity",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant"
+      ]
+    },
+    {
+      "id": "declaration-037f5a2ef8ca1ed0320c",
+      "signature": "(quasiquote <qq template>) syntax",
+      "positive": [
+        "DerivedSyntaxTest.quasiquoteHandlesNestedMarkersDottedTailsSplicesAndVectors"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant",
+        "QuasiquoteLiteralTest.whollyStaticListsAndDottedTailsAreLiteral",
+        "QuasiquoteLiteralTest.staticSubstructuresAndSuffixesRemainLiteralInDynamicLists",
+        "QuasiquoteLiteralTest.staticVectorsAndTheirChildrenAreLiteral",
+        "QuasiquoteLiteralTest.dynamicVectorsKeepStaticElementsLiteral",
+        "QuasiquoteLiteralTest.inactiveNestedMarkersAndTheirOperandsAreLiteral",
+        "QuasiquoteLiteralTest.nestedActiveUnquotesStillExecuteAndProtectStaticSiblings",
+        "QuasiquoteLiteralTest.markerResolutionHonorsRenamingAndLexicalShadowing",
+        "QuasiquoteLiteralTest.macroIntroducedMarkersKeepDefinitionSiteBindings",
+        "QuasiquoteLiteralTest.insertedMutableObjectsRetainIdentityAndMutability",
+        "QuasiquoteLiteralTest.repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected",
+        "QuasiquoteLiteralTest.literalFoldingDoesNotHideMalformedMarkersOrMultipleValues"
+      ]
+    },
+    {
+      "id": "declaration-9f86db13cee1e7a7a947",
+      "signature": "unquote auxiliary syntax",
+      "positive": [
+        "DerivedSyntaxTest.quasiquoteHandlesNestedMarkersDottedTailsSplicesAndVectors"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant",
+        "QuasiquoteLiteralTest.whollyStaticListsAndDottedTailsAreLiteral",
+        "QuasiquoteLiteralTest.staticSubstructuresAndSuffixesRemainLiteralInDynamicLists",
+        "QuasiquoteLiteralTest.staticVectorsAndTheirChildrenAreLiteral",
+        "QuasiquoteLiteralTest.dynamicVectorsKeepStaticElementsLiteral",
+        "QuasiquoteLiteralTest.inactiveNestedMarkersAndTheirOperandsAreLiteral",
+        "QuasiquoteLiteralTest.nestedActiveUnquotesStillExecuteAndProtectStaticSiblings",
+        "QuasiquoteLiteralTest.markerResolutionHonorsRenamingAndLexicalShadowing",
+        "QuasiquoteLiteralTest.macroIntroducedMarkersKeepDefinitionSiteBindings",
+        "QuasiquoteLiteralTest.insertedMutableObjectsRetainIdentityAndMutability",
+        "QuasiquoteLiteralTest.repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected",
+        "QuasiquoteLiteralTest.literalFoldingDoesNotHideMalformedMarkersOrMultipleValues"
+      ]
+    },
+    {
+      "id": "declaration-f926f51bfc8420b9e48c",
+      "signature": "unquote-splicing auxiliary syntax",
+      "positive": [
+        "DerivedSyntaxTest.quasiquoteHandlesNestedMarkersDottedTailsSplicesAndVectors"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant",
+        "QuasiquoteLiteralTest.whollyStaticListsAndDottedTailsAreLiteral",
+        "QuasiquoteLiteralTest.staticSubstructuresAndSuffixesRemainLiteralInDynamicLists",
+        "QuasiquoteLiteralTest.staticVectorsAndTheirChildrenAreLiteral",
+        "QuasiquoteLiteralTest.dynamicVectorsKeepStaticElementsLiteral",
+        "QuasiquoteLiteralTest.inactiveNestedMarkersAndTheirOperandsAreLiteral",
+        "QuasiquoteLiteralTest.nestedActiveUnquotesStillExecuteAndProtectStaticSiblings",
+        "QuasiquoteLiteralTest.markerResolutionHonorsRenamingAndLexicalShadowing",
+        "QuasiquoteLiteralTest.macroIntroducedMarkersKeepDefinitionSiteBindings",
+        "QuasiquoteLiteralTest.insertedMutableObjectsRetainIdentityAndMutability",
+        "QuasiquoteLiteralTest.repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected",
+        "QuasiquoteLiteralTest.literalFoldingDoesNotHideMalformedMarkersOrMultipleValues"
+      ]
+    },
+    {
+      "id": "declaration-ef5fd45e3fb16f82c7af",
+      "signature": "(when <test> <expression1> <expression2> ...) syntax",
+      "positive": [
+        "DerivedSyntaxTest.whenUnlessAndDoPreserveSimultaneousUpdates",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant",
+        "QuasiquoteLiteralTest.whollyStaticListsAndDottedTailsAreLiteral",
+        "QuasiquoteLiteralTest.staticSubstructuresAndSuffixesRemainLiteralInDynamicLists",
+        "QuasiquoteLiteralTest.staticVectorsAndTheirChildrenAreLiteral",
+        "QuasiquoteLiteralTest.dynamicVectorsKeepStaticElementsLiteral",
+        "QuasiquoteLiteralTest.inactiveNestedMarkersAndTheirOperandsAreLiteral",
+        "QuasiquoteLiteralTest.nestedActiveUnquotesStillExecuteAndProtectStaticSiblings",
+        "QuasiquoteLiteralTest.markerResolutionHonorsRenamingAndLexicalShadowing",
+        "QuasiquoteLiteralTest.macroIntroducedMarkersKeepDefinitionSiteBindings",
+        "QuasiquoteLiteralTest.insertedMutableObjectsRetainIdentityAndMutability",
+        "QuasiquoteLiteralTest.repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected",
+        "QuasiquoteLiteralTest.literalFoldingDoesNotHideMalformedMarkersOrMultipleValues"
+      ]
+    },
+    {
+      "id": "declaration-3209f1eee5332d9ae69f",
+      "signature": "(unless <test> <expression1> <expression2> ...) syntax",
+      "positive": [
+        "DerivedSyntaxTest.whenUnlessAndDoPreserveSimultaneousUpdates",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant",
+        "QuasiquoteLiteralTest.whollyStaticListsAndDottedTailsAreLiteral",
+        "QuasiquoteLiteralTest.staticSubstructuresAndSuffixesRemainLiteralInDynamicLists",
+        "QuasiquoteLiteralTest.staticVectorsAndTheirChildrenAreLiteral",
+        "QuasiquoteLiteralTest.dynamicVectorsKeepStaticElementsLiteral",
+        "QuasiquoteLiteralTest.inactiveNestedMarkersAndTheirOperandsAreLiteral",
+        "QuasiquoteLiteralTest.nestedActiveUnquotesStillExecuteAndProtectStaticSiblings",
+        "QuasiquoteLiteralTest.markerResolutionHonorsRenamingAndLexicalShadowing",
+        "QuasiquoteLiteralTest.macroIntroducedMarkersKeepDefinitionSiteBindings",
+        "QuasiquoteLiteralTest.insertedMutableObjectsRetainIdentityAndMutability",
+        "QuasiquoteLiteralTest.repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected",
+        "QuasiquoteLiteralTest.literalFoldingDoesNotHideMalformedMarkersOrMultipleValues"
+      ]
+    },
+    {
+      "id": "declaration-3ed7a6c05286ced96833",
+      "signature": "(do ((<variable1> <init1> <step1>) ...) (<test> <expression> ...) <command> ...) syntax",
+      "positive": [
+        "DerivedSyntaxTest.whenUnlessAndDoPreserveSimultaneousUpdates",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant",
+        "QuasiquoteLiteralTest.whollyStaticListsAndDottedTailsAreLiteral",
+        "QuasiquoteLiteralTest.staticSubstructuresAndSuffixesRemainLiteralInDynamicLists",
+        "QuasiquoteLiteralTest.staticVectorsAndTheirChildrenAreLiteral",
+        "QuasiquoteLiteralTest.dynamicVectorsKeepStaticElementsLiteral",
+        "QuasiquoteLiteralTest.inactiveNestedMarkersAndTheirOperandsAreLiteral",
+        "QuasiquoteLiteralTest.nestedActiveUnquotesStillExecuteAndProtectStaticSiblings",
+        "QuasiquoteLiteralTest.markerResolutionHonorsRenamingAndLexicalShadowing",
+        "QuasiquoteLiteralTest.macroIntroducedMarkersKeepDefinitionSiteBindings",
+        "QuasiquoteLiteralTest.insertedMutableObjectsRetainIdentityAndMutability",
+        "QuasiquoteLiteralTest.repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected",
+        "QuasiquoteLiteralTest.literalFoldingDoesNotHideMalformedMarkersOrMultipleValues"
+      ]
+    },
+    {
+      "id": "declaration-44254d9e516c6d1cec58",
+      "signature": "(case-lambda <case-lambda clause> ...) syntax",
+      "positive": [
+        "DerivedSyntaxTest.caseLambdaSelectsTheFirstMatchingClauseAndCapturesLexicalCells",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.assertionsEvaluateOnceAndRetainTheFailedExpressionAsAnIrritant",
+        "QuasiquoteLiteralTest.whollyStaticListsAndDottedTailsAreLiteral",
+        "QuasiquoteLiteralTest.staticSubstructuresAndSuffixesRemainLiteralInDynamicLists",
+        "QuasiquoteLiteralTest.staticVectorsAndTheirChildrenAreLiteral",
+        "QuasiquoteLiteralTest.dynamicVectorsKeepStaticElementsLiteral",
+        "QuasiquoteLiteralTest.inactiveNestedMarkersAndTheirOperandsAreLiteral",
+        "QuasiquoteLiteralTest.nestedActiveUnquotesStillExecuteAndProtectStaticSiblings",
+        "QuasiquoteLiteralTest.markerResolutionHonorsRenamingAndLexicalShadowing",
+        "QuasiquoteLiteralTest.macroIntroducedMarkersKeepDefinitionSiteBindings",
+        "QuasiquoteLiteralTest.insertedMutableObjectsRetainIdentityAndMutability",
+        "QuasiquoteLiteralTest.repeatedEvaluationKeepsDynamicValuesFreshAndStaticValuesProtected",
+        "QuasiquoteLiteralTest.literalFoldingDoesNotHideMalformedMarkersOrMultipleValues",
+        "DerivedSyntaxTest.caseLambdaSelectsTheFirstMatchingClauseAndCapturesLexicalCells",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+      ]
+    }
+  ]
+}

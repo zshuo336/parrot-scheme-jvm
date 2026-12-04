@@ -1,0 +1,541 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "列表工具21声明及回调/身份/前缀/顺序/多值与重复返回语义；前序prefix映射保留。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "primitives": {
+      "path": "core/src/main/java/parrot/lang/scheme/Primitives.java",
+      "symbol": "private Primitives(Ports.Session io)"
+    },
+    "objects": {
+      "path": "core/src/main/java/parrot/lang/scheme/Value.java",
+      "symbol": "public static final class Str"
+    },
+    "lists": {
+      "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
+      "symbol": "(define (map proc . lists)"
+    },
+    "unicode": {
+      "path": "core/src/main/java/parrot/lang/scheme/UnicodeLibrary.java",
+      "symbol": "static void install("
+    }
+  },
+  "tests": {
+    "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListUtilityContractTest.java",
+      "class": "parrot.lang.scheme.ListUtilityContractTest",
+      "method": "everyListUtilityChecksArityAndTraversedArgumentTypes"
+    },
+    "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListUtilityContractTest.java",
+      "class": "parrot.lang.scheme.ListUtilityContractTest",
+      "method": "callbackArityAndSingleValueContextsAreCheckedOnInvocation"
+    },
+    "ListUtilityContractTest.traversalOrderAccumulatorSlotsAndMultipleInputListsMatchIndependentModel": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListUtilityContractTest.java",
+      "class": "parrot.lang.scheme.ListUtilityContractTest",
+      "method": "traversalOrderAccumulatorSlotsAndMultipleInputListsMatchIndependentModel"
+    },
+    "ListUtilityContractTest.selectionPartitionAndRemovalRetainOrderAndElementIdentity": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListUtilityContractTest.java",
+      "class": "parrot.lang.scheme.ListUtilityContractTest",
+      "method": "selectionPartitionAndRemovalRetainOrderAndElementIdentity"
+    },
+    "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListUtilityContractTest.java",
+      "class": "parrot.lang.scheme.ListUtilityContractTest",
+      "method": "membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+    },
+    "ListUtilityContractTest.vectorAndStringTraversalsRespectOrderScalarLengthAndCallbackDynamicContext": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListUtilityContractTest.java",
+      "class": "parrot.lang.scheme.ListUtilityContractTest",
+      "method": "vectorAndStringTraversalsRespectOrderScalarLengthAndCallbackDynamicContext"
+    },
+    "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListUtilityContractTest.java",
+      "class": "parrot.lang.scheme.ListUtilityContractTest",
+      "method": "capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+    },
+    "ListUtilityContractTest.consStarAllocatesOnlyTheRequiredPrefixAndPreservesTheFinalTail": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListUtilityContractTest.java",
+      "class": "parrot.lang.scheme.ListUtilityContractTest",
+      "method": "consStarAllocatesOnlyTheRequiredPrefixAndPreservesTheFinalTail"
+    },
+    "StandardListTest.predicateTraversalsShortCircuitAndReturnLastValuesInTailPosition": {
+      "path": "core/src/test/java/parrot/lang/scheme/StandardListTest.java",
+      "class": "parrot.lang.scheme.StandardListTest",
+      "method": "predicateTraversalsShortCircuitAndReturnLastValuesInTailPosition"
+    }
+  },
+  "obligations": [
+    {
+      "id": "LU-01",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "If proc returns a true value for an element",
+      "requirement": "find返回首个匹配元素并在必要前缀停止。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists",
+        "primitives"
+      ],
+      "tests": [
+        "StandardListTest.predicateTraversalsShortCircuitAndReturnLastValuesInTailPosition",
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "LU-02",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "performs a tail call of proc",
+      "requirement": "for-all/exists最后谓词为尾调用，前缀短路和值数保持。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists",
+        "primitives"
+      ],
+      "tests": [
+        "StandardListTest.predicateTraversalsShortCircuitAndReturnLastValuesInTailPosition"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "LU-03",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "the elements of the result list(s) are in the same order",
+      "requirement": "filter/partition/removal保持元素顺序和身份，partition精确两值。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists",
+        "primitives"
+      ],
+      "tests": [
+        "ListUtilityContractTest.selectionPartitionAndRemovalRetainOrderAndElementIdentity"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "LU-04",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "return values returned by earlier returns are not mutated",
+      "requirement": "filter/partition/remp回调续体重复返回不改变前次结果。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists",
+        "primitives"
+      ],
+      "tests": [
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "LU-05",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "from left to right",
+      "requirement": "fold-left按左序、累加器第一槽、多列表参数及空列表初始值。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists",
+        "primitives"
+      ],
+      "tests": [
+        "ListUtilityContractTest.traversalOrderAccumulatorSlotsAndMultipleInputListsMatchIndependentModel"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "LU-06",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "from right to left",
+      "requirement": "fold-right按右序、累加器末槽、combine实际调用参数/值数检查。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists",
+        "primitives"
+      ],
+      "tests": [
+        "ListUtilityContractTest.traversalOrderAccumulatorSlotsAndMultipleInputListsMatchIndependentModel",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "LU-07",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "The remq procedure uses eq?",
+      "requirement": "remq/remv/remove分别使用eq?/eqv?/equal?，保留未删除元素顺序。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists",
+        "primitives"
+      ],
+      "tests": [
+        "ListUtilityContractTest.selectionPartitionAndRemovalRetainOrderAndElementIdentity"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "LU-08",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "then #f (not the empty list) is returned",
+      "requirement": "memp/member/memv/memq返回原匹配尾链，未找到#f。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists",
+        "primitives"
+      ],
+      "tests": [
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "LU-09",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "returns that pair without traversing alist further",
+      "requirement": "assp/assoc/assv/assq返回原entry，必须检查已遍历entry为pair、忽略未遍历坏尾。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists",
+        "primitives"
+      ],
+      "tests": [
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "LU-10",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "cons* returns that argument",
+      "requirement": "cons*单实参原对象，多实参只复制前缀，复用最后尾。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists",
+        "primitives"
+      ],
+      "tests": [
+        "ListUtilityContractTest.consStarAllocatesOnlyTheRequiredPrefixAndPreservesTheFinalTail"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "LU-11",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "same dynamic environment",
+      "requirement": "回调使用当前handler与continuation，单值与忽略值上下文区分。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists",
+        "primitives"
+      ],
+      "tests": [
+        "ListUtilityContractTest.vectorAndStringTraversalsRespectOrderScalarLengthAndCallbackDynamicContext",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-cbe4882c6158bb82b83f",
+      "signature": "(find proc list) procedure",
+      "positive": [
+        "StandardListTest.predicateTraversalsShortCircuitAndReturnLastValuesInTailPosition"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "StandardListTest.predicateTraversalsShortCircuitAndReturnLastValuesInTailPosition"
+      ]
+    },
+    {
+      "id": "declaration-5f50df9f8fc9852789a8",
+      "signature": "(for-all proc list1 list2 ... listn) procedure",
+      "positive": [
+        "StandardListTest.predicateTraversalsShortCircuitAndReturnLastValuesInTailPosition"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "StandardListTest.predicateTraversalsShortCircuitAndReturnLastValuesInTailPosition"
+      ]
+    },
+    {
+      "id": "declaration-dfd3418f1afefb4b46e9",
+      "signature": "(exists proc list1 list2 ... listn) procedure",
+      "positive": [
+        "StandardListTest.predicateTraversalsShortCircuitAndReturnLastValuesInTailPosition"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "StandardListTest.predicateTraversalsShortCircuitAndReturnLastValuesInTailPosition"
+      ]
+    },
+    {
+      "id": "declaration-02d006d42ee04373c70c",
+      "signature": "(filter proc list) procedure",
+      "positive": [
+        "ListUtilityContractTest.selectionPartitionAndRemovalRetainOrderAndElementIdentity",
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.selectionPartitionAndRemovalRetainOrderAndElementIdentity",
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+      ]
+    },
+    {
+      "id": "declaration-a0adf3ac06c6304263b7",
+      "signature": "(partition proc list) procedure",
+      "positive": [
+        "ListUtilityContractTest.selectionPartitionAndRemovalRetainOrderAndElementIdentity",
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.selectionPartitionAndRemovalRetainOrderAndElementIdentity",
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+      ]
+    },
+    {
+      "id": "declaration-ab0f5111353c432afe1a",
+      "signature": "(fold-left combine nil list1 list2 ...listn) procedure",
+      "positive": [
+        "ListUtilityContractTest.traversalOrderAccumulatorSlotsAndMultipleInputListsMatchIndependentModel"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.traversalOrderAccumulatorSlotsAndMultipleInputListsMatchIndependentModel"
+      ]
+    },
+    {
+      "id": "declaration-7bf629177dd621f40ff5",
+      "signature": "(fold-right combine nil list1 list2 ...listn) procedure",
+      "positive": [
+        "ListUtilityContractTest.traversalOrderAccumulatorSlotsAndMultipleInputListsMatchIndependentModel"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.traversalOrderAccumulatorSlotsAndMultipleInputListsMatchIndependentModel"
+      ]
+    },
+    {
+      "id": "declaration-9ee912c854a438dd15ba",
+      "signature": "(remp proc list) procedure",
+      "positive": [
+        "ListUtilityContractTest.selectionPartitionAndRemovalRetainOrderAndElementIdentity",
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.selectionPartitionAndRemovalRetainOrderAndElementIdentity",
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+      ]
+    },
+    {
+      "id": "declaration-ad371dd5a322b3748eeb",
+      "signature": "(remove obj list) procedure",
+      "positive": [
+        "ListUtilityContractTest.selectionPartitionAndRemovalRetainOrderAndElementIdentity",
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.selectionPartitionAndRemovalRetainOrderAndElementIdentity",
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+      ]
+    },
+    {
+      "id": "declaration-3a3866d65f15ba88766d",
+      "signature": "(remv obj list) procedure",
+      "positive": [
+        "ListUtilityContractTest.selectionPartitionAndRemovalRetainOrderAndElementIdentity",
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.selectionPartitionAndRemovalRetainOrderAndElementIdentity",
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+      ]
+    },
+    {
+      "id": "declaration-26b4334a98157b7663ef",
+      "signature": "(remq obj list) procedure",
+      "positive": [
+        "ListUtilityContractTest.selectionPartitionAndRemovalRetainOrderAndElementIdentity",
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.selectionPartitionAndRemovalRetainOrderAndElementIdentity",
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+      ]
+    },
+    {
+      "id": "declaration-417aa0cc9b97fc1af9fe",
+      "signature": "(memp proc list) procedure",
+      "positive": [
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ]
+    },
+    {
+      "id": "declaration-30726ca103fe263d4fa6",
+      "signature": "(member obj list) procedure",
+      "positive": [
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ]
+    },
+    {
+      "id": "declaration-70faffc4112b3411ed1d",
+      "signature": "(memv obj list) procedure",
+      "positive": [
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ]
+    },
+    {
+      "id": "declaration-78cc48cf4a3f9c0972da",
+      "signature": "(memq obj list) procedure",
+      "positive": [
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ]
+    },
+    {
+      "id": "declaration-52f186205e2aae4dac79",
+      "signature": "(assp proc alist) procedure",
+      "positive": [
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ]
+    },
+    {
+      "id": "declaration-cef84dbec8ea4aae6e23",
+      "signature": "(assoc obj alist) procedure",
+      "positive": [
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ]
+    },
+    {
+      "id": "declaration-7944d8dec789aa8843af",
+      "signature": "(assv obj alist) procedure",
+      "positive": [
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ]
+    },
+    {
+      "id": "declaration-6d58be872cfef4581dae",
+      "signature": "(assq obj alist) procedure",
+      "positive": [
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+      ]
+    },
+    {
+      "id": "declaration-28758547c36cac5d3cf7",
+      "signature": "(cons* obj1 ... objn obj) procedure",
+      "positive": [
+        "ListUtilityContractTest.consStarAllocatesOnlyTheRequiredPrefixAndPreservesTheFinalTail"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.consStarAllocatesOnlyTheRequiredPrefixAndPreservesTheFinalTail"
+      ]
+    },
+    {
+      "id": "declaration-3c04892e15c65c2eb512",
+      "signature": "(cons* obj) procedure",
+      "positive": [
+        "ListUtilityContractTest.consStarAllocatesOnlyTheRequiredPrefixAndPreservesTheFinalTail"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation",
+        "ListUtilityContractTest.consStarAllocatesOnlyTheRequiredPrefixAndPreservesTheFinalTail"
+      ]
+    }
+  ]
+}

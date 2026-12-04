@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "R6RS标准库第16章eval的显式环境、表达式求值及必需条件责任；不自动关闭其它章节或完整语言。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "context": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "Code compileExpression(Datum form,"
+    },
+    "assignment": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "throw error(\"Cannot assign an imported binding: \""
+    },
+    "eval": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "case EVAL: {"
+    },
+    "environment": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "Map<Object,Binding> environment(List<Datum> specifications)"
+    },
+    "datum": {
+      "path": "core/src/main/java/parrot/lang/scheme/DynamicEval.java",
+      "symbol": "Datum datum(Value value)"
+    }
+  },
+  "tests": {
+    "direct": {
+      "path": "core/src/test/java/parrot/lang/scheme/EvalConditionTest.java",
+      "class": "parrot.lang.scheme.EvalConditionTest",
+      "method": "immutableEnvironmentAssignmentIsASyntaxViolationEvenInUncalledCode"
+    },
+    "imports": {
+      "path": "core/src/test/java/parrot/lang/scheme/EvalConditionTest.java",
+      "class": "parrot.lang.scheme.EvalConditionTest",
+      "method": "importTransformationsPreserveAssignmentSyntaxChecks"
+    },
+    "macros": {
+      "path": "core/src/test/java/parrot/lang/scheme/EvalConditionTest.java",
+      "class": "parrot.lang.scheme.EvalConditionTest",
+      "method": "macroExpansionAndIdentifierSettersCannotChangeTheConditionType"
+    },
+    "library": {
+      "path": "core/src/test/java/parrot/lang/scheme/EvalConditionTest.java",
+      "class": "parrot.lang.scheme.EvalConditionTest",
+      "method": "exportedVariablesAndMacrosAreCheckedInTheEvalContext"
+    },
+    "mutable": {
+      "path": "core/src/test/java/parrot/lang/scheme/EvalConditionTest.java",
+      "class": "parrot.lang.scheme.EvalConditionTest",
+      "method": "localAssignmentsAndMutationThroughImportedObjectsRemainLegal"
+    },
+    "syntax": {
+      "path": "core/src/test/java/parrot/lang/scheme/EvalConditionTest.java",
+      "class": "parrot.lang.scheme.EvalConditionTest",
+      "method": "syntaxErrorsKeepSyntaxConditionsAndOriginalForms"
+    },
+    "phase": {
+      "path": "core/src/test/java/parrot/lang/scheme/EvalConditionTest.java",
+      "class": "parrot.lang.scheme.EvalConditionTest",
+      "method": "transformerCompilationHasItsOwnSyntaxContext"
+    },
+    "nested": {
+      "path": "core/src/test/java/parrot/lang/scheme/EvalConditionTest.java",
+      "class": "parrot.lang.scheme.EvalConditionTest",
+      "method": "nestedEvalAndReportEnvironmentsRemainReusableAfterSyntaxErrors"
+    },
+    "scope": {
+      "path": "core/src/test/java/parrot/lang/scheme/EvalTest.java",
+      "class": "parrot.lang.scheme.EvalTest",
+      "method": "evalUsesOnlyExplicitImportsAndRespectsImportTransformations"
+    },
+    "values": {
+      "path": "core/src/test/java/parrot/lang/scheme/EvalTest.java",
+      "class": "parrot.lang.scheme.EvalTest",
+      "method": "evalPropagatesMultipleValuesAndExceptionsThroughTheCallingVm"
+    },
+    "dependencies": {
+      "path": "core/src/test/java/parrot/lang/scheme/EvalTest.java",
+      "class": "parrot.lang.scheme.EvalTest",
+      "method": "evalInitializesNewDependenciesOnceAndSharesExistingLibraryCells"
+    },
+    "conversion": {
+      "path": "core/src/test/java/parrot/lang/scheme/EvalTest.java",
+      "class": "parrot.lang.scheme.EvalTest",
+      "method": "cyclicDatumsAndRuntimeObjectsAreRejectedWithoutJavaRecursion"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "evalRejectsImportedAssignmentsAsSyntaxErrorsInPackagedCli"
+    },
+    "DescriptorContractTest.evalChecksItsArityAndEnvironmentDomainWhileAllowingEmptyEnvironments": {
+      "path": "core/src/test/java/parrot/lang/scheme/DescriptorContractTest.java",
+      "class": "parrot.lang.scheme.DescriptorContractTest",
+      "method": "evalChecksItsArityAndEnvironmentDomainWhileAllowingEmptyEnvironments"
+    }
+  },
+  "obligations": [
+    {
+      "id": "EVA-001",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-17.html",
+      "quote": "Evaluates expression in the specified environment and returns its value.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "在指定环境中编译并求值表达式，返回零个、一个或多个值，异常仍经调用方VM传播。",
+      "implementation": [
+        "eval",
+        "datum"
+      ],
+      "tests": [
+        "scope",
+        "values",
+        "nested",
+        "mutable"
+      ],
+      "positive": [
+        "求值3、7及多值7/8，内层eval和局部赋值保持可用"
+      ],
+      "negative": [
+        "调用方未导入到环境的secret不可见，运行期异常不可被吞掉"
+      ],
+      "rationale": "使用显式ImportScope和同VM帧求值，不借用调用处的词法变量或开启旁路执行器。"
+    },
+    {
+      "id": "EVA-002",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-17.html",
+      "quote": "Expression must be a syntactically valid Scheme expression represented as a datum value, and environment must be an environment",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "仅接受可表示表达式的datum和环境对象；循环datum、运行对象及非法环境按各自责任拒绝，不递归失控。",
+      "implementation": [
+        "eval",
+        "datum"
+      ],
+      "tests": [
+        "conversion",
+        "syntax",
+        "scope"
+      ],
+      "positive": [
+        "数字及合法引用datum可求值，空环境可求值常量"
+      ],
+      "negative": [
+        "循环datum、端口值和非环境值被拒绝；资源结构上限另属实现政策"
+      ],
+      "rationale": "参数责任、表达式语法责任与资源政策区分；此条不把实现结构上限当作标准语法限制。"
+    },
+    {
+      "id": "EVA-003",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-17.html",
+      "quote": "Specifically, if the first argument to eval is a definition or a splicing begin form containing a definition, it must raise an exception with condition type &syntax.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "非法表达式、定义、包含定义的拼接begin、未绑定赋值目标等保持&syntax；正常内部定义仍允许。",
+      "implementation": [
+        "eval",
+        "context"
+      ],
+      "tests": [
+        "syntax",
+        "phase",
+        "mutable",
+        "packaged"
+      ],
+      "positive": [
+        "lambda正文内定义与局部赋值返回42"
+      ],
+      "negative": [
+        "直接define、拼接define、畸形if/set!均为&syntax而非&assertion"
+      ],
+      "rationale": "Engine只包装compile/syntax错误并保留原表达式；变换器编译有独立根，不继承eval赋值责任。"
+    },
+    {
+      "id": "EVA-004",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-17.html",
+      "quote": "The environment procedure returns an environment corresponding to import-spec.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "环境由显式导入规格建立，only/rename/prefix和库单元身份保持，依赖初始化一次且环境复用不会新增私有绑定。",
+      "implementation": [
+        "environment",
+        "eval"
+      ],
+      "tests": [
+        "scope",
+        "imports",
+        "dependencies",
+        "library",
+        "nested"
+      ],
+      "positive": [
+        "重命名sum可求值，重复环境共享库状态，失败后环境仍可用于+"
+      ],
+      "negative": [
+        "不把程序私有变量暴露给环境，不因一次赋值失败污染后续求值"
+      ],
+      "rationale": "复用原库解析器和初始化图；完整导入语法另有库专项覆盖。"
+    },
+    {
+      "id": "EVA-005",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-17.html",
+      "quote": "If eval is applied to an expression that is determined to contain an assignment to one of the variables of the environment, then eval must raise an exception with a condition type &assertion.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "按库报告第 16 章勘误，eval 表达式对环境变量的赋值必须引发 &syntax，包括未调用闭包、死分支、重命名、前缀、宏生成及嵌套 eval；局部绑定和导入对象内容允许合法修改。",
+      "erratum": "https://r6rs.org/r6rs-errata.html",
+      "implementation": [
+        "context",
+        "assignment",
+        "eval"
+      ],
+      "tests": [
+        "direct",
+        "imports",
+        "macros",
+        "library",
+        "mutable",
+        "phase",
+        "nested",
+        "packaged"
+      ],
+      "positive": [
+        "新绑定+可修改为42，库过程可改私有状态，导入向量内容可改为42"
+      ],
+      "negative": [
+        "对环境中 +、别名、库导出值和宏生成的 set! 均拒绝，syntax-violation? 为真，assertion-violation? 为假。"
+      ],
+      "rationale": "所引原句为冻结正文，由官方勘误修订。历史报告保存旧候选及当时采用的预期。"
+    },
+    {
+      "id": "EVAL-ENV-DOMAIN",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-17.html",
+      "quote": "environment must be an environment",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "eval必须接受两实参，环境对象类型必查；空environment可求值自求值datum，显式导入语法可求值表达式。",
+      "implementation": [
+        "eval"
+      ],
+      "tests": [
+        "DescriptorContractTest.evalChecksItsArityAndEnvironmentDomainWhileAllowingEmptyEnvironments"
+      ],
+      "positive": "逐类型独立模型、原对象身份、元数据和公共参数域，关联候选原始方法。",
+      "negative": "错误参数数目、错误对象域和缺失分量；空谓词总布尔与opaque例外单验。",
+      "rationale": "正文要求与实现政策分别记录；记录field-names修改不影响描述符仅为本地政策；不为条件载荷擅加正文未要求的类型约束。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-9a80afdd753edadd968e",
+      "signature": "(eval expression environment) procedure",
+      "positive": [
+        "scope",
+        "values",
+        "dependencies",
+        "mutable",
+        "nested"
+      ],
+      "negative": [
+        "direct",
+        "syntax",
+        "conversion",
+        "DescriptorContractTest.evalChecksItsArityAndEnvironmentDomainWhileAllowingEmptyEnvironments"
+      ]
+    },
+    {
+      "id": "declaration-03ed62cc6cf61ec12e65",
+      "signature": "(environment import-spec ...) procedure",
+      "positive": [
+        "scope",
+        "values",
+        "dependencies",
+        "mutable",
+        "nested"
+      ],
+      "negative": [
+        "direct",
+        "syntax",
+        "conversion",
+        "DescriptorContractTest.evalChecksItsArityAndEnvironmentDomainWhileAllowingEmptyEnvironments"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1743 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "条件组合、标准继承图、异常动态环境/多值/续体与混合上下文修改器专项；不关闭全部控制流、端口或完整R6RS。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "condition": {
+      "path": "core/src/main/java/parrot/lang/scheme/Conditions.java",
+      "symbol": "static void install(Map<String, Value.Procedure> b)"
+    },
+    "types": {
+      "path": "core/src/main/java/parrot/lang/scheme/Conditions.java",
+      "symbol": "private static Map<String, Records.Type> types()"
+    },
+    "record": {
+      "path": "core/src/main/java/parrot/lang/scheme/RecordSyntax.java",
+      "symbol": "private static List<Datum> declare(Datum form, Compiler.Code code, boolean condition)"
+    },
+    "accessor": {
+      "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
+      "symbol": "(define (condition-accessor type accessor)"
+    },
+    "engine": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "case WITH_HANDLER: {"
+    },
+    "guard": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "guard"
+    }
+  },
+  "tests": {
+    "flatten": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "componentsFlattenWithoutCopyingOrReorderingSimpleConditions"
+    },
+    "opaque": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "opaqueConditionSubtypesRemainConditionsAndCanBeInspectedByTheirOwnOperations"
+    },
+    "fields": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "inheritedDuplicateFieldsRemainImmutableAndSelectTheFirstMatchingComponent"
+    },
+    "hierarchy": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "standardConditionHierarchyMatchesIndependentParentChains"
+    },
+    "domains": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "conditionOperationDomainsRaiseAssertionsWithoutCallingAnAccessorOnMissingComponents"
+    },
+    "syntax": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "conditionSyntaxRequiresIdentifiersAndDistinctGeneratedBindings"
+    },
+    "arity": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "standardConditionConstructorsCheckAllRequiredFieldCounts"
+    },
+    "payload": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "conditionFieldsRetainPayloadIdentityWithoutInventingExtraMessageDomains"
+    },
+    "callback": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "accessorsResumeMultipleTimesThroughCapturedContinuations"
+    },
+    "values": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "accessorCallbackHandlersPreserveZeroAndMultipleValues"
+    },
+    "handlers": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "continuableHandlersUseThePreviousHandlerThenReinstallThemselves"
+    },
+    "noncontinuable": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "noncontinuableHandlerReturnRaisesForEveryReturnValueCount"
+    },
+    "reentry": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "reenteringAHandlerContinuationReinstallsItsOriginalHandlerOnReturn"
+    },
+    "guard": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "guardTestsAndReceiversUseTheOuterDynamicEnvironment"
+    },
+    "rethrow": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "guardReraisesContinuableObjectsInTheOriginalWindEnvironment"
+    },
+    "tail": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "guardSupportsZeroValuesAndTailRecursionInHandlerClauses"
+    },
+    "handler-domains": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "handlerAndThunkArityFailuresReachTheInstalledOrPreviousHandler"
+    },
+    "error": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "errorAndAssertionConstructExpectedCompoundFieldsAndValidateDomains"
+    },
+    "library": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "exportedConditionMacrosKeepHygieneAcrossRenamingAndEval"
+    },
+    "mixed": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "mixedContextMutableNamesFollowTheRecordRatherThanTheField"
+    },
+    "packaged-record": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "packagedMutableRecordNamesRetainMixedMacroContexts"
+    },
+    "packaged-condition": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "packagedCustomConditionsAndContinuableHandlersCrossLibrariesAndEval"
+    },
+    "DescriptorContractTest.exceptionAndSortingProceduresCheckEveryPublicArity": {
+      "path": "core/src/test/java/parrot/lang/scheme/DescriptorContractTest.java",
+      "class": "parrot.lang.scheme.DescriptorContractTest",
+      "method": "exceptionAndSortingProceduresCheckEveryPublicArity"
+    },
+    "DescriptorContractTest.compoundConditionAndGeneratedOperationsCheckAllPublicCallShapes": {
+      "path": "core/src/test/java/parrot/lang/scheme/DescriptorContractTest.java",
+      "class": "parrot.lang.scheme.DescriptorContractTest",
+      "method": "compoundConditionAndGeneratedOperationsCheckAllPublicCallShapes"
+    },
+    "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity": {
+      "path": "core/src/test/java/parrot/lang/scheme/DescriptorContractTest.java",
+      "class": "parrot.lang.scheme.DescriptorContractTest",
+      "method": "allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+    },
+    "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload": {
+      "path": "core/src/test/java/parrot/lang/scheme/DescriptorContractTest.java",
+      "class": "parrot.lang.scheme.DescriptorContractTest",
+      "method": "standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+    }
+  },
+  "obligations": [
+    {
+      "id": "CND-001",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.2.1",
+      "quote": "with the components of condition1 appearing first in the same order as in condition1, then with the components of condition2, and so on.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "组合条件按参数及分量原顺序扁平化，保留简单条件对象身份；空组合没有任一简单子类型。",
+      "implementation": [
+        "condition"
+      ],
+      "tests": [
+        "flatten"
+      ],
+      "positive": [
+        "空/嵌套/重复分量与eq?身份核验。"
+      ],
+      "negative": [
+        "普通非条件不是condition?，不作为分量接收。"
+      ],
+      "rationale": "分量不是重新构造的记录，单分量可用复合表示。"
+    },
+    {
+      "id": "CND-002",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.2.1",
+      "quote": "Simple conditions are records of subtypes of the &condition record type.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "opaque子记录仍是简单条件；专用谓词/访问器可识别简单及组合分量。",
+      "implementation": [
+        "condition",
+        "types"
+      ],
+      "tests": [
+        "opaque"
+      ],
+      "positive": [
+        "opaque实例record?为假，condition?和其专用访问均有效。"
+      ],
+      "negative": [
+        "相邻不相关类型及非条件返回假。"
+      ],
+      "rationale": "条件身份按记录类型继承判断，不依赖公开record?的opacity过滤。"
+    },
+    {
+      "id": "CND-003",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.2.1",
+      "quote": "Rtd must be a record-type descriptor of a subtype of &condition.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "condition-predicate及condition-accessor的rtd必须是条件子类型描述符。",
+      "implementation": [
+        "condition",
+        "accessor"
+      ],
+      "tests": [
+        "domains"
+      ],
+      "positive": [
+        "标准与自定义子类型均接受。"
+      ],
+      "negative": [
+        "数值及非条件记录描述符抛&assertion。"
+      ],
+      "rationale": "严格区分条件谓词本身对任意对象返回假的域与工厂的rtd域。"
+    },
+    {
+      "id": "CND-004",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.2.1",
+      "quote": "This procedure extracts the first component of the condition of the type represented by rtd, and returns the result of applying proc to that component.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "访问器提取第一个匹配子类型分量并在VM中调用回调，保持零/多值及续体。",
+      "implementation": [
+        "condition",
+        "accessor",
+        "engine"
+      ],
+      "tests": [
+        "fields",
+        "callback",
+        "values",
+        "domains",
+        "packaged-condition"
+      ],
+      "positive": [
+        "祖先/后代匹配、回调异常处理及两次恢复。"
+      ],
+      "negative": [
+        "不存在分量时拒绝且不调用回调。"
+      ],
+      "rationale": "proc一参数是should；在实际调用时按过程应用规则检查。"
+    },
+    {
+      "id": "CND-005",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.2.1",
+      "quote": "The record type will be non-opaque, non-sealed, and its fields will be immutable.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "define-condition-type生成非opaque、非sealed、不可变字段记录，字段位置按祖先到子类型排列。",
+      "implementation": [
+        "record",
+        "types"
+      ],
+      "tests": [
+        "fields",
+        "syntax"
+      ],
+      "positive": [
+        "三层同名字段各自访问器返回独立值。"
+      ],
+      "negative": [
+        "重复生成绑定及非法field形状拒绝；字段名相同但访问器不同可接受。"
+      ],
+      "rationale": "字段名称不与显式访问器绑定身份混淆。"
+    },
+    {
+      "id": "CND-006",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.2.1",
+      "quote": "<constructor>, and <predicate> must all be identifiers.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "条件类型、父类型、构造器、谓词和field/accessor均须标识符，支持卫生宏及导出别名。",
+      "implementation": [
+        "record"
+      ],
+      "tests": [
+        "syntax",
+        "library",
+        "packaged-condition"
+      ],
+      "positive": [
+        "普通宏、跨库重命名与eval得到正确自定义条件。"
+      ],
+      "negative": [
+        "十个非法语法形状在eval中抛&syntax。"
+      ],
+      "rationale": "其余唯一性按记录定义规则处理；不把合法同名字段拒绝。"
+    },
+    {
+      "id": "CND-007",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.1",
+      "quote": "Handler is installed as the current exception handler for the dynamic extent",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "处理器仅在thunk动态区间安装；内部raise调用先前处理器，continuable返回后恢复自身。",
+      "implementation": [
+        "engine"
+      ],
+      "tests": [
+        "handlers",
+        "reentry",
+        "values"
+      ],
+      "positive": [
+        "嵌套处理器事件顺序与多次continuation恢复保持。"
+      ],
+      "negative": [
+        "处理器内部再次raise不能递归调用自身。"
+      ],
+      "rationale": "由动态环境决定，不能只用Java try/finally实现。"
+    },
+    {
+      "id": "CND-008",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.1",
+      "quote": "When the handler returns, a non-continuable exception with condition type &non-continuable is raised",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "raise处理器正常返回任何值数均继续抛&non-continuable到先前处理器。",
+      "implementation": [
+        "engine",
+        "types"
+      ],
+      "tests": [
+        "noncontinuable",
+        "handler-domains"
+      ],
+      "positive": [
+        "零/一/三值返回均由外处理器捕获。"
+      ],
+      "negative": [
+        "禁止将raise处理器的返回当作原调用结果。"
+      ],
+      "rationale": "thunk个数错误可先由当前处理器处理，若该处理器返回则原外部看到non-continuable。"
+    },
+    {
+      "id": "CND-009",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.1",
+      "quote": "If the handler returns, the values it returns become the values returned by the call to raise-continuable.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "raise-continuable保持处理器返回的零/多值，并支持处理器内捕获续体再入。",
+      "implementation": [
+        "engine"
+      ],
+      "tests": [
+        "values",
+        "reentry",
+        "handlers"
+      ],
+      "positive": [
+        "零值、三值及两次handler续体恢复。"
+      ],
+      "negative": [
+        "不强制单值，也不在返回后丢失处理器。"
+      ],
+      "rationale": "参考程序固定副作用次序，避开未规定的操作数求值顺序。"
+    },
+    {
+      "id": "CND-010",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.1",
+      "quote": "That implicit cond expression is evaluated with the continuation and dynamic environment of the guard expression.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "guard条件测试与接收器在guard外层动态环境执行，先退出正文wind。",
+      "implementation": [
+        "engine",
+        "guard"
+      ],
+      "tests": [
+        "guard"
+      ],
+      "positive": [
+        "before/after/test/outer精确事件链。"
+      ],
+      "negative": [
+        "条件测试不能误用正文当前处理器或wind。"
+      ],
+      "rationale": "guard返回保留零值，子句尾上下文独立验证。"
+    },
+    {
+      "id": "CND-011",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.1",
+      "quote": "raise is re-invoked on the raised object within the dynamic environment of the original call to raise",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "guard全部不匹配时，在原抛出动态环境中向guard外层处理器重抛。",
+      "implementation": [
+        "engine",
+        "guard"
+      ],
+      "tests": [
+        "rethrow"
+      ],
+      "positive": [
+        "原异常来自raise-continuable也遵守重抛wind进出。"
+      ],
+      "negative": [
+        "不在已经退出的guard动态环境直接丢给外部。"
+      ],
+      "rationale": "按R6RS事件链及Chez对照验证，不仅检查最终值。"
+    },
+    {
+      "id": "CND-012",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.1",
+      "quote": "The final expression in a <cond> clause is in a tail context if the guard expression itself is.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "guard尾子句保持尾调用，正常正文零值可透明返回。",
+      "implementation": [
+        "guard",
+        "engine"
+      ],
+      "tests": [
+        "tail"
+      ],
+      "positive": [
+        "二万次递归抛出/子句尾调用及零值。"
+      ],
+      "negative": [
+        "不增加Java递归栈或强制单值。"
+      ],
+      "rationale": "此测试是尾子句专项证据，不宣称覆盖所有proper tail recursion上下文。"
+    },
+    {
+      "id": "CND-013",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.1",
+      "quote": "The implementation must check the restrictions on handler to the extent performed by applying it",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "handler实际调用时按arity检查；thunk零参数，错误按当时处理器链传播。",
+      "implementation": [
+        "engine"
+      ],
+      "tests": [
+        "handler-domains"
+      ],
+      "positive": [
+        "先前处理器捕获错误arity，thunk错误可被已安装处理器看到。"
+      ],
+      "negative": [
+        "handler非过程及实际零参数handler调用拒绝。"
+      ],
+      "rationale": "采用允许的提前procedure检查；不要求未调用handler提前arity拒绝。"
+    },
+    {
+      "id": "CND-014",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.3",
+      "quote": "(define-condition-type &assertion &violation make-assertion-violation assertion-violation?)",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "标准条件类型按官方父类型和字段构造，谓词识别后代且不识别兄弟。",
+      "implementation": [
+        "types",
+        "condition"
+      ],
+      "tests": [
+        "hierarchy",
+        "arity",
+        "payload"
+      ],
+      "positive": [
+        "27类型的729谓词/实例组合，所有标准构造器错误个数。"
+      ],
+      "negative": [
+        "无关类型不得仅因同为条件而被谓词接受。"
+      ],
+      "rationale": "独立父链表与已发表类型定义核对；包括I/O/浮点额外类型，未关闭I/O故障语义。"
+    },
+    {
+      "id": "CND-015",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.14",
+      "quote": "Who must be a string or a symbol or #f. Message must be a string.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "error/assertion-violation检查who/message域，并按接口构造who/message/irritants及错误主类型。",
+      "implementation": [
+        "engine",
+        "types"
+      ],
+      "tests": [
+        "error"
+      ],
+      "positive": [
+        "who=#f不添加&who，符号/字符串保留，irritants顺序不变。"
+      ],
+      "negative": [
+        "非法who或非字符串message抛&assertion。"
+      ],
+      "rationale": "make-message-condition本身没有相同的must-string限制，不额外收紧。"
+    },
+    {
+      "id": "CND-016",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.2",
+      "quote": "Any definition that takes advantage of implicit naming for the constructor, predicate, accessor, and mutator names can be rewritten trivially to a definition that specifies all names explicitly.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "混合宏上下文时隐式修改器与访问器同样继承记录名上下文。",
+      "implementation": [
+        "record"
+      ],
+      "tests": [
+        "mixed",
+        "packaged-record"
+      ],
+      "positive": [
+        "syntax-rules及syntax-case分别覆盖调用参数为字段名或记录名。"
+      ],
+      "negative": [
+        "外层同名数值不捕获，宏引入setter不因字段上下文不同而未绑定。"
+      ],
+      "rationale": "前记录批仅验证同上下文可变字段；本批四条有效负面原件证明遗漏，生产修复一行。"
+    },
+    {
+      "id": "CC-PREDICATE-TOTAL",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.2.1",
+      "quote": "Returns #t if obj is a (simple or compound) condition, otherwise returns #f",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "全部标准条件谓词接受任意对象，非条件为#f，参数数目错误采用assertion。",
+      "implementation": [
+        "condition"
+      ],
+      "tests": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "positive": "逐类型独立模型、原对象身份、元数据和公共参数域，关联候选原始方法。",
+      "negative": "错误参数数目、错误对象域和缺失分量；空谓词总布尔与opaque例外单验。",
+      "rationale": "正文要求与实现政策分别记录；记录field-names修改不影响描述符仅为本地政策；不为条件载荷擅加正文未要求的类型约束。"
+    },
+    {
+      "id": "CC-FIELD-DOMAINS",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.2.1",
+      "quote": "extracts the first component of the condition",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "所有公开条件字段访问器保留第一个匹配子类型的原载荷，错误对象/缺失组件/错误参数数目抛assertion。",
+      "implementation": [
+        "condition",
+        "accessor"
+      ],
+      "tests": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "positive": "逐类型独立模型、原对象身份、元数据和公共参数域，关联候选原始方法。",
+      "negative": "错误参数数目、错误对象域和缺失分量；空谓词总布尔与opaque例外单验。",
+      "rationale": "正文要求与实现政策分别记录；记录field-names修改不影响描述符仅为本地政策；不为条件载荷擅加正文未要求的类型约束。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-0cdcdb73ef63a63908cb",
+      "signature": "(error who message irritant1 ...) procedure",
+      "positive": [
+        "error"
+      ],
+      "negative": [
+        "error",
+        "DescriptorContractTest.exceptionAndSortingProceduresCheckEveryPublicArity"
+      ]
+    },
+    {
+      "id": "declaration-dcb4b82677d537bf3b42",
+      "signature": "(assertion-violation who message irritant1 ...) procedure",
+      "positive": [
+        "error"
+      ],
+      "negative": [
+        "error",
+        "DescriptorContractTest.exceptionAndSortingProceduresCheckEveryPublicArity"
+      ]
+    },
+    {
+      "id": "declaration-e6d974aa8bbbb72e8130",
+      "signature": "(with-exception-handler handler thunk) procedure",
+      "positive": [
+        "handlers",
+        "reentry",
+        "values"
+      ],
+      "negative": [
+        "handler-domains",
+        "DescriptorContractTest.exceptionAndSortingProceduresCheckEveryPublicArity"
+      ]
+    },
+    {
+      "id": "declaration-c6984fa88ec7a59c28cd",
+      "signature": "(guard (<variable> <cond clause1> <cond clause2> ...) <body>) syntax",
+      "positive": [
+        "guard",
+        "rethrow",
+        "tail"
+      ],
+      "negative": [
+        "syntax",
+        "handler-domains"
+      ]
+    },
+    {
+      "id": "declaration-f6831767e996eb46715c",
+      "signature": "=> auxiliary syntax",
+      "positive": [
+        "guard",
+        "rethrow",
+        "tail"
+      ],
+      "negative": [
+        "syntax",
+        "handler-domains"
+      ]
+    },
+    {
+      "id": "declaration-353ad742f7d95519d19c",
+      "signature": "else auxiliary syntax",
+      "positive": [
+        "guard",
+        "rethrow",
+        "tail"
+      ],
+      "negative": [
+        "syntax",
+        "handler-domains"
+      ]
+    },
+    {
+      "id": "declaration-752916376036de1a3b5a",
+      "signature": "(raise obj) procedure",
+      "positive": [
+        "noncontinuable"
+      ],
+      "negative": [
+        "noncontinuable",
+        "DescriptorContractTest.exceptionAndSortingProceduresCheckEveryPublicArity"
+      ]
+    },
+    {
+      "id": "declaration-d38b47e633f8365a0600",
+      "signature": "(raise-continuable obj) procedure",
+      "positive": [
+        "handlers",
+        "values",
+        "reentry"
+      ],
+      "negative": [
+        "handler-domains",
+        "DescriptorContractTest.exceptionAndSortingProceduresCheckEveryPublicArity"
+      ]
+    },
+    {
+      "id": "declaration-8c01caedf081cacb7c13",
+      "signature": "&condition condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-51b469760f0999caa466",
+      "signature": "(condition condition1 ...) procedure",
+      "positive": [
+        "flatten"
+      ],
+      "negative": [
+        "DescriptorContractTest.compoundConditionAndGeneratedOperationsCheckAllPublicCallShapes"
+      ]
+    },
+    {
+      "id": "declaration-8edf858725573831965b",
+      "signature": "(simple-conditions condition) procedure",
+      "positive": [
+        "flatten",
+        "opaque"
+      ],
+      "negative": [
+        "DescriptorContractTest.compoundConditionAndGeneratedOperationsCheckAllPublicCallShapes"
+      ]
+    },
+    {
+      "id": "declaration-94e08c034fd0766d4a14",
+      "signature": "(condition? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-dd13e842c795266a14e5",
+      "signature": "(condition-predicate rtd) procedure",
+      "positive": [
+        "opaque",
+        "hierarchy",
+        "DescriptorContractTest.compoundConditionAndGeneratedOperationsCheckAllPublicCallShapes"
+      ],
+      "negative": [
+        "domains",
+        "DescriptorContractTest.compoundConditionAndGeneratedOperationsCheckAllPublicCallShapes"
+      ]
+    },
+    {
+      "id": "declaration-3270d448180b8833de81",
+      "signature": "(condition-accessor rtd proc) procedure",
+      "positive": [
+        "callback",
+        "values",
+        "fields"
+      ],
+      "negative": [
+        "domains",
+        "DescriptorContractTest.compoundConditionAndGeneratedOperationsCheckAllPublicCallShapes"
+      ]
+    },
+    {
+      "id": "declaration-937534b6eab6a6867b27",
+      "signature": "(define-condition-type <condition-type> <supertype> <constructor> <predicate> <field-spec1> ...) syntax",
+      "positive": [
+        "fields",
+        "opaque",
+        "library"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-2f1f95ea646e959b9b98",
+      "signature": "&message condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-eb3db6fd776ac73f355b",
+      "signature": "(make-message-condition message) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-70f49aa8a480e6fb3f55",
+      "signature": "(message-condition? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-d6d5f4a0aa89b86bc075",
+      "signature": "(condition-message condition) procedure",
+      "positive": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload",
+        "fields"
+      ],
+      "negative": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ]
+    },
+    {
+      "id": "declaration-0d405d8ea783f592969e",
+      "signature": "&warning condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-0027229396755d216f14",
+      "signature": "(make-warning) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-d94bc48655a00be7081c",
+      "signature": "(warning? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-a0e2c3266cb802084f84",
+      "signature": "&serious condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-b66053a839e3e6d96dba",
+      "signature": "(make-serious-condition) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-472aab03d59184f75e6a",
+      "signature": "(serious-condition? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-6abec4e8370d404e7b5d",
+      "signature": "&error condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-81ab7b01c7554edb2125",
+      "signature": "(make-error) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-73d727748e07272a8110",
+      "signature": "(error? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-c1157083f9b452748e18",
+      "signature": "&violation condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-4788defbdabedc900ef5",
+      "signature": "(make-violation) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-9139604ade3793e1d6e3",
+      "signature": "(violation? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-e9f27cb0012a3690bbb3",
+      "signature": "&assertion condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-278b179968358eda3bda",
+      "signature": "(make-assertion-violation) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-6f162b69bd8b267810e8",
+      "signature": "(assertion-violation? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-7df2edab804b353ec6d8",
+      "signature": "&irritants condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-4ae36434cf2541da2773",
+      "signature": "(make-irritants-condition irritants) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-8cee8837e18fbeab1da1",
+      "signature": "(irritants-condition? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-7618c0b085f59635338f",
+      "signature": "(condition-irritants condition) procedure",
+      "positive": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload",
+        "fields"
+      ],
+      "negative": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ]
+    },
+    {
+      "id": "declaration-698c7eedf0f1784ab078",
+      "signature": "&who condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-b26f249ab714d0d6316c",
+      "signature": "(make-who-condition who) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-04d8822468dc6ffc7a4f",
+      "signature": "(who-condition? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-06ee111f91cc8e6be7f6",
+      "signature": "(condition-who condition) procedure",
+      "positive": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload",
+        "fields"
+      ],
+      "negative": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ]
+    },
+    {
+      "id": "declaration-8a21dca711220c58210e",
+      "signature": "&non-continuable condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-93906250a04dbc28f6e9",
+      "signature": "(make-non-continuable-violation) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-fe6642bf0d5adaaf1637",
+      "signature": "(non-continuable-violation? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-ffb40b8b67f8f60fdde3",
+      "signature": "&implementation-restriction condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-2465faa3df092d8ce95d",
+      "signature": "(make-implementation-restriction-violation) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-84c7830deca6cb105718",
+      "signature": "(implementation-restriction-violation? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-2baa78dd240795a6fa06",
+      "signature": "&lexical condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-7f706cdbf9289af45fbc",
+      "signature": "(make-lexical-violation) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-76410bef0410cf40a175",
+      "signature": "(lexical-violation? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-ff2726e668f2243afbdb",
+      "signature": "&syntax condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-2124d7a49c438704d136",
+      "signature": "(make-syntax-violation form subform) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-0f4ee69e392a6c83eef5",
+      "signature": "(syntax-violation? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-21f16c55c4848e515782",
+      "signature": "(syntax-violation-form condition) procedure",
+      "positive": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload",
+        "fields"
+      ],
+      "negative": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ]
+    },
+    {
+      "id": "declaration-df16dd8535d469952710",
+      "signature": "(syntax-violation-subform condition) procedure",
+      "positive": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload",
+        "fields"
+      ],
+      "negative": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ]
+    },
+    {
+      "id": "declaration-9b0d98535f8c07ba6a07",
+      "signature": "&undefined condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-274c69bdc634389bb2a2",
+      "signature": "(make-undefined-violation) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-599bfa9cd42455edd443",
+      "signature": "(undefined-violation? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-88b59d9f622d1d81c200",
+      "signature": "&i/o condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-4ccdd400cccc5eb024fe",
+      "signature": "(make-i/o-error) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-7d990d080fa45d7a5036",
+      "signature": "(i/o-error? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-d49c1af0f7f268b5e7f9",
+      "signature": "&i/o-read condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-0e1a06ecee4e14c9c167",
+      "signature": "(make-i/o-read-error) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-64122137921be1456b5c",
+      "signature": "(i/o-read-error? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-971b399df478a980fde1",
+      "signature": "&i/o-write condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-7a38f4e67b7d59971570",
+      "signature": "(make-i/o-write-error) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-7bc003d2cf3e8b6faba7",
+      "signature": "(i/o-write-error? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-d89c8520a96206ffd36f",
+      "signature": "&i/o-invalid-position condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-f8838f0dcec91ab3371e",
+      "signature": "(make-i/o-invalid-position-error position) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-5b125813f0a1e420757a",
+      "signature": "(i/o-invalid-position-error? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-42018b8bd93826f50185",
+      "signature": "(i/o-error-position condition) procedure",
+      "positive": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload",
+        "fields"
+      ],
+      "negative": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ]
+    },
+    {
+      "id": "declaration-4fb91a72a6cc700f3972",
+      "signature": "&i/o-filename condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-02a974756a668feae70c",
+      "signature": "(make-i/o-filename-error filename) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-feaf2014c439897ba4ce",
+      "signature": "(i/o-filename-error? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-9c903ac13f717fabb383",
+      "signature": "(i/o-error-filename condition) procedure",
+      "positive": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload",
+        "fields"
+      ],
+      "negative": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ]
+    },
+    {
+      "id": "declaration-7713372376fa17f04d78",
+      "signature": "&i/o-file-protection condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-110b96598b0693e31c72",
+      "signature": "(make-i/o-file-protection-error filename) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-edb0b78947c2e26ed46d",
+      "signature": "(i/o-file-protection-error? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-9d7827fa27a279ab52a8",
+      "signature": "&i/o-file-is-read-only condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-9caa8dea1864bb26f57d",
+      "signature": "(make-i/o-file-is-read-only-error filename) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-3be718537925aa7edee6",
+      "signature": "(i/o-file-is-read-only-error? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-c99399f7faa6709d9af3",
+      "signature": "&i/o-file-already-exists condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-4b0a5c6ea22326ee972b",
+      "signature": "(make-i/o-file-already-exists-error filename) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-774a3b35961899c44e22",
+      "signature": "(i/o-file-already-exists-error? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-296e5a44cd8834a81424",
+      "signature": "&i/o-file-does-not-exist condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-73a6add4d1101f33fb0d",
+      "signature": "(make-i/o-file-does-not-exist-error filename) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-31e9b8cf5826d38c12d4",
+      "signature": "(i/o-file-does-not-exist-error? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-d0608d7e63f0c181362a",
+      "signature": "&i/o-port condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-999c502923ab8f85d22b",
+      "signature": "(make-i/o-port-error port) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-65737405385338990432",
+      "signature": "(i/o-port-error? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-08cae9aac665e08c28dc",
+      "signature": "(i/o-error-port condition) procedure",
+      "positive": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload",
+        "fields"
+      ],
+      "negative": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ]
+    },
+    {
+      "id": "declaration-37c9a589633465a227cc",
+      "signature": "&i/o-decoding condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-a77f2470b9bfb7a42f65",
+      "signature": "(make-i/o-decoding-error port) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-19eec03804577667b314",
+      "signature": "(i/o-decoding-error? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-90eacb9a021cc068129b",
+      "signature": "&i/o-encoding condition type",
+      "positive": [
+        "hierarchy",
+        "fields"
+      ],
+      "negative": [
+        "syntax",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-107fb29564c439308a41",
+      "signature": "(make-i/o-encoding-error port char) procedure",
+      "positive": [
+        "hierarchy",
+        "payload",
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-2a87552f4db428c79769",
+      "signature": "(i/o-encoding-error? obj) procedure",
+      "positive": [
+        "hierarchy",
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ],
+      "negative": [
+        "DescriptorContractTest.allStandardConditionPredicatesAreTotalAndCheckTheirArity"
+      ]
+    },
+    {
+      "id": "declaration-faafc398bf6b431e4873",
+      "signature": "(i/o-encoding-error-char condition) procedure",
+      "positive": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload",
+        "fields"
+      ],
+      "negative": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ]
+    },
+    {
+      "id": "declaration-50135b5af63ff1568763",
+      "signature": "(error-handling-mode <error-handling-mode symbol>) syntax",
+      "positive": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload",
+        "fields"
+      ],
+      "negative": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ]
+    },
+    {
+      "id": "declaration-47cfd58fb14c42d1ceee",
+      "signature": "(transcoder-error-handling-mode transcoder) procedure",
+      "positive": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload",
+        "fields"
+      ],
+      "negative": [
+        "DescriptorContractTest.standardConditionFieldsSelectTheFirstSubtypeAndRetainEveryPayload"
+      ]
+    }
+  ]
+}

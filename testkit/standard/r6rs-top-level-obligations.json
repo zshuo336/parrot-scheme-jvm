@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "主报告8.1/8.2与10顶层交错的六项义务；不代表完整展开器或所有库阶段已审计。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "program": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "Code compileProgram(List<Datum> forms, java.util.Map<Object, Binding> imports)"
+    },
+    "body": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private List<Datum> expandBody(List<Datum> body, Code code)"
+    },
+    "sequence": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private void sequence(Code code, List<Datum> forms, boolean tail, Source.Span span, boolean definitions)"
+    },
+    "entry": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "static Program compile(String name,String source,Map<String,String> sources,List<NativeLibrary> nativeLibraries,"
+    }
+  },
+  "tests": {
+    "order": {
+      "path": "core/src/test/java/parrot/lang/scheme/TopLevelProgramTest.java",
+      "class": "parrot.lang.scheme.TopLevelProgramTest",
+      "method": "variableDefinitionsAndExpressionsMayBeInterleavedInSourceOrder"
+    },
+    "forward": {
+      "path": "core/src/test/java/parrot/lang/scheme/TopLevelProgramTest.java",
+      "class": "parrot.lang.scheme.TopLevelProgramTest",
+      "method": "forwardReferencesKeepTheWholeProgramRegionAndUninitializedChecks"
+    },
+    "macro": {
+      "path": "core/src/test/java/parrot/lang/scheme/TopLevelProgramTest.java",
+      "class": "parrot.lang.scheme.TopLevelProgramTest",
+      "method": "syntaxDefinitionsAndMacroGeneratedDefinitionsCanFollowExpressions"
+    },
+    "records": {
+      "path": "core/src/test/java/parrot/lang/scheme/TopLevelProgramTest.java",
+      "class": "parrot.lang.scheme.TopLevelProgramTest",
+      "method": "recordsConditionsAndEnumerationsCanFollowExpressions"
+    },
+    "values": {
+      "path": "core/src/test/java/parrot/lang/scheme/TopLevelProgramTest.java",
+      "class": "parrot.lang.scheme.TopLevelProgramTest",
+      "method": "nonfinalExpressionsDiscardAnyValueCountAndFinalExpressionsPreserveIt"
+    },
+    "duplicate": {
+      "path": "core/src/test/java/parrot/lang/scheme/TopLevelProgramTest.java",
+      "class": "parrot.lang.scheme.TopLevelProgramTest",
+      "method": "topLevelFlexibilityDoesNotPermitDuplicateOrImportedBindings"
+    },
+    "boundaries": {
+      "path": "core/src/test/java/parrot/lang/scheme/TopLevelProgramTest.java",
+      "class": "parrot.lang.scheme.TopLevelProgramTest",
+      "method": "libraryAndInternalBodiesStillRequireDefinitionsBeforeExpressions"
+    },
+    "deferred": {
+      "path": "core/src/test/java/parrot/lang/scheme/TopLevelProgramTest.java",
+      "class": "parrot.lang.scheme.TopLevelProgramTest",
+      "method": "syntacticBindingsDefinedLaterRemainVisibleInEarlierProcedureBodies"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "topLevelInterleavingSurvivesPackagedLibraryMacroExpansion"
+    }
+  },
+  "obligations": [
+    {
+      "id": "TOP-001",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-11.html#node_sec_8.1",
+      "quote": "definitions and expressions may occur in any order.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "顶层程序允许定义与表达式交错，区别于库及函数正文。",
+      "implementation": [
+        "program",
+        "body",
+        "sequence",
+        "entry"
+      ],
+      "tests": [
+        "order",
+        "macro",
+        "records",
+        "boundaries"
+      ],
+      "positive": [
+        "(import (rnrs)) 0 (define x 42) x"
+      ],
+      "negative": [
+        "顶层宽松顺序不能使库/函数正文或表达式内部的定义合法"
+      ],
+      "rationale": "单独标识严格顶层程序上下文，不启用REPL重定义政策，子闭包不继承该标记。"
+    },
+    {
+      "id": "TOP-002",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-11.html#node_sec_8.1",
+      "quote": "the syntax specified by <top-level body form> refers to the result of macro expansion.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "交错顺序检查适用于展开后的变量/语法/记录/条件/枚举定义，宏可生成定义。",
+      "implementation": [
+        "body",
+        "program"
+      ],
+      "tests": [
+        "macro",
+        "records",
+        "packaged"
+      ],
+      "positive": [
+        "先表达式再调用导出宏生成define，并在后文引用"
+      ],
+      "negative": [
+        "顶层仍拒绝重复定义和导入冲突"
+      ],
+      "rationale": "显式定义与宏输出走同一扫描入口，不按原始字符前缀判定定义。"
+    },
+    {
+      "id": "TOP-003",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-13.html",
+      "quote": "When the expander finds a nondefinition, it defers its expansion and continues scanning for definitions.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "顶层遇到非定义后继续扫描全部定义，延迟表达式及变量初值的编译，使后定义关键字在其区域可见。",
+      "implementation": [
+        "body",
+        "sequence"
+      ],
+      "tests": [
+        "deferred",
+        "forward",
+        "macro"
+      ],
+      "positive": [
+        "前面的get过程使用后定义answer宏及later变量"
+      ],
+      "negative": [
+        "初始化前立即读取later不能回退成外层值"
+      ],
+      "rationale": "保持既有先收集定义后编译序列机制；此条局部测试不代表全部展开重绑定限制已验。"
+    },
+    {
+      "id": "TOP-004",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-13.html",
+      "quote": "so that left-to-right evaluation order is preserved.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "表达式及变量初始化按源码次序执行，不能把全部定义初值移到先前表达式之前。",
+      "implementation": [
+        "sequence",
+        "body"
+      ],
+      "tests": [
+        "order",
+        "packaged"
+      ],
+      "positive": [
+        "输出a、初值输出b、输出41、下一初值输出c形成ab41c"
+      ],
+      "negative": [
+        "预分配绑定不等于提前执行其初始化副作用"
+      ],
+      "rationale": "保持原始序列指令顺序即可实现等价语义，不要求输出特定AST或使用真实dummy变量。"
+    },
+    {
+      "id": "TOP-005",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-13.html",
+      "quote": "The begin wrapper allows <expression> to evaluate to an arbitrary number of values.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "定义之前的非最终表达式可以产生零/多值，丢弃整束，最终表达式保留值数。",
+      "implementation": [
+        "sequence"
+      ],
+      "tests": [
+        "values"
+      ],
+      "positive": [
+        "(values 1 2) (define answer 42) (values) (values answer 43)"
+      ],
+      "negative": [
+        "不能在丢弃上下文调用单值检查而拒绝多值"
+      ],
+      "rationale": "VM的POP消费Bundle；定义初值仍使用单值检查。"
+    },
+    {
+      "id": "TOP-006",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "no identifier can be imported multiple times, defined multiple times, or both defined and imported.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "顶层程序与库的导入和定义唯一性不因允许交错而放宽。",
+      "implementation": [
+        "body",
+        "program",
+        "entry"
+      ],
+      "tests": [
+        "duplicate",
+        "boundaries"
+      ],
+      "positive": [
+        "不同名称定义可分布在表达式两侧"
+      ],
+      "negative": [
+        "表达式后再次define x，或define/define-syntax覆盖已导入+，均拒绝"
+      ],
+      "rationale": "topLevelProgram与interaction分别建模；交错标记不参与重复/导入绑定许可。"
+    }
+  ]
+}

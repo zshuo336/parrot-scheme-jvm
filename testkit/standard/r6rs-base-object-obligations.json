@@ -1,0 +1,1297 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "基础非数值对象逐调用形状与语义；基础列表含全部28组合访问器。资源上限归独立验收，不代表全语言。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "primitives": {
+      "path": "core/src/main/java/parrot/lang/scheme/Primitives.java",
+      "symbol": "private Primitives(Ports.Session io)"
+    },
+    "objects": {
+      "path": "core/src/main/java/parrot/lang/scheme/Value.java",
+      "symbol": "public static final class Str"
+    },
+    "lists": {
+      "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
+      "symbol": "(define (map proc . lists)"
+    },
+    "unicode": {
+      "path": "core/src/main/java/parrot/lang/scheme/UnicodeLibrary.java",
+      "symbol": "static void install("
+    }
+  },
+  "tests": {
+    "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "class": "parrot.lang.scheme.BaseObjectContractTest",
+      "method": "everyBaseObjectProcedureChecksItsPublicArity"
+    },
+    "BaseObjectContractTest.predicatesAreTotalAndOnlyFalseIsFalse": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "class": "parrot.lang.scheme.BaseObjectContractTest",
+      "method": "predicatesAreTotalAndOnlyFalseIsFalse"
+    },
+    "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "class": "parrot.lang.scheme.BaseObjectContractTest",
+      "method": "everyTypedObjectProcedureChecksItsArgumentDomain"
+    },
+    "BaseObjectContractTest.equivalenceDistinguishesStoreLocationsAndComparesInfiniteUnfoldings": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "class": "parrot.lang.scheme.BaseObjectContractTest",
+      "method": "equivalenceDistinguishesStoreLocationsAndComparesInfiniteUnfoldings"
+    },
+    "BaseObjectContractTest.allTwentyEightComposedAccessorsMatchAnIndependentPairTree": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "class": "parrot.lang.scheme.BaseObjectContractTest",
+      "method": "allTwentyEightComposedAccessorsMatchAnIndependentPairTree"
+    },
+    "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "class": "parrot.lang.scheme.BaseObjectContractTest",
+      "method": "listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+    },
+    "BaseObjectContractTest.listIndexesInspectOnlyTheNecessaryPrefix": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "class": "parrot.lang.scheme.BaseObjectContractTest",
+      "method": "listIndexesInspectOnlyTheNecessaryPrefix"
+    },
+    "BaseObjectContractTest.symbolNamesAreCaseSensitiveUnnormalizedAndDetachedFromMutableInput": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "class": "parrot.lang.scheme.BaseObjectContractTest",
+      "method": "symbolNamesAreCaseSensitiveUnnormalizedAndDetachedFromMutableInput"
+    },
+    "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "class": "parrot.lang.scheme.BaseObjectContractTest",
+      "method": "characterConversionChecksTheEntireScalarDomainAndAllComparands"
+    },
+    "BaseObjectContractTest.everySubstringMatchesAnIndependentScalarSliceAndIsMutable": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "class": "parrot.lang.scheme.BaseObjectContractTest",
+      "method": "everySubstringMatchesAnIndependentScalarSliceAndIsMutable"
+    },
+    "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "class": "parrot.lang.scheme.BaseObjectContractTest",
+      "method": "stringConstructionConversionFillAndComparisonPreserveScalars"
+    },
+    "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "class": "parrot.lang.scheme.BaseObjectContractTest",
+      "method": "vectorConstructionAndConversionsCopySpinesAndRetainElementAliases"
+    },
+    "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "class": "parrot.lang.scheme.BaseObjectContractTest",
+      "method": "pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+    },
+    "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListUtilityContractTest.java",
+      "class": "parrot.lang.scheme.ListUtilityContractTest",
+      "method": "everyListUtilityChecksArityAndTraversedArgumentTypes"
+    },
+    "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListUtilityContractTest.java",
+      "class": "parrot.lang.scheme.ListUtilityContractTest",
+      "method": "callbackArityAndSingleValueContextsAreCheckedOnInvocation"
+    },
+    "ListUtilityContractTest.traversalOrderAccumulatorSlotsAndMultipleInputListsMatchIndependentModel": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListUtilityContractTest.java",
+      "class": "parrot.lang.scheme.ListUtilityContractTest",
+      "method": "traversalOrderAccumulatorSlotsAndMultipleInputListsMatchIndependentModel"
+    },
+    "ListUtilityContractTest.vectorAndStringTraversalsRespectOrderScalarLengthAndCallbackDynamicContext": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListUtilityContractTest.java",
+      "class": "parrot.lang.scheme.ListUtilityContractTest",
+      "method": "vectorAndStringTraversalsRespectOrderScalarLengthAndCallbackDynamicContext"
+    },
+    "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListUtilityContractTest.java",
+      "class": "parrot.lang.scheme.ListUtilityContractTest",
+      "method": "capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+    }
+  },
+  "obligations": [
+    {
+      "id": "BO-01",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.5",
+      "quote": "The eqv? procedure returns #t",
+      "requirement": "eqv?遵循布尔/符号/字符/精确性和存储位置，eq?不混淆不同存储对象。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitives"
+      ],
+      "tests": [
+        "BaseObjectContractTest.equivalenceDistinguishesStoreLocationsAndComparesInfiniteUnfoldings"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-02",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.5",
+      "quote": "must always terminate",
+      "requirement": "equal?比较可能无限展开的有序树，循环不同形状但同展开可等，不同可见叶子不等。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitives"
+      ],
+      "tests": [
+        "BaseObjectContractTest.equivalenceDistinguishesStoreLocationsAndComparesInfiniteUnfoldings"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-03",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.6",
+      "quote": "Returns #t if obj is a procedure",
+      "requirement": "procedure?对任意对象为布尔，闭包与原生过程可识别。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitives"
+      ],
+      "tests": [
+        "BaseObjectContractTest.predicatesAreTotalAndOnlyFalseIsFalse"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-04",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.8",
+      "quote": "only #f counts as false",
+      "requirement": "仅#f为假，空表/零/空串/空向量为真；boolean=?所有参数为布尔。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitives"
+      ],
+      "tests": [
+        "BaseObjectContractTest.predicatesAreTotalAndOnlyFalseIsFalse"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-05",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.9",
+      "quote": "Returns a newly allocated pair",
+      "requirement": "cons/list新建spine且元素身份保留，mutable-pairs别名可见。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitives",
+        "objects"
+      ],
+      "tests": [
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-06",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.9",
+      "quote": "Arbitrary compositions, up to four deep",
+      "requirement": "28个car/cdr组合按从右到左组合，非pair抛assertion。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitives"
+      ],
+      "tests": [
+        "BaseObjectContractTest.allTwentyEightComposedAccessorsMatchAnIndependentPairTree"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-07",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.9",
+      "quote": "have finite length and are terminated by the empty list",
+      "requirement": "list?区分有限列表、dotted链与cdr环。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitives"
+      ],
+      "tests": [
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-08",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.9",
+      "quote": "If no pairs are allocated, obj is returned",
+      "requirement": "append复制前缀、复用最后尾和元素；reverse新spine、保留元素。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitives"
+      ],
+      "tests": [
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-09",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.9",
+      "quote": "It should not check that it is a chain of pairs beyond this length",
+      "requirement": "list-tail/list-ref仅检查所需前缀，允许未遍历非列表尾和有限环下标。",
+      "strength": "建议",
+      "status": "已映射",
+      "implementation": [
+        "primitives"
+      ],
+      "tests": [
+        "BaseObjectContractTest.listIndexesInspectOnlyTheNecessaryPrefix"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-10",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.9",
+      "quote": "If multiple returns occur from map",
+      "requirement": "map续体重复返回不得改变前次结果，callback多值在单值上下文检查。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists"
+      ],
+      "tests": [
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-11",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.9",
+      "quote": "in order from the first elements to the last",
+      "requirement": "for-each按序副作用且允许回调零/多值丢弃，map输出按元素顺序。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists"
+      ],
+      "tests": [
+        "ListUtilityContractTest.traversalOrderAccumulatorSlotsAndMultipleInputListsMatchIndependentModel",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-12",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.10",
+      "quote": "Returns the name of symbol as an immutable string",
+      "requirement": "symbol名字区分大小写和不同正规化序列，输入可变串不改变已建符号，symbol->string不可变。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitives"
+      ],
+      "tests": [
+        "BaseObjectContractTest.symbolNamesAreCaseSensitiveUnnormalizedAndDetachedFromMutableInput"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-13",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.11",
+      "quote": "a non-negative exact integer object",
+      "requirement": "integer->char精确整数标量域排除代理项和越界，含补充平面/非字符。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitives",
+        "objects"
+      ],
+      "tests": [
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-14",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.11",
+      "quote": "according to their Unicode scalar values",
+      "requirement": "字符比较按标量值全序，不按UTF16 code unit；每个参数都检查。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitives"
+      ],
+      "tests": [
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-15",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.12",
+      "quote": "The length of a string is the number of characters",
+      "requirement": "字符串按标量固定长度、索引和替换；copy/substring/list转换不共享可变字符存储。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitives",
+        "objects"
+      ],
+      "tests": [
+        "BaseObjectContractTest.everySubstringMatchesAnIndependentScalarSliceAndIsMutable",
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-16",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.12",
+      "quote": "the shorter string is considered to be lexicographically less",
+      "requirement": "字符串字典序以标量和前缀长度比较，区分正规化、全检查参数。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitives"
+      ],
+      "tests": [
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-17",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.12",
+      "quote": "beginning with index start (inclusive)",
+      "requirement": "substring每个合法区间符合独立标量切片，非法域assertion。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitives"
+      ],
+      "tests": [
+        "BaseObjectContractTest.everySubstringMatchesAnIndependentScalarSliceAndIsMutable"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-18",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.12",
+      "quote": "in order from the first characters to the last",
+      "requirement": "string-for-each等长标量遍历、回调动态环境、零/多值忽略。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists"
+      ],
+      "tests": [
+        "ListUtilityContractTest.vectorAndStringTraversalsRespectOrderScalarLengthAndCallbackDynamicContext",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-19",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.13",
+      "quote": "each element is initialized to fill",
+      "requirement": "make-vector共享fill对象，vector/list转换新spine且保留元素身份，fill更新所有槽。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "primitives",
+        "objects"
+      ],
+      "tests": [
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-20",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.13",
+      "quote": "Passing an immutable vector to vector-set! should cause",
+      "requirement": "非空不可变向量修改采用assertion检查建议，未规定空fill不作必需错误。",
+      "strength": "建议",
+      "status": "已映射",
+      "implementation": [
+        "primitives",
+        "objects"
+      ],
+      "tests": [
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-21",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.13",
+      "quote": "If multiple returns occur from vector-map",
+      "requirement": "vector-map多次返回不改变前次向量，输出顺序与输入一致。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists"
+      ],
+      "tests": [
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults",
+        "ListUtilityContractTest.vectorAndStringTraversalsRespectOrderScalarLengthAndCallbackDynamicContext"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "BO-22",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.13",
+      "quote": "in order from the first elements to the last",
+      "requirement": "vector-for-each按序和当前动态环境运行，参数数目和调用值数正确。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "lists"
+      ],
+      "tests": [
+        "ListUtilityContractTest.vectorAndStringTraversalsRespectOrderScalarLengthAndCallbackDynamicContext",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-22dbe79f9d0ce4bd48fc",
+      "signature": "(eqv? obj1 obj2) procedure",
+      "positive": [
+        "BaseObjectContractTest.equivalenceDistinguishesStoreLocationsAndComparesInfiniteUnfoldings"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain"
+      ]
+    },
+    {
+      "id": "declaration-c61a34d8c95dca7fc695",
+      "signature": "(eq? obj1 obj2) procedure",
+      "positive": [
+        "BaseObjectContractTest.equivalenceDistinguishesStoreLocationsAndComparesInfiniteUnfoldings"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain"
+      ]
+    },
+    {
+      "id": "declaration-85f5d193e5e9c1ceb231",
+      "signature": "(equal? obj1 obj2) procedure",
+      "positive": [
+        "BaseObjectContractTest.equivalenceDistinguishesStoreLocationsAndComparesInfiniteUnfoldings"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain"
+      ]
+    },
+    {
+      "id": "declaration-3b1e2776dcadf1cdafae",
+      "signature": "(procedure? obj) procedure",
+      "positive": [
+        "BaseObjectContractTest.predicatesAreTotalAndOnlyFalseIsFalse"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain"
+      ]
+    },
+    {
+      "id": "declaration-08db9da22a313609e9eb",
+      "signature": "(not obj) procedure",
+      "positive": [
+        "BaseObjectContractTest.predicatesAreTotalAndOnlyFalseIsFalse"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain"
+      ]
+    },
+    {
+      "id": "declaration-36a59d857885625f7944",
+      "signature": "(boolean? obj) procedure",
+      "positive": [
+        "BaseObjectContractTest.predicatesAreTotalAndOnlyFalseIsFalse"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain"
+      ]
+    },
+    {
+      "id": "declaration-20ad38aad6aea0f88a68",
+      "signature": "(boolean=? bool1 bool2 bool3 ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.predicatesAreTotalAndOnlyFalseIsFalse"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain"
+      ]
+    },
+    {
+      "id": "declaration-3c4fa5e57e1c73da2efb",
+      "signature": "(pair? obj) procedure",
+      "positive": [
+        "BaseObjectContractTest.predicatesAreTotalAndOnlyFalseIsFalse"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain"
+      ]
+    },
+    {
+      "id": "declaration-5f71f4127c09d08b833e",
+      "signature": "(cons obj1 obj2) procedure",
+      "positive": [
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ]
+    },
+    {
+      "id": "declaration-a2cb1bf85ae9f1ef73ba",
+      "signature": "(car pair) procedure",
+      "positive": [
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ]
+    },
+    {
+      "id": "declaration-0bb01ee5ec54cb318da8",
+      "signature": "(cdr pair) procedure",
+      "positive": [
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ]
+    },
+    {
+      "id": "declaration-c940bab2113e5df7751a",
+      "signature": "(caar pair) procedure",
+      "positive": [
+        "BaseObjectContractTest.allTwentyEightComposedAccessorsMatchAnIndependentPairTree"
+      ],
+      "negative": [
+        "BaseObjectContractTest.allTwentyEightComposedAccessorsMatchAnIndependentPairTree"
+      ]
+    },
+    {
+      "id": "declaration-75f8380d93b3078bb405",
+      "signature": "(cadr pair) procedure",
+      "positive": [
+        "BaseObjectContractTest.allTwentyEightComposedAccessorsMatchAnIndependentPairTree"
+      ],
+      "negative": [
+        "BaseObjectContractTest.allTwentyEightComposedAccessorsMatchAnIndependentPairTree"
+      ]
+    },
+    {
+      "id": "declaration-5df80d7ac3e2e0f4c7f3",
+      "signature": "(cdddar pair) procedure",
+      "positive": [
+        "BaseObjectContractTest.allTwentyEightComposedAccessorsMatchAnIndependentPairTree"
+      ],
+      "negative": [
+        "BaseObjectContractTest.allTwentyEightComposedAccessorsMatchAnIndependentPairTree"
+      ]
+    },
+    {
+      "id": "declaration-8eb49d38f21693ad3ae1",
+      "signature": "(cddddr pair) procedure",
+      "positive": [
+        "BaseObjectContractTest.allTwentyEightComposedAccessorsMatchAnIndependentPairTree"
+      ],
+      "negative": [
+        "BaseObjectContractTest.allTwentyEightComposedAccessorsMatchAnIndependentPairTree"
+      ]
+    },
+    {
+      "id": "declaration-9b4dc3388079e8677128",
+      "signature": "(null? obj) procedure",
+      "positive": [
+        "BaseObjectContractTest.predicatesAreTotalAndOnlyFalseIsFalse"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain"
+      ]
+    },
+    {
+      "id": "declaration-fd7c3e137f6ad47ad831",
+      "signature": "(list? obj) procedure",
+      "positive": [
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain"
+      ]
+    },
+    {
+      "id": "declaration-bd7c03e2949d27e1b05f",
+      "signature": "(list obj ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ]
+    },
+    {
+      "id": "declaration-b9ff800257e04006470d",
+      "signature": "(length list) procedure",
+      "positive": [
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ]
+    },
+    {
+      "id": "declaration-0780ff2de88e53a183c6",
+      "signature": "(append list ... obj) procedure",
+      "positive": [
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ]
+    },
+    {
+      "id": "declaration-440fcc9c983e6e91e692",
+      "signature": "(reverse list) procedure",
+      "positive": [
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity"
+      ]
+    },
+    {
+      "id": "declaration-7eebc637cfed3757b0c3",
+      "signature": "(list-tail list k) procedure",
+      "positive": [
+        "BaseObjectContractTest.listIndexesInspectOnlyTheNecessaryPrefix"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.listIndexesInspectOnlyTheNecessaryPrefix"
+      ]
+    },
+    {
+      "id": "declaration-25f5b4c504a4a9ad3966",
+      "signature": "(list-ref list k) procedure",
+      "positive": [
+        "BaseObjectContractTest.listIndexesInspectOnlyTheNecessaryPrefix"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.listIndexesInspectOnlyTheNecessaryPrefix"
+      ]
+    },
+    {
+      "id": "declaration-9e86f081be03dbb7eddd",
+      "signature": "(map proc list1 list2 ...) procedure",
+      "positive": [
+        "ListUtilityContractTest.traversalOrderAccumulatorSlotsAndMultipleInputListsMatchIndependentModel",
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation"
+      ]
+    },
+    {
+      "id": "declaration-59c04bce3427de70962d",
+      "signature": "(for-each proc list1 list2 ...) procedure",
+      "positive": [
+        "ListUtilityContractTest.traversalOrderAccumulatorSlotsAndMultipleInputListsMatchIndependentModel",
+        "ListUtilityContractTest.capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation"
+      ]
+    },
+    {
+      "id": "declaration-060296e4f5ed378e9ab8",
+      "signature": "(symbol? obj) procedure",
+      "positive": [
+        "BaseObjectContractTest.predicatesAreTotalAndOnlyFalseIsFalse"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain"
+      ]
+    },
+    {
+      "id": "declaration-3af848bb16cce4e86c7f",
+      "signature": "(symbol->string symbol) procedure",
+      "positive": [
+        "BaseObjectContractTest.symbolNamesAreCaseSensitiveUnnormalizedAndDetachedFromMutableInput"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.symbolNamesAreCaseSensitiveUnnormalizedAndDetachedFromMutableInput"
+      ]
+    },
+    {
+      "id": "declaration-158067aac74ea141770c",
+      "signature": "(symbol=? symbol1 symbol2 symbol3 ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.symbolNamesAreCaseSensitiveUnnormalizedAndDetachedFromMutableInput"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.symbolNamesAreCaseSensitiveUnnormalizedAndDetachedFromMutableInput"
+      ]
+    },
+    {
+      "id": "declaration-746487f3e6d278ba111f",
+      "signature": "(string->symbol string) procedure",
+      "positive": [
+        "BaseObjectContractTest.symbolNamesAreCaseSensitiveUnnormalizedAndDetachedFromMutableInput"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.symbolNamesAreCaseSensitiveUnnormalizedAndDetachedFromMutableInput"
+      ]
+    },
+    {
+      "id": "declaration-58d1989e3e49b391b26b",
+      "signature": "(char? obj) procedure",
+      "positive": [
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ]
+    },
+    {
+      "id": "declaration-7b866d346b1167e8aa34",
+      "signature": "(char->integer char) procedure",
+      "positive": [
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ]
+    },
+    {
+      "id": "declaration-4edfcbe26162e04e5256",
+      "signature": "(integer->char sv) procedure",
+      "positive": [
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ]
+    },
+    {
+      "id": "declaration-29b263a1505d7608bae3",
+      "signature": "(char=? char1 char2 char3 ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ]
+    },
+    {
+      "id": "declaration-0401b7543d43a3eb90ab",
+      "signature": "(char<? char1 char2 char3 ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ]
+    },
+    {
+      "id": "declaration-b07418c0ebd508a9393e",
+      "signature": "(char>? char1 char2 char3 ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ]
+    },
+    {
+      "id": "declaration-7c5b77c79813a460f49a",
+      "signature": "(char<=? char1 char2 char3 ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ]
+    },
+    {
+      "id": "declaration-016f9db319f1118a1a03",
+      "signature": "(char>=? char1 char2 char3 ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ]
+    },
+    {
+      "id": "declaration-85a00f2c5ed096dd3434",
+      "signature": "(string? obj) procedure",
+      "positive": [
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ]
+    },
+    {
+      "id": "declaration-a9ef3ca817a04caa44f5",
+      "signature": "(make-string k) procedure",
+      "positive": [
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ]
+    },
+    {
+      "id": "declaration-a1ffc91d7818bf7f235a",
+      "signature": "(make-string k char) procedure",
+      "positive": [
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ]
+    },
+    {
+      "id": "declaration-d1faa3c0d0184d320d38",
+      "signature": "(string char ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ]
+    },
+    {
+      "id": "declaration-ed2fc392448a3c20708a",
+      "signature": "(string-length string) procedure",
+      "positive": [
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ]
+    },
+    {
+      "id": "declaration-a55eb037495a8f4e243e",
+      "signature": "(string-ref string k) procedure",
+      "positive": [
+        "BaseObjectContractTest.everySubstringMatchesAnIndependentScalarSliceAndIsMutable"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.everySubstringMatchesAnIndependentScalarSliceAndIsMutable"
+      ]
+    },
+    {
+      "id": "declaration-ec2040629946239bfca1",
+      "signature": "(string=? string1 string2 string3 ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ]
+    },
+    {
+      "id": "declaration-1143ba530e0d494d3cb7",
+      "signature": "(string<? string1 string2 string3 ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ]
+    },
+    {
+      "id": "declaration-488864b3b1b84d6a196b",
+      "signature": "(string>? string1 string2 string3 ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ]
+    },
+    {
+      "id": "declaration-74039330651611ef7427",
+      "signature": "(string<=? string1 string2 string3 ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ]
+    },
+    {
+      "id": "declaration-5505a1a1b47979c78719",
+      "signature": "(string>=? string1 string2 string3 ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ]
+    },
+    {
+      "id": "declaration-74f3fffa9a1fd648e1e9",
+      "signature": "(substring string start end) procedure",
+      "positive": [
+        "BaseObjectContractTest.everySubstringMatchesAnIndependentScalarSliceAndIsMutable"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.everySubstringMatchesAnIndependentScalarSliceAndIsMutable"
+      ]
+    },
+    {
+      "id": "declaration-d53ac0d39acaefca7ee1",
+      "signature": "(string-append string ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ]
+    },
+    {
+      "id": "declaration-ec79c16e2b2b70893789",
+      "signature": "(string->list string) procedure",
+      "positive": [
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ]
+    },
+    {
+      "id": "declaration-109ad513b429a1d0ea34",
+      "signature": "(list->string list) procedure",
+      "positive": [
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ]
+    },
+    {
+      "id": "declaration-1a047b182abba17ffbd8",
+      "signature": "(string-for-each proc string1 string2 ...) procedure",
+      "positive": [
+        "ListUtilityContractTest.vectorAndStringTraversalsRespectOrderScalarLengthAndCallbackDynamicContext"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation"
+      ]
+    },
+    {
+      "id": "declaration-fd002572be9e014e32c8",
+      "signature": "(string-copy string) procedure",
+      "positive": [
+        "BaseObjectContractTest.everySubstringMatchesAnIndependentScalarSliceAndIsMutable"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.everySubstringMatchesAnIndependentScalarSliceAndIsMutable"
+      ]
+    },
+    {
+      "id": "declaration-c3110e952d3c2528dc34",
+      "signature": "(vector? obj) procedure",
+      "positive": [
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ]
+    },
+    {
+      "id": "declaration-4b5576a2b90f08af3580",
+      "signature": "(make-vector k) procedure",
+      "positive": [
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ]
+    },
+    {
+      "id": "declaration-b98b877614aef66bf041",
+      "signature": "(make-vector k fill) procedure",
+      "positive": [
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ]
+    },
+    {
+      "id": "declaration-8a019a9e4d36b3df4f81",
+      "signature": "(vector obj ...) procedure",
+      "positive": [
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ]
+    },
+    {
+      "id": "declaration-58a08493f3d92b3d0e57",
+      "signature": "(vector-length vector) procedure",
+      "positive": [
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ]
+    },
+    {
+      "id": "declaration-bcc15310de42702654fa",
+      "signature": "(vector-ref vector k) procedure",
+      "positive": [
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ]
+    },
+    {
+      "id": "declaration-1fe2c80285ce89675da3",
+      "signature": "(vector-set! vector k obj) procedure",
+      "positive": [
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ]
+    },
+    {
+      "id": "declaration-8c791fe94f787f1d00ea",
+      "signature": "(vector->list vector) procedure",
+      "positive": [
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ]
+    },
+    {
+      "id": "declaration-41d4768d56ee77af5159",
+      "signature": "(list->vector list) procedure",
+      "positive": [
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ]
+    },
+    {
+      "id": "declaration-5de53d168b33355f5b92",
+      "signature": "(vector-fill! vector fill) procedure",
+      "positive": [
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ],
+      "negative": [
+        "BaseObjectContractTest.everyBaseObjectProcedureChecksItsPublicArity",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain",
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.pairAndVectorMutationsRejectImmutableObjectsAndPreserveAliases"
+      ]
+    },
+    {
+      "id": "declaration-bda2fa2c56704697f564",
+      "signature": "(vector-map proc vector1 vector2 ...) procedure",
+      "positive": [
+        "ListUtilityContractTest.vectorAndStringTraversalsRespectOrderScalarLengthAndCallbackDynamicContext"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation"
+      ]
+    },
+    {
+      "id": "declaration-d8784d34cdfdf7b489d1",
+      "signature": "(vector-for-each proc vector1 vector2 ...) procedure",
+      "positive": [
+        "ListUtilityContractTest.vectorAndStringTraversalsRespectOrderScalarLengthAndCallbackDynamicContext"
+      ],
+      "negative": [
+        "ListUtilityContractTest.everyListUtilityChecksArityAndTraversedArgumentTypes",
+        "ListUtilityContractTest.callbackArityAndSingleValueContextsAreCheckedOnInvocation"
+      ]
+    }
+  ]
+}

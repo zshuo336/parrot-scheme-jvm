@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "固定容量与显式宿主配额分类；公开SDK与打包执行及错误后复用。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "conditions": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "failure.code.equals(\"restriction\")"
+    },
+    "budget": {
+      "path": "core/src/main/java/parrot/lang/scheme/ResourceBudget.java",
+      "symbol": "new Source.Error(\"resource\""
+    },
+    "control": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "private static final class Targets"
+    },
+    "compiler": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "enum Op {"
+    },
+    "libraries": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "final class Libraries"
+    },
+    "storage": {
+      "path": "core/src/main/java/parrot/lang/scheme/Value.java",
+      "symbol": "public abstract class Value"
+    }
+  },
+  "tests": {
+    "numeric": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "exactMagnitudeExponentAndConversionLimitsAreCatchable"
+    },
+    "text": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "stringAndUnicodeExpansionLimitsAreCatchable"
+    },
+    "reader": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "ordinaryAndCallbackReadersRaiseRestrictionsForLegalDeepData"
+    },
+    "eval": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "evalDatumAndCompilerLimitsUseTheCallingDynamicHandler"
+    },
+    "macro": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "aTransformerMayHandleItsOwnImplementationRestriction"
+    },
+    "collections": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "structuralHashCompoundConditionAndRecordDepthLimitsAreCatchable"
+    },
+    "ports": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "oversizedReadResultPreservesTheNextByteAndOutputRemainsUsable"
+    },
+    "files": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "rejectedFileCapacityCanBeHandledAndClosedDescriptorsCanBeReused"
+    },
+    "wind": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "restrictionUnwindsDynamicWindBeforeReturningToTheGuard"
+    },
+    "reuse": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "uncaughtRestrictionDiagnosticsDoNotPoisonTheInteraction"
+    },
+    "budgets": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "explicitAllocationWorkAndInstructionBudgetsRemainHostFailures"
+    },
+    "cancel": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "cancellationRemainsAHostFailureEvenWithALanguageHandler"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "intrinsicRestrictionsAndHostPoliciesSurvivePackaging"
+    }
+  },
+  "obligations": [
+    {
+      "id": "IL-01",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.3",
+      "quote": "Implementations must raise an exception when they are unable to continue correct execution of a correct program due to some implementation restriction.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "固有数值、文本、Reader及结构容量限制必须调用当前handler，guard可逃离。",
+      "implementation": [
+        "conditions"
+      ],
+      "tests": [
+        "numeric",
+        "text",
+        "reader",
+        "collections",
+        "packaged"
+      ],
+      "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
+      "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",
+      "rationale": "以本条范围的真实方法及冻结规范原文关联，不把测试关联等同于形式证明或完整标准关闭。"
+    },
+    {
+      "id": "IL-02",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.6",
+      "quote": "Violations of an implementation restriction must raise an exception with condition type",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "动态eval、编译器、转换器、文件及端口固定容量均使用实现限制，显式宿主配额与取消保留宿主控制。",
+      "implementation": [
+        "conditions",
+        "budget"
+      ],
+      "tests": [
+        "eval",
+        "macro",
+        "files",
+        "ports",
+        "budgets",
+        "cancel",
+        "packaged"
+      ],
+      "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
+      "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",
+      "rationale": "以本条范围的真实方法及冻结规范原文关联，不把测试关联等同于形式证明或完整标准关闭。"
+    },
+    {
+      "id": "IL-03",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.12",
+      "quote": "When such a call returns, the previous dynamic environment is restored.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "实现限制逃离wind必须执行after并恢复外层handler；未捕获失败不能损坏持久Interaction。",
+      "implementation": [
+        "conditions"
+      ],
+      "tests": [
+        "wind",
+        "reuse",
+        "packaged"
+      ],
+      "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
+      "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",
+      "rationale": "以本条范围的真实方法及冻结规范原文关联，不把测试关联等同于形式证明或完整标准关闭。"
+    }
+  ]
+}

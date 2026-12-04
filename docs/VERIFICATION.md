@@ -11,6 +11,18 @@ python3 -B tools/run_public_r6rs_cases.py --jar "$JAR" --java "$JAVA_HOME/bin/ja
 
 公开用例逐个启动 CLI，并核对输出、错误流、退出码和输入摘要。每次验证选择新的输出目录。
 
+## 核对 R6RS 条文与测试方法
+
+完成一次 `mvn clean verify` 后，在同一份源码中执行以下命令。工具使用 Python 3.9+，报告文件名应为新路径。
+
+```sh
+python3 -B tools/verify_r6rs_obligations.py \
+  --reports core/target/surefire-reports cli/target/surefire-reports cli/target/failsafe-reports \
+  --output target/r6rs-obligations.json
+```
+
+工具核对 223 节正文、748 个声明形式、404 条已整理的义务及其实现和测试方法。每个映射使用的 Java 方法都必须出现在本次成功的 XML 中。报告保留原文章节地址、测试方法和 JDK 版本。此检查能发现规范清单、源码和测试证据之间的漂移。完整符合性另需核对实现覆盖范围和每个测试的实际断言。
+
 ## Chez 与外部套件
 
 用 `tools/freeze_chez_runtime.py` 的 `--executable`、`--petite`、`--scheme` 和 `--source-root` 指定同一份 Chez 构建及其 Git 源码，`--output` 指向空的新目录。将生成的目录赋给 `CHEZ_RUNTIME`。外部 Racket R6RS 套件、上游许可证和输入摘要随源码交付。

@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "第10章定义扫描的延迟、已使用绑定和建议错误检测；不代表完整卫生展开、全部库阶段或全标准已验。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "scan": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private List<Datum> expandBody(List<Datum> body, Code code)"
+    },
+    "uses": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private static final class BindingUses"
+    },
+    "identity": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private static Object resolveBindingIdentity(Code code, Datum.Symbol symbol)"
+    },
+    "phase": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "Code compileTransformer(Datum form,Code definition)"
+    },
+    "parse": {
+      "path": "core/src/main/java/parrot/lang/scheme/Transformer.java",
+      "symbol": "static Transformer parse(Datum input,Compiler.Code definition)"
+    },
+    "rules": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxRules.java",
+      "symbol": "private boolean auxiliary(Datum datum, String name)"
+    },
+    "records": {
+      "path": "core/src/main/java/parrot/lang/scheme/RecordSyntax.java",
+      "symbol": "private static List<Datum> declare(Datum form, Compiler.Code code, boolean condition)"
+    }
+  },
+  "tests": {
+    "self": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExpansionBindingRestrictionTest.java",
+      "class": "parrot.lang.scheme.ExpansionBindingRestrictionTest",
+      "method": "definitionCannotRebindItsOwnUndeferredKeyword"
+    },
+    "used-macro": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExpansionBindingRestrictionTest.java",
+      "class": "parrot.lang.scheme.ExpansionBindingRestrictionTest",
+      "method": "laterDefinitionCannotRebindAUsedDefinitionMacro"
+    },
+    "free": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExpansionBindingRestrictionTest.java",
+      "class": "parrot.lang.scheme.ExpansionBindingRestrictionTest",
+      "method": "transformerFreeReferencesProtectTheDefinitionRegion"
+    },
+    "deferred": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExpansionBindingRestrictionTest.java",
+      "class": "parrot.lang.scheme.ExpansionBindingRestrictionTest",
+      "method": "deferredVariableInitializersMayUseNewBindings"
+    },
+    "before": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExpansionBindingRestrictionTest.java",
+      "class": "parrot.lang.scheme.ExpansionBindingRestrictionTest",
+      "method": "shadowingBeforeMacroUseIsLegal"
+    },
+    "local": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExpansionBindingRestrictionTest.java",
+      "class": "parrot.lang.scheme.ExpansionBindingRestrictionTest",
+      "method": "transformerLocalShadowDoesNotProtectTheOuterName"
+    },
+    "template": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExpansionBindingRestrictionTest.java",
+      "class": "parrot.lang.scheme.ExpansionBindingRestrictionTest",
+      "method": "templatesKeepReferencesDeferredUntilTheirUse"
+    },
+    "hygiene": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExpansionBindingRestrictionTest.java",
+      "class": "parrot.lang.scheme.ExpansionBindingRestrictionTest",
+      "method": "hygienicIntroductionsDoNotCollideBySpelling"
+    },
+    "splice": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExpansionBindingRestrictionTest.java",
+      "class": "parrot.lang.scheme.ExpansionBindingRestrictionTest",
+      "method": "splicedDefinitionSyntaxAlsoKeepsBindingDependencies"
+    },
+    "nearest": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExpansionBindingRestrictionTest.java",
+      "class": "parrot.lang.scheme.ExpansionBindingRestrictionTest",
+      "method": "freeIdentifierComparisonUsesTheNearestVariableOrKeywordBinding"
+    },
+    "recovery": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExpansionBindingRestrictionTest.java",
+      "class": "parrot.lang.scheme.ExpansionBindingRestrictionTest",
+      "method": "rejectedCompilationDoesNotPolluteLaterEvaluations"
+    },
+    "compare": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExpansionBindingRestrictionTest.java",
+      "class": "parrot.lang.scheme.ExpansionBindingRestrictionTest",
+      "method": "bindingComparisonsDuringDefinitionExpansionAreUndeferred"
+    },
+    "record-enum": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExpansionBindingRestrictionTest.java",
+      "class": "parrot.lang.scheme.ExpansionBindingRestrictionTest",
+      "method": "recordAndEnumerationBindingsCannotReplaceUsedKeywords"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "expansionBindingViolationsAreSyntaxConditionsAcrossEvalAndPackaging"
+    }
+  },
+  "obligations": [
+    {
+      "id": "EXP-001",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-13.html",
+      "quote": "A definition in the sequence of forms must not define any identifier whose binding is used to determine the meaning of the undeferred portions of the definition or any definition that precedes it in the sequence of forms.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "定义不能重新绑定本条或先前定义未延迟部分在展开中已使用的标识符。包括展开到定义的宏调用、拼接结构、变换器实际自由引用和绑定比较。",
+      "implementation": [
+        "scan",
+        "uses",
+        "identity",
+        "phase",
+        "parse",
+        "rules",
+        "records"
+      ],
+      "tests": [
+        "self",
+        "used-macro",
+        "free",
+        "splice",
+        "compare",
+        "record-enum",
+        "hygiene",
+        "nearest"
+      ],
+      "positive": [
+        "在第一次使用前遮蔽def0合法；卫生标记不同的同名定义互不冲突"
+      ],
+      "negative": [
+        "规范三个违规例，以及begin/define-syntax/记录和枚举替换已使用关键字"
+      ],
+      "rationale": "在定义登记后重新解析已观察的上下文及标识符并比较绑定身份，不使用字符串名称冲突表。"
+    },
+    {
+      "id": "EXP-002",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-13.html",
+      "quote": "The implementation should treat a violation of the restriction as a syntax violation.",
+      "strength": "建议",
+      "status": "已映射",
+      "requirement": "采纳标准建议，将此类非法定义报告为&syntax并能经eval由syntax-violation?识别。",
+      "implementation": [
+        "uses",
+        "scan"
+      ],
+      "tests": [
+        "self",
+        "used-macro",
+        "free",
+        "packaged",
+        "recovery"
+      ],
+      "positive": [
+        "eval的guard捕获&syntax，下一合法求值仍返回42"
+      ],
+      "negative": [
+        "不能误报为未初始化读取或执行出不同结果后才报告"
+      ],
+      "rationale": "冻结Chez在三个官方违规例中不检查该建议；保留原始差分false和单独标准资产，不改标准或Chez。"
+    },
+    {
+      "id": "EXP-003",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-13.html",
+      "quote": "For the right-hand side of the definition of a variable, expansion is deferred until after all of the definitions have been seen.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "变量初始化与过程正文在完整定义区域建立后展开；模板中的标识符在模板作为代码使用前不作普通变量引用编译。",
+      "implementation": [
+        "scan",
+        "uses",
+        "parse"
+      ],
+      "tests": [
+        "deferred",
+        "template",
+        "before",
+        "hygiene"
+      ],
+      "positive": [
+        "先定义的get可使用后定义宏；syntax-rules、syntax和identifier-syntax模板可引用后定义过程"
+      ],
+      "negative": [
+        "不能扫描模板中每个同名字面量并把它当成未延迟使用"
+      ],
+      "rationale": "只在实际展开、表达式编译和绑定比较处记录使用；不遍历模板收集自由名称。"
+    },
+    {
+      "id": "EXP-004",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-13.html",
+      "quote": "The expander expands and evaluates the right-hand-side expression and binds the keyword to the resulting transformer.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "define-syntax的变换器表达式立即展开及求值，其自身局部变量和外部定义区域的自由引用须区分。",
+      "implementation": [
+        "scan",
+        "phase",
+        "uses",
+        "identity"
+      ],
+      "tests": [
+        "free",
+        "local",
+        "nearest",
+        "template"
+      ],
+      "positive": [
+        "变换器中的let局部+绑定到-，外部再定义+仍合法并返回-1"
+      ],
+      "negative": [
+        "变换器使用自由+后，在定义区域绑定+违反限制"
+      ],
+      "rationale": "编译变换器期间显式传递当前使用观察器，自由引用投影到定义区域，变换器局部地址保持自己的身份；finally释放观察器。"
+    }
+  ]
+}

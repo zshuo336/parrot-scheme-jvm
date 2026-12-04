@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "R6RS宏模式的卫生绑定身份、重复检查、模板捕获、遮蔽与重复维度五项义务；不关闭完整宏或阶段章节。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "symbol": {
+      "path": "core/src/main/java/parrot/lang/scheme/Datum.java",
+      "symbol": "final Object boundKey;"
+    },
+    "pattern": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxPattern.java",
+      "symbol": "private void collect(Datum datum,int depth)"
+    },
+    "rules": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxRules.java",
+      "symbol": "private void collect(Datum pattern, int depth, Map<Object, Capture> variables)"
+    },
+    "lookup": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "static PatternBinding findPattern(Code code,Datum.Symbol symbol)"
+    },
+    "scope": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private void syntaxCase(Code code,List<Datum> xs,boolean tail,Source.Span span)"
+    },
+    "template": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxTemplate.java",
+      "symbol": "private Node compile(Datum datum,int level,boolean ellipses,int nesting)"
+    }
+  },
+  "tests": {
+    "keys": {
+      "path": "core/src/test/java/parrot/lang/scheme/PatternBindingIdentityTest.java",
+      "class": "parrot.lang.scheme.PatternBindingIdentityTest",
+      "method": "bindingKeysIgnoreSubstitutionsButRetainEveryIntroductionMark"
+    },
+    "duplicate": {
+      "path": "core/src/test/java/parrot/lang/scheme/PatternBindingIdentityTest.java",
+      "class": "parrot.lang.scheme.PatternBindingIdentityTest",
+      "method": "duplicatePatternVariablesAreRejectedAcrossLexicalSyntaxSubstitutions"
+    },
+    "capture": {
+      "path": "core/src/test/java/parrot/lang/scheme/PatternBindingIdentityTest.java",
+      "class": "parrot.lang.scheme.PatternBindingIdentityTest",
+      "method": "patternBindingsCaptureEquivalentTemplateReferencesInEveryTransformerPath"
+    },
+    "repeat": {
+      "path": "core/src/test/java/parrot/lang/scheme/PatternBindingIdentityTest.java",
+      "class": "parrot.lang.scheme.PatternBindingIdentityTest",
+      "method": "repeatedEquivalentReferencesRetainEmptyAndNestedDimensions"
+    },
+    "shadow": {
+      "path": "core/src/test/java/parrot/lang/scheme/PatternBindingIdentityTest.java",
+      "class": "parrot.lang.scheme.PatternBindingIdentityTest",
+      "method": "ordinaryAndSyntaxBindingsCanShadowThePatternRegion"
+    },
+    "outside": {
+      "path": "core/src/test/java/parrot/lang/scheme/PatternBindingIdentityTest.java",
+      "class": "parrot.lang.scheme.PatternBindingIdentityTest",
+      "method": "equivalentPatternReferencesCannotBeUsedAsOrdinaryVariables"
+    },
+    "marks": {
+      "path": "core/src/test/java/parrot/lang/scheme/PatternBindingIdentityTest.java",
+      "class": "parrot.lang.scheme.PatternBindingIdentityTest",
+      "method": "sameNamedVariablesWithDifferentMarksRemainIndependent"
+    },
+    "depth": {
+      "path": "core/src/test/java/parrot/lang/scheme/PatternBindingIdentityTest.java",
+      "class": "parrot.lang.scheme.PatternBindingIdentityTest",
+      "method": "aliasBindingsAndNestedPatternsKeepTheirOwnDepths"
+    },
+    "malformed": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "malformedPatternsAndTemplatesFailBeforeRuntime"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "packagedPatternBindingsUseMarksAcrossLexicalSubstitutions"
+    }
+  },
+  "obligations": [
+    {
+      "id": "PBI-001",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.4",
+      "quote": "It is a syntax violation if the same pattern variable appears more than once in a <pattern>.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "重复模式变量按卫生绑定身份检查；不同的旧词法替换不能让同一个变量逃过检查，列表、向量、嵌套及with-syntax一致。",
+      "implementation": [
+        "symbol",
+        "pattern",
+        "rules"
+      ],
+      "tests": [
+        "duplicate",
+        "depth",
+        "packaged"
+      ],
+      "positive": [
+        "同名异mark变量可独立绑定"
+      ],
+      "negative": [
+        "同名同mark但来自不同let-syntax作用域的p/q必须拒绝"
+      ],
+      "rationale": "模式在此引入绑定；12.5明确按名称和mark比较绑定身份，不能用旧自由引用的替换key代替。"
+    },
+    {
+      "id": "PBI-002",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.5",
+      "quote": "Operationally, two identifiers are considered equivalent by bound-identifier=? if and only if they have the same name and same marks",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "boundKey保留名称及完整引入mark链，并忽略旧词法替换；已有自由引用key和free-identifier=?继续保留原绑定区别。",
+      "implementation": [
+        "symbol",
+        "lookup"
+      ],
+      "tests": [
+        "keys",
+        "marks",
+        "depth"
+      ],
+      "positive": [
+        "bound-identifier=?为真且free-identifier=?为假的同名标识符共享模式绑定"
+      ],
+      "negative": [
+        "不同mark、不同mark链深度或不同名字不能合并"
+      ],
+      "rationale": "新增boundKey与既有key并存，只将宏模式绑定和捕获改用boundKey，不抹除自由引用语义。"
+    },
+    {
+      "id": "PBI-003",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.4",
+      "quote": "The value of a syntax form is a copy of <template> in which the pattern variables appearing within the template are replaced with the input subforms to which they are bound.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "模板中与模式绑定同名同mark的引用均替换为捕获值，不能因旧作用域key不同而变成字面量或未绑定变量。",
+      "implementation": [
+        "symbol",
+        "pattern",
+        "rules",
+        "lookup",
+        "scope",
+        "template"
+      ],
+      "tests": [
+        "capture",
+        "repeat",
+        "packaged"
+      ],
+      "positive": [
+        "syntax-case/with-syntax及直接与一般表达式syntax-rules都返回42"
+      ],
+      "negative": [
+        "不能错误输出x或抛出Unbound identifier: x"
+      ],
+      "rationale": "改前四类正例均失败、Chez均通过；静态模板检查、运行捕获和重复维度同步使用绑定身份。"
+    },
+    {
+      "id": "PBI-004",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.4",
+      "quote": "Pattern variables occupy the same name space as program variables and keywords.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "模式绑定遮蔽旧关键字；内层普通变量或局部宏又可遮蔽模式变量。模式变量只能在syntax模板内引用，不能作为普通值或旧宏执行。",
+      "implementation": [
+        "lookup",
+        "scope"
+      ],
+      "tests": [
+        "shadow",
+        "outside",
+        "capture"
+      ],
+      "positive": [
+        "内层普通变量返回7，内层宏返回8，模板保留内层标识符"
+      ],
+      "negative": [
+        "等价模式引用出现在普通表达式时必须拒绝，不能回到旧宏值"
+      ],
+      "rationale": "查找先考虑当前作用域的实际局部绑定，再在走到更外层旧绑定前识别当前模式绑定；保留最近作用域顺序。"
+    },
+    {
+      "id": "PBI-005",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.4",
+      "quote": "Pattern variables that occur in subpatterns followed by one or more ellipses may occur only in subtemplates that are followed by (at least) as many ellipses.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "等价标识符共享模式深度及重复计数，空重复、向量和嵌套维度均正确；不足或无控制变量的省略号仍为语法错误。",
+      "implementation": [
+        "pattern",
+        "rules",
+        "template",
+        "lookup"
+      ],
+      "tests": [
+        "repeat",
+        "depth",
+        "malformed"
+      ],
+      "positive": [
+        "空输入产生空列表，嵌套输入保留空内维度，向量重复正确"
+      ],
+      "negative": [
+        "同一变量不可借不同旧替换在另一个深度再绑定；非法模板维度不被放行"
+      ],
+      "rationale": "收集、匹配、计数、模板引用需使用同一个身份，单改重复检查不足以完成此修复。"
+    }
+  ]
+}

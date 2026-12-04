@@ -1,0 +1,1448 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "第11.2/11.3节全部声明与fixnum/flonum完整调用域；不关闭主数值、完整R6RS或发布。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "fx": {
+      "path": "core/src/main/java/parrot/lang/scheme/Fixnums.java",
+      "symbol": "static void install("
+    },
+    "fl": {
+      "path": "core/src/main/java/parrot/lang/scheme/Flonums.java",
+      "symbol": "static void install("
+    }
+  },
+  "tests": {
+    "fx-metadata": {
+      "path": "core/src/test/java/parrot/lang/scheme/SpecializedNumericContractTest.java",
+      "class": "parrot.lang.scheme.SpecializedNumericContractTest",
+      "method": "fixnumMetadataPredicatesAndComparisonsCoverTheEntireClosedRange"
+    },
+    "fx-arithmetic": {
+      "path": "core/src/test/java/parrot/lang/scheme/SpecializedNumericContractTest.java",
+      "class": "parrot.lang.scheme.SpecializedNumericContractTest",
+      "method": "fixnumArithmeticAndAllCarryVariantsMatchIndependentModularReconstruction"
+    },
+    "fx-division": {
+      "path": "core/src/test/java/parrot/lang/scheme/SpecializedNumericContractTest.java",
+      "class": "parrot.lang.scheme.SpecializedNumericContractTest",
+      "method": "fixnumDivisionAndBalancedTiesMatchIndependentEuclideanRemainders"
+    },
+    "fx-bits": {
+      "path": "core/src/test/java/parrot/lang/scheme/SpecializedNumericContractTest.java",
+      "class": "parrot.lang.scheme.SpecializedNumericContractTest",
+      "method": "fixnumLogicFieldsAndShiftsKeepSignBitAndOutsideBits"
+    },
+    "fx-domain": {
+      "path": "core/src/test/java/parrot/lang/scheme/SpecializedNumericContractTest.java",
+      "class": "parrot.lang.scheme.SpecializedNumericContractTest",
+      "method": "everyFixnumCallShapeChecksArityAndEveryOperand"
+    },
+    "fx-overflow": {
+      "path": "core/src/test/java/parrot/lang/scheme/SpecializedNumericContractTest.java",
+      "class": "parrot.lang.scheme.SpecializedNumericContractTest",
+      "method": "fixnumDomainErrorsAndUnrepresentableResultsRemainDifferentConditions"
+    },
+    "fl-predicates": {
+      "path": "core/src/test/java/parrot/lang/scheme/SpecializedNumericContractTest.java",
+      "class": "parrot.lang.scheme.SpecializedNumericContractTest",
+      "method": "flonumPredicatesComparisonsAndMinMaxHandleAllIeeeClasses"
+    },
+    "fl-arithmetic": {
+      "path": "core/src/test/java/parrot/lang/scheme/SpecializedNumericContractTest.java",
+      "class": "parrot.lang.scheme.SpecializedNumericContractTest",
+      "method": "flonumArithmeticPreservesSpecialValuesAndRoundingBoundaryIdentities"
+    },
+    "fl-division": {
+      "path": "core/src/test/java/parrot/lang/scheme/SpecializedNumericContractTest.java",
+      "class": "parrot.lang.scheme.SpecializedNumericContractTest",
+      "method": "flonumDivisionMatchesIndependentSmallIntegerEquationsAndReturnsTwoValues"
+    },
+    "fl-rational": {
+      "path": "core/src/test/java/parrot/lang/scheme/SpecializedNumericContractTest.java",
+      "class": "parrot.lang.scheme.SpecializedNumericContractTest",
+      "method": "flonumRationalPartsAndAllRoundingModesKeepSignsAndTies"
+    },
+    "fl-math": {
+      "path": "core/src/test/java/parrot/lang/scheme/SpecializedNumericContractTest.java",
+      "class": "parrot.lang.scheme.SpecializedNumericContractTest",
+      "method": "flonumElementaryFunctionsCoverExactIdentitiesDomainsAndBothOptionalShapes"
+    },
+    "fl-domain": {
+      "path": "core/src/test/java/parrot/lang/scheme/SpecializedNumericContractTest.java",
+      "class": "parrot.lang.scheme.SpecializedNumericContractTest",
+      "method": "everyFlonumCallShapeChecksArityAndEveryOperand"
+    },
+    "conversions": {
+      "path": "core/src/test/java/parrot/lang/scheme/SpecializedNumericContractTest.java",
+      "class": "parrot.lang.scheme.SpecializedNumericContractTest",
+      "method": "conversionsSupportExactRationalsAndRejectNonRealOrNonFixnumInputs"
+    },
+    "conditions": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "standardConditionHierarchyMatchesIndependentParentChains"
+    },
+    "condition-arity": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "standardConditionConstructorsCheckAllRequiredFieldCounts"
+    },
+    "conversion-roundtrip": {
+      "path": "core/src/test/java/parrot/lang/scheme/FlonumTest.java",
+      "class": "parrot.lang.scheme.FlonumTest",
+      "method": "exactBinaryConversionsRoundTripRandomFiniteDoubleValues"
+    }
+  },
+  "obligations": [
+    {
+      "id": "SN-01",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.2",
+      "quote": "Every implementation must define its fixnum range",
+      "requirement": "固定61位闭区间满足w>=24并检查两端。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fx"
+      ],
+      "tests": [
+        "fx-metadata"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-02",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.2",
+      "quote": "parameter names for arguments that must be fixnums.",
+      "requirement": "全部fixnum调用域、arity及每个参数检查。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fx"
+      ],
+      "tests": [
+        "fx-domain"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-03",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.2",
+      "quote": "if the result is not a fixnum.",
+      "requirement": "普通运算结果越界必须implementation-restriction，域错误仍assertion。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fx"
+      ],
+      "tests": [
+        "fx-arithmetic",
+        "fx-overflow"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-04",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.2",
+      "quote": "monotonically nondecreasing, or monotonically nonincreasing,",
+      "requirement": "五比较与五数值谓词及min/max按实际值返回。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fx"
+      ],
+      "tests": [
+        "fx-metadata"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-05",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.2",
+      "quote": "provided that sum or product is a fixnum.",
+      "requirement": "二元加乘、单/双减及三个carry返回精确结果与两个值。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fx"
+      ],
+      "tests": [
+        "fx-arithmetic"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-06",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.2",
+      "quote": "These procedures implement number-theoretic integer division",
+      "requirement": "除模两种余数区间与正负除数、平局及多值。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fx"
+      ],
+      "tests": [
+        "fx-division",
+        "fx-overflow"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-07",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.2",
+      "quote": "Returns the number of bits needed to represent fx",
+      "requirement": "逻辑/计数/长度/首位/查询与复制包含符号位，域外位不变。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fx"
+      ],
+      "tests": [
+        "fx-bits"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-08",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.2",
+      "quote": "must be less than the difference",
+      "requirement": "fixnum旋转次数必须小于域宽，零宽没有合法次数。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fx"
+      ],
+      "tests": [
+        "fx-bits",
+        "fx-overflow"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-09",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.2",
+      "quote": "The absolute value of fx2 must be less than",
+      "requirement": "fixnum移位次数绝对值小于位宽，合法次数溢出与域错误分开。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fx"
+      ],
+      "tests": [
+        "fx-bits",
+        "fx-overflow"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-10",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.3",
+      "quote": "parameter names for arguments that must be flonums",
+      "requirement": "flonum采用binary64；全部调用域/arity与每个参数检查。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fl"
+      ],
+      "tests": [
+        "fl-domain"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-11",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.3",
+      "quote": "(flnegative? -0.0) must return #f",
+      "requirement": "IEEE数值谓词及比较保留零/NaN/无穷语义。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fl"
+      ],
+      "tests": [
+        "fl-predicates"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-12",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.3",
+      "quote": "For implementations that represent flonums using IEEE binary floating point",
+      "requirement": "IEEE算术、最小次正规数、nearest-even中点和特殊值保持。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fl"
+      ],
+      "tests": [
+        "fl-arithmetic"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-13",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.3",
+      "quote": "These procedures implement number-theoretic integer division",
+      "requirement": "flonum除模两种余数区间和多值遵循数学定义。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fl"
+      ],
+      "tests": [
+        "fl-division"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-14",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.3",
+      "quote": "as a fraction in lowest terms.",
+      "requirement": "flnumerator/denominator与四舍入、符号零、NaN与无穷。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fl"
+      ],
+      "tests": [
+        "fl-rational"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-15",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.3",
+      "quote": "These procedures compute the usual transcendental functions.",
+      "requirement": "全部初等函数、可选二参log/atan及平方根/幂域。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fl"
+      ],
+      "tests": [
+        "fl-math"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-16",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.3",
+      "quote": "These condition types could be defined by the following code:",
+      "requirement": "no-infinities/no-nans无字段，构造器按定义代码零参数；原声明中的obj保留为规范排版矛盾。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fl"
+      ],
+      "tests": [
+        "conditions",
+        "condition-arity"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-17",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.3",
+      "quote": "Returns the best flonum representation",
+      "requirement": "real/fixnum转换保持精确舍入及10k随机有限double往返。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fl"
+      ],
+      "tests": [
+        "conversions",
+        "conversion-roundtrip"
+      ],
+      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
+      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
+      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-8d47dcbb5837e86d68f7",
+      "signature": "(fixnum? obj) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-3908131058e06c2c9eee",
+      "signature": "(fixnum-width) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-f1753b17c3e705f8d69d",
+      "signature": "(least-fixnum) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-ad84474ba1b999cd6c6b",
+      "signature": "(greatest-fixnum) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-11306757b69bc7a25283",
+      "signature": "(fx=? fx1 fx2 fx3 ...) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-7910bb26976d84a31c62",
+      "signature": "(fx>? fx1 fx2 fx3 ...) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-f0ba091488e0e6e04f0a",
+      "signature": "(fx<? fx1 fx2 fx3 ...) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-8c94cdbc44abf9cf1db0",
+      "signature": "(fx>=? fx1 fx2 fx3 ...) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-0768520bdf633ed43ad4",
+      "signature": "(fx<=? fx1 fx2 fx3 ...) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-cae9e031b78989e74c6f",
+      "signature": "(fxzero? fx) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-258b0152cee14ed9425f",
+      "signature": "(fxpositive? fx) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-6d0d94d3b0f7ceca4cdd",
+      "signature": "(fxnegative? fx) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-5f522cfaa1200c12d972",
+      "signature": "(fxodd? fx) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-962dd60d36b91625db9c",
+      "signature": "(fxeven? fx) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-7c5b7ce47eda0aaecf42",
+      "signature": "(fxmax fx1 fx2 ...) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-fc6658edc90d80dc6ac4",
+      "signature": "(fxmin fx1 fx2 ...) procedure",
+      "positive": [
+        "fx-metadata"
+      ],
+      "negative": [
+        "fx-domain"
+      ]
+    },
+    {
+      "id": "declaration-ed4ba1ed041db1505103",
+      "signature": "(fx+ fx1 fx2) procedure",
+      "positive": [
+        "fx-arithmetic"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-f7c837730f87710f67c3",
+      "signature": "(fx* fx1 fx2) procedure",
+      "positive": [
+        "fx-arithmetic"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-7899b581443f7cf9c25d",
+      "signature": "(fx- fx1 fx2) procedure",
+      "positive": [
+        "fx-arithmetic"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-116c58e29b138bc8c9d6",
+      "signature": "(fx- fx) procedure",
+      "positive": [
+        "fx-arithmetic"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-0d7e7a1d83a673d4870b",
+      "signature": "(fxdiv-and-mod fx1 fx2) procedure",
+      "positive": [
+        "fx-division"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-c41355ee5c225e6bea31",
+      "signature": "(fxdiv fx1 fx2) procedure",
+      "positive": [
+        "fx-division"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-99cce09df7df5c63b07b",
+      "signature": "(fxmod fx1 fx2) procedure",
+      "positive": [
+        "fx-division"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-dd41e8cc81240f060382",
+      "signature": "(fxdiv0-and-mod0 fx1 fx2) procedure",
+      "positive": [
+        "fx-division"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-15439f805f48e536a484",
+      "signature": "(fxdiv0 fx1 fx2) procedure",
+      "positive": [
+        "fx-division"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-cebd57af6355617b26b5",
+      "signature": "(fxmod0 fx1 fx2) procedure",
+      "positive": [
+        "fx-division"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-60058b7edfa1e409614a",
+      "signature": "(fx+/carry fx1 fx2 fx3) procedure",
+      "positive": [
+        "fx-arithmetic"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-54ff83e9daecd493382a",
+      "signature": "(fx-/carry fx1 fx2 fx3) procedure",
+      "positive": [
+        "fx-arithmetic"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-4d1bcd60c967805c4a36",
+      "signature": "(fx*/carry fx1 fx2 fx3) procedure",
+      "positive": [
+        "fx-arithmetic"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-1db0c404e0c037510fe8",
+      "signature": "(fxnot fx) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-f1d21dff612d291e3c10",
+      "signature": "(fxand fx1 ...) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-34a0272ddb026846d1f6",
+      "signature": "(fxior fx1 ...) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-3466011dbe2d845e18e8",
+      "signature": "(fxxor fx1 ...) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-f76c943900b75eb04d6e",
+      "signature": "(fxif fx1 fx2 fx3) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-4b38b93c28e55b390de3",
+      "signature": "(fxbit-count fx) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-d9c144b096f921f2e8e7",
+      "signature": "(fxlength fx) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-3e1b0eaecc26641e3ef6",
+      "signature": "(fxfirst-bit-set fx) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-f08967b8ad7088224902",
+      "signature": "(fxbit-set? fx1 fx2) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-da05a66d072fab96c2e1",
+      "signature": "(fxcopy-bit fx1 fx2 fx3) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-988dc32afa56029f5388",
+      "signature": "(fxbit-field fx1 fx2 fx3) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-a6a0ba0b0349a424b77f",
+      "signature": "(fxcopy-bit-field fx1 fx2 fx3 fx4) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-29858708297aa88ea229",
+      "signature": "(fxarithmetic-shift fx1 fx2) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-67dde5ac3b046c06838e",
+      "signature": "(fxarithmetic-shift-left fx1 fx2) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-89d8d9eedd61f87997e1",
+      "signature": "(fxarithmetic-shift-right fx1 fx2) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-3fe6b983c2917cfda484",
+      "signature": "(fxrotate-bit-field fx1 fx2 fx3 fx4) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-43afee1837931158d487",
+      "signature": "(fxreverse-bit-field fx1 fx2 fx3) procedure",
+      "positive": [
+        "fx-bits"
+      ],
+      "negative": [
+        "fx-domain",
+        "fx-overflow"
+      ]
+    },
+    {
+      "id": "declaration-4e342de5b08721caa6d1",
+      "signature": "(flonum? obj) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-a2fe47a1d0d9d352d986",
+      "signature": "(real->flonum x) procedure",
+      "positive": [
+        "conversions"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-30608d5e0b60edf941f5",
+      "signature": "(fl=? fl1 fl2 fl3 ...) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-f76043762da2c7269d7b",
+      "signature": "(fl<? fl1 fl2 fl3 ...) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-d2ffaa692f6251340ea1",
+      "signature": "(fl<=? fl1 fl2 fl3 ...) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-5ea997394e3fdcc42c3b",
+      "signature": "(fl>? fl1 fl2 fl3 ...) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-c47598dfca3f76b18af0",
+      "signature": "(fl>=? fl1 fl2 fl3 ...) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-26a859f842ef0b52fc3a",
+      "signature": "(flinteger? fl) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-0f2a457ffcc93416a782",
+      "signature": "(flzero? fl) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-4d8d5a31a3c8acb2f9cb",
+      "signature": "(flpositive? fl) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-b197b09bd40e8178047f",
+      "signature": "(flnegative? fl) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-fe3f2ff538cbf1480b54",
+      "signature": "(flodd? ifl) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-d9a251178b392772e8ce",
+      "signature": "(fleven? ifl) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-9c09e50211a80075599c",
+      "signature": "(flfinite? fl) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-3b222201f38168530878",
+      "signature": "(flinfinite? fl) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-b6931dddf8efec41a255",
+      "signature": "(flnan? fl) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-d49d1cfcda0e8550186b",
+      "signature": "(flmax fl1 fl2 ...) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-b6bb8c6f0848bbfbf44f",
+      "signature": "(flmin fl1 fl2 ...) procedure",
+      "positive": [
+        "fl-predicates"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-160094a7e118592cc6fe",
+      "signature": "(fl+ fl1 ...) procedure",
+      "positive": [
+        "fl-arithmetic"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-f84494c756f77dc3d9db",
+      "signature": "(fl* fl1 ...) procedure",
+      "positive": [
+        "fl-arithmetic"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-f1b46ebd51169e3c3cc4",
+      "signature": "(fl- fl1 fl2 ...) procedure",
+      "positive": [
+        "fl-arithmetic"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-6c42244d0be8e622a7e0",
+      "signature": "(fl- fl) procedure",
+      "positive": [
+        "fl-arithmetic"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-ed6df407f2f4847f3972",
+      "signature": "(fl/ fl1 fl2 ...) procedure",
+      "positive": [
+        "fl-arithmetic"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-423d453b03f81cf8003d",
+      "signature": "(fl/ fl) procedure",
+      "positive": [
+        "fl-arithmetic"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-428afc155a257e8ea3f1",
+      "signature": "(flabs fl) procedure",
+      "positive": [
+        "fl-rational"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-c643bd4bd0b79e899151",
+      "signature": "(fldiv-and-mod fl1 fl2) procedure",
+      "positive": [
+        "fl-division"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-be70192e7cbec89942ca",
+      "signature": "(fldiv fl1 fl2) procedure",
+      "positive": [
+        "fl-division"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-1f0aa78ce257906d737d",
+      "signature": "(flmod fl1 fl2) procedure",
+      "positive": [
+        "fl-division"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-d7f28d0ac4e314508ec1",
+      "signature": "(fldiv0-and-mod0 fl1 fl2) procedure",
+      "positive": [
+        "fl-division"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-3653625f3cf18ecc6725",
+      "signature": "(fldiv0 fl1 fl2) procedure",
+      "positive": [
+        "fl-division"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-0d3a65d5cb5e368f8550",
+      "signature": "(flmod0 fl1 fl2) procedure",
+      "positive": [
+        "fl-division"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-e386c579a18a2147c772",
+      "signature": "(flnumerator fl) procedure",
+      "positive": [
+        "fl-rational"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-6ce9ff8b1ac69ae5239f",
+      "signature": "(fldenominator fl) procedure",
+      "positive": [
+        "fl-rational"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-8efe3b6f4abc1f44a5db",
+      "signature": "(flfloor fl) procedure",
+      "positive": [
+        "fl-rational"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-71609d24165116d8d44c",
+      "signature": "(flceiling fl) procedure",
+      "positive": [
+        "fl-rational"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-057eb496771932049c07",
+      "signature": "(fltruncate fl) procedure",
+      "positive": [
+        "fl-rational"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-294534dd03b3ea080690",
+      "signature": "(flround fl) procedure",
+      "positive": [
+        "fl-rational"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-09056eb5c04ce0d3aaba",
+      "signature": "(flexp fl) procedure",
+      "positive": [
+        "fl-math"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-485f4648a54228f20c5f",
+      "signature": "(fllog fl) procedure",
+      "positive": [
+        "fl-math"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-1add5ba95555dc01c628",
+      "signature": "(fllog fl1 fl2) procedure",
+      "positive": [
+        "fl-math"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-d9a086b77352f005c0a2",
+      "signature": "(flsin fl) procedure",
+      "positive": [
+        "fl-math"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-c7ea2c8acf0b3a3f2aa4",
+      "signature": "(flcos fl) procedure",
+      "positive": [
+        "fl-math"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-fee22547f16a4918120d",
+      "signature": "(fltan fl) procedure",
+      "positive": [
+        "fl-math"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-3962e7cbc1f2d827ff3e",
+      "signature": "(flasin fl) procedure",
+      "positive": [
+        "fl-math"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-cca2d554cf838d9e5636",
+      "signature": "(flacos fl) procedure",
+      "positive": [
+        "fl-math"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-e5a368d0d5425438df0e",
+      "signature": "(flatan fl) procedure",
+      "positive": [
+        "fl-math"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-c6ad6228b8eaaa8483cf",
+      "signature": "(flatan fl1 fl2) procedure",
+      "positive": [
+        "fl-math"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-e343e4e7b7b327df3606",
+      "signature": "(flsqrt fl) procedure",
+      "positive": [
+        "fl-math"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-897a7ca4ef555022c3d5",
+      "signature": "(flexpt fl1 fl2) procedure",
+      "positive": [
+        "fl-math"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    },
+    {
+      "id": "declaration-ff742643e733878d1d11",
+      "signature": "&no-infinities condition type",
+      "positive": [
+        "conditions"
+      ],
+      "negative": [
+        "condition-arity"
+      ]
+    },
+    {
+      "id": "declaration-632fef71f564205baf48",
+      "signature": "(make-no-infinities-violation obj) procedure",
+      "positive": [
+        "conditions"
+      ],
+      "negative": [
+        "condition-arity"
+      ]
+    },
+    {
+      "id": "declaration-5aa189db607f65495780",
+      "signature": "(no-infinities-violation? obj) procedure",
+      "positive": [
+        "conditions"
+      ],
+      "negative": [
+        "condition-arity"
+      ]
+    },
+    {
+      "id": "declaration-cfde2a74422c6956af6e",
+      "signature": "&no-nans condition type",
+      "positive": [
+        "conditions"
+      ],
+      "negative": [
+        "condition-arity"
+      ]
+    },
+    {
+      "id": "declaration-79ebf65afadee089411f",
+      "signature": "(make-no-nans-violation obj) procedure",
+      "positive": [
+        "conditions"
+      ],
+      "negative": [
+        "condition-arity"
+      ]
+    },
+    {
+      "id": "declaration-bb308ee9af9e90a0e63c",
+      "signature": "(no-nans-violation? obj) procedure",
+      "positive": [
+        "conditions"
+      ],
+      "negative": [
+        "condition-arity"
+      ]
+    },
+    {
+      "id": "declaration-745e9ee9e914ae695c82",
+      "signature": "(fixnum->flonum fx) procedure",
+      "positive": [
+        "conversions"
+      ],
+      "negative": [
+        "fl-domain"
+      ]
+    }
+  ]
+}

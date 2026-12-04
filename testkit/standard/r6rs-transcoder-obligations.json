@@ -1,0 +1,508 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "第8.2.4节转码器过程和语法的调用形状；I/O条件继承及构造器归条件专项，本映射不关闭完整端口章节或R6RS。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "codec": {
+      "path": "core/src/main/java/parrot/lang/scheme/TextCodecs.java",
+      "symbol": "class TextCodecs"
+    },
+    "syntax": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "case \"eol-style\""
+    }
+  },
+  "tests": {
+    "bom": {
+      "path": "core/src/test/java/parrot/lang/scheme/TranscoderContractTest.java",
+      "class": "parrot.lang.scheme.TranscoderContractTest",
+      "method": "utf16CodecConsumesOnlyTheEncodingBomAndPreservesTheFirstDataScalar"
+    },
+    "lookahead": {
+      "path": "core/src/test/java/parrot/lang/scheme/TranscoderContractTest.java",
+      "class": "parrot.lang.scheme.TranscoderContractTest",
+      "method": "utf16MemoryPortsKeepRepeatedLookaheadAndCharacterReadsInBothOrders"
+    },
+    "callback": {
+      "path": "core/src/test/java/parrot/lang/scheme/TranscoderContractTest.java",
+      "class": "parrot.lang.scheme.TranscoderContractTest",
+      "method": "chunkedCustomInputSharesTheCodecWithoutDroppingDataOrReplayingBytes"
+    },
+    "empty": {
+      "path": "core/src/test/java/parrot/lang/scheme/TranscoderContractTest.java",
+      "class": "parrot.lang.scheme.TranscoderContractTest",
+      "method": "emptyInputSingleBomAndBomlessDataKeepTheirDistinctMeanings"
+    },
+    "file": {
+      "path": "core/src/test/java/parrot/lang/scheme/TranscoderContractTest.java",
+      "class": "parrot.lang.scheme.TranscoderContractTest",
+      "method": "utf16FilesRoundTripLeadingFeffAndStoreBothBomAndData"
+    },
+    "utf8": {
+      "path": "core/src/test/java/parrot/lang/scheme/TranscoderContractTest.java",
+      "class": "parrot.lang.scheme.TranscoderContractTest",
+      "method": "utf8StillConsumesExactlyOneLeadingBomAndLatin1TreatsAllBytesAsData"
+    },
+    "options": {
+      "path": "core/src/test/java/parrot/lang/scheme/TranscoderContractTest.java",
+      "class": "parrot.lang.scheme.TranscoderContractTest",
+      "method": "predefinedCodecsAndEveryTranscoderOptionRetainTheirIdentityAndDefaults"
+    },
+    "eol": {
+      "path": "core/src/test/java/parrot/lang/scheme/TranscoderContractTest.java",
+      "class": "parrot.lang.scheme.TranscoderContractTest",
+      "method": "allEolStylesNormalizeInputAndOnlyRewriteOutputLinefeeds"
+    },
+    "domain": {
+      "path": "core/src/test/java/parrot/lang/scheme/TranscoderContractTest.java",
+      "class": "parrot.lang.scheme.TranscoderContractTest",
+      "method": "codecDomainsAndEveryProcedureCallShapeRaiseAssertionConditions"
+    },
+    "decode-error": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortTest.java",
+      "class": "parrot.lang.scheme.PortTest",
+      "method": "decodingErrorsAreLazyAndRetainTheActualPortCondition"
+    },
+    "encode-error": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortTest.java",
+      "class": "parrot.lang.scheme.PortTest",
+      "method": "latin1EncodingHonorsAllErrorModesAndReportsTheCharacter"
+    },
+    "cr-error": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortTest.java",
+      "class": "parrot.lang.scheme.PortTest",
+      "method": "lineNormalizationReturnsAValidCrBeforeReportingTheFollowingBadByte"
+    },
+    "syntax": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortTest.java",
+      "class": "parrot.lang.scheme.PortTest",
+      "method": "enumSyntaxRejectsUnknownOptionsAndSupportsImportRenaming"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "packagedUtf16PreservesDataBomAcrossLibrariesEvalAndCustomPorts"
+    },
+    "malformed-utf8": {
+      "path": "core/src/test/java/parrot/lang/scheme/TranscoderContractTest.java",
+      "class": "parrot.lang.scheme.TranscoderContractTest",
+      "method": "malformedUtf8ConsumesMaximalSubpartsAndAlwaysPreservesTheValidSuffix"
+    },
+    "malformed-utf16": {
+      "path": "core/src/test/java/parrot/lang/scheme/TranscoderContractTest.java",
+      "class": "parrot.lang.scheme.TranscoderContractTest",
+      "method": "malformedUtf16PreservesWholeFollowingUnitsAndReportsEveryTruncatedTail"
+    },
+    "callback-error": {
+      "path": "core/src/test/java/parrot/lang/scheme/TranscoderContractTest.java",
+      "class": "parrot.lang.scheme.TranscoderContractTest",
+      "method": "oneByteCallbacksRetainPartialSequencesAcrossSuspensionErrorsAndEof"
+    },
+    "prefix-bom": {
+      "path": "core/src/test/java/parrot/lang/scheme/TranscoderContractTest.java",
+      "class": "parrot.lang.scheme.TranscoderContractTest",
+      "method": "utf8BomIsOnlySpecialAtTheBeginningEvenAfterAnIgnoredMalformedPrefix"
+    },
+    "independent": {
+      "path": "core/src/test/java/parrot/lang/scheme/TranscoderContractTest.java",
+      "class": "parrot.lang.scheme.TranscoderContractTest",
+      "method": "sampledUnicodeScalarsMatchIndependentCharsetEncodingInBothUtf16Orders"
+    }
+  },
+  "obligations": [
+    {
+      "id": "TC-01",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.4",
+      "quote": "equal in the sense of eqv?",
+      "requirement": "同一预定义codec重复调用保持eqv?身份。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "codec"
+      ],
+      "tests": [
+        "options"
+      ],
+      "positive": "链接方法验证codec/选项矩阵、确切字节和标量及端口状态。",
+      "negative": "逐过程参数/arity拒绝，非法编码恢复与条件；不固定未指定返回值。",
+      "rationale": "冻结R6RS8.2.4及对应UTF编码语义；保留Chez自定义端口差异，禁止参考实现错误覆盖独立预期。"
+    },
+    {
+      "id": "TC-02",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.4",
+      "quote": "Only the name of <eol-style symbol> is significant.",
+      "requirement": "EOL语法只取符号名字，局部变量遮蔽不改变结果，未知值按已记录政策拒绝。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "syntax"
+      ],
+      "tests": [
+        "options",
+        "syntax"
+      ],
+      "positive": "链接方法验证codec/选项矩阵、确切字节和标量及端口状态。",
+      "negative": "逐过程参数/arity拒绝，非法编码恢复与条件；不固定未指定返回值。",
+      "rationale": "冻结R6RS8.2.4及对应UTF编码语义；保留Chez自定义端口差异，禁止参考实现错误覆盖独立预期。"
+    },
+    {
+      "id": "TC-03",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.4",
+      "quote": "no conversion occurs.",
+      "requirement": "none保留输入所有换行原字符，其他六种选项统一识别六种换行并转换为LF。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "codec"
+      ],
+      "tests": [
+        "eol"
+      ],
+      "positive": "链接方法验证codec/选项矩阵、确切字节和标量及端口状态。",
+      "negative": "逐过程参数/arity拒绝，非法编码恢复与条件；不固定未指定返回值。",
+      "rationale": "冻结R6RS8.2.4及对应UTF编码语义；保留Chez自定义端口差异，禁止参考实现错误覆盖独立预期。"
+    },
+    {
+      "id": "TC-04",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.4",
+      "quote": "all other characters that participate in possible line endings are encoded as is.",
+      "requirement": "输出只替换LF，其余CR/NEL/LS原样保留；none和lf相等。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "codec"
+      ],
+      "tests": [
+        "eol"
+      ],
+      "positive": "链接方法验证codec/选项矩阵、确切字节和标量及端口状态。",
+      "negative": "逐过程参数/arity拒绝，非法编码恢复与条件；不固定未指定返回值。",
+      "rationale": "冻结R6RS8.2.4及对应UTF编码语义；保留Chez自定义端口差异，禁止参考实现错误覆盖独立预期。"
+    },
+    {
+      "id": "TC-05",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.4",
+      "quote": "the port's position is past the invalid encoding.",
+      "requirement": "raise解码错误含实际端口，失败后可继续读有效后缀；CR已有效产出后再报告后续错误。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "codec"
+      ],
+      "tests": [
+        "decode-error",
+        "cr-error",
+        "malformed-utf8",
+        "malformed-utf16",
+        "callback-error"
+      ],
+      "positive": "链接方法验证codec/选项矩阵、确切字节和标量及端口状态。",
+      "negative": "逐过程参数/arity拒绝，非法编码恢复与条件；不固定未指定返回值。",
+      "rationale": "冻结R6RS8.2.4及对应UTF编码语义；保留Chez自定义端口差异，禁止参考实现错误覆盖独立预期。"
+    },
+    {
+      "id": "TC-06",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.4",
+      "quote": "Char is the character that could not be encoded.",
+      "requirement": "raise编码错误保留失败字符与实际端口。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "codec"
+      ],
+      "tests": [
+        "encode-error"
+      ],
+      "positive": "链接方法验证codec/选项矩阵、确切字节和标量及端口状态。",
+      "negative": "逐过程参数/arity拒绝，非法编码恢复与条件；不固定未指定返回值。",
+      "rationale": "冻结R6RS8.2.4及对应UTF编码语义；保留Chez自定义端口差异，禁止参考实现错误覆盖独立预期。"
+    },
+    {
+      "id": "TC-07",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.4",
+      "quote": "Only the name of <error-handling-style symbol> is significant.",
+      "requirement": "错误模式语法只取名字，构造器拒绝非法域。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "syntax",
+        "codec"
+      ],
+      "tests": [
+        "options",
+        "syntax",
+        "domain"
+      ],
+      "positive": "链接方法验证codec/选项矩阵、确切字节和标量及端口状态。",
+      "negative": "逐过程参数/arity拒绝，非法编码恢复与条件；不固定未指定返回值。",
+      "rationale": "冻结R6RS8.2.4及对应UTF编码语义；保留Chez自定义端口差异，禁止参考实现错误覆盖独立预期。"
+    },
+    {
+      "id": "TC-08",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.4",
+      "quote": "the replacement character U+FFFD is injected into the data stream",
+      "requirement": "非法/不完整编码替换U+FFFD，ignore跳过并继续，raise抛出i/o-decoding。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "codec"
+      ],
+      "tests": [
+        "decode-error",
+        "malformed-utf8",
+        "malformed-utf16",
+        "callback-error"
+      ],
+      "positive": "链接方法验证codec/选项矩阵、确切字节和标量及端口状态。",
+      "negative": "逐过程参数/arity拒绝，非法编码恢复与条件；不固定未指定返回值。",
+      "rationale": "冻结R6RS8.2.4及对应UTF编码语义；保留Chez自定义端口差异，禁止参考实现错误覆盖独立预期。"
+    },
+    {
+      "id": "TC-09",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.4",
+      "quote": "is the ? character for the Latin-1 encoding.",
+      "requirement": "Latin1不可编码字符采用?替换、ignore跳过或raise并保留原字符。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "codec"
+      ],
+      "tests": [
+        "encode-error"
+      ],
+      "positive": "链接方法验证codec/选项矩阵、确切字节和标量及端口状态。",
+      "negative": "逐过程参数/arity拒绝，非法编码恢复与条件；不固定未指定返回值。",
+      "rationale": "冻结R6RS8.2.4及对应UTF编码语义；保留Chez自定义端口差异，禁止参考实现错误覆盖独立预期。"
+    },
+    {
+      "id": "TC-10",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.4",
+      "quote": "in which case it defaults to the native end-of-line style",
+      "requirement": "三种codec×七种换行×三种模式保留accessor；缺省EOL为native、错误模式为replace；全部arity和参数域检查。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "codec"
+      ],
+      "tests": [
+        "options",
+        "domain"
+      ],
+      "positive": "链接方法验证codec/选项矩阵、确切字节和标量及端口状态。",
+      "negative": "逐过程参数/arity拒绝，非法编码恢复与条件；不固定未指定返回值。",
+      "rationale": "冻结R6RS8.2.4及对应UTF编码语义；保留Chez自定义端口差异，禁止参考实现错误覆盖独立预期。"
+    },
+    {
+      "id": "TC-11",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.4",
+      "quote": "Returns the string that results from transcoding the bytevector",
+      "requirement": "UTF16只消费编码头BOM，保留第一个正文FEFF；BE/LE、空/BOM-only/无BOM、内存/文件/分块回调路径及打包跨库eval一致。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "codec"
+      ],
+      "tests": [
+        "bom",
+        "lookahead",
+        "callback",
+        "empty",
+        "file",
+        "utf8",
+        "packaged",
+        "independent",
+        "prefix-bom",
+        "callback-error"
+      ],
+      "positive": "链接方法验证codec/选项矩阵、确切字节和标量及端口状态。",
+      "negative": "逐过程参数/arity拒绝，非法编码恢复与条件；不固定未指定返回值。",
+      "rationale": "冻结R6RS8.2.4及对应UTF编码语义；保留Chez自定义端口差异，禁止参考实现错误覆盖独立预期。"
+    },
+    {
+      "id": "TC-12",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.4",
+      "quote": "Returns the bytevector that results from transcoding the string",
+      "requirement": "UTF16输出编码头与正文FEFF分别保存，补充标量与上限标量往返；UTF8一次BOM和Latin1原字节不同政策分别验证。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "codec"
+      ],
+      "tests": [
+        "bom",
+        "file",
+        "utf8",
+        "independent",
+        "prefix-bom",
+        "callback-error"
+      ],
+      "positive": "链接方法验证codec/选项矩阵、确切字节和标量及端口状态。",
+      "negative": "逐过程参数/arity拒绝，非法编码恢复与条件；不固定未指定返回值。",
+      "rationale": "冻结R6RS8.2.4及对应UTF编码语义；保留Chez自定义端口差异，禁止参考实现错误覆盖独立预期。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-8e86789792638c513cb8",
+      "signature": "(latin-1-codec) procedure",
+      "positive": [
+        "options"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-923be25f7a35b057e3e1",
+      "signature": "(utf-8-codec) procedure",
+      "positive": [
+        "options"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-18bed9503869e2b6e689",
+      "signature": "(utf-16-codec) procedure",
+      "positive": [
+        "options"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-8d74fe8696bfc49f7e11",
+      "signature": "(eol-style <eol-style symbol>) syntax",
+      "positive": [
+        "options",
+        "syntax"
+      ],
+      "negative": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "declaration-e4e5aec86a6dd99c1f1b",
+      "signature": "(native-eol-style) procedure",
+      "positive": [
+        "options"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-50135b5af63ff1568763",
+      "signature": "(error-handling-mode <error-handling-mode symbol>) syntax",
+      "positive": [
+        "options",
+        "syntax"
+      ],
+      "negative": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "declaration-75fef0699bb78aad88fd",
+      "signature": "(make-transcoder codec) procedure",
+      "positive": [
+        "options"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-f1166af420cd43392920",
+      "signature": "(make-transcoder codec eol-style) procedure",
+      "positive": [
+        "options"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-9c0d953db5ccfa28bcfa",
+      "signature": "(make-transcoder codec eol-style handling-mode) procedure",
+      "positive": [
+        "options"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-904d222668d5fa274e5d",
+      "signature": "(native-transcoder) procedure",
+      "positive": [
+        "options"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-01cb3846af5451e434ee",
+      "signature": "(transcoder-codec transcoder) procedure",
+      "positive": [
+        "options"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-e93f3a659ad997965a88",
+      "signature": "(transcoder-eol-style transcoder) procedure",
+      "positive": [
+        "options"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-47cfd58fb14c42d1ceee",
+      "signature": "(transcoder-error-handling-mode transcoder) procedure",
+      "positive": [
+        "options"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-b958cf0e0951dd33a3f9",
+      "signature": "(bytevector->string bytevector transcoder) procedure",
+      "positive": [
+        "bom",
+        "empty",
+        "utf8",
+        "independent",
+        "prefix-bom"
+      ],
+      "negative": [
+        "domain",
+        "malformed-utf8",
+        "malformed-utf16"
+      ]
+    },
+    {
+      "id": "declaration-6e3c8e70c460fab15685",
+      "signature": "(string->bytevector string transcoder) procedure",
+      "positive": [
+        "bom",
+        "file",
+        "utf8"
+      ],
+      "negative": [
+        "domain"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "列表工具的短路、前缀检查、尾调用和动态环境；不宣告第3章所有接口已穷尽。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "prefix": {
+      "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
+      "symbol": "(define (%prefix-empty? lists)"
+    },
+    "tail": {
+      "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
+      "symbol": "(if (%all-empty? tails) (apply proc (%heads lists))"
+    },
+    "find": {
+      "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
+      "symbol": "(define (find proc xs)"
+    },
+    "memp": {
+      "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
+      "symbol": "(define (memp proc xs)"
+    },
+    "assp": {
+      "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
+      "symbol": "(define (assp proc xs)"
+    }
+  },
+  "tests": {
+    "official": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListPrefixTraversalTest.java",
+      "class": "parrot.lang.scheme.ListPrefixTraversalTest",
+      "method": "officialForAllExampleAndExistsDoNotInspectUnusedDottedSuffixes"
+    },
+    "identity": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListPrefixTraversalTest.java",
+      "class": "parrot.lang.scheme.ListPrefixTraversalTest",
+      "method": "searchingStopsAtTheFoundElementAndRetainsOriginalIdentity"
+    },
+    "circular": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListPrefixTraversalTest.java",
+      "class": "parrot.lang.scheme.ListPrefixTraversalTest",
+      "method": "circularUnvisitedSuffixesDoNotPreventSuccessfulSearches"
+    },
+    "invalid": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListPrefixTraversalTest.java",
+      "class": "parrot.lang.scheme.ListPrefixTraversalTest",
+      "method": "reachedMalformedTailsAndEntriesRaiseAssertions"
+    },
+    "empty": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListPrefixTraversalTest.java",
+      "class": "parrot.lang.scheme.ListPrefixTraversalTest",
+      "method": "emptyListsAndArgumentChecksRemainConsistent"
+    },
+    "tail": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListPrefixTraversalTest.java",
+      "class": "parrot.lang.scheme.ListPrefixTraversalTest",
+      "method": "finalPredicateCallsRemainProperTailCallsAndPropagateValues"
+    },
+    "dynamic": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListPrefixTraversalTest.java",
+      "class": "parrot.lang.scheme.ListPrefixTraversalTest",
+      "method": "handlersAndContinuationEscapesAreInTheOriginalDynamicEnvironment"
+    },
+    "budget": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListPrefixTraversalTest.java",
+      "class": "parrot.lang.scheme.ListPrefixTraversalTest",
+      "method": "unsuccessfulCircularSearchesStillObeyTheInstructionBudget"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "packagedListSearchesRespectTheInspectedPrefixThroughEval"
+    }
+  },
+  "obligations": [
+    {
+      "id": "LSP-001",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "It should not check that it is a chain of pairs beyond the found element.",
+      "strength": "建议",
+      "status": "已映射",
+      "requirement": "采纳标准前缀检查建议，find/memp/assp和for-all/exists不提前length整个输入；未访问的非正规或循环尾部不阻止短路。",
+      "implementation": [
+        "prefix",
+        "find",
+        "memp",
+        "assp"
+      ],
+      "tests": [
+        "official",
+        "identity",
+        "circular",
+        "packaged"
+      ],
+      "positive": [
+        "官方for-all非正规列表例返回#f，前缀命中返回4或原始子链"
+      ],
+      "negative": [
+        "不能因命中点之后的原子尾部或循环尾部提前报错"
+      ],
+      "rationale": "原JVM23项仅9项通过；Chez17项通过。六条for-all/exists参考分歧保留，should不提升为must，本实现明确采纳此建议及官方示例。"
+    },
+    {
+      "id": "LSP-002",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "The implementation must check that list is a chain of pairs up to the found element, or that it is indeed a list if no element is found.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "逐步检查实际访问的链和关联项，遇到非pair、非法关联项或继续遍历后发现长度不等时抛&assertion。",
+      "implementation": [
+        "prefix",
+        "find",
+        "memp",
+        "assp"
+      ],
+      "tests": [
+        "invalid",
+        "empty",
+        "budget"
+      ],
+      "positive": [
+        "所有空列表保持标准返回值，合法输入可遍历完毕"
+      ],
+      "negative": [
+        "未命中而到达非法尾部、assp到达原子项、完整遍历遇到长度不等均拒绝"
+      ],
+      "rationale": "去掉预扫描不等于去掉检查；无限循环且始终不命中的非法输入按独立指令预算终止，该资源政策不冒充标准断言责任。"
+    },
+    {
+      "id": "LSP-003",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "If proc returns a true value for an element, find immediately returns that element.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "find命中后立即返回元素，memp返回原始子链，assp返回原始关联对；exists返回首个真值，for-all返回首个假值或末次结果。",
+      "implementation": [
+        "prefix",
+        "find",
+        "memp",
+        "assp"
+      ],
+      "tests": [
+        "official",
+        "identity",
+        "empty",
+        "packaged"
+      ],
+      "positive": [
+        "memp/assp通过eq?保持输入身份，exists可返回42而非强制#t"
+      ],
+      "negative": [
+        "不继续调用后续谓词，不复制输入子链或强制把非布尔结果变成布尔"
+      ],
+      "rationale": "Scheme实现只在继续路径获取下一轮，前缀链检查不遍历未访问的输入后缀。"
+    },
+    {
+      "id": "LSP-004",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "If proc returns true values for all but the last element of list1, for-all performs a tail call of proc on the kth elements",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "for-all和exists对合法等长输入的最后谓词调用保持尾调用，不能为事后检查保留返回帧。",
+      "implementation": [
+        "prefix",
+        "tail"
+      ],
+      "tests": [
+        "tail",
+        "invalid"
+      ],
+      "positive": [
+        "for-all/exists交替尾递归10000次返回42，最大帧数小于20"
+      ],
+      "negative": [
+        "不能因迟到长度校验把最后的apply改为非尾调用"
+      ],
+      "rationale": "当前各头部非空时只计算各cdr是否全部为空；全部为空直接尾apply，否则结果需继续时再检查下一前缀。额外保留末次多值传播，但不把非法谓词多值当作标准调用域。"
+    },
+    {
+      "id": "LSP-005",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+      "quote": "Proc is always called in the same dynamic environment as find itself.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "列表谓词经原VM调用，在原异常处理器和续体环境执行，eval及库别名沿用同样语义。",
+      "implementation": [
+        "find",
+        "memp",
+        "assp",
+        "tail"
+      ],
+      "tests": [
+        "dynamic",
+        "packaged",
+        "tail"
+      ],
+      "positive": [
+        "谓词raise由原guard接住、call/cc直接逃逸，eval重命名find返回4"
+      ],
+      "negative": [
+        "不新建Java执行器隔离谓词，不因非法未访问尾部阻止谓词逃逸"
+      ],
+      "rationale": "所有实现仍为私有Scheme引导代码，调用继续经过Engine帧和原动态环境。"
+    }
+  ]
+}

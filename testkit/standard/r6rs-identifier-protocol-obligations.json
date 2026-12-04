@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "主报告11.19与库报告12.8的identifier-syntax直接/一般表达式协议五项义务；不关闭完整宏章节。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "direct": {
+      "path": "core/src/main/java/parrot/lang/scheme/IdentifierSyntax.java",
+      "symbol": "IdentifierSyntax(Datum expression,Compiler.Code definition)"
+    },
+    "read": {
+      "path": "core/src/main/java/parrot/lang/scheme/IdentifierSyntax.java",
+      "symbol": "public Datum expand(Datum input,Compiler.Code use)"
+    },
+    "assign": {
+      "path": "core/src/main/java/parrot/lang/scheme/IdentifierSyntax.java",
+      "symbol": "public Datum assign(Datum input,Compiler.Code use)"
+    },
+    "derived": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private Datum identifierSyntaxExpression(Code code,List<Datum> xs,Source.Span span)"
+    },
+    "dispatch": {
+      "path": "core/src/main/java/parrot/lang/scheme/Transformer.java",
+      "symbol": "static Transformer parse(Datum input,Compiler.Code definition)"
+    }
+  },
+  "tests": {
+    "read": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxProtocolTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxProtocolTest",
+      "method": "getterNameIsBoundToTheActualKeywordInBothTransformerPaths"
+    },
+    "call": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxProtocolTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxProtocolTest",
+      "method": "operatorGetterBindsItsNameAndKeepsEveryArgument"
+    },
+    "list": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxProtocolTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxProtocolTest",
+      "method": "setterTargetAndRepeatedListPatternShareTheInputContext"
+    },
+    "structure": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxProtocolTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxProtocolTest",
+      "method": "vectorDottedAndNestedPatternsWorkThroughOrdinaryExpressions"
+    },
+    "duplicate": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxProtocolTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxProtocolTest",
+      "method": "targetAndValueCannotIntroduceTheSamePatternVariableTwice"
+    },
+    "once": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxProtocolTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxProtocolTest",
+      "method": "settersKeepUseSiteExpressionsAndEvaluateThemOnce"
+    },
+    "eval": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxProtocolTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxProtocolTest",
+      "method": "exportedAndRenamedMacrosExposeTheUseSiteNameThroughEval"
+    },
+    "tail": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxProtocolTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxProtocolTest",
+      "method": "setterTemplatesPreserveMultipleValuesAndTheTailPosition"
+    },
+    "invalid": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxTest",
+      "method": "malformedClausesPatternsAndNonvariableSyntaxAssignmentFailAtCompileTime"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "packagedIdentifierProtocolBindsNamesAndMatchesStructuredSetters"
+    }
+  },
+  "obligations": [
+    {
+      "id": "ITP-001",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.19",
+      "quote": "The <id>s must be identifiers. The <template>s must be as for syntax-rules.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "第二形态getter名称和setter目标名称要求标识符；值位置是pattern，不能擅自限制为单一标识符；模板采用syntax-rules语义。",
+      "implementation": [
+        "direct",
+        "derived"
+      ],
+      "tests": [
+        "structure",
+        "invalid",
+        "duplicate"
+      ],
+      "positive": [
+        "setter接受列表/向量/点尾/嵌套重复模式，直接与一般表达式两路径一致"
+      ],
+      "negative": [
+        "getter/目标非标识符及非法模式模板拒绝"
+      ],
+      "rationale": "11.19语法明确使用<pattern>而非<id>表示赋值值位置；12.8给出等价syntax-case派生定义。"
+    },
+    {
+      "id": "ITP-002",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.8",
+      "quote": "[id (identifier? #'id) #'exp1]",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "getter名称是匹配本次关键字引用的模式变量；模板引用它时获得使用处关键字，不能留下模板占位名称。",
+      "implementation": [
+        "read",
+        "direct",
+        "derived",
+        "dispatch"
+      ],
+      "tests": [
+        "read",
+        "eval",
+        "packaged"
+      ],
+      "positive": [
+        "id模板在name调用处产生name；导入重命名与eval观察alias"
+      ],
+      "negative": [
+        "不能错误输出id或原库导出名view"
+      ],
+      "rationale": "12.8允许以该等价派生定义实现identifier-syntax，直接优化路径必须保留相同可观察行为。"
+    },
+    {
+      "id": "ITP-003",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.8",
+      "quote": "[(id x (... ...)) #'(exp1 x (... ...))]",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "过程位置引用同样绑定getter名称，并在getter模板之后保留全部原实参及其使用处上下文。",
+      "implementation": [
+        "read",
+        "derived"
+      ],
+      "tests": [
+        "call",
+        "once",
+        "tail"
+      ],
+      "positive": [
+        "alias零参数/两参数调用保留alias名及原实参"
+      ],
+      "negative": [
+        "不能丢参数、重复实参求值或把名称留成self"
+      ],
+      "rationale": "直接路径先对关键字应用getter，再替换原应用头；一般路径使用同一等价syntax-case规则。"
+    },
+    {
+      "id": "ITP-004",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.8",
+      "quote": "[(set! var val) #'exp2]",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "setter匹配整个set!形式，目标与值模式都产生模板变量；list/vector/dotted/repeated等标准模式均可用，保留使用处绑定、多值及尾位置。",
+      "implementation": [
+        "assign",
+        "direct",
+        "derived"
+      ],
+      "tests": [
+        "read",
+        "list",
+        "structure",
+        "once",
+        "eval",
+        "tail",
+        "packaged"
+      ],
+      "positive": [
+        "(set! items (10 20 30))可返回(items 10 20 30)，空重复也合法"
+      ],
+      "negative": [
+        "不能把目标模板变量当成普通符号target，不能拒绝全部非标识符值模式"
+      ],
+      "rationale": "原直接路径只匹配值、原一般路径错误调用symbol检查值，均偏离派生定义；两处已修。"
+    },
+    {
+      "id": "ITP-005",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.19",
+      "quote": "It is a syntax violation if the same pattern variable appears more than once in a <pattern>.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "setter目标和结构值模式处于同一个模式变量域，重复同名变量必须拒绝，不能因为直接路径忽略目标绑定而漏检。",
+      "implementation": [
+        "direct",
+        "derived"
+      ],
+      "tests": [
+        "duplicate",
+        "invalid"
+      ],
+      "positive": [
+        "目标target和值模式a...采用不同名称时合法"
+      ],
+      "negative": [
+        "(set! same (same ...))重复变量，即便宏未使用也不能接受"
+      ],
+      "rationale": "直接路径构造同一个完整syntax-rules模式；一般路径保留同一个完整syntax-case模式，两者均复用现有定义期检查。"
+    }
+  ]
+}

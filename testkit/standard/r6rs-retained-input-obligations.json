@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "跨变换器调用保留输入的反标记抵消、旧词法替换与新绑定；不自行关闭完整展开器。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "output": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxObjects.java",
+      "symbol": "if(wrapped.input!=null)"
+    },
+    "retained": {
+      "path": "core/src/main/java/parrot/lang/scheme/Datum.java",
+      "symbol": "static Symbol retained(Symbol original,Compiler.Code context,Compiler.ReferenceBoundary boundary)"
+    },
+    "boundary": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "static final class ReferenceBoundary"
+    },
+    "lookup": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "PatternBinding pattern(Datum.Symbol symbol)"
+    },
+    "rename": {
+      "path": "core/src/main/java/parrot/lang/scheme/Datum.java",
+      "symbol": "if(template.reference!=null)"
+    },
+    "records": {
+      "path": "core/src/main/java/parrot/lang/scheme/RecordSyntax.java",
+      "symbol": "if (symbol.reference != null)"
+    }
+  },
+  "tests": {
+    "binder": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "savedBindingCapturesCurrentInputAfterAntimarkCancellation"
+    },
+    "reference": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "savedReferenceIsCapturedByCurrentInputBinding"
+    },
+    "old": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "retainedFreeReferenceKeepsItsEarlierLexicalSubstitution"
+    },
+    "new": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "newlyInsertedBindingOverridesBothEarlierLexicalSubstitutions"
+    },
+    "syntax": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "retainedBindingsAlsoCaptureSyntaxDefinitions"
+    },
+    "pattern": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "retainedBindingsAlsoCapturePatternVariables"
+    },
+    "implicit": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "retainedContextsRemainAvailableToDatumToSyntaxWithAnotherName"
+    },
+    "distinct": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "distinctIntroductionMarksAreNeverMerged"
+    },
+    "marked": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "retainedInputsKeepExistingMarksWhenTheirOuterMacroIntroducesThem"
+    },
+    "eval": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "libraryTransformerAndEvalShareRetainedInputState"
+    },
+    "old-syntax": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "savedFreeSyntaxKeepsItsEarlierSubstitution"
+    },
+    "old-record": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "savedRecordNamesKeepTheirEarlierDescriptor"
+    },
+    "record": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "insertedRecordDefinitionCapturesTheEquivalentCurrentName"
+    },
+    "set": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "savedAssignmentModifiesItsEarlierCellOnly"
+    },
+    "rename": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "aLaterMacroCanRenameThePreservedContextWithoutLosingItsSubstitutions"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "retainedInputAntimarksCancelAcrossLibrariesAndDynamicEval"
+    },
+    "import-negative": {
+      "path": "core/src/test/java/parrot/lang/scheme/RetainedInputHygieneTest.java",
+      "class": "parrot.lang.scheme.RetainedInputHygieneTest",
+      "method": "retainedNamesCannotRedefineImportedBindingsInAnyDeclarationShape"
+    },
+    "public-negative": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "retainedInputPublicContractsIncludeImportedDeclarationRejections"
+    }
+  },
+  "obligations": [
+    {
+      "id": "RHI-001",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.1",
+      "quote": "Marks and antimarks cancel",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "跨调用保存的原输入也带反标记，输出新标记同样抵消，不能仅对当前来源对象抵消。",
+      "implementation": [
+        "output",
+        "retained"
+      ],
+      "tests": [
+        "binder",
+        "reference",
+        "marked",
+        "eval",
+        "packaged"
+      ],
+      "positive": [
+        "先保存x，再输出旧绑定名和当前引用，或反向，均为42"
+      ],
+      "negative": [
+        "原实现误加mark得到99；不能将当前调用来源对象身份作为抵消的必要条件"
+      ],
+      "rationale": "Chez26程序均符合预期，旧候选17通过9失败，原报告及7失败1错误的JUnit原件保留。"
+    },
+    {
+      "id": "RHI-002",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.1",
+      "quote": "Marks applied after a substitution, i.e., appear over the substitution in the wrap, are not relevant and are ignored.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "取消标记不能丢失旧词法替换；输出前已有的使用位置绑定不能错误捕获保留引用，输出后新插入的绑定仍可捕获。",
+      "implementation": [
+        "boundary",
+        "lookup",
+        "retained",
+        "records"
+      ],
+      "tests": [
+        "old",
+        "new",
+        "old-syntax",
+        "old-record",
+        "set",
+        "record"
+      ],
+      "positive": [
+        "旧变量/语法/记录及赋值保留原单元，新let绑定覆盖两个旧上下文"
+      ],
+      "negative": [
+        "不能单纯删除mark后让当前外层x=99捕获旧x=42"
+      ],
+      "rationale": "保存输出位置已有绑定快照，新的绑定区域不受排除；上下文引用独立于Introduction链。"
+    },
+    {
+      "id": "RHI-003",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.5",
+      "quote": "Operationally, two identifiers are considered equivalent by bound-identifier=? if and only if they have the same name and same marks",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "绑定比较与真实捕获一致，普通、局部语法、内部语法定义、模式变量、记录均支持保留输入；自由查找的新key不能绕过原绑定名的导入冲突检查。",
+      "implementation": [
+        "retained",
+        "lookup",
+        "records"
+      ],
+      "tests": [
+        "binder",
+        "reference",
+        "syntax",
+        "pattern",
+        "record",
+        "distinct",
+        "marked",
+        "import-negative",
+        "public-negative"
+      ],
+      "positive": [
+        "同名同mark在新绑定下互相捕获，保留外层引入mark仍正确"
+      ],
+      "negative": [
+        "不同调用引入的mark不合并；五种声明不得重定义同名同mark导入"
+      ],
+      "rationale": "Reference只保存词法回退，不制造或删除原标记，boundKey与sameMarks保持一致；定义位置另检查原绑定名。"
+    },
+    {
+      "id": "RHI-004",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.6",
+      "quote": "contains the same contextual information as template-id",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "datum->syntax更换名字时继承保留输入的旧上下文及后续局部语法替换，不被当前作用域污染。",
+      "implementation": [
+        "rename",
+        "boundary"
+      ],
+      "tests": [
+        "implicit",
+        "rename",
+        "distinct"
+      ],
+      "positive": [
+        "旧输入x构造y可与当前输入构造的y互相捕获；后续宏更名仍引用原y=42"
+      ],
+      "negative": [
+        "不能被输出中不同mark的y=42捕获，原y=1仍为1"
+      ],
+      "rationale": "更名重建保留引用上下文，再按原顺序重放桥接后新增的局部替换。"
+    },
+    {
+      "id": "RHI-005",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.1",
+      "quote": "A binding for an identifier introduced into the output of a transformer call from the expander must capture only references to the identifier introduced into the output of the same transformer call.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "保存输入的修复不能削弱宏生成宏、独立调用及定义位置自由引用的卫生约束。",
+      "implementation": [
+        "output",
+        "boundary",
+        "retained"
+      ],
+      "tests": [
+        "distinct",
+        "marked",
+        "old",
+        "old-syntax",
+        "rename",
+        "eval",
+        "packaged"
+      ],
+      "positive": [
+        "不同调用保留独立mark，旧定义处引用保持有效"
+      ],
+      "negative": [
+        "新引入的同名局部变量不能捕获旧输入"
+      ],
+      "rationale": "26独立程序另覆盖宏生成宏、标记上下的替换及多层上下文；标准全集仍需其它专项。"
+    }
+  ]
+}

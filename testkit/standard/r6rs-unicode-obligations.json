@@ -1,0 +1,576 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "Unicode29声明，固定15.1简单/完整映射、二元属性、类别、标量序、正规化与本地可变结果政策。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "primitives": {
+      "path": "core/src/main/java/parrot/lang/scheme/Primitives.java",
+      "symbol": "private Primitives(Ports.Session io)"
+    },
+    "objects": {
+      "path": "core/src/main/java/parrot/lang/scheme/Value.java",
+      "symbol": "public static final class Str"
+    },
+    "lists": {
+      "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
+      "symbol": "(define (map proc . lists)"
+    },
+    "unicode": {
+      "path": "core/src/main/java/parrot/lang/scheme/UnicodeLibrary.java",
+      "symbol": "static void install("
+    }
+  },
+  "tests": {
+    "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeContractTest.java",
+      "class": "parrot.lang.scheme.UnicodeContractTest",
+      "method": "everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+    },
+    "UnicodeContractTest.everyStringTransformationReturnsDetachedMutableStorage": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeContractTest.java",
+      "class": "parrot.lang.scheme.UnicodeContractTest",
+      "method": "everyStringTransformationReturnsDetachedMutableStorage"
+    },
+    "UnicodeContractTest.normalizationSatisfiesCanonicalCompatibilityAndIdempotenceIdentities": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeContractTest.java",
+      "class": "parrot.lang.scheme.UnicodeContractTest",
+      "method": "normalizationSatisfiesCanonicalCompatibilityAndIdempotenceIdentities"
+    },
+    "UnicodeContractTest.characterAndStringFoldingHaveDistinctExpansionAndNoImplicitNormalization": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeContractTest.java",
+      "class": "parrot.lang.scheme.UnicodeContractTest",
+      "method": "characterAndStringFoldingHaveDistinctExpansionAndNoImplicitNormalization"
+    },
+    "UnicodeLibraryTest.titlecaseUsesDefaultMidLetterIncludingAllColonForms": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "titlecaseUsesDefaultMidLetterIncludingAllColonForms"
+    },
+    "UnicodeLibraryTest.titlecaseKeepsSeparateWordsAndOriginalSigmaContext": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "titlecaseKeepsSeparateWordsAndOriginalSigmaContext"
+    },
+    "UnicodeLibraryTest.titlecaseSelectsCasedCombiningCharactersAtTheStartOfWords": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "titlecaseSelectsCasedCombiningCharactersAtTheStartOfWords"
+    },
+    "UnicodeLibraryTest.titlecaseCombiningSelectionRespectsWordAndCaseIgnorableContext": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "titlecaseCombiningSelectionRespectsWordAndCaseIgnorableContext"
+    },
+    "UnicodeLibraryTest.simpleCharacterMappingsDoNotExpandAndFoldTurkicCharactersIndependently": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "simpleCharacterMappingsDoNotExpandAndFoldTurkicCharactersIndependently"
+    },
+    "UnicodeLibraryTest.categoriesUseBinaryPropertiesAndIncludeNonDecimalNumericCharacters": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "categoriesUseBinaryPropertiesAndIncludeNonDecimalNumericCharacters"
+    },
+    "UnicodeLibraryTest.fullStringCasingHandlesExpansionAndContextualFinalSigma": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "fullStringCasingHandlesExpansionAndContextualFinalSigma"
+    },
+    "UnicodeLibraryTest.titlecaseUsesUnicodeWordBoundaries": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "titlecaseUsesUnicodeWordBoundaries"
+    },
+    "UnicodeLibraryTest.comparisonsFoldFullyAndUseUnicodeScalarOrder": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "comparisonsFoldFullyAndUseUnicodeScalarOrder"
+    },
+    "UnicodeLibraryTest.normalizationHandlesCanonicalCompatibilityAndSupplementaryCharacters": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "normalizationHandlesCanonicalCompatibilityAndSupplementaryCharacters"
+    },
+    "UnicodeLibraryTest.casingIsIndependentOfTheProcessLocale": {
+      "path": "core/src/test/java/parrot/lang/scheme/UnicodeLibraryTest.java",
+      "class": "parrot.lang.scheme.UnicodeLibraryTest",
+      "method": "casingIsIndependentOfTheProcessLocale"
+    }
+  },
+  "obligations": [
+    {
+      "id": "UC-01",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.1",
+      "quote": "take a character argument and return a character result",
+      "requirement": "四字符大小写使用单标量映射，Turkic折叠例外、补充平面和非扩展。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "unicode"
+      ],
+      "tests": [
+        "UnicodeLibraryTest.simpleCharacterMappingsDoNotExpandAndFoldTurkicCharactersIndependently"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "UC-02",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.1",
+      "quote": "operate on the case-folded versions of the characters",
+      "requirement": "字符ci五比较按简单fold标量比较、所有参数检查。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "unicode"
+      ],
+      "tests": [
+        "UnicodeLibraryTest.comparisonsFoldFullyAndUseUnicodeScalarOrder",
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "UC-03",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.1",
+      "quote": "Unicode “Numeric” property",
+      "requirement": "字符六谓词按Unicode二元属性与Lt类别，Numeric包含非十进制。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "unicode"
+      ],
+      "tests": [
+        "UnicodeLibraryTest.categoriesUseBinaryPropertiesAndIncludeNonDecimalNumericCharacters"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "UC-04",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.1",
+      "quote": "Returns a symbol representing the Unicode general category",
+      "requirement": "general-category返回区分大小写的标准类别symbol。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "unicode"
+      ],
+      "tests": [
+        "UnicodeLibraryTest.categoriesUseBinaryPropertiesAndIncludeNonDecimalNumericCharacters"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "UC-05",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2",
+      "quote": "using the full case-folding mapping",
+      "requirement": "字符串完整映射可扩展，sigma依上下文，Turkic不启用。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "unicode"
+      ],
+      "tests": [
+        "UnicodeLibraryTest.fullStringCasingHandlesExpansionAndContextualFinalSigma",
+        "UnicodeLibraryTest.casingIsIndependentOfTheProcessLocale",
+        "UnicodeContractTest.characterAndStringFoldingHaveDistinctExpansionAndNoImplicitNormalization"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "UC-06",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2",
+      "quote": "first cased character of each word",
+      "requirement": "titlecase按固定版本UAX29首cased字符、MidLetter、组合字符与sigma上下文。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "unicode"
+      ],
+      "tests": [
+        "UnicodeLibraryTest.titlecaseUsesDefaultMidLetterIncludingAllColonForms",
+        "UnicodeLibraryTest.titlecaseKeepsSeparateWordsAndOriginalSigmaContext",
+        "UnicodeLibraryTest.titlecaseSelectsCasedCombiningCharactersAtTheStartOfWords",
+        "UnicodeLibraryTest.titlecaseCombiningSelectionRespectsWordAndCaseIgnorableContext",
+        "UnicodeLibraryTest.titlecaseUsesUnicodeWordBoundaries"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "UC-07",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2",
+      "quote": "operate on the case-folded versions of the strings",
+      "requirement": "字符串ci用完整fold与标量字典序，无隐式正规化。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "unicode"
+      ],
+      "tests": [
+        "UnicodeLibraryTest.comparisonsFoldFullyAndUseUnicodeScalarOrder",
+        "UnicodeContractTest.characterAndStringFoldingHaveDistinctExpansionAndNoImplicitNormalization"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "UC-08",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2",
+      "quote": "Unicode normalization form D, KD, C, or KC",
+      "requirement": "四正规化满足独立预期、规范/兼容转换及幂等身份。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "unicode"
+      ],
+      "tests": [
+        "UnicodeLibraryTest.normalizationHandlesCanonicalCompatibilityAndSupplementaryCharacters",
+        "UnicodeContractTest.normalizationSatisfiesCanonicalCompatibilityAndIdempotenceIdentities"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "UC-09",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2",
+      "quote": "may return the argument instead of a newly allocated string",
+      "requirement": "所有字符串变换统一返回新可变存储，不改变输入；这是标准允许的本地政策。",
+      "strength": "实现政策",
+      "status": "已映射",
+      "implementation": [
+        "unicode"
+      ],
+      "tests": [
+        "UnicodeContractTest.everyStringTransformationReturnsDetachedMutableStorage"
+      ],
+      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
+      "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-499028870cc71be2e305",
+      "signature": "(char-upcase char) procedure",
+      "positive": [
+        "UnicodeLibraryTest.simpleCharacterMappingsDoNotExpandAndFoldTurkicCharactersIndependently"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-7bb25e17f3b5e50d5a4a",
+      "signature": "(char-downcase char) procedure",
+      "positive": [
+        "UnicodeLibraryTest.simpleCharacterMappingsDoNotExpandAndFoldTurkicCharactersIndependently"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-96b7da47ec23d74ef535",
+      "signature": "(char-titlecase char) procedure",
+      "positive": [
+        "UnicodeLibraryTest.simpleCharacterMappingsDoNotExpandAndFoldTurkicCharactersIndependently"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-4943ab1141282f51ae18",
+      "signature": "(char-foldcase char) procedure",
+      "positive": [
+        "UnicodeLibraryTest.simpleCharacterMappingsDoNotExpandAndFoldTurkicCharactersIndependently"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-4cea3be779a65e8e376e",
+      "signature": "(char-ci=? char1 char2 char3 ...) procedure",
+      "positive": [
+        "UnicodeLibraryTest.comparisonsFoldFullyAndUseUnicodeScalarOrder",
+        "UnicodeContractTest.characterAndStringFoldingHaveDistinctExpansionAndNoImplicitNormalization"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-3343fd8b7e756c332f94",
+      "signature": "(char-ci<? char1 char2 char3 ...) procedure",
+      "positive": [
+        "UnicodeLibraryTest.comparisonsFoldFullyAndUseUnicodeScalarOrder",
+        "UnicodeContractTest.characterAndStringFoldingHaveDistinctExpansionAndNoImplicitNormalization"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-1122309b2a86a5d09ac4",
+      "signature": "(char-ci>? char1 char2 char3 ...) procedure",
+      "positive": [
+        "UnicodeLibraryTest.comparisonsFoldFullyAndUseUnicodeScalarOrder",
+        "UnicodeContractTest.characterAndStringFoldingHaveDistinctExpansionAndNoImplicitNormalization"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-a18a854af724391fbbdb",
+      "signature": "(char-ci<=? char1 char2 char3 ...) procedure",
+      "positive": [
+        "UnicodeLibraryTest.comparisonsFoldFullyAndUseUnicodeScalarOrder",
+        "UnicodeContractTest.characterAndStringFoldingHaveDistinctExpansionAndNoImplicitNormalization"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-d94adbe54490cec072da",
+      "signature": "(char-ci>=? char1 char2 char3 ...) procedure",
+      "positive": [
+        "UnicodeLibraryTest.comparisonsFoldFullyAndUseUnicodeScalarOrder",
+        "UnicodeContractTest.characterAndStringFoldingHaveDistinctExpansionAndNoImplicitNormalization"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-3606ab9ede8c88a55229",
+      "signature": "(char-alphabetic? char) procedure",
+      "positive": [
+        "UnicodeLibraryTest.categoriesUseBinaryPropertiesAndIncludeNonDecimalNumericCharacters"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-d3bdb2587854e5f197ed",
+      "signature": "(char-numeric? char) procedure",
+      "positive": [
+        "UnicodeLibraryTest.categoriesUseBinaryPropertiesAndIncludeNonDecimalNumericCharacters"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-05c69f72a95ce5bd31e8",
+      "signature": "(char-whitespace? char) procedure",
+      "positive": [
+        "UnicodeLibraryTest.categoriesUseBinaryPropertiesAndIncludeNonDecimalNumericCharacters"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-b06cfc7d6e01c95d66e0",
+      "signature": "(char-upper-case? char) procedure",
+      "positive": [
+        "UnicodeLibraryTest.categoriesUseBinaryPropertiesAndIncludeNonDecimalNumericCharacters"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-2f88166b1858fd089c48",
+      "signature": "(char-lower-case? char) procedure",
+      "positive": [
+        "UnicodeLibraryTest.categoriesUseBinaryPropertiesAndIncludeNonDecimalNumericCharacters"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-2008b91dd13fcb83dd53",
+      "signature": "(char-title-case? char) procedure",
+      "positive": [
+        "UnicodeLibraryTest.categoriesUseBinaryPropertiesAndIncludeNonDecimalNumericCharacters"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-531959fcedcaf3684e17",
+      "signature": "(char-general-category char) procedure",
+      "positive": [
+        "UnicodeLibraryTest.categoriesUseBinaryPropertiesAndIncludeNonDecimalNumericCharacters"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-f5b40d0555a67b12a55d",
+      "signature": "(string-upcase string) procedure",
+      "positive": [
+        "UnicodeLibraryTest.fullStringCasingHandlesExpansionAndContextualFinalSigma",
+        "UnicodeLibraryTest.casingIsIndependentOfTheProcessLocale"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-6d43840a9cb6133e293e",
+      "signature": "(string-downcase string) procedure",
+      "positive": [
+        "UnicodeLibraryTest.fullStringCasingHandlesExpansionAndContextualFinalSigma",
+        "UnicodeLibraryTest.casingIsIndependentOfTheProcessLocale"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-b57330f93ee45263b6b0",
+      "signature": "(string-titlecase string) procedure",
+      "positive": [
+        "UnicodeLibraryTest.titlecaseUsesUnicodeWordBoundaries",
+        "UnicodeLibraryTest.titlecaseUsesDefaultMidLetterIncludingAllColonForms"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-5de59882f014101ed736",
+      "signature": "(string-foldcase string) procedure",
+      "positive": [
+        "UnicodeLibraryTest.fullStringCasingHandlesExpansionAndContextualFinalSigma",
+        "UnicodeLibraryTest.casingIsIndependentOfTheProcessLocale"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-64497473a03906acc374",
+      "signature": "(string-ci=? string1 string2 string3 ...) procedure",
+      "positive": [
+        "UnicodeLibraryTest.comparisonsFoldFullyAndUseUnicodeScalarOrder",
+        "UnicodeContractTest.characterAndStringFoldingHaveDistinctExpansionAndNoImplicitNormalization"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-fec31d8277b881543467",
+      "signature": "(string-ci<? string1 string2 string3 ...) procedure",
+      "positive": [
+        "UnicodeLibraryTest.comparisonsFoldFullyAndUseUnicodeScalarOrder",
+        "UnicodeContractTest.characterAndStringFoldingHaveDistinctExpansionAndNoImplicitNormalization"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-86148fa85ca78ba5ef12",
+      "signature": "(string-ci>? string1 string2 string3 ...) procedure",
+      "positive": [
+        "UnicodeLibraryTest.comparisonsFoldFullyAndUseUnicodeScalarOrder",
+        "UnicodeContractTest.characterAndStringFoldingHaveDistinctExpansionAndNoImplicitNormalization"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-0fec5109afca6c9107e1",
+      "signature": "(string-ci<=? string1 string2 string3 ...) procedure",
+      "positive": [
+        "UnicodeLibraryTest.comparisonsFoldFullyAndUseUnicodeScalarOrder",
+        "UnicodeContractTest.characterAndStringFoldingHaveDistinctExpansionAndNoImplicitNormalization"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-b3116c7f00920942168f",
+      "signature": "(string-ci>=? string1 string2 string3 ...) procedure",
+      "positive": [
+        "UnicodeLibraryTest.comparisonsFoldFullyAndUseUnicodeScalarOrder",
+        "UnicodeContractTest.characterAndStringFoldingHaveDistinctExpansionAndNoImplicitNormalization"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-6912b616e358b06e4e97",
+      "signature": "(string-normalize-nfd string) procedure",
+      "positive": [
+        "UnicodeLibraryTest.normalizationHandlesCanonicalCompatibilityAndSupplementaryCharacters",
+        "UnicodeContractTest.normalizationSatisfiesCanonicalCompatibilityAndIdempotenceIdentities"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-8b0cbe7ee666b71cc9ef",
+      "signature": "(string-normalize-nfkd string) procedure",
+      "positive": [
+        "UnicodeLibraryTest.normalizationHandlesCanonicalCompatibilityAndSupplementaryCharacters",
+        "UnicodeContractTest.normalizationSatisfiesCanonicalCompatibilityAndIdempotenceIdentities"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-cf3aa7b7f1796d28815f",
+      "signature": "(string-normalize-nfc string) procedure",
+      "positive": [
+        "UnicodeLibraryTest.normalizationHandlesCanonicalCompatibilityAndSupplementaryCharacters",
+        "UnicodeContractTest.normalizationSatisfiesCanonicalCompatibilityAndIdempotenceIdentities"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    },
+    {
+      "id": "declaration-1674e12a9dc0096b8b77",
+      "signature": "(string-normalize-nfkc string) procedure",
+      "positive": [
+        "UnicodeLibraryTest.normalizationHandlesCanonicalCompatibilityAndSupplementaryCharacters",
+        "UnicodeContractTest.normalizationSatisfiesCanonicalCompatibilityAndIdempotenceIdentities"
+      ],
+      "negative": [
+        "UnicodeContractTest.everyUnicodeProcedureChecksArityAndAllArgumentTypes"
+      ]
+    }
+  ]
+}

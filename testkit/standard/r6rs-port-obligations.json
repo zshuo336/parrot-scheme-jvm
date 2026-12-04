@@ -1,0 +1,2135 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "端口及简单I/O公开调用形状、已有文件/回调语义与新范围检查；转码器和条件类型归各自映射，不代表全语言或全部资源边界。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "ports": {
+      "path": "core/src/main/java/parrot/lang/scheme/Ports.java",
+      "symbol": "static int bufferIndex("
+    },
+    "operations": {
+      "path": "core/src/main/java/parrot/lang/scheme/PortOperations.java",
+      "symbol": "static void install("
+    },
+    "custom": {
+      "path": "core/src/main/java/parrot/lang/scheme/CustomPorts.java",
+      "symbol": "static void install("
+    },
+    "files": {
+      "path": "core/src/main/java/parrot/lang/scheme/FilePorts.java",
+      "symbol": "private static Ports.Port open("
+    },
+    "stream": {
+      "path": "core/src/main/java/parrot/lang/scheme/StreamPorts.java",
+      "symbol": "static void install("
+    },
+    "wrappers": {
+      "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
+      "symbol": "(define (call-with-port port proc)"
+    }
+  },
+  "tests": {
+    "arity": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortContractTest.java",
+      "class": "parrot.lang.scheme.PortContractTest",
+      "method": "everyPortProcedureChecksItsPublicArityBeforeIo"
+    },
+    "domain": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortContractTest.java",
+      "class": "parrot.lang.scheme.PortContractTest",
+      "method": "nonPortsAndWrongKindsAreRejectedByAllReadWriteFamilies"
+    },
+    "construct-domain": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortContractTest.java",
+      "class": "parrot.lang.scheme.PortContractTest",
+      "method": "everyCustomConstructorValidatesEveryCallbackSlotBeforeInvocation"
+    },
+    "identity": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortContractTest.java",
+      "class": "parrot.lang.scheme.PortContractTest",
+      "method": "identityAndDirectionPredicatesAcceptClosedPortsAndArbitraryObjects"
+    },
+    "slice": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortContractTest.java",
+      "class": "parrot.lang.scheme.PortContractTest",
+      "method": "allMemoryOutputSlicesMatchIndependentScalarAndByteRanges"
+    },
+    "partial": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortContractTest.java",
+      "class": "parrot.lang.scheme.PortContractTest",
+      "method": "inputBuffersPartialCountsAndEofMatchIndependentBoundaryModel"
+    },
+    "extract": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortContractTest.java",
+      "class": "parrot.lang.scheme.PortContractTest",
+      "method": "extractionReturnsFreshMutableObjectsAndResetsThePort"
+    },
+    "values": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortContractTest.java",
+      "class": "parrot.lang.scheme.PortContractTest",
+      "method": "callWithPortKeepsZeroManyValuesAndClosesOnlyOnNormalReturn"
+    },
+    "eof": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortContractTest.java",
+      "class": "parrot.lang.scheme.PortContractTest",
+      "method": "eofAndNoProgressReadsReturnTheSpecifiedDistinctResults"
+    },
+    "standard": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortContractTest.java",
+      "class": "parrot.lang.scheme.PortContractTest",
+      "method": "standardAndCurrentPortsHaveTheRequiredKindsAndModes"
+    },
+    "octet": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortRangeContractTest.java",
+      "class": "parrot.lang.scheme.PortRangeContractTest",
+      "method": "allInvalidOctetsRaiseAnAssertionWithoutWriting"
+    },
+    "binary-write": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortRangeContractTest.java",
+      "class": "parrot.lang.scheme.PortRangeContractTest",
+      "method": "invalidBinaryWriteSlicesAreRejectedBeforeOutput"
+    },
+    "text-write": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortRangeContractTest.java",
+      "class": "parrot.lang.scheme.PortRangeContractTest",
+      "method": "invalidTextWriteSlicesAreRejectedBeforeOutput"
+    },
+    "binary-read": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortRangeContractTest.java",
+      "class": "parrot.lang.scheme.PortRangeContractTest",
+      "method": "invalidBinaryReadSlicesPreserveInputAndTarget"
+    },
+    "text-read": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortRangeContractTest.java",
+      "class": "parrot.lang.scheme.PortRangeContractTest",
+      "method": "invalidTextReadSlicesPreserveInputAndTarget"
+    },
+    "callback-range": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortRangeContractTest.java",
+      "class": "parrot.lang.scheme.PortRangeContractTest",
+      "method": "invalidRangesNeverInvokeCustomCallbacks"
+    },
+    "resource": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortRangeContractTest.java",
+      "class": "parrot.lang.scheme.PortRangeContractTest",
+      "method": "actualResultLimitRetainsNextByteForTheCaller"
+    },
+    "position": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortTest.java",
+      "class": "parrot.lang.scheme.PortTest",
+      "method": "stringPortsCountScalarsAndLookaheadDoesNotConsume"
+    },
+    "datum": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortTest.java",
+      "class": "parrot.lang.scheme.PortTest",
+      "method": "datumReadsConsumeExactlyOneDatumAndShareCharacterPosition"
+    },
+    "lexical": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortTest.java",
+      "class": "parrot.lang.scheme.PortTest",
+      "method": "malformedDatumRaisesLexicalConditionWithinTheVm"
+    },
+    "line": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortTest.java",
+      "class": "parrot.lang.scheme.PortTest",
+      "method": "stringBuffersAndLinesHandleEmptyAndPartialReads"
+    },
+    "transfer": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortTest.java",
+      "class": "parrot.lang.scheme.PortTest",
+      "method": "transcodingTransfersBinaryOwnershipButPreservesOutputExtraction"
+    },
+    "enum": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortTest.java",
+      "class": "parrot.lang.scheme.PortTest",
+      "method": "fileOptionsAreImmutableSetsOfOneSharedEnumerationType"
+    },
+    "enum-error": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortTest.java",
+      "class": "parrot.lang.scheme.PortTest",
+      "method": "enumSyntaxRejectsUnknownOptionsAndSupportsImportRenaming"
+    },
+    "closed": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortTest.java",
+      "class": "parrot.lang.scheme.PortTest",
+      "method": "extractionClearsContentsAndResetsPositionIncludingAfterClose"
+    },
+    "binary": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortTest.java",
+      "class": "parrot.lang.scheme.PortTest",
+      "method": "bytevectorPortsReadWriteSlicesAndPartialBuffers"
+    },
+    "text": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortTest.java",
+      "class": "parrot.lang.scheme.PortTest",
+      "method": "stringBuffersAndLinesHandleEmptyAndPartialReads"
+    },
+    "wrapped": {
+      "path": "core/src/test/java/parrot/lang/scheme/PortTest.java",
+      "class": "parrot.lang.scheme.PortTest",
+      "method": "callWithPortPreservesMultipleValuesAndClosesOnlyOnNormalReturn"
+    },
+    "input-options": {
+      "path": "core/src/test/java/parrot/lang/scheme/FilePortTest.java",
+      "class": "parrot.lang.scheme.FilePortTest",
+      "method": "inputOptionsDoNotCreateOrTruncateAndMissingConditionsCarryTheFilename"
+    },
+    "file-options": {
+      "path": "core/src/test/java/parrot/lang/scheme/FilePortTest.java",
+      "class": "parrot.lang.scheme.FilePortTest",
+      "method": "outputOptionsCoverEveryCombinationForExistingAndMissingFiles"
+    },
+    "file-default": {
+      "path": "core/src/test/java/parrot/lang/scheme/FilePortTest.java",
+      "class": "parrot.lang.scheme.FilePortTest",
+      "method": "defaultOutputCreatesExclusivelyAndNeverTruncatesAnExistingFile"
+    },
+    "file-domain": {
+      "path": "core/src/test/java/parrot/lang/scheme/FilePortTest.java",
+      "class": "parrot.lang.scheme.FilePortTest",
+      "method": "validatesAllOptionalArgumentsBeforeCreatingOrTruncating"
+    },
+    "file-duplex": {
+      "path": "core/src/test/java/parrot/lang/scheme/FilePortTest.java",
+      "class": "parrot.lang.scheme.FilePortTest",
+      "method": "bidirectionalBinaryPortsSharePositionsAndOverwriteWithoutAppending"
+    },
+    "file-position": {
+      "path": "core/src/test/java/parrot/lang/scheme/FilePortTest.java",
+      "class": "parrot.lang.scheme.FilePortTest",
+      "method": "seekUsesLongOffsetsAndRejectsUnrepresentablePositionsWithoutMoving"
+    },
+    "file-text": {
+      "path": "core/src/test/java/parrot/lang/scheme/FilePortTest.java",
+      "class": "parrot.lang.scheme.FilePortTest",
+      "method": "textFilesStreamUnicodeDatumsAndCrLfWithTheRequestedTranscoder"
+    },
+    "file-wrap": {
+      "path": "core/src/test/java/parrot/lang/scheme/FilePortTest.java",
+      "class": "parrot.lang.scheme.FilePortTest",
+      "method": "simpleWrappersPreserveValuesAndCloseOnlyWhenTheCallbackReturns"
+    },
+    "dynamic": {
+      "path": "core/src/test/java/parrot/lang/scheme/FilePortTest.java",
+      "class": "parrot.lang.scheme.FilePortTest",
+      "method": "dynamicDefaultPortsRestoreAfterNormalReturnExceptionAndEscape"
+    },
+    "redirect": {
+      "path": "core/src/test/java/parrot/lang/scheme/FilePortTest.java",
+      "class": "parrot.lang.scheme.FilePortTest",
+      "method": "outputRedirectionRestoresHostSinkAndAllReturnedValues"
+    },
+    "custom": {
+      "path": "core/src/test/java/parrot/lang/scheme/CustomPortTest.java",
+      "class": "parrot.lang.scheme.CustomPortTest",
+      "method": "allSixConstructorsCheckArgumentsWithoutCallingCallbacks"
+    },
+    "custom-validate": {
+      "path": "core/src/test/java/parrot/lang/scheme/CustomPortTest.java",
+      "class": "parrot.lang.scheme.CustomPortTest",
+      "method": "callbacksValidateCountsAndPositionOnlyWhenRequested"
+    },
+    "custom-position": {
+      "path": "core/src/test/java/parrot/lang/scheme/CustomPortTest.java",
+      "class": "parrot.lang.scheme.CustomPortTest",
+      "method": "textualPositionCookiesPreserveLookaheadAndAreOpaque"
+    },
+    "custom-binary": {
+      "path": "core/src/test/java/parrot/lang/scheme/CustomPortTest.java",
+      "class": "parrot.lang.scheme.CustomPortTest",
+      "method": "binaryLookaheadPositionsAndSeekDoNotLoseBufferedBytes"
+    },
+    "custom-close": {
+      "path": "core/src/test/java/parrot/lang/scheme/CustomPortTest.java",
+      "class": "parrot.lang.scheme.CustomPortTest",
+      "method": "closeRunsOnceEvenWhenTheHandlerFailsAndAcceptsMultipleValues"
+    },
+    "custom-text": {
+      "path": "core/src/test/java/parrot/lang/scheme/CustomPortTest.java",
+      "class": "parrot.lang.scheme.CustomPortTest",
+      "method": "textualReadLookaheadAndSlicesUseUnicodeScalars"
+    },
+    "custom-write": {
+      "path": "core/src/test/java/parrot/lang/scheme/CustomPortTest.java",
+      "class": "parrot.lang.scheme.CustomPortTest",
+      "method": "customOutputHandlesZeroProgressAndRetainsTheSliceOrder"
+    },
+    "custom-duplex": {
+      "path": "core/src/test/java/parrot/lang/scheme/CustomPortTest.java",
+      "class": "parrot.lang.scheme.CustomPortTest",
+      "method": "dualDirectionPortsComposeWithDatumWriterAndLineReader"
+    },
+    "custom-control": {
+      "path": "core/src/test/java/parrot/lang/scheme/CustomPortTest.java",
+      "class": "parrot.lang.scheme.CustomPortTest",
+      "method": "schemeExceptionsAndContinuableHandlersKeepTheCurrentDynamicContext"
+    },
+    "custom-escape": {
+      "path": "core/src/test/java/parrot/lang/scheme/CustomPortTest.java",
+      "class": "parrot.lang.scheme.CustomPortTest",
+      "method": "escapedReadCallbacksCanReenterOnceWithoutLosingTheDynamicWind"
+    },
+    "packed": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "packagedPortRangeAssertionsRemainCatchableAcrossLibrariesAndEval"
+    }
+  },
+  "obligations": [
+    {
+      "id": "PT-01",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.2",
+      "quote": "When opening a file",
+      "requirement": "文件选项默认及八种组合、存在/缺失文件行为正确。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "files",
+        "ports"
+      ],
+      "tests": [
+        "enum",
+        "file-options",
+        "input-options",
+        "file-default",
+        "file-domain"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-02",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.3",
+      "quote": "Each port has an associated buffer mode",
+      "requirement": "三种buffer mode与谓词、文件可选模式及输出查询。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "ports",
+        "files"
+      ],
+      "tests": [
+        "standard",
+        "enum-error",
+        "file-text",
+        "file-duplex",
+        "file-domain"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-03",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.5",
+      "quote": "The end-of-file object",
+      "requirement": "EOF对象与空读取不同，重复EOF保持且some不限制具体分块大小。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "ports",
+        "operations"
+      ],
+      "tests": [
+        "eof",
+        "partial",
+        "binary",
+        "text"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-04",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.6",
+      "quote": "A closed port is still a port",
+      "requirement": "关闭幂等、关闭后方向/类型仍可查询，实际读写拒绝。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "ports",
+        "operations",
+        "custom"
+      ],
+      "tests": [
+        "identity",
+        "closed",
+        "custom-close",
+        "domain"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-05",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.6",
+      "quote": "raises an exception with condition type &assertion",
+      "requirement": "位置能力独立、不可用操作assertion，文本位置可不为整数。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "ports",
+        "operations",
+        "custom",
+        "files"
+      ],
+      "tests": [
+        "position",
+        "custom-position",
+        "file-position",
+        "domain"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-06",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.6",
+      "quote": "the values returned by proc are returned",
+      "requirement": "call-with-port保持零/多值，正常返回关闭，逃逸不强制关闭。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "wrappers",
+        "operations"
+      ],
+      "tests": [
+        "values",
+        "wrapped",
+        "file-wrap",
+        "packed"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-07",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.6",
+      "quote": "closes binary-port in a special way",
+      "requirement": "transcoded-port移交底层句柄，旧句柄不可I/O且重复close不破坏新端口。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "ports",
+        "custom"
+      ],
+      "tests": [
+        "transfer"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-08",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.7",
+      "quote": "must check the return values of read! and get-position",
+      "requirement": "六构造器每个槽先检查，read回调计数/二进制位置仅实际调用后检查。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "custom"
+      ],
+      "tests": [
+        "custom",
+        "construct-domain",
+        "custom-validate",
+        "callback-range"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-09",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.7",
+      "quote": "representing the current position",
+      "requirement": "预读不消耗逻辑位置；文本cookie回退保留预读、二进制位置为精确整数。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "ports",
+        "custom"
+      ],
+      "tests": [
+        "position",
+        "custom-position",
+        "custom-binary"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-10",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.8",
+      "quote": "Count must be an exact, non-negative integer object",
+      "requirement": "二进制读取精确非负count、缓冲区边界优先于资源策略且无消费副作用。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "ports",
+        "operations"
+      ],
+      "tests": [
+        "partial",
+        "binary-read",
+        "domain",
+        "resource",
+        "packed"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-11",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.8",
+      "quote": "freshly allocated bytevector",
+      "requirement": "some/all返回新字节向量或EOF，读取拼接等于原流。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "operations"
+      ],
+      "tests": [
+        "eof",
+        "binary"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-12",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.9",
+      "quote": "get-string-n!",
+      "requirement": "文本读按标量、部分EOF/零count与可变目标边界正确。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "ports",
+        "operations",
+        "custom"
+      ],
+      "tests": [
+        "partial",
+        "text-read",
+        "text",
+        "custom-text"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-13",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.9",
+      "quote": "(get-datum textual-input-port)",
+      "requirement": "datum和字符共享位置；读取词法错误携带lexical及i/o-read条件。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "ports",
+        "operations"
+      ],
+      "tests": [
+        "datum",
+        "lexical"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-14",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.10",
+      "quote": "The buffer-mode argument defaults to block",
+      "requirement": "输出文件默认创建、八种选项、参数先验、转码输出和双向位置共享。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "files"
+      ],
+      "tests": [
+        "file-default",
+        "file-options",
+        "file-domain",
+        "file-text",
+        "file-duplex"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-15",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.10",
+      "quote": "The extraction procedure takes no arguments",
+      "requirement": "提取过程返回新可变缓冲，清空端口并可在close后提取；输出包装忽略回调值。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "ports",
+        "wrappers"
+      ],
+      "tests": [
+        "extract",
+        "closed",
+        "wrapped"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-16",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.11",
+      "quote": "Writes octet to the output port",
+      "requirement": "octet只接受精确0..255，超大非法值assertion且无输出副作用。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "operations"
+      ],
+      "tests": [
+        "octet",
+        "callback-range",
+        "packed"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-17",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.11",
+      "quote": "put-bytevector",
+      "requirement": "二进制写三调用形状、切片边界、超大非法start/count不写入。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "operations",
+        "custom"
+      ],
+      "tests": [
+        "slice",
+        "binary-write",
+        "binary",
+        "custom-write"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-18",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.12",
+      "quote": "Start and count must be non-negative exact integer objects",
+      "requirement": "文本写三调用形状、Unicode标量及正确start/count回调，不将count误当end。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "operations",
+        "custom"
+      ],
+      "tests": [
+        "slice",
+        "text-write",
+        "custom-write",
+        "custom-duplex"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-19",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.13",
+      "quote": "both an input port and an output port",
+      "requirement": "双向文件与自定义端口的身份、读写和同位置，关闭只调用一次。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "files",
+        "custom"
+      ],
+      "tests": [
+        "file-duplex",
+        "custom",
+        "custom-duplex",
+        "custom-close"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-20",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.3",
+      "quote": "with-input-from-file",
+      "requirement": "简单I/O默认端口和文件包装在正常返回、异常、逃逸时恢复动态默认端口。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "wrappers",
+        "operations"
+      ],
+      "tests": [
+        "dynamic",
+        "redirect",
+        "file-wrap",
+        "arity"
+      ],
+      "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
+      "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
+      "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-038e7d7c28853e3d7dae",
+      "signature": "(file-options <file-options symbol> ...) syntax",
+      "positive": [
+        "enum",
+        "enum-error",
+        "standard"
+      ],
+      "negative": [
+        "enum-error"
+      ]
+    },
+    {
+      "id": "declaration-f6a5dc6ea506f9603dfd",
+      "signature": "(buffer-mode <buffer-mode symbol>) syntax",
+      "positive": [
+        "enum",
+        "enum-error",
+        "standard"
+      ],
+      "negative": [
+        "enum-error"
+      ]
+    },
+    {
+      "id": "declaration-25cc65396926c1975638",
+      "signature": "(buffer-mode? obj) procedure",
+      "positive": [
+        "enum",
+        "enum-error",
+        "standard"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-95c7528fafbeb8b9c42e",
+      "signature": "(eof-object) procedure",
+      "positive": [
+        "eof",
+        "partial"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-7077e80a5b632356110e",
+      "signature": "(eof-object? obj) procedure",
+      "positive": [
+        "eof",
+        "partial"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-77b2f7ae18603c8a2e78",
+      "signature": "(port? obj) procedure",
+      "positive": [
+        "identity",
+        "transfer"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-0e7437acb9e05b4a764c",
+      "signature": "(port-transcoder port) procedure",
+      "positive": [
+        "identity",
+        "transfer"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-9647d85548cf8b8206ce",
+      "signature": "(textual-port? port) procedure",
+      "positive": [
+        "identity",
+        "transfer"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-f4e99cbf973a561bc2fe",
+      "signature": "(binary-port? port) procedure",
+      "positive": [
+        "identity",
+        "transfer"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-bf8f5cab5b06bbe646d4",
+      "signature": "(transcoded-port binary-port transcoder) procedure",
+      "positive": [
+        "transfer"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-2b1578d57f17291d1458",
+      "signature": "(port-has-port-position? port) procedure",
+      "positive": [
+        "position",
+        "custom-position",
+        "custom-binary",
+        "file-position"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-b0a4910594c49e40ff3f",
+      "signature": "(port-position port) procedure",
+      "positive": [
+        "position",
+        "custom-position",
+        "custom-binary",
+        "file-position"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-612103909179e56301e9",
+      "signature": "(port-has-set-port-position!? port) procedure",
+      "positive": [
+        "position",
+        "custom-position",
+        "custom-binary",
+        "file-position"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-b166baa2c4a61d4ddbae",
+      "signature": "(set-port-position! port pos) procedure",
+      "positive": [
+        "position",
+        "custom-position",
+        "custom-binary",
+        "file-position"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-5beb85f250b9101bedc2",
+      "signature": "(close-port port) procedure",
+      "positive": [
+        "identity",
+        "closed",
+        "custom-close"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-d520e0c17eba7f26169f",
+      "signature": "(call-with-port port proc) procedure",
+      "positive": [
+        "values",
+        "wrapped"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-860797ecec0c984cdf61",
+      "signature": "(input-port? obj) procedure",
+      "positive": [
+        "identity",
+        "transfer"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-8e4a72a02fa4a523a7e4",
+      "signature": "(port-eof? input-port) procedure",
+      "positive": [
+        "eof",
+        "partial"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-6424398e6e1a3f9f5e3f",
+      "signature": "(open-file-input-port filename) procedure",
+      "positive": [
+        "input-options",
+        "file-text"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-0df7f81b1254758f6f9b",
+      "signature": "(open-file-input-port filename file-options) procedure",
+      "positive": [
+        "input-options",
+        "file-text"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-f2821a084007df517861",
+      "signature": "(open-file-input-port filename file-options buffer-mode) procedure",
+      "positive": [
+        "input-options",
+        "file-text"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-d67fc6c4de921ce43ba3",
+      "signature": "(open-file-input-port filename file-options buffer-mode maybe-transcoder) procedure",
+      "positive": [
+        "input-options",
+        "file-text"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-cd30bd4429675c8ff4f2",
+      "signature": "(open-bytevector-input-port bytevector) procedure",
+      "positive": [
+        "binary",
+        "custom-binary",
+        "eof"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-25b8912035d139a5fdd6",
+      "signature": "(open-bytevector-input-port bytevector maybe-transcoder) procedure",
+      "positive": [
+        "binary",
+        "custom-binary",
+        "eof"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-255765e5ec9d38ca6b49",
+      "signature": "(open-string-input-port string) procedure",
+      "positive": [
+        "text",
+        "custom-text",
+        "position"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-8350965fa2248e3dc40b",
+      "signature": "(standard-input-port) procedure",
+      "positive": [
+        "standard"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-3a52087e816f27172341",
+      "signature": "(current-input-port) procedure",
+      "positive": [
+        "standard"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-edd740908e02a5937928",
+      "signature": "(make-custom-binary-input-port id read! get-position set-position! close) procedure",
+      "positive": [
+        "custom",
+        "custom-validate",
+        "custom-position",
+        "custom-write",
+        "custom-duplex"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-c77ae14965ad684d8e65",
+      "signature": "(make-custom-textual-input-port id read! get-position set-position! close) procedure",
+      "positive": [
+        "custom",
+        "custom-validate",
+        "custom-position",
+        "custom-write",
+        "custom-duplex"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-47d9a78b1afa29e1b573",
+      "signature": "(get-u8 binary-input-port) procedure",
+      "positive": [
+        "binary",
+        "custom-binary",
+        "eof"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-c4cdb3ff61d3c85d49fe",
+      "signature": "(lookahead-u8 binary-input-port) procedure",
+      "positive": [
+        "binary",
+        "custom-binary",
+        "eof"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-c46b440c07a6db51d71c",
+      "signature": "(get-bytevector-n binary-input-port count) procedure",
+      "positive": [
+        "binary",
+        "custom-binary",
+        "eof"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-aa68058c366b40b9845f",
+      "signature": "(get-bytevector-n! binary-input-port bytevector start count) procedure",
+      "positive": [
+        "binary",
+        "custom-binary",
+        "eof"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-ff317ec0a3a44aa46d60",
+      "signature": "(get-bytevector-some binary-input-port) procedure",
+      "positive": [
+        "binary",
+        "custom-binary",
+        "eof"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-4ffacc651d4df207efe5",
+      "signature": "(get-bytevector-all binary-input-port) procedure",
+      "positive": [
+        "binary",
+        "custom-binary",
+        "eof"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-c3eddeb1c2de8a612a14",
+      "signature": "(get-char textual-input-port) procedure",
+      "positive": [
+        "text",
+        "custom-text",
+        "position"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-123cb4d684d57d0443e5",
+      "signature": "(lookahead-char textual-input-port) procedure",
+      "positive": [
+        "text",
+        "custom-text",
+        "position"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-618c1588065df1857a58",
+      "signature": "(get-string-n textual-input-port count) procedure",
+      "positive": [
+        "text",
+        "custom-text",
+        "position"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-c963192a11dab6264e7a",
+      "signature": "(get-string-n! textual-input-port string start count) procedure",
+      "positive": [
+        "text",
+        "custom-text",
+        "position"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-34de322366250c2762a2",
+      "signature": "(get-string-all textual-input-port) procedure",
+      "positive": [
+        "text",
+        "custom-text",
+        "position"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-51997a5e7ca64163e143",
+      "signature": "(get-line textual-input-port) procedure",
+      "positive": [
+        "text",
+        "custom-text",
+        "position"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-6564be5ad253cbd03d5c",
+      "signature": "(get-datum textual-input-port) procedure",
+      "positive": [
+        "datum",
+        "lexical"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-c9beadbe7e2bf3e461c8",
+      "signature": "(output-port? obj) procedure",
+      "positive": [
+        "identity",
+        "transfer"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-cf0382255bb99c9056bb",
+      "signature": "(flush-output-port output-port) procedure",
+      "positive": [
+        "custom-write",
+        "file-text"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-720e7cc1bcdf08e330b8",
+      "signature": "(output-port-buffer-mode output-port) procedure",
+      "positive": [
+        "standard"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-2f3630d26d4028523d63",
+      "signature": "(open-file-output-port filename) procedure",
+      "positive": [
+        "file-default",
+        "file-options",
+        "file-text"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-f6ad43f6ada6c22c89e9",
+      "signature": "(open-file-output-port filename file-options) procedure",
+      "positive": [
+        "file-default",
+        "file-options",
+        "file-text"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-75cafe7788a218004567",
+      "signature": "(open-file-output-port filename file-options buffer-mode) procedure",
+      "positive": [
+        "file-default",
+        "file-options",
+        "file-text"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-21ba60c279e3cc9e1860",
+      "signature": "(open-file-output-port filename file-options buffer-mode maybe-transcoder) procedure",
+      "positive": [
+        "file-default",
+        "file-options",
+        "file-text"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-9ce9c5e8ab89b8fd21d9",
+      "signature": "(open-bytevector-output-port) procedure",
+      "positive": [
+        "binary",
+        "slice",
+        "extract"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-1c8d6b447da44e2bc341",
+      "signature": "(open-bytevector-output-port maybe-transcoder) procedure",
+      "positive": [
+        "binary",
+        "slice",
+        "extract"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-9be9bc58f773e1d99655",
+      "signature": "(call-with-bytevector-output-port proc) procedure",
+      "positive": [
+        "values",
+        "wrapped"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-a0e8fc388f218180f810",
+      "signature": "(call-with-bytevector-output-port proc maybe-transcoder) procedure",
+      "positive": [
+        "values",
+        "wrapped"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-a0ee7b2569fc485e177e",
+      "signature": "(open-string-output-port) procedure",
+      "positive": [
+        "slice",
+        "custom-duplex",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-fdfd3bd86932f9aa340e",
+      "signature": "(call-with-string-output-port proc) procedure",
+      "positive": [
+        "values",
+        "wrapped"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-1cbe16d723b388e3b277",
+      "signature": "(standard-output-port) procedure",
+      "positive": [
+        "standard"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-d7ba95c0611d7551101e",
+      "signature": "(standard-error-port) procedure",
+      "positive": [
+        "standard"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-578d4a11ee26f38cd84c",
+      "signature": "(current-output-port) procedure",
+      "positive": [
+        "standard"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-86db5af501c6c35d58fb",
+      "signature": "(current-error-port) procedure",
+      "positive": [
+        "standard"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-9d7aab9990575817ab6a",
+      "signature": "(make-custom-binary-output-port id write! get-position set-position! close) procedure",
+      "positive": [
+        "custom",
+        "custom-validate",
+        "custom-position",
+        "custom-write",
+        "custom-duplex"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-a25b86c7738e1e7be602",
+      "signature": "(make-custom-textual-output-port id write! get-position set-position! close) procedure",
+      "positive": [
+        "custom",
+        "custom-validate",
+        "custom-position",
+        "custom-write",
+        "custom-duplex"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-a8a480cedc8312528a6d",
+      "signature": "(put-u8 binary-output-port octet) procedure",
+      "positive": [
+        "binary",
+        "slice",
+        "extract"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-b47fa78a37b629d451ed",
+      "signature": "(put-bytevector binary-output-port bytevector) procedure",
+      "positive": [
+        "binary",
+        "slice",
+        "extract"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-1b78c5ce65493eabc8e3",
+      "signature": "(put-bytevector binary-output-port bytevector start) procedure",
+      "positive": [
+        "binary",
+        "slice",
+        "extract"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-793489ef7452409e5369",
+      "signature": "(put-bytevector binary-output-port bytevector start count) procedure",
+      "positive": [
+        "binary",
+        "slice",
+        "extract"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-5c58478f2edeb2b0abd0",
+      "signature": "(put-char textual-output-port char) procedure",
+      "positive": [
+        "slice",
+        "custom-duplex",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-97d4e9e96bd8ea2abbcf",
+      "signature": "(put-string textual-output-port string) procedure",
+      "positive": [
+        "slice",
+        "custom-duplex",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-76e62f9374eff1e24a62",
+      "signature": "(put-string textual-output-port string start) procedure",
+      "positive": [
+        "slice",
+        "custom-duplex",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-c9c848a9beeeb4b7d395",
+      "signature": "(put-string textual-output-port string start count) procedure",
+      "positive": [
+        "slice",
+        "custom-duplex",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-a48eb487cf81a72aa78d",
+      "signature": "(put-datum textual-output-port datum) procedure",
+      "positive": [
+        "slice",
+        "custom-duplex",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-c0521f1132fe894a5d39",
+      "signature": "(open-file-input/output-port filename) procedure",
+      "positive": [
+        "file-duplex",
+        "file-options",
+        "file-text"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-693081f15cb2463fd07e",
+      "signature": "(open-file-input/output-port filename file-options) procedure",
+      "positive": [
+        "file-duplex",
+        "file-options",
+        "file-text"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-8992f65811d076c0e029",
+      "signature": "(open-file-input/output-port filename file-options buffer-mode) procedure",
+      "positive": [
+        "file-duplex",
+        "file-options",
+        "file-text"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-909efc8dab74396b8815",
+      "signature": "(open-file-input/output-port filename file-options buffer-mode transcoder) procedure",
+      "positive": [
+        "file-duplex",
+        "file-options",
+        "file-text"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-155610ef2167f6da2347",
+      "signature": "(make-custom-binary-input/output-port id read! write! get-position set-position! close) procedure",
+      "positive": [
+        "custom",
+        "custom-validate",
+        "custom-position",
+        "custom-write",
+        "custom-duplex"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-fe71cfc4059242760ead",
+      "signature": "(make-custom-textual-input/output-port id read! write! get-position set-position! close) procedure",
+      "positive": [
+        "custom",
+        "custom-validate",
+        "custom-position",
+        "custom-write",
+        "custom-duplex"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-8dd0a646d4b838622bce",
+      "signature": "(call-with-input-file filename proc) procedure",
+      "positive": [
+        "file-wrap",
+        "file-default"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-a69ce011b5bb1c0faf57",
+      "signature": "(call-with-output-file filename proc) procedure",
+      "positive": [
+        "file-wrap",
+        "file-default"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-f7bc2cd8035e04ce10cb",
+      "signature": "(with-input-from-file filename thunk) procedure",
+      "positive": [
+        "dynamic",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-588ed3b09eb8983d8808",
+      "signature": "(with-output-to-file filename thunk) procedure",
+      "positive": [
+        "dynamic",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-801de552c002ab6eaac8",
+      "signature": "(open-input-file filename) procedure",
+      "positive": [
+        "file-wrap",
+        "file-default"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-f88f98bde5093dea3f66",
+      "signature": "(open-output-file filename) procedure",
+      "positive": [
+        "file-wrap",
+        "file-default"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-c0199c1f6142817c0297",
+      "signature": "(close-input-port input-port) procedure",
+      "positive": [
+        "identity",
+        "closed",
+        "custom-close"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-a3362087a3356a64c38c",
+      "signature": "(close-output-port output-port) procedure",
+      "positive": [
+        "identity",
+        "closed",
+        "custom-close"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-0f9926b44b4ed9d32353",
+      "signature": "(read-char) procedure",
+      "positive": [
+        "text",
+        "custom-text",
+        "position"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-5c3fa9e78ad39c59e146",
+      "signature": "(read-char textual-input-port) procedure",
+      "positive": [
+        "text",
+        "custom-text",
+        "position"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-d7996488e8714cfc45dd",
+      "signature": "(peek-char) procedure",
+      "positive": [
+        "text",
+        "custom-text",
+        "position"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-904923c863ec6732a0a0",
+      "signature": "(peek-char textual-input-port) procedure",
+      "positive": [
+        "text",
+        "custom-text",
+        "position"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-aa8171f57b6167445e37",
+      "signature": "(read) procedure",
+      "positive": [
+        "datum",
+        "lexical"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-05bb939cee9d7021bffb",
+      "signature": "(read textual-input-port) procedure",
+      "positive": [
+        "datum",
+        "lexical"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-8cf8960a8a70d7e74d0a",
+      "signature": "(write-char char) procedure",
+      "positive": [
+        "slice",
+        "custom-duplex",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-0eea38cd4a309acb0364",
+      "signature": "(write-char char textual-output-port) procedure",
+      "positive": [
+        "slice",
+        "custom-duplex",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-f57b16b2a601ccb55cc4",
+      "signature": "(newline) procedure",
+      "positive": [
+        "slice",
+        "custom-duplex",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-36645f5949094bf8f915",
+      "signature": "(newline textual-output-port) procedure",
+      "positive": [
+        "slice",
+        "custom-duplex",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-ee51dbafaa121fc31709",
+      "signature": "(display obj) procedure",
+      "positive": [
+        "slice",
+        "custom-duplex",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-dd5a2bf80ec56453e066",
+      "signature": "(display obj textual-output-port) procedure",
+      "positive": [
+        "slice",
+        "custom-duplex",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-0990a14d940118426ec4",
+      "signature": "(write obj) procedure",
+      "positive": [
+        "slice",
+        "custom-duplex",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    },
+    {
+      "id": "declaration-420faaf8774e7bc0b409",
+      "signature": "(write obj textual-output-port) procedure",
+      "positive": [
+        "slice",
+        "custom-duplex",
+        "redirect"
+      ],
+      "negative": [
+        "arity",
+        "domain",
+        "file-domain",
+        "construct-domain"
+      ]
+    }
+  ]
+}

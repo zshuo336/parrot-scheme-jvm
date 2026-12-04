@@ -1,0 +1,471 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "库版本语法、阶段层级、传递调用及初始化/失败恢复专项；检查政策单独标注，不关闭全部R6RS宏或资源。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "resolver": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "private Exports reference(Datum datum, Resolution resolution)"
+    },
+    "levels": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "private ImportScope imports(List<Datum> specifications)"
+    },
+    "version": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "private boolean versionMatches(List<BigInteger> version, Datum constraint, int depth)"
+    },
+    "compile": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "private Exports instantiate(Library library, Resolution resolution)"
+    },
+    "unit": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "private boolean enterCode(StartCode start)"
+    },
+    "vm": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "case DEFINE: {"
+    },
+    "expansion": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "class Expansion"
+    }
+  },
+  "tests": {
+    "order": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryInvocationTest.java",
+      "class": "parrot.lang.scheme.LibraryInvocationTest",
+      "method": "definitionRightHandSidesAndBodyExpressionsRunLeftToRight"
+    },
+    "diamond": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryInvocationTest.java",
+      "class": "parrot.lang.scheme.LibraryInvocationTest",
+      "method": "referencedDiamondLibrariesShareOneRootInstanceAndRunEachRequiredBodyOnce"
+    },
+    "handler": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryInvocationTest.java",
+      "class": "parrot.lang.scheme.LibraryInvocationTest",
+      "method": "dynamicallyInvokedLibraryInitializersUseTheCurrentContinuableHandler"
+    },
+    "resume": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryInvocationTest.java",
+      "class": "parrot.lang.scheme.LibraryInvocationTest",
+      "method": "anEscapedIncompleteInitializerCanResumeAndBecomeComplete"
+    },
+    "repeat": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryInvocationTest.java",
+      "class": "parrot.lang.scheme.LibraryInvocationTest",
+      "method": "repeatedDefinitionInitializationIsRejectedWithTheCapturedHandlerEnvironment"
+    },
+    "values": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryInvocationTest.java",
+      "class": "parrot.lang.scheme.LibraryInvocationTest",
+      "method": "initializerValueCountFailureDoesNotExposePartialExportsOrPoisonOtherLibraries"
+    },
+    "aliases": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryInvocationTest.java",
+      "class": "parrot.lang.scheme.LibraryInvocationTest",
+      "method": "environmentAliasesAndReexportsRetainTheSameRuntimeLocations"
+    },
+    "private": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryInvocationTest.java",
+      "class": "parrot.lang.scheme.LibraryInvocationTest",
+      "method": "macrosIntroducePrivateTransitiveRuntimeDependenciesFromExpandOnlyImports"
+    },
+    "third": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryInvocationTest.java",
+      "class": "parrot.lang.scheme.LibraryInvocationTest",
+      "method": "thirdPhaseTransformersUseExplicitPureHelpers"
+    },
+    "negative": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryInvocationTest.java",
+      "class": "parrot.lang.scheme.LibraryInvocationTest",
+      "method": "negativeReexportLevelsShiftBackToAnExpansionHelperReference"
+    },
+    "sums": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryInvocationTest.java",
+      "class": "parrot.lang.scheme.LibraryInvocationTest",
+      "method": "nestedReexportLevelSumsRetainAllPairsAndOriginalBindingIdentity"
+    },
+    "versions": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryInvocationTest.java",
+      "class": "parrot.lang.scheme.LibraryInvocationTest",
+      "method": "versionMatchingCoversEveryGrammarShapeAndEmptyBooleanCombination"
+    },
+    "integer": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryInvocationTest.java",
+      "class": "parrot.lang.scheme.LibraryInvocationTest",
+      "method": "versionIntegersAreUnboundedAndEmptyVersionsShareOneIdentity"
+    },
+    "invalid": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryInvocationTest.java",
+      "class": "parrot.lang.scheme.LibraryInvocationTest",
+      "method": "invalidVersionConstraintsAreRejectedEvenInBranchesThatCannotMatch"
+    },
+    "retry": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryInvocationTest.java",
+      "class": "parrot.lang.scheme.LibraryInvocationTest",
+      "method": "aFailedLibraryVisitCanBeRetriedForDiagnosticsWithoutPoisoningOtherVisits"
+    },
+    "newest": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryTest.java",
+      "class": "parrot.lang.scheme.LibraryTest",
+      "method": "versionReferencesSelectTheNewestCompatibleVersion"
+    },
+    "phase-instances": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryPhaseTest.java",
+      "class": "parrot.lang.scheme.LibraryPhaseTest",
+      "method": "runtimeAndExpansionHaveSeparateCellsAndBothReuseAliases"
+    },
+    "standard-levels": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryPhaseTest.java",
+      "class": "parrot.lang.scheme.LibraryPhaseTest",
+      "method": "standardExceptionsAndAliasLevelsDoNotChangeBindingIdentity"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "packagedDynamicLibraryInitializersResumeWithCurrentHandlersAndPrivateDependencies"
+    }
+  },
+  "obligations": [
+    {
+      "id": "LIV-001",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "The expressions of variable definitions are evaluated from left to right, as if in an implicit letrec*, and the body expressions are also evaluated from left to right after the expressions of the variable definitions.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "定义RHS与后续正文分别从左至右运行，定义先于所有正文。",
+      "implementation": [
+        "compile",
+        "vm"
+      ],
+      "tests": [
+        "order"
+      ],
+      "positive": [
+        "两定义/两正文精确事件链。"
+      ],
+      "negative": [
+        "不允许先执行正文或交换定义初始化。"
+      ],
+      "rationale": "使用非导出私有entries，不以覆盖已导入log构造无效程序。"
+    },
+    {
+      "id": "LIV-002",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.2",
+      "quote": "the referenced library must be instantiated at phase n.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "被引用的库必须在引用库同阶段实例化之前就绪，依赖关系传递。",
+      "implementation": [
+        "resolver",
+        "unit"
+      ],
+      "tests": [
+        "diamond",
+        "private",
+        "packaged"
+      ],
+      "positive": [
+        "diamond各分支自有导出被实际引用，根状态共享且各分支副作用一次。"
+      ],
+      "negative": [
+        "不以仅再导出根变量要求未引用中间库一定初始化。"
+      ],
+      "rationale": "标准允许额外实例/visit，正例显式满足必要引用前提。"
+    },
+    {
+      "id": "LIV-003",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.2",
+      "quote": "the run-time information must be available to evaluate references to any exported variable binding.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "宏引入的私有/传递变量引用及动态eval须补足实际运行依赖。",
+      "implementation": [
+        "resolver",
+        "unit"
+      ],
+      "tests": [
+        "private",
+        "packaged"
+      ],
+      "positive": [
+        "expand-only宏经私有依赖返回42，eval两次仍正确。"
+      ],
+      "negative": [
+        "不能从未完成或未实例化的变量单元读取值。"
+      ],
+      "rationale": "依赖来自实际Binding owner；不能把expand-only一概视为不需要运行实例。"
+    },
+    {
+      "id": "LIV-004",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.2",
+      "quote": "the right-hand sides are evaluated at phase n + 1.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "宏RHS内再次定义宏时阶段继续递增，纯辅助库可在meta3使用。",
+      "implementation": [
+        "levels",
+        "expansion"
+      ],
+      "tests": [
+        "third"
+      ],
+      "positive": [
+        "三阶辅助过程在深层RHS求值，生成两层transformer后得到42。"
+      ],
+      "negative": [
+        "不把所有meta层误算为0或1。"
+      ],
+      "rationale": "正例不依赖跨阶段状态共享，双方Chez匹配。"
+    },
+    {
+      "id": "LIV-005",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.2",
+      "quote": "This combination of levels and phases is why negative levels on identifiers can be useful, even though libraries exist only at non-negative phases.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "负level的引用上下文经再导出与导入位移后仍能正确使用。",
+      "implementation": [
+        "levels",
+        "expansion"
+      ],
+      "tests": [
+        "negative"
+      ],
+      "positive": [
+        "helper导入+为-1，relay再移-1，最终meta2作为展开辅助。"
+      ],
+      "negative": [
+        "不能因负level就拒绝标准合法引用。"
+      ],
+      "rationale": "level词法属性与实例phase非同一概念。"
+    },
+    {
+      "id": "LIV-006",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.2",
+      "quote": "Import and export levels are combined by pairwise addition of all level combinations.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "多层再导出及再次导入需保存全部pairwise和与同一绑定身份。",
+      "implementation": [
+        "levels"
+      ],
+      "tests": [
+        "sums",
+        "standard-levels"
+      ],
+      "positive": [
+        "两层集合到八个最终level，含任意大精确整数及负值，alias Binding同一。"
+      ],
+      "negative": [
+        "不能只保留一个phase或截断为long。"
+      ],
+      "rationale": "此为元数据结构核验；语言合法使用另有纯helper实际运行。"
+    },
+    {
+      "id": "LIV-007",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "the binding is defined in one library, and it arrives through the imports only by exporting and re-exporting",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "动态环境中的别名/再导出保持绑定身份及同阶段可变私有状态。",
+      "implementation": [
+        "resolver",
+        "unit"
+      ],
+      "tests": [
+        "aliases"
+      ],
+      "positive": [
+        "两environment依次next返回1/2，get为2，两过程eq?。"
+      ],
+      "negative": [
+        "不为每个环境或每个导出别名复制库实例。"
+      ],
+      "rationale": "测试不把不同阶段是否共享实例的可选政策混入同阶段身份。"
+    },
+    {
+      "id": "LIV-008",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "An empty <version> is equivalent to ().",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "省略版本与显式空版本同一身份，重复声明须诊断。",
+      "implementation": [
+        "resolver",
+        "version"
+      ],
+      "tests": [
+        "integer"
+      ],
+      "positive": [
+        "两environment的同库向量eq?。"
+      ],
+      "negative": [
+        "省略版本与()双声明不能注册成两个库。"
+      ],
+      "rationale": "不把空版本引用与只匹配空声明版本混淆；空引用匹配所有版本。"
+    },
+    {
+      "id": "LIV-009",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "Each <sub-version> must represent an exact nonnegative integer object.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "版本分量使用无界精确非负整数。",
+      "implementation": [
+        "resolver",
+        "version"
+      ],
+      "tests": [
+        "integer",
+        "invalid"
+      ],
+      "positive": [
+        "三十位版本分量的>=/<=/not比较。"
+      ],
+      "negative": [
+        "负值、inexact、分数均拒绝。"
+      ],
+      "rationale": "任意大整数是语言精确数，不能截断到long或double。"
+    },
+    {
+      "id": "LIV-010",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "A <version reference> of the first form matches a <version> with at least n elements",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "分量列表匹配要求至少指定长度，按每个分量的约束匹配前缀。",
+      "implementation": [
+        "version"
+      ],
+      "tests": [
+        "versions"
+      ],
+      "positive": [
+        "22个独立固定预期涵盖前缀、过长、比较及嵌套布尔。"
+      ],
+      "negative": [
+        "实际版本短于要求不能用缺省值凑成匹配。"
+      ],
+      "rationale": "只注册一个候选，避免多版本选择政策污染标准匹配预期。"
+    },
+    {
+      "id": "LIV-011",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "An and <version reference> matches a version if all <version references> following the and match it.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "version和sub-version各层支持and/or/not及零操作数布尔组合。",
+      "implementation": [
+        "version"
+      ],
+      "tests": [
+        "versions",
+        "invalid"
+      ],
+      "positive": [
+        "空and真、空or假、双not、不同层级嵌套与数值组合。"
+      ],
+      "negative": [
+        "非法分支即使逻辑短路也不可免除语法检查。"
+      ],
+      "rationale": "表驱动给出固定集合结果，未调用被测matcher生成预期。"
+    },
+    {
+      "id": "LIV-012",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.1",
+      "quote": "When more than one library is identified by a library reference, the choice of libraries is determined in some implementation-dependent manner.",
+      "strength": "实现政策",
+      "status": "已映射",
+      "requirement": "多个候选匹配时选择最高字典序版本，作为公开实现政策保留。",
+      "implementation": [
+        "resolver",
+        "version"
+      ],
+      "tests": [
+        "newest"
+      ],
+      "positive": [
+        "无约束和范围/布尔约束下选择最高匹配版本。"
+      ],
+      "negative": [
+        "不把Chez选择另一匹配版本判作规范失败。"
+      ],
+      "rationale": "不同版本并存禁止仅为should；本批不收紧现有多版本政策。"
+    },
+    {
+      "id": "LIV-013",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15",
+      "quote": "The escape procedure that is passed to proc has unlimited extent just like any other procedure in Scheme.",
+      "strength": "实现政策",
+      "status": "已映射",
+      "requirement": "首次初始化逃逸后仍允许保存的续体恢复至同一未完成初始化并正常完成。",
+      "implementation": [
+        "unit",
+        "vm"
+      ],
+      "tests": [
+        "resume",
+        "handler"
+      ],
+      "positive": [
+        "初逃逸时拒绝读取部分状态，续体恢复后value=42并可正常再次导入。"
+      ],
+      "negative": [
+        "不能把escaped状态误标complete或销毁尚可恢复的初始化现场。"
+      ],
+      "rationale": "实例化时机可选；Chez可提前实例化该测试库，所以单列JVM生命周期政策，不要求参考输出相同。"
+    },
+    {
+      "id": "LIV-014",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.4.6",
+      "quote": "Implementations may or may not detect that the continuation of each <init> is invoked more than once.",
+      "strength": "实现政策",
+      "status": "已映射",
+      "requirement": "采用检测初始化续体重复返回的政策，检测到后必须抛&assertion。",
+      "implementation": [
+        "vm",
+        "unit"
+      ],
+      "tests": [
+        "repeat"
+      ],
+      "positive": [
+        "处理器在初始化之前安装并随续体捕获，重复恢复由原处理器收到assertion。"
+      ],
+      "negative": [
+        "不把后来安装但不属于捕获环境的guard当成必能捕获。"
+      ],
+      "rationale": "Chez可不检测，最终探针有次数上限返回unchecked；原错误夹具的超时保留。"
+    },
+    {
+      "id": "LIV-015",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15",
+      "quote": "The effect of passing an inappropriate number of values to such a continuation is undefined.",
+      "strength": "实现政策",
+      "status": "已映射",
+      "requirement": "单值初始化收到多值采用&assertion政策，库未完成时拒绝暴露部分导出，其他库仍可使用。",
+      "implementation": [
+        "unit",
+        "vm"
+      ],
+      "tests": [
+        "values",
+        "retry"
+      ],
+      "positive": [
+        "失败、再次不完整访问与无关good库42同一求值中验证。"
+      ],
+      "negative": [
+        "不能将异常退出当作初始化成功或污染其它已完成/可访问库。"
+      ],
+      "rationale": "错误值数不是所有实现必须拒绝的标准反例；库失败重试/缓存及副作用不回滚为JVM政策。"
+    }
+  ]
+}

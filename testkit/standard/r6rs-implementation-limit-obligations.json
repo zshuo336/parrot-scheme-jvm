@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "实现限制与参数域分类、拒绝前不产生副作用及存储身份；不代表全章节符合性。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "length": {
+      "path": "core/src/main/java/parrot/lang/scheme/Primitives.java",
+      "symbol": "static int boundedLength("
+    },
+    "capacity": {
+      "path": "core/src/main/java/parrot/lang/scheme/Hashtables.java",
+      "symbol": "private static Map<BigInteger,List<Entry>> newBuckets("
+    },
+    "precision": {
+      "path": "core/src/main/java/parrot/lang/scheme/ComplexNumbers.java",
+      "symbol": "int precision = Primitives.boundedLength("
+    },
+    "condition": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "failure.code.equals(\"restriction\")"
+    }
+  },
+  "tests": {
+    "constructors": {
+      "path": "core/src/test/java/parrot/lang/scheme/ImplementationRestrictionTest.java",
+      "class": "parrot.lang.scheme.ImplementationRestrictionTest",
+      "method": "legalUnsupportedConstructorLengthsRaiseImplementationRestriction"
+    },
+    "boundary": {
+      "path": "core/src/test/java/parrot/lang/scheme/ImplementationRestrictionTest.java",
+      "class": "parrot.lang.scheme.ImplementationRestrictionTest",
+      "method": "largestSupportedConstructorLengthsStillAllocateCorrectly"
+    },
+    "capacity": {
+      "path": "core/src/test/java/parrot/lang/scheme/ImplementationRestrictionTest.java",
+      "class": "parrot.lang.scheme.ImplementationRestrictionTest",
+      "method": "largeHashtableHintsDoNotRequireLargeCollections"
+    },
+    "precision": {
+      "path": "core/src/test/java/parrot/lang/scheme/ImplementationRestrictionTest.java",
+      "class": "parrot.lang.scheme.ImplementationRestrictionTest",
+      "method": "legalUnsupportedFormattingPrecisionIsNotAnAssertion"
+    },
+    "invalid": {
+      "path": "core/src/test/java/parrot/lang/scheme/ImplementationRestrictionTest.java",
+      "class": "parrot.lang.scheme.ImplementationRestrictionTest",
+      "method": "invalidLengthCapacityAndPrecisionDomainsRemainAssertions"
+    },
+    "indices": {
+      "path": "core/src/test/java/parrot/lang/scheme/ImplementationRestrictionTest.java",
+      "class": "parrot.lang.scheme.ImplementationRestrictionTest",
+      "method": "outOfBoundsIndicesRemainAssertionsEvenWhenTheirIntegersAreHuge"
+    },
+    "reuse": {
+      "path": "core/src/test/java/parrot/lang/scheme/ImplementationRestrictionTest.java",
+      "class": "parrot.lang.scheme.ImplementationRestrictionTest",
+      "method": "rejectedCapacityDoesNotClearTheTableAndTheInteractionRemainsUsable"
+    },
+    "storage": {
+      "path": "core/src/test/java/parrot/lang/scheme/ImplementationRestrictionTest.java",
+      "class": "parrot.lang.scheme.ImplementationRestrictionTest",
+      "method": "storedObjectsKeepTheirLocationsAndImmutableObjectsRejectMutation"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "supportedDomainsAndImplementationRestrictionsSurvivePackaging"
+    }
+  },
+  "obligations": [
+    {
+      "id": "LIMIT-01",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.3",
+      "quote": "Implementations must raise an exception when they are unable to continue correct execution of a correct program due to some implementation restriction.",
+      "requirement": "合法构造长度与格式化精度超出可支持范围时报告实现限制。哈希表容量提示允许大于可存条目数，按本地表容量上限预留。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "length",
+        "capacity",
+        "precision",
+        "condition"
+      ],
+      "tests": [
+        "constructors",
+        "boundary",
+        "capacity",
+        "precision",
+        "packaged"
+      ],
+      "positive": "长度 1048575 可构造。超过构造长度上限和格式化精度上限的输入通过 guard 检查实现限制。容量提示 1048576、2^40 和 2^4096 有成功用例。",
+      "negative": "合法超限输入不能伪报参数断言；失败后继续调用正常过程。",
+      "rationale": "构造长度与格式化精度有各自的表示上限。表的初始容量是提示，预算不足会在变更旧表前报告，真实条目数另行限制。"
+    },
+    {
+      "id": "LIMIT-02",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.4",
+      "quote": "When an implementation detects a violation of a restriction for an argument, it must raise an exception with condition type &assertion",
+      "requirement": "负数、非精确整数、错误类型与现有对象越界索引仍报告断言。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "length",
+        "capacity",
+        "precision",
+        "condition"
+      ],
+      "tests": [
+        "invalid",
+        "indices",
+        "packaged"
+      ],
+      "positive": "有效参数和最后合法长度可执行；已有单元覆盖对象内有效索引。",
+      "negative": "负整数、1.0、1/2、#f、空表及超大越界读写；零精度非法。",
+      "rationale": "对象实际边界不因整数超大而变为实现限制；不强制提前检查尚未应用的用户过程。"
+    },
+    {
+      "id": "LIMIT-03",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-9.html#node_sec_6.2",
+      "quote": "A procedure that detects an argument that it is not specified to handle must raise an exception with condition type &assertion.",
+      "requirement": "构造长度与容量参数k需要非负精确整数，precision需要正精确整数；域错误与实现限制分开。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "length",
+        "capacity",
+        "precision"
+      ],
+      "tests": [
+        "invalid",
+        "indices",
+        "boundary"
+      ],
+      "positive": "规定类型边界与合法高精度格式化通过。",
+      "negative": "所有本专项构造的非法域及精度零值抛断言。",
+      "rationale": "调用参数个数责任已由各过程合同专项关联；本条只覆盖本次长度/精度参数域。"
+    },
+    {
+      "id": "LIMIT-04",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.10",
+      "quote": "An object fetched from a location, by a variable reference or by a procedure such as car, vector-ref, or string-ref, is equivalent in the sense of eqv?",
+      "requirement": "存储读取保持对象身份；容量拒绝不能先清空已有表；失败后交互环境保持可用。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "length",
+        "capacity"
+      ],
+      "tests": [
+        "storage",
+        "reuse",
+        "packaged"
+      ],
+      "positive": "pair/vector/record/hashtable读取同一对象eqv?为真，拒绝clear后原key/value存在。",
+      "negative": "字面量向量/字节向量及symbol->string不可变结果拒绝写入。",
+      "rationale": "不可变写入的should按更强本地拒绝政策测试；不等同于证明全部存储及垃圾回收性质。"
+    }
+  ]
+}

@@ -1,0 +1,985 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "记录类型的宏隐式命名、语法层表达式域、构造协议、UID兼容和字段布局专项；不代替全部R6RS或记录章的完整审计。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "syntax": {
+      "path": "core/src/main/java/parrot/lang/scheme/RecordSyntax.java",
+      "symbol": "private static Datum identifier(String name,Datum site)"
+    },
+    "declare": {
+      "path": "core/src/main/java/parrot/lang/scheme/RecordSyntax.java",
+      "symbol": "private static List<Datum> declare(Datum form, Compiler.Code code, boolean condition)"
+    },
+    "runtime": {
+      "path": "core/src/main/java/parrot/lang/scheme/Records.java",
+      "symbol": "private void installInto(Map<String, Value.Procedure> b)"
+    },
+    "constructor": {
+      "path": "core/src/main/java/parrot/lang/scheme/Records.java",
+      "symbol": "private Constructor constructor(Type type, Value parentValue, Value protocol, Source.Span s)"
+    },
+    "bootstrap": {
+      "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
+      "symbol": "(define (%record-build descriptor finish)"
+    }
+  },
+  "tests": {
+    "hygiene": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "implicitNamesKeepMacroIntroductionMarksAndAvoidOuterVariables"
+    },
+    "mutable": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "implicitMutableNamesKeepTheRecordContextInBothMacroEngines"
+    },
+    "repeat": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "nestedIntroductionsAndRepeatedExpansionsKeepIndependentRecords"
+    },
+    "captured": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "implicitNamesMatchExplicitContextualNamesWithCapturedTypeAndFieldNames"
+    },
+    "library": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "importedRecordMacrosRetainImplicitNamesAcrossRenamingAndEval"
+    },
+    "protocol": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "explicitSyntacticProtocolsMustBeProceduresIncludingFalse"
+    },
+    "parent": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "parentRtdClauseSupportsDefaultsAndValidatesExplicitDescriptors"
+    },
+    "effects": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "syntacticExpressionsRunOnceAndProtocolsCanReferToOtherGeneratedBindings"
+    },
+    "defaults": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "proceduralDefaultsAndCustomProtocolsKeepSeparateContracts"
+    },
+    "uid": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "nongenerativeCompatibilityChecksEveryComponentButIgnoresDisplayName"
+    },
+    "domains": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions"
+    },
+    "layout": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "inheritedFieldOffsetsAndMutationMatchAnIndependentLayoutOracle"
+    },
+    "generative": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordTest.java",
+      "class": "parrot.lang.scheme.RecordTest",
+      "method": "localSyntacticRecordsAreGenerativeAndRespectScope"
+    },
+    "opacity": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordTest.java",
+      "class": "parrot.lang.scheme.RecordTest",
+      "method": "opacityIsInheritedButPredicatesAndAccessorsRemainUsable"
+    },
+    "default": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordTest.java",
+      "class": "parrot.lang.scheme.RecordTest",
+      "method": "defaultConstructorsInitializeInheritedFieldsInOrder"
+    },
+    "custom": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordTest.java",
+      "class": "parrot.lang.scheme.RecordTest",
+      "method": "customProtocolChainsTransformArgumentsAtEveryLevel"
+    },
+    "escape": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordTest.java",
+      "class": "parrot.lang.scheme.RecordTest",
+      "method": "protocolCallbacksRetainContinuationAndExceptionSemantics"
+    },
+    "syntax": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordTest.java",
+      "class": "parrot.lang.scheme.RecordTest",
+      "method": "syntacticRecordsProvideDefaultAndExplicitNames"
+    },
+    "reentry": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordTest.java",
+      "class": "parrot.lang.scheme.RecordTest",
+      "method": "recordNamesAreNotRecursivelyVisibleInTheirOwnInitializers"
+    },
+    "DescriptorContractTest.recordAuxiliariesRejectIndependentUseAndMalformedClauses": {
+      "path": "core/src/test/java/parrot/lang/scheme/DescriptorContractTest.java",
+      "class": "parrot.lang.scheme.DescriptorContractTest",
+      "method": "recordAuxiliariesRejectIndependentUseAndMalformedClauses"
+    },
+    "RecordTest.recordNamesAndDescriptorsSurviveLibraryExportsAndRenaming": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordTest.java",
+      "class": "parrot.lang.scheme.RecordTest",
+      "method": "recordNamesAndDescriptorsSurviveLibraryExportsAndRenaming"
+    },
+    "RecordTest.localSyntacticRecordsAreGenerativeAndRespectScope": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordTest.java",
+      "class": "parrot.lang.scheme.RecordTest",
+      "method": "localSyntacticRecordsAreGenerativeAndRespectScope"
+    },
+    "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain": {
+      "path": "core/src/test/java/parrot/lang/scheme/DescriptorContractTest.java",
+      "class": "parrot.lang.scheme.DescriptorContractTest",
+      "method": "everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain"
+    },
+    "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions"
+    },
+    "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords": {
+      "path": "core/src/test/java/parrot/lang/scheme/DescriptorContractTest.java",
+      "class": "parrot.lang.scheme.DescriptorContractTest",
+      "method": "generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords"
+    },
+    "RecordTest.syntacticRecordsProvideDefaultAndExplicitNames": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordTest.java",
+      "class": "parrot.lang.scheme.RecordTest",
+      "method": "syntacticRecordsProvideDefaultAndExplicitNames"
+    },
+    "DescriptorContractTest.descriptorInspectionDistinguishesLocalInheritedOpaqueAndSealedMetadata": {
+      "path": "core/src/test/java/parrot/lang/scheme/DescriptorContractTest.java",
+      "class": "parrot.lang.scheme.DescriptorContractTest",
+      "method": "descriptorInspectionDistinguishesLocalInheritedOpaqueAndSealedMetadata"
+    }
+  },
+  "obligations": [
+    {
+      "id": "REC-001",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.2",
+      "quote": "Any definition that takes advantage of implicit naming for the constructor, predicate, accessor, and mutator names can be rewritten trivially to a definition that specifies all names explicitly.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "隐式生成的构造器、谓词、访问器和修改器须保持记录名的词法上下文，宏引入与调用处上下文均不能丢失。",
+      "implementation": [
+        "syntax"
+      ],
+      "tests": [
+        "hygiene",
+        "mutable",
+        "captured",
+        "repeat",
+        "library"
+      ],
+      "positive": [
+        "syntax-rules/syntax-case、嵌套/重复展开、导出重命名及eval都运行实际记录。"
+      ],
+      "negative": [
+        "外层同名数值不能捕获宏内构造器、谓词、访问器和修改器。"
+      ],
+      "rationale": "按冻结规范原文核对；方法级断言关联最终候选XML，参考分歧保持原报告，不以名称存在替代语义。"
+    },
+    {
+      "id": "REC-002",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.2",
+      "quote": "the protocol expression must evaluate to a procedure that accepts a single argument.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "显式protocol表达式必须返回过程，包括不能将#f混同为省略protocol子句。",
+      "implementation": [
+        "declare",
+        "runtime"
+      ],
+      "tests": [
+        "protocol",
+        "effects"
+      ],
+      "positive": [
+        "省略子句仍选择默认协议，合法一元协议只求值和调用一次。"
+      ],
+      "negative": [
+        "显式#f、数值、符号、向量在基类/parent/parent-rtd语法层均拒绝。"
+      ],
+      "rationale": "语法层明确要求过程，过程层才允许protocol为#f。Chez接收语法#f属宽松行为；原始差分false保留。"
+    },
+    {
+      "id": "REC-003",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.2",
+      "quote": "<parent rtd>, which should be an expression evaluating to a record-type descriptor, and <parent cd>, which should be an expression evaluating to a constructor descriptor",
+      "strength": "建议",
+      "status": "已映射",
+      "requirement": "parent-rtd 的两个表达式可按 §6.2、6.3 勘误返回 #f，显式给出的构造描述符必须属于指定父类型。",
+      "erratum": "https://r6rs.org/r6rs-errata.html",
+      "implementation": [
+        "declare",
+        "runtime"
+      ],
+      "tests": [
+        "parent",
+        "effects"
+      ],
+      "positive": [
+        "合法运行期描述符与匹配父类型成功，两个表达式各求值一次。"
+      ],
+      "negative": [
+        "拒绝错误类型的参数，以及不同父类型的构造描述符。"
+      ],
+      "rationale": "按官方勘误解释冻结正文；原始拒绝证据保留，对应独立 VM 的新测试为 parentRtdClauseSupportsDefaultsAndValidatesExplicitDescriptors。"
+    },
+    {
+      "id": "REC-004",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.2",
+      "quote": "The protocol procedure is called once during the evaluation of the define-record-type form",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "协议创建构造器时调用一次，后续构造实例不得重复求值协议表达式。",
+      "implementation": [
+        "declare",
+        "bootstrap"
+      ],
+      "tests": [
+        "effects"
+      ],
+      "positive": [
+        "四个副作用事件各恰好一次，并允许协议中的构造器引用生成谓词。"
+      ],
+      "negative": [
+        "不能固定规范未规定的各表达式求值先后；测试对事件排序后只比较次数。"
+      ],
+      "rationale": "按冻结规范原文核对；方法级断言关联最终候选XML，参考分歧保持原报告，不以名称存在替代语义。"
+    },
+    {
+      "id": "REC-005",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.2",
+      "quote": "All bindings created by define-record-type (for the record type, the constructor, the predicate, the accessors, and the mutators) must have names that are pairwise distinct.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "记录生成绑定使用名字和mark身份进行重复检查，不同展开实例互不污染。",
+      "implementation": [
+        "declare"
+      ],
+      "tests": [
+        "syntax",
+        "repeat"
+      ],
+      "positive": [
+        "重复宏展开创建独立记录类型。"
+      ],
+      "negative": [
+        "同一记录的重复生成绑定或重复子句拒绝。"
+      ],
+      "rationale": "按冻结规范原文核对；方法级断言关联最终候选XML，参考分歧保持原报告，不以名称存在替代语义。"
+    },
+    {
+      "id": "REC-006",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.2",
+      "quote": "a new record type is generated every time a define-record-type form is evaluated",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "没有nongenerative时每次求值创建新类型；仅相同语法nongenerative声明共享UID。",
+      "implementation": [
+        "declare",
+        "runtime"
+      ],
+      "tests": [
+        "generative",
+        "repeat"
+      ],
+      "positive": [
+        "局部同一过程多次调用可辨别新类型，nongenerative共享。"
+      ],
+      "negative": [
+        "不能把所有宏展开/动态求值缓存成同一generative类型。"
+      ],
+      "rationale": "按冻结规范原文核对；方法级断言关联最终候选XML，参考分歧保持原报告，不以名称存在替代语义。"
+    },
+    {
+      "id": "REC-007",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.3",
+      "quote": "the parent arguments in the two calls must be eqv?, the fields arguments equal?, the sealed? arguments boolean-equivalent (both #f or both true), and the opaque? arguments boolean-equivalent.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "相同UID只在父类型、完整字段/可变性和两个声明标志兼容时复用，显示名称不参与身份。",
+      "implementation": [
+        "runtime"
+      ],
+      "tests": [
+        "uid"
+      ],
+      "positive": [
+        "不同显示名称且相同UID与完整声明仍eqv?。"
+      ],
+      "negative": [
+        "逐项改变父类型、字段名/数目/可变性或sealed/opaque标志均&assertion。"
+      ],
+      "rationale": "按冻结规范原文核对；方法级断言关联最终候选XML，参考分歧保持原报告，不以名称存在替代语义。"
+    },
+    {
+      "id": "REC-008",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.3",
+      "quote": "the names need not be distinct.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "过程接口允许重复字段名，字段以自身序号及父字段偏移定位。",
+      "implementation": [
+        "runtime"
+      ],
+      "tests": [
+        "uid",
+        "layout"
+      ],
+      "positive": [
+        "16组宽度0..3/深度1..4布局，与独立Java序号预期一致。"
+      ],
+      "negative": [
+        "重复字段名不能导致字段合并或父子字段覆盖。"
+      ],
+      "rationale": "按冻结规范原文核对；方法级断言关联最终候选XML，参考分歧保持原报告，不以名称存在替代语义。"
+    },
+    {
+      "id": "REC-009",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.3",
+      "quote": "An exception with condition type &assertion is raised if parent is sealed",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "sealed父类型不能扩展。",
+      "implementation": [
+        "runtime"
+      ],
+      "tests": [
+        "opacity"
+      ],
+      "positive": [
+        "非sealed父类型正常扩展。"
+      ],
+      "negative": [
+        "sealed父类型任何子类型创建都拒绝。"
+      ],
+      "rationale": "按冻结规范原文核对；方法级断言关联最终候选XML，参考分歧保持原报告，不以名称存在替代语义。"
+    },
+    {
+      "id": "REC-010",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.3",
+      "quote": "The record type is also opaque if an opaque parent is supplied.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "opaque传递给后代；通用检查隐藏记录，而持有类型描述符的专用操作仍有效。",
+      "implementation": [
+        "runtime"
+      ],
+      "tests": [
+        "opacity"
+      ],
+      "positive": [
+        "后代record?为#f，专用父谓词和访问器仍工作。"
+      ],
+      "negative": [
+        "opaque实例record-rtd抛&assertion。"
+      ],
+      "rationale": "按冻结规范原文核对；方法级断言关联最终候选XML，参考分歧保持原报告，不以名称存在替代语义。"
+    },
+    {
+      "id": "REC-011",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.3",
+      "quote": "a default constructor that accepts one argument for each field of rtd (including the fields of its parent type, if any).",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "默认构造器按祖先到后代的字段顺序接受全部值，包含零字段层。",
+      "implementation": [
+        "constructor",
+        "bootstrap"
+      ],
+      "tests": [
+        "default",
+        "layout"
+      ],
+      "positive": [
+        "16布局零字段/多层继承的输入和修改后结果匹配Java独立预期。"
+      ],
+      "negative": [
+        "构造参数数目错误&assertion。"
+      ],
+      "rationale": "按冻结规范原文核对；方法级断言关联最终候选XML，参考分歧保持原报告，不以名称存在替代语义。"
+    },
+    {
+      "id": "REC-012",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.3",
+      "quote": "If protocol is a procedure, it is handled analogously to the protocol expression in a define-record-type form.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "过程协议与语法协议共享VM调用、多值/异常/续体机制，保留过程#f默认协议接口。",
+      "implementation": [
+        "constructor",
+        "bootstrap"
+      ],
+      "tests": [
+        "defaults",
+        "custom",
+        "escape"
+      ],
+      "positive": [
+        "自定义父子协议变换和dynamic-wind逃逸保持字段/副作用。"
+      ],
+      "negative": [
+        "返回非过程或默认子协议扩展自定义父协议拒绝。"
+      ],
+      "rationale": "按冻结规范原文核对；方法级断言关联最终候选XML，参考分歧保持原报告，不以名称存在替代语义。"
+    },
+    {
+      "id": "REC-013",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.3",
+      "quote": "Note that k cannot be used to specify a field of any type rtd extends.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "访问器和修改器的k仅指本类型字段，父字段须通过父类型描述符访问。",
+      "implementation": [
+        "runtime"
+      ],
+      "tests": [
+        "layout",
+        "domains"
+      ],
+      "positive": [
+        "父子同名字段与各层修改保留正确偏移。"
+      ],
+      "negative": [
+        "负数、域外、非精确整数索引及错误实例类型拒绝。"
+      ],
+      "rationale": "按冻结规范原文核对；方法级断言关联最终候选XML，参考分歧保持原报告，不以名称存在替代语义。"
+    },
+    {
+      "id": "REC-014",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.2",
+      "quote": "hence, it is possible to refer to the bindings (except for that of the record type itself) recursively.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "生成的普通绑定可递归引用，记录名本身不在自身初始化表达式的递归区域。",
+      "implementation": [
+        "declare"
+      ],
+      "tests": [
+        "effects",
+        "reentry"
+      ],
+      "positive": [
+        "协议返回的构造器可调用新谓词；外层同名记录仍按作用域可见。"
+      ],
+      "negative": [
+        "不能把自身record-type-descriptor错误递归解析为新记录。"
+      ],
+      "rationale": "按冻结规范原文核对；方法级断言关联最终候选XML，参考分歧保持原报告，不以名称存在替代语义。"
+    },
+    {
+      "id": "REC-INSPECT",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.4",
+      "quote": "not including the fields of parent types",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "检查接口精确返回本级字段/父描述符/uid/generative/sealed/继承opaque标记，不混淆实例与两类描述符。",
+      "implementation": [
+        "runtime"
+      ],
+      "tests": [
+        "DescriptorContractTest.descriptorInspectionDistinguishesLocalInheritedOpaqueAndSealedMetadata",
+        "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords"
+      ],
+      "positive": "逐类型独立模型、原对象身份、元数据和公共参数域，关联候选原始方法。",
+      "negative": "错误参数数目、错误对象域和缺失分量；空谓词总布尔与opaque例外单验。",
+      "rationale": "正文要求与实现政策分别记录；记录field-names修改不影响描述符仅为本地政策；不为条件载荷擅加正文未要求的类型约束。"
+    },
+    {
+      "id": "REC-METADATA-POLICY",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.4",
+      "quote": "If the returned vector is modified, the effect on rtd is unspecified",
+      "strength": "实现政策",
+      "status": "已映射",
+      "requirement": "field-names返回独立可变副本，修改副本不影响描述符；该选择不强加于其它实现。",
+      "implementation": [
+        "runtime"
+      ],
+      "tests": [
+        "DescriptorContractTest.descriptorInspectionDistinguishesLocalInheritedOpaqueAndSealedMetadata"
+      ],
+      "positive": "逐类型独立模型、原对象身份、元数据和公共参数域，关联候选原始方法。",
+      "negative": "错误参数数目、错误对象域和缺失分量；空谓词总布尔与opaque例外单验。",
+      "rationale": "正文要求与实现政策分别记录；记录field-names修改不影响描述符仅为本地政策；不为条件载荷擅加正文未要求的类型约束。"
+    },
+    {
+      "id": "REC-GENERATED-DOMAINS",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.3",
+      "quote": "returns a one-argument procedure whose argument must be a record",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "生成constructor/predicate/accessor/mutator保留各自参数数目和实例类型，opaque不阻止已知描述符的私有操作。",
+      "implementation": [
+        "runtime",
+        "bootstrap"
+      ],
+      "tests": [
+        "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords",
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain"
+      ],
+      "positive": "逐类型独立模型、原对象身份、元数据和公共参数域，关联候选原始方法。",
+      "negative": "错误参数数目、错误对象域和缺失分量；空谓词总布尔与opaque例外单验。",
+      "rationale": "正文要求与实现政策分别记录；记录field-names修改不影响描述符仅为本地政策；不为条件载荷擅加正文未要求的类型约束。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-6920817943f429672d38",
+      "signature": "(define-record-type <name spec> <record clause>*) syntax",
+      "positive": [
+        "syntax",
+        "hygiene",
+        "mutable",
+        "parent",
+        "uid",
+        "generative",
+        "library"
+      ],
+      "negative": [
+        "DescriptorContractTest.recordAuxiliariesRejectIndependentUseAndMalformedClauses",
+        "syntax",
+        "protocol",
+        "parent",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-0654c1b899748c138217",
+      "signature": "fields auxiliary syntax",
+      "positive": [
+        "syntax",
+        "hygiene",
+        "mutable",
+        "parent",
+        "uid",
+        "generative",
+        "library"
+      ],
+      "negative": [
+        "DescriptorContractTest.recordAuxiliariesRejectIndependentUseAndMalformedClauses",
+        "syntax",
+        "protocol",
+        "parent",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-79fbb225bfbab6f055f7",
+      "signature": "mutable auxiliary syntax",
+      "positive": [
+        "syntax",
+        "hygiene",
+        "mutable",
+        "parent",
+        "uid",
+        "generative",
+        "library"
+      ],
+      "negative": [
+        "DescriptorContractTest.recordAuxiliariesRejectIndependentUseAndMalformedClauses",
+        "syntax",
+        "protocol",
+        "parent",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-6f9111a572022b38b683",
+      "signature": "immutable auxiliary syntax",
+      "positive": [
+        "syntax",
+        "hygiene",
+        "mutable",
+        "parent",
+        "uid",
+        "generative",
+        "library"
+      ],
+      "negative": [
+        "DescriptorContractTest.recordAuxiliariesRejectIndependentUseAndMalformedClauses",
+        "syntax",
+        "protocol",
+        "parent",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-e96dd3867eccf886267e",
+      "signature": "parent auxiliary syntax",
+      "positive": [
+        "syntax",
+        "hygiene",
+        "mutable",
+        "parent",
+        "uid",
+        "generative",
+        "library"
+      ],
+      "negative": [
+        "DescriptorContractTest.recordAuxiliariesRejectIndependentUseAndMalformedClauses",
+        "syntax",
+        "protocol",
+        "parent",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-e86bb3ba352b6e672c99",
+      "signature": "protocol auxiliary syntax",
+      "positive": [
+        "syntax",
+        "hygiene",
+        "mutable",
+        "parent",
+        "uid",
+        "generative",
+        "library"
+      ],
+      "negative": [
+        "DescriptorContractTest.recordAuxiliariesRejectIndependentUseAndMalformedClauses",
+        "syntax",
+        "protocol",
+        "parent",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-ea315444180249f0e7ec",
+      "signature": "sealed auxiliary syntax",
+      "positive": [
+        "syntax",
+        "hygiene",
+        "mutable",
+        "parent",
+        "uid",
+        "generative",
+        "library"
+      ],
+      "negative": [
+        "DescriptorContractTest.recordAuxiliariesRejectIndependentUseAndMalformedClauses",
+        "syntax",
+        "protocol",
+        "parent",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-31ac082d7b6b33de4836",
+      "signature": "opaque auxiliary syntax",
+      "positive": [
+        "syntax",
+        "hygiene",
+        "mutable",
+        "parent",
+        "uid",
+        "generative",
+        "library"
+      ],
+      "negative": [
+        "DescriptorContractTest.recordAuxiliariesRejectIndependentUseAndMalformedClauses",
+        "syntax",
+        "protocol",
+        "parent",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-2e44b0e54a6aea0af0ba",
+      "signature": "nongenerative auxiliary syntax",
+      "positive": [
+        "syntax",
+        "hygiene",
+        "mutable",
+        "parent",
+        "uid",
+        "generative",
+        "library"
+      ],
+      "negative": [
+        "DescriptorContractTest.recordAuxiliariesRejectIndependentUseAndMalformedClauses",
+        "syntax",
+        "protocol",
+        "parent",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-42fa22157777f465622b",
+      "signature": "parent-rtd auxiliary syntax",
+      "positive": [
+        "syntax",
+        "hygiene",
+        "mutable",
+        "parent",
+        "uid",
+        "generative",
+        "library"
+      ],
+      "negative": [
+        "DescriptorContractTest.recordAuxiliariesRejectIndependentUseAndMalformedClauses",
+        "syntax",
+        "protocol",
+        "parent",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-4b83bdaeef7c1a60694e",
+      "signature": "(record-type-descriptor <record name>) syntax",
+      "positive": [
+        "RecordTest.recordNamesAndDescriptorsSurviveLibraryExportsAndRenaming"
+      ],
+      "negative": [
+        "DescriptorContractTest.recordAuxiliariesRejectIndependentUseAndMalformedClauses",
+        "syntax",
+        "protocol",
+        "parent",
+        "domains",
+        "RecordTest.localSyntacticRecordsAreGenerativeAndRespectScope"
+      ]
+    },
+    {
+      "id": "declaration-da31385d9f187ecf3afd",
+      "signature": "(record-constructor-descriptor <record name>) syntax",
+      "positive": [
+        "RecordTest.recordNamesAndDescriptorsSurviveLibraryExportsAndRenaming"
+      ],
+      "negative": [
+        "DescriptorContractTest.recordAuxiliariesRejectIndependentUseAndMalformedClauses",
+        "syntax",
+        "protocol",
+        "parent",
+        "domains",
+        "RecordTest.localSyntacticRecordsAreGenerativeAndRespectScope"
+      ]
+    },
+    {
+      "id": "declaration-e6c521c8e50639a67533",
+      "signature": "(make-record-type-descriptor name parent uid sealed? opaque? fields) procedure",
+      "positive": [
+        "uid",
+        "layout",
+        "generative",
+        "opacity"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions",
+        "uid",
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-b514ee4a387443cd758c",
+      "signature": "(record-type-descriptor? obj) procedure",
+      "positive": [
+        "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords",
+        "RecordTest.syntacticRecordsProvideDefaultAndExplicitNames"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions",
+        "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords"
+      ]
+    },
+    {
+      "id": "declaration-b8771b1e4c2f5cecd4e8",
+      "signature": "(make-record-constructor-descriptor rtd parent-constructor-descriptor protocol) procedure",
+      "positive": [
+        "default",
+        "custom",
+        "escape"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions",
+        "defaults",
+        "protocol",
+        "parent"
+      ]
+    },
+    {
+      "id": "declaration-95bf6ee961f8591b0441",
+      "signature": "(record-constructor constructor-descriptor) procedure",
+      "positive": [
+        "default",
+        "custom",
+        "escape"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions",
+        "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords",
+        "custom"
+      ]
+    },
+    {
+      "id": "declaration-0d7684d87b318f1ae66c",
+      "signature": "(record-predicate rtd) procedure",
+      "positive": [
+        "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords",
+        "layout"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions",
+        "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords",
+        "layout"
+      ]
+    },
+    {
+      "id": "declaration-68fcc99ab43d07f8e102",
+      "signature": "(record-accessor rtd k) procedure",
+      "positive": [
+        "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords",
+        "layout"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions",
+        "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords",
+        "layout"
+      ]
+    },
+    {
+      "id": "declaration-0720b85853f5cfdaa727",
+      "signature": "(record-mutator rtd k) procedure",
+      "positive": [
+        "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords",
+        "layout"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions",
+        "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords",
+        "layout"
+      ]
+    },
+    {
+      "id": "declaration-e4a6ead10d8ee27478c9",
+      "signature": "(record? obj) procedure",
+      "positive": [
+        "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords",
+        "RecordTest.syntacticRecordsProvideDefaultAndExplicitNames"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions",
+        "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords"
+      ]
+    },
+    {
+      "id": "declaration-fbe5ac2c8c45be6ac232",
+      "signature": "(record-rtd record) procedure",
+      "positive": [
+        "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords",
+        "RecordTest.syntacticRecordsProvideDefaultAndExplicitNames"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions",
+        "DescriptorContractTest.generatedRecordOperationsCheckArityAndTypesWithoutRevealingOpaqueRecords"
+      ]
+    },
+    {
+      "id": "declaration-23a3aaf8e6c2248af607",
+      "signature": "(record-type-name rtd) procedure",
+      "positive": [
+        "DescriptorContractTest.descriptorInspectionDistinguishesLocalInheritedOpaqueAndSealedMetadata"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions"
+      ]
+    },
+    {
+      "id": "declaration-d32a1233e27f43a821ed",
+      "signature": "(record-type-parent rtd) procedure",
+      "positive": [
+        "DescriptorContractTest.descriptorInspectionDistinguishesLocalInheritedOpaqueAndSealedMetadata"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions"
+      ]
+    },
+    {
+      "id": "declaration-f01ac73d9e20fee3813f",
+      "signature": "(record-type-uid rtd) procedure",
+      "positive": [
+        "DescriptorContractTest.descriptorInspectionDistinguishesLocalInheritedOpaqueAndSealedMetadata"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions"
+      ]
+    },
+    {
+      "id": "declaration-1749a726e5872b059e72",
+      "signature": "(record-type-generative? rtd) procedure",
+      "positive": [
+        "DescriptorContractTest.descriptorInspectionDistinguishesLocalInheritedOpaqueAndSealedMetadata"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions"
+      ]
+    },
+    {
+      "id": "declaration-083ab1a7162a1a5883d9",
+      "signature": "(record-type-sealed? rtd) procedure",
+      "positive": [
+        "DescriptorContractTest.descriptorInspectionDistinguishesLocalInheritedOpaqueAndSealedMetadata"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions"
+      ]
+    },
+    {
+      "id": "declaration-bd25106ce3da8ddd54af",
+      "signature": "(record-type-opaque? rtd) procedure",
+      "positive": [
+        "DescriptorContractTest.descriptorInspectionDistinguishesLocalInheritedOpaqueAndSealedMetadata"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions"
+      ]
+    },
+    {
+      "id": "declaration-85553f04eac29dc2cc98",
+      "signature": "(record-type-field-names rtd) procedure",
+      "positive": [
+        "DescriptorContractTest.descriptorInspectionDistinguishesLocalInheritedOpaqueAndSealedMetadata"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions"
+      ]
+    },
+    {
+      "id": "declaration-00c2b4cc93de5e5d06e8",
+      "signature": "(record-field-mutable? rtd k) procedure",
+      "positive": [
+        "DescriptorContractTest.descriptorInspectionDistinguishesLocalInheritedOpaqueAndSealedMetadata"
+      ],
+      "negative": [
+        "DescriptorContractTest.everyRecordProcedureChecksPublicArityBeforeItsArgumentDomain",
+        "RecordContractTest.descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions"
+      ]
+    }
+  ]
+}

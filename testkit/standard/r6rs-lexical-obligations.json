@@ -1,0 +1,1125 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "scope": "主报告4.2/4.3首批独立义务。仅部分分解，未覆盖全部标准；每项映射仍需人工判断测试力度。",
+  "implementations": {
+    "token": {
+      "path": "core/src/main/java/parrot/lang/scheme/Reader.java",
+      "symbol": "private String token(int first,boolean escapes)"
+    },
+    "identifier": {
+      "path": "core/src/main/java/parrot/lang/scheme/Reader.java",
+      "symbol": "private String identifier(String raw)"
+    },
+    "space": {
+      "path": "core/src/main/java/parrot/lang/scheme/Reader.java",
+      "symbol": "private void skipSpace(int depth)"
+    },
+    "character": {
+      "path": "core/src/main/java/parrot/lang/scheme/Reader.java",
+      "symbol": "private Value.Chr readCharacter()"
+    },
+    "string": {
+      "path": "core/src/main/java/parrot/lang/scheme/Reader.java",
+      "symbol": "private Value.Str readString()"
+    },
+    "datum": {
+      "path": "core/src/main/java/parrot/lang/scheme/Reader.java",
+      "symbol": "private Datum read(int depth)"
+    },
+    "list": {
+      "path": "core/src/main/java/parrot/lang/scheme/Reader.java",
+      "symbol": "private Datum.Form readSequence(int close,int depth,boolean allowDottedTail)"
+    },
+    "callback": {
+      "path": "core/src/main/java/parrot/lang/scheme/CallbackDatumReader.java",
+      "symbol": "private Step read(int nesting)"
+    },
+    "number": {
+      "path": "core/src/main/java/parrot/lang/scheme/NumberSyntax.java",
+      "symbol": "static Value parse(String raw,int defaultRadix,Source.Span span)"
+    },
+    "real": {
+      "path": "core/src/main/java/parrot/lang/scheme/NumberSyntax.java",
+      "symbol": "private static Value real(String token,int radix,Boolean exact,Source.Span span)"
+    },
+    "decimal": {
+      "path": "core/src/main/java/parrot/lang/scheme/NumberSyntax.java",
+      "symbol": "private static Value decimal(String text,int width,boolean exact,Source.Span span)"
+    },
+    "format": {
+      "path": "core/src/main/java/parrot/lang/scheme/NumberSyntax.java",
+      "symbol": "private static String formatReal(double number,Integer precision)"
+    },
+    "source": {
+      "path": "core/src/main/java/parrot/lang/scheme/Source.java",
+      "symbol": "public Optional<String> line(int number)"
+    }
+  },
+  "tests": {
+    "boundary": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsLexicalBoundaryTest.java",
+      "class": "parrot.lang.scheme.R6rsLexicalBoundaryTest",
+      "method": "abbreviationPrefixesDoNotTerminateIdentifiersNumbersBooleansCharactersOrDots"
+    },
+    "delimiter": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsLexicalBoundaryTest.java",
+      "class": "parrot.lang.scheme.R6rsLexicalBoundaryTest",
+      "method": "actualDelimitersAndCompoundBoundariesStillSeparateData"
+    },
+    "space": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsReaderGrammarTest.java",
+      "class": "parrot.lang.scheme.R6rsReaderGrammarTest",
+      "method": "unicodeWhitespaceAndLineCommentsUseAllStandardSeparators"
+    },
+    "flag": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsReaderGrammarTest.java",
+      "class": "parrot.lang.scheme.R6rsReaderGrammarTest",
+      "method": "r6rsCommentRequiresNoDelimiterAfterItsLastCharacter"
+    },
+    "identifier": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsReaderGrammarTest.java",
+      "class": "parrot.lang.scheme.R6rsReaderGrammarTest",
+      "method": "identifiersPreserveCaseAndAcceptOnlyTheSpecifiedUnicodeCategories"
+    },
+    "character": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsLexicalExamplesTest.java",
+      "class": "parrot.lang.scheme.R6rsLexicalExamplesTest",
+      "method": "officialCharacterTableHasIndependentScalarExpectations"
+    },
+    "character-error": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsLexicalExamplesTest.java",
+      "class": "parrot.lang.scheme.R6rsLexicalExamplesTest",
+      "method": "officialCharacterRejectionsRaiseLexicalAndPortConditions"
+    },
+    "character-grammar": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsReaderGrammarTest.java",
+      "class": "parrot.lang.scheme.R6rsReaderGrammarTest",
+      "method": "charactersHaveCaseSensitiveNamesAndBoundedScalarEscapes"
+    },
+    "string": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsLexicalExamplesTest.java",
+      "class": "parrot.lang.scheme.R6rsLexicalExamplesTest",
+      "method": "officialStringTableHasIndependentScalarExpectations"
+    },
+    "string-error": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsLexicalExamplesTest.java",
+      "class": "parrot.lang.scheme.R6rsLexicalExamplesTest",
+      "method": "officialStringRejectionsRaiseLexicalAndPortConditions"
+    },
+    "string-lines": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsReaderGrammarTest.java",
+      "class": "parrot.lang.scheme.R6rsReaderGrammarTest",
+      "method": "stringsNormalizePhysicalLineEndingsButPreserveExplicitEscapes"
+    },
+    "booleans": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsLexicalExamplesTest.java",
+      "class": "parrot.lang.scheme.R6rsLexicalExamplesTest",
+      "method": "booleansAndEscapedIdentifiersHaveIndependentValues"
+    },
+    "compound": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsReaderGrammarTest.java",
+      "class": "parrot.lang.scheme.R6rsReaderGrammarTest",
+      "method": "compoundGrammarAndAllEightAbbreviationsProduceTheExpectedData"
+    },
+    "datum": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsLexicalExamplesTest.java",
+      "class": "parrot.lang.scheme.R6rsLexicalExamplesTest",
+      "method": "datumExamplesDistinguishDataFromEvaluationAndRequireMatchingDelimiters"
+    },
+    "comments": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsLexicalExamplesTest.java",
+      "class": "parrot.lang.scheme.R6rsLexicalExamplesTest",
+      "method": "commentsRequireCompleteDatumsAndAbbreviationsRequireAnOperand"
+    },
+    "numbers": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsReaderGrammarTest.java",
+      "class": "parrot.lang.scheme.R6rsReaderGrammarTest",
+      "method": "numericProductionsCoverExactnessRadixExponentAndComplexForms"
+    },
+    "nonfinite": {
+      "path": "core/src/test/java/parrot/lang/scheme/R6rsReaderGrammarTest.java",
+      "class": "parrot.lang.scheme.R6rsReaderGrammarTest",
+      "method": "nonFiniteNumbersUseTheGrammarOfEveryRadix"
+    },
+    "rounding": {
+      "path": "core/src/test/java/parrot/lang/scheme/NumericMantissaWidthTest.java",
+      "class": "parrot.lang.scheme.NumericMantissaWidthTest",
+      "method": "requestedBitsRoundToNearestWithEvenMidpoints"
+    },
+    "double-rounding": {
+      "path": "core/src/test/java/parrot/lang/scheme/NumericMantissaWidthTest.java",
+      "class": "parrot.lang.scheme.NumericMantissaWidthTest",
+      "method": "decimalInputIsNotRoundedToDoubleBeforeTheRequestedWidth"
+    },
+    "exact-width": {
+      "path": "core/src/test/java/parrot/lang/scheme/NumericMantissaWidthTest.java",
+      "class": "parrot.lang.scheme.NumericMantissaWidthTest",
+      "method": "exactPrefixAppliesToTheRoundedBinaryValue"
+    },
+    "width-range": {
+      "path": "core/src/test/java/parrot/lang/scheme/NumericMantissaWidthTest.java",
+      "class": "parrot.lang.scheme.NumericMantissaWidthTest",
+      "method": "exponentExtremesAndLargestAvailableInexactPrecisionRemainUsable"
+    },
+    "zero-width": {
+      "path": "core/src/test/java/parrot/lang/scheme/NumericMantissaWidthTest.java",
+      "class": "parrot.lang.scheme.NumericMantissaWidthTest",
+      "method": "zeroWidthAndUnderflowPreserveTheSignOfInexactZero"
+    },
+    "limits": {
+      "path": "core/src/test/java/parrot/lang/scheme/ReaderTest.java",
+      "class": "parrot.lang.scheme.ReaderTest",
+      "method": "limitsDepthAndSourceBytesBeforeStackOverflow"
+    },
+    "surrogate": {
+      "path": "core/src/test/java/parrot/lang/scheme/ReaderTest.java",
+      "class": "parrot.lang.scheme.ReaderTest",
+      "method": "rejectsUnpairedSurrogates"
+    },
+    "lines": {
+      "path": "core/src/test/java/parrot/lang/scheme/SourceIdentityTest.java",
+      "class": "parrot.lang.scheme.SourceIdentityTest",
+      "method": "lineLookupAgreesWithEveryR6rsPhysicalLineEndingAndPreservesParagraphSeparators"
+    },
+    "callback-error": {
+      "path": "core/src/test/java/parrot/lang/scheme/CallbackDatumReaderTest.java",
+      "class": "parrot.lang.scheme.CallbackDatumReaderTest",
+      "method": "malformedInputsCarryBothLexicalAndActualPortConditions"
+    },
+    "mutable": {
+      "path": "core/src/test/java/parrot/lang/scheme/CallbackDatumReaderTest.java",
+      "class": "parrot.lang.scheme.CallbackDatumReaderTest",
+      "method": "dataReturnedByTheCallbackReaderAreMutable"
+    },
+    "remaining": {
+      "path": "core/src/test/java/parrot/lang/scheme/CallbackDatumReaderTest.java",
+      "class": "parrot.lang.scheme.CallbackDatumReaderTest",
+      "method": "completedDataDoNotConsumeFollowingCharactersOrTheNextDatum"
+    },
+    "subnormal": {
+      "path": "core/src/test/java/parrot/lang/scheme/NumericRepresentationTest.java",
+      "class": "parrot.lang.scheme.NumericRepresentationTest",
+      "method": "requestedPrecisionPreservesValuesAtBothDoubleExponentBoundaries"
+    },
+    "default-subnormal": {
+      "path": "core/src/test/java/parrot/lang/scheme/ShortestDecimalTest.java",
+      "class": "parrot.lang.scheme.ShortestDecimalTest",
+      "method": "defaultSubnormalWidthsDescribeTheActualBinary64GridIncludingTrailingZeroBits"
+    },
+    "subnormal-oracle": {
+      "path": "core/src/test/java/parrot/lang/scheme/ShortestDecimalTest.java",
+      "class": "parrot.lang.scheme.ShortestDecimalTest",
+      "method": "subnormalShortestDecimalsFollowAnIndependentExactRoundingOracle"
+    },
+    "subnormal-printing": {
+      "path": "core/src/test/java/parrot/lang/scheme/ShortestDecimalTest.java",
+      "class": "parrot.lang.scheme.ShortestDecimalTest",
+      "method": "everySchemePrintingEntryPreservesDefaultSubnormalWidthsAndSignedComponents"
+    }
+  },
+  "obligations": [
+    {
+      "id": "LEX-001",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2",
+      "quote": "Case is significant except in representations of booleans, number objects, and in hexadecimal numbers specifying Unicode scalar values.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "标识符保留大小写；布尔、数值与十六进制数字忽略大小写，字符名及转义前缀仍区分。",
+      "implementation": [
+        "identifier",
+        "datum",
+        "number",
+        "character",
+        "string",
+        "callback"
+      ],
+      "tests": [
+        "booleans",
+        "identifier",
+        "character-error",
+        "string-error",
+        "nonfinite"
+      ],
+      "positive": [
+        "Foo 与 FOO 不同；#T 与 #t 相同；#x1A 与 #X1a 相同"
+      ],
+      "negative": [
+        "#\\Alarm、字符串中的大写 X 转义非法"
+      ],
+      "rationale": "分别验证允许与禁止折叠的位置，不能把完整源文本统一转小写。"
+    },
+    {
+      "id": "LEX-002",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.1",
+      "quote": "<Identifier>s, ., <number>s, <character>s, and <boolean>s, must be terminated by a <delimiter> or by the end of the input.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "五类 token 必须由真正分隔符或 EOF 终止；引号、反引号和逗号不是分隔符。",
+      "implementation": [
+        "token",
+        "list",
+        "character",
+        "callback"
+      ],
+      "tests": [
+        "boundary",
+        "delimiter"
+      ],
+      "positive": [
+        "1#t、name(2)、1 'x"
+      ],
+      "negative": [
+        "name'x、1'x、#t,x、#\\a`x、(a .'x)"
+      ],
+      "rationale": "拒绝义务适用于读取首个 datum 时，不能先返回截短 token 再把后缀当下一 datum。"
+    },
+    {
+      "id": "LEX-003",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.1",
+      "quote": "<delimiter> → ( ∣ ) ∣ [ ∣ ] ∣ \" ∣ ; ∣ # ∣ <whitespace>",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "精确采用标准分隔符集；字符串和复合 datum 的闭合边界可直接跟缩写。",
+      "implementation": [
+        "token",
+        "datum",
+        "callback"
+      ],
+      "tests": [
+        "delimiter",
+        "remaining"
+      ],
+      "positive": [
+        "()'x、字符串后接 'x、42#t"
+      ],
+      "negative": [
+        "不能把缩写前缀任意加入分隔符集"
+      ],
+      "rationale": "回调端口的 get-datum 完成后保留未消费的分隔字符。"
+    },
+    {
+      "id": "LEX-004",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.1",
+      "quote": "The following two characters are reserved for future extensions to the language: { }",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "不将花括号、竖线符号和 datum 标签当作 R6RS datum 扩展。",
+      "implementation": [
+        "identifier",
+        "datum",
+        "callback"
+      ],
+      "tests": [
+        "booleans",
+        "compound"
+      ],
+      "positive": [
+        "合法 []、() 与转义花括号标识符"
+      ],
+      "negative": [
+        "{、}、|x|、#1=(a)、#u8(1)"
+      ],
+      "rationale": "本项花括号直接据形式文法，其他扩展同时据有限 lexeme/datum 产生式；#! 扩展旗标的许可例外不要求实现。"
+    },
+    {
+      "id": "LEX-005",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.1",
+      "quote": "<whitespace> → <character tabulation> ∣ <linefeed> ∣ <line tabulation> ∣ <form feed> ∣ <carriage return> ∣ <next line> ∣ <any character whose category is Zs, Zl, or Zp>",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "空白含六个控制字符及 Zs/Zl/Zp；NEL 依据形式文法包括在内。",
+      "implementation": [
+        "space",
+        "callback"
+      ],
+      "tests": [
+        "space"
+      ],
+      "positive": [
+        "TAB/LF/VT/FF/CR/NEL/NBSP/全角空格/段落分隔"
+      ],
+      "negative": [
+        "不得在 token 内忽略空白；字符串内空白有值"
+      ],
+      "rationale": "采用固定 ICU 数据，不随 JDK 的 Character 分类漂移；全部 Unicode 分类遍历尚需更广性质审计。"
+    },
+    {
+      "id": "LEX-006",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.2",
+      "quote": "the two-character line endings <carriage return> <linefeed> and <carriage return> <next line> each count as a single line ending.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "LF/CR/CRLF/NEL/CR+NEL/U+2028 识别为物理行尾，双字符行尾只计一行。",
+      "implementation": [
+        "source",
+        "space",
+        "callback"
+      ],
+      "tests": [
+        "lines",
+        "string-lines"
+      ],
+      "positive": [
+        "全部六种物理行尾"
+      ],
+      "negative": [
+        "CRLF、CR+NEL 不得计为两行；U+2029 不归一化为 LF"
+      ],
+      "rationale": "源码行检索与 Reader 行尾语义一致；诊断的列/字节偏移另有 Source 测试。"
+    },
+    {
+      "id": "LEX-007",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.2",
+      "quote": "In a string literal, a <line ending> not preceded by a \\ stands for a linefeed character",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "字符串中未转义物理行尾一律成为一个 LF；显式十六进制字符不归一化。",
+      "implementation": [
+        "string",
+        "callback"
+      ],
+      "tests": [
+        "string-lines",
+        "string"
+      ],
+      "positive": [
+        "a+六类物理行尾+b 均读为 a LF b"
+      ],
+      "negative": [
+        "显式 CR/NEL/U+2028 转义不得偷偷改值；U+2029 保留"
+      ],
+      "rationale": "区分源文本的物理行尾与值中的标量，不能在端口外盲目替换原始文本。"
+    },
+    {
+      "id": "LEX-008",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.3",
+      "quote": "comments are invisible to Scheme, except that they act as delimiters",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "注释只隔开 lexeme，不成为 datum，不拼接 token。",
+      "implementation": [
+        "space",
+        "callback"
+      ],
+      "tests": [
+        "space",
+        "comments",
+        "delimiter"
+      ],
+      "positive": [
+        "列表内 datum 注释、紧邻数值的块注释"
+      ],
+      "negative": [
+        "注释掉的不完整 datum 必须报错，不能吞错后继续"
+      ],
+      "rationale": "datum 注释内仍执行完整语法读取；读完注释后的 EOF 正常返回 EOF。"
+    },
+    {
+      "id": "LEX-009",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.1",
+      "quote": "<comment> → ; ⟨all subsequent characters up to a <line ending> or <paragraph separator>⟩",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "行注释在物理行尾或 U+2029 结束；EOF 也可结束最后一条注释。",
+      "implementation": [
+        "space",
+        "callback"
+      ],
+      "tests": [
+        "space",
+        "comments"
+      ],
+      "positive": [
+        "七类注释结束字符、无结尾换行的行注释"
+      ],
+      "negative": [
+        "不得把 U+2029 后的有效 datum 一并吞掉"
+      ],
+      "rationale": "U+2029 结束行注释，但不因此成为字符串的物理行尾。"
+    },
+    {
+      "id": "LEX-010",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.3",
+      "quote": "The comment consists of the comment prefix #; and the <datum> together.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "#; 忽略恰好一个完整 datum，前面可带任意注释/空白。",
+      "implementation": [
+        "space",
+        "datum",
+        "callback"
+      ],
+      "tests": [
+        "space",
+        "comments"
+      ],
+      "positive": [
+        "#;#;a b 42 得 42；#;#;a b 之后为 EOF"
+      ],
+      "negative": [
+        "#;、#;#;a、#;(a .)"
+      ],
+      "rationale": "嵌套注释各自需要一个未被内层注释消耗的 datum。"
+    },
+    {
+      "id": "LEX-011",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.3",
+      "quote": "Block comments may be indicated with properly nested #|and |# pairs.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "块注释可嵌套；注释内引号/分号无特殊字符串或行注释含义。",
+      "implementation": [
+        "space",
+        "callback"
+      ],
+      "tests": [
+        "space",
+        "comments"
+      ],
+      "positive": [
+        "嵌套块及块内分号/双引号"
+      ],
+      "negative": [
+        "#|、#|#||# 仍缺少外层结束"
+      ],
+      "rationale": "嵌套资源上限是政策，语法匹配本身按层计数。"
+    },
+    {
+      "id": "LEX-012",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.1",
+      "quote": "∣ #; <interlexeme space> <datum> ∣ #!r6rs",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "#!r6rs 是注释，不适用五类 token 的结尾分隔要求。",
+      "implementation": [
+        "space",
+        "callback"
+      ],
+      "tests": [
+        "flag",
+        "comments"
+      ],
+      "positive": [
+        "#!r6rs42、#!r6rs'x、连续旗标"
+      ],
+      "negative": [
+        "#!r6rX 不能冒充标准旗标"
+      ],
+      "rationale": "该注释不是 identifier；#!r6rs 后紧跟字符按后续输入继续读取。"
+    },
+    {
+      "id": "LEX-013",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.1",
+      "quote": "whose category is Lu, Ll, Lt, Lm, Lo, Mn, Nl, No, Pd, Pc, Po, Sc, Sm, Sk, So, or Co",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "未转义首字符严格限于标准 initial；Nd/Mc/Me 只能作为后续字符。",
+      "implementation": [
+        "identifier",
+        "callback"
+      ],
+      "tests": [
+        "identifier"
+      ],
+      "positive": [
+        "字母、汉字、符号、私用字符、Mn 初始；后续 Nd/Mc/Me"
+      ],
+      "negative": [
+        "Nd/Mc/Me 开头、@name、+name、-name"
+      ],
+      "rationale": "本项为类别样本审计；还未把每个 Unicode 标量逐个独立验证。"
+    },
+    {
+      "id": "LEX-014",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.1",
+      "quote": "<peculiar identifier> → + ∣ - ∣ ... ∣ -> <subsequent>*",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "保留四类特殊标识符及箭头后续字符序列。",
+      "implementation": [
+        "identifier",
+        "number",
+        "callback"
+      ],
+      "tests": [
+        "identifier"
+      ],
+      "positive": [
+        "+、-、...、->、->0、->-、箭头后转义空格"
+      ],
+      "negative": [
+        ".、..、+name、-name"
+      ],
+      "rationale": "数字候选和特殊标识符分类共同决定合法性，不能只按首字符猜测。"
+    },
+    {
+      "id": "LEX-015",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.4",
+      "quote": "any character can be used within an identifier when specified via an <inline hex escape>",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "内联十六进制可编码任意 Unicode 标量，包括普通文法禁止的初始字符。",
+      "implementation": [
+        "identifier",
+        "callback"
+      ],
+      "tests": [
+        "identifier",
+        "booleans"
+      ],
+      "positive": [
+        "H\\x65;llo=Hello、\\x3BB;=λ、转义零/数字/空格/花括号"
+      ],
+      "negative": [
+        "大写 X、空 hex、代理区、超出 10FFFF、遗漏分号"
+      ],
+      "rationale": "转义结果不再按未转义 initial/subsequent 类别二次过滤。"
+    },
+    {
+      "id": "LEX-016",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.1",
+      "quote": "A <hex scalar value> represents a Unicode scalar value between 0 and #x10FFFF, excluding the range [#xD800, #xDFFF].",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "字符、字符串、标识符转义统一限定 Unicode 标量；任意数量前导零不改变值。",
+      "implementation": [
+        "identifier",
+        "character",
+        "string",
+        "callback"
+      ],
+      "tests": [
+        "character",
+        "character-error",
+        "string",
+        "string-error",
+        "identifier",
+        "surrogate"
+      ],
+      "positive": [
+        "0、1、10FFFF 及多前导零"
+      ],
+      "negative": [
+        "D800..DFFF、110000、源文本孤立 UTF-16 代理字符"
+      ],
+      "rationale": "数值界限来自标准，token 长度等有限资源界限另记政策。"
+    },
+    {
+      "id": "LEX-017",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.1",
+      "quote": "<boolean> → #t ∣ #T ∣ #f ∣ #F",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "布尔四种拼写分别得到标准真/假对象，不接受长写法。",
+      "implementation": [
+        "datum",
+        "callback"
+      ],
+      "tests": [
+        "booleans"
+      ],
+      "positive": [
+        "#t/#T 真，#f/#F 假"
+      ],
+      "negative": [
+        "#true、#false、#t0、#Fz"
+      ],
+      "rationale": "独立预期值，防止两条 Reader 同错仍互相比对通过。"
+    },
+    {
+      "id": "LEX-018",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.6",
+      "quote": "Characters are represented using the notation #\\<character>or #\\<character name> or #\\x<hex scalar value>.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "字符支持单标量、12 个标准名字及十六进制形式；每个名字有独立标量期望。",
+      "implementation": [
+        "character",
+        "callback"
+      ],
+      "tests": [
+        "character",
+        "character-grammar"
+      ],
+      "positive": [
+        "官方完整正例表；newline 与 linefeed 同为 10"
+      ],
+      "negative": [
+        "alert、Alarm、xD800、x110000、x1z"
+      ],
+      "rationale": "小写 x 是转义前缀；十六进制数字的 A..F 才忽略大小写。"
+    },
+    {
+      "id": "LEX-019",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.6",
+      "quote": "A <character> must be followed by a <delimiter> or by the end of the input.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "字符本身即分隔符时仍需结尾分隔；读取成功保留后续 datum。",
+      "implementation": [
+        "character",
+        "callback"
+      ],
+      "tests": [
+        "character-error",
+        "boundary"
+      ],
+      "positive": [
+        "#\\x ff、#\\x(ff)、#\\((x)、#\\alarm x"
+      ],
+      "negative": [
+        "#\\(x)、#\\(x、#\\λx、#\\alarmx"
+      ],
+      "rationale": "完整覆盖官方歧义例表，检查错误有 lexical/read/实际端口条件。"
+    },
+    {
+      "id": "LEX-020",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.7",
+      "quote": "These escape sequences are case-sensitive, except that the alphabetic digits of a <hex scalar value> can be uppercase or lowercase.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "字符串支持全部九种命名转义及小写 x 十六进制转义；非标准转义拒绝。",
+      "implementation": [
+        "string",
+        "callback"
+      ],
+      "tests": [
+        "string",
+        "string-error"
+      ],
+      "positive": [
+        "alarm/backspace/tab/LF/VT/FF/CR/双引号/反斜线、全部官方 hex 正例"
+      ],
+      "negative": [
+        "\\A、\\X41;、\\q、缺少 hex 结尾分号、超出标量"
+      ],
+      "rationale": "官方例表逐个以独立 Unicode 值断言，避免只比较两个实现入口。"
+    },
+    {
+      "id": "LEX-021",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.7",
+      "quote": "\\<intraline whitespace><line ending> <intraline whitespace> : nothing",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "反斜线、行内空白、物理行尾、后续行内空白构成无值续行。",
+      "implementation": [
+        "string",
+        "callback"
+      ],
+      "tests": [
+        "string-lines"
+      ],
+      "positive": [
+        "TAB/Zs 和全部六种行尾组成续行"
+      ],
+      "negative": [
+        "反斜线后只有空格而无行尾；U+2029 不能作续行行尾"
+      ],
+      "rationale": "两侧空白只取 TAB/Zs，不用宽泛 whitespace 吞掉额外行尾。"
+    },
+    {
+      "id": "LEX-022",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.1",
+      "quote": "number representations containing decimal points or exponents must be in decimal radix.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "四基数文法各自限制数字，只有十进制支持小数点/指数/宽度。",
+      "implementation": [
+        "number",
+        "real",
+        "callback"
+      ],
+      "tests": [
+        "numbers",
+        "nonfinite"
+      ],
+      "positive": [
+        "二/八/十/十六进制整数、分数及复数"
+      ],
+      "negative": [
+        "#b2、#o8、#xg、#x1.0、#b1e2"
+      ],
+      "rationale": "nan/inf 另有 naninf 产生式，在四个基数均合法，不与十进制小数限制混淆。"
+    },
+    {
+      "id": "LEX-023",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.8",
+      "quote": "An exactness prefix may appear before or after any radix prefix that is used.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "基数与精确性前缀可互换顺序，分别最多一个。",
+      "implementation": [
+        "number",
+        "callback"
+      ],
+      "tests": [
+        "numbers",
+        "nonfinite"
+      ],
+      "positive": [
+        "#e#b101/10、#O#I17、#x#e-f/10"
+      ],
+      "negative": [
+        "#e#e1、#x#d1"
+      ],
+      "rationale": "重复拒绝依据 prefix 产生式，不把重复前缀当顺序扩展。"
+    },
+    {
+      "id": "LEX-024",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.8",
+      "quote": "the constant is inexact if it contains a decimal point, an exponent, or a nonempty mantissa width; otherwise it is exact.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "缺少精确性前缀时，小数点、指数或非空宽度使数值非精确；其余默认精确。",
+      "implementation": [
+        "number",
+        "real",
+        "decimal"
+      ],
+      "tests": [
+        "numbers",
+        "exact-width"
+      ],
+      "positive": [
+        "1 精确；1.、1e0、1|53 非精确；#e1.25 精确"
+      ],
+      "negative": [
+        "不能以数值是否恰好为整数判定精确性"
+      ],
+      "rationale": "复数部件的共同精确性需结合数值类型语义，不以打印字符串单独证明全部组合。"
+    },
+    {
+      "id": "LEX-025",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.1",
+      "quote": "<complex R> → <real R> ∣ <real R> @ <real R>",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "支持实数、极坐标、有符号纯虚数、矩形复数及省略系数的 ±i。",
+      "implementation": [
+        "number",
+        "real",
+        "callback"
+      ],
+      "tests": [
+        "numbers",
+        "nonfinite"
+      ],
+      "positive": [
+        "1e+2-3i、#x1e+fi、-i、+inf.0@0"
+      ],
+      "negative": [
+        "2i、1+-2i、1@2@3、有符号分母"
+      ],
+      "rationale": "正反例覆盖分支，极坐标精确可表示性另有数值专项，不在此冒充全部复数计算已审计。"
+    },
+    {
+      "id": "LEX-026",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.8",
+      "quote": "When fewer than four internal inexact representations exist, the four size specifications are mapped onto those available.",
+      "strength": "实现政策",
+      "status": "已映射",
+      "requirement": "s/f/d/l/e 全部映射到 binary64；默认至少双精度。",
+      "implementation": [
+        "real",
+        "decimal"
+      ],
+      "tests": [
+        "numbers",
+        "width-range"
+      ],
+      "positive": [
+        "1S-2、#e1.25L1 与通常 e 指数"
+      ],
+      "negative": [
+        "不承诺四种不同浮点存储类型；无伪造的强制报错"
+      ],
+      "rationale": "这是标准允许的实现选择，不能把上游选择另一精度映射当本实现失败。"
+    },
+    {
+      "id": "LEX-027",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.8",
+      "quote": "represents the best binary floating-point approximation of x using a p-bit significand.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "显式宽度以精确十进制比值一次舍入为 p 位二进制近似，不先舍入 double。",
+      "implementation": [
+        "decimal"
+      ],
+      "tests": [
+        "rounding",
+        "double-rounding",
+        "exact-width"
+      ],
+      "positive": [
+        "两侧中点、ties-to-even、#e 保留舍入后的精确比值"
+      ],
+      "negative": [
+        "两次舍入使临界点选择错误的回归反例"
+      ],
+      "rationale": "当前选择 ties-to-even；不能仅用 Double.parseDouble 后截断位数实现窄精度。"
+    },
+    {
+      "id": "LEX-028",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.8",
+      "quote": "by the largest available precision if p or more bits of significand are not practical within the implementation.",
+      "strength": "实现政策",
+      "status": "已映射",
+      "requirement": "非精确超过 53 位选择最大 binary64，精确模式可保留更宽二进制比值；p=0 约定返回零。",
+      "implementation": [
+        "decimal"
+      ],
+      "tests": [
+        "width-range",
+        "zero-width",
+        "exact-width"
+      ],
+      "positive": [
+        "p>=53、极大/极小指数、p=0 的负零和 #e 零"
+      ],
+      "negative": [
+        "不把标准没有排除的 p=0 任意当作词法错误"
+      ],
+      "rationale": "p=0 的具体值属于记录政策；标准文法允许零宽，具体数值解释不能凭参考实现单方替代标准裁定。"
+    },
+    {
+      "id": "LEX-029",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.8",
+      "quote": "The literals +inf.0 and -inf.0 represent positive and negative infinity, respectively.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "无穷和 NaN 按 naninf 产生式在所有基数和复数分量中可读，不能精确表示。",
+      "implementation": [
+        "number",
+        "real",
+        "callback"
+      ],
+      "tests": [
+        "nonfinite"
+      ],
+      "positive": [
+        "四基数 ±inf.0/±nan.0、纯虚与矩形分量"
+      ],
+      "negative": [
+        "#e+inf.0、#e-nan.0"
+      ],
+      "rationale": "只断言 NaN 数值性质，不制造标准未要求的 NaN 身份或 payload 相等。"
+    },
+    {
+      "id": "LEX-030",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.8",
+      "quote": "their external representations should carry a |p suffix with the actual width of the significand.",
+      "strength": "建议",
+      "status": "已映射",
+      "requirement": "默认十进制打印非正规数携带实际有效位宽1..52，并在该位宽下输出可读回原值的最少数字。",
+      "implementation": [
+        "format",
+        "decimal"
+      ],
+      "tests": [
+        "subnormal",
+        "default-subnormal",
+        "subnormal-oracle",
+        "subnormal-printing"
+      ],
+      "positive": [
+        "52档指数及邻值、512固定种子fraction与正负号、全部打印入口/复数分量、独立精确两次舍入和最短性质"
+      ],
+      "negative": [
+        "零/正规数/非有限数不误加默认后缀；不能把实际网格位宽与剔除尾零后的最小显式位宽混为一谈"
+      ],
+      "rationale": "按should建议决定落实，仍不改规范力度。默认位宽是binary64非零fraction的bitLength（包含尾零）；显式精度入口仍取不低于请求且保值的最小宽度。最短与读回由精确十进制/二进制量化及最终非正规网格的独立oracle验证。"
+    },
+    {
+      "id": "DAT-001",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.3.1",
+      "quote": "<lexeme datum> → <boolean> ∣ <number> ∣ <character> ∣ <string> ∣ <symbol>",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "所有五类原子 datum 和三类复合 datum 均可读取，符号由标识符表示。",
+      "implementation": [
+        "datum",
+        "callback"
+      ],
+      "tests": [
+        "booleans",
+        "character",
+        "string",
+        "numbers",
+        "datum"
+      ],
+      "positive": [
+        "布尔、数、字符、串、符号、列表、向量、字节向量"
+      ],
+      "negative": [
+        "不接受未列出的 datum 标签/竖线符号扩展"
+      ],
+      "rationale": "读取 datum 不执行列表表达式；求值上下文与不可变 literal 的要求归后续绑定/库语义。"
+    },
+    {
+      "id": "DAT-002",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.3.2",
+      "quote": "Matching pairs of brackets that occur in the rules of <list> are equivalent to matching pairs of parentheses.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "列表可用匹配的小括号或方括号；混合嵌套合法，单层错配非法。",
+      "implementation": [
+        "list",
+        "callback"
+      ],
+      "tests": [
+        "datum",
+        "compound"
+      ],
+      "positive": [
+        "[]、[a b . [c d]]、混合嵌套"
+      ],
+      "negative": [
+        "[a)、(a]、单个闭括号、未闭合列表"
+      ],
+      "rationale": "括号同义不意味着可交叉闭合。"
+    },
+    {
+      "id": "DAT-003",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.3.1",
+      "quote": "(<datum>+ . <datum>) ∣ [<datum>+ . <datum>]",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "点尾前至少一个 datum，点后恰好一个 tail，然后必须闭合。",
+      "implementation": [
+        "list",
+        "callback"
+      ],
+      "tests": [
+        "datum",
+        "compound",
+        "boundary"
+      ],
+      "positive": [
+        "(4 . 5)、[a b . c]、展开的 proper list"
+      ],
+      "negative": [
+        "(. a)、(a .)、(a . b c)、点后直接缩写未分隔"
+      ],
+      "rationale": "小数点和特殊标识符中的点不误作 dotted-tail token。"
+    },
+    {
+      "id": "DAT-004",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.3.2",
+      "quote": "rather, it is a syntactic datum representing a three-element list",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "读取 (+ 2 6) 得到符号和数值构成的列表，不求值为 8。",
+      "implementation": [
+        "datum",
+        "callback"
+      ],
+      "tests": [
+        "datum"
+      ],
+      "positive": [
+        "(+ 2 6)、(4 . 5)、嵌套 proper list 表示等价"
+      ],
+      "negative": [
+        "不得在 get-datum 中执行列表或解析符号的运行时绑定"
+      ],
+      "rationale": "datum 与 expression 是不同层次，读取不依赖当前用户变量绑定。"
+    },
+    {
+      "id": "DAT-005",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.3.1",
+      "quote": "<vector> → #(<datum>*)",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "向量 #(...) 可为空、可嵌套任意 datum，不能有点尾。",
+      "implementation": [
+        "datum",
+        "list",
+        "callback"
+      ],
+      "tests": [
+        "datum",
+        "compound"
+      ],
+      "positive": [
+        "#()、官方 #(0 (2 2 2 2) 字符串)"
+      ],
+      "negative": [
+        "#(a . b)、#[a]、未闭向量"
+      ],
+      "rationale": "datum 语法与向量作为运行时表达式是否需要 quote 分开验收。"
+    },
+    {
+      "id": "DAT-006",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.3.1",
+      "quote": "<u8> → ⟨any <number> representing an exact integer in {0, ..., 255}⟩",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "#vu8(...) 元素是表示精确整数 0..255 的任意合法数字文本，不只十进制数字。",
+      "implementation": [
+        "datum",
+        "callback",
+        "number"
+      ],
+      "tests": [
+        "datum",
+        "compound"
+      ],
+      "positive": [
+        "#vu8()、2 24 123、#xFF、#e1.0、2/1"
+      ],
+      "negative": [
+        "-1、256、1.0、#i1、1/2、符号、点尾、大写 VU8"
+      ],
+      "rationale": "按解析后的精确整数值检查，不以文本外观或数学上恰好为整数替代精确性。"
+    },
+    {
+      "id": "DAT-007",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.3.5",
+      "quote": "Each of these is an abbreviation:",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "八个缩写分别展开到 quote/quasiquote/unquote/unquote-splicing/syntax/quasisyntax/unsyntax/unsyntax-splicing 二元素列表。",
+      "implementation": [
+        "datum",
+        "callback"
+      ],
+      "tests": [
+        "compound",
+        "comments"
+      ],
+      "positive": [
+        "八种前缀作用于 [a . b]"
+      ],
+      "negative": [
+        "八种前缀缺少操作数、闭括号前缺少操作数"
+      ],
+      "rationale": "这里只读取缩写 datum；卫生宏和准引用的编译语义归 L02。"
+    },
+    {
+      "id": "POL-001",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.3.1",
+      "quote": "<datum> → <lexeme datum> ∣ <compound datum>",
+      "strength": "实现政策",
+      "status": "已映射",
+      "requirement": "读取采用明确资源限额并抛资源错误，防止 JVM 栈溢出；限额不是 R6RS 词法规则。",
+      "implementation": [
+        "datum",
+        "space",
+        "callback"
+      ],
+      "tests": [
+        "limits"
+      ],
+      "positive": [
+        "限额内标准语法"
+      ],
+      "negative": [
+        "超深度、超源码字节数；不能把资源拒绝说成标准不合法"
+      ],
+      "rationale": "这里只记录现有局部政策；统一 VM 内存预算仍是 L05 未完成项。"
+    }
+  ]
+}

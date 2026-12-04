@@ -1,0 +1,1449 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "主报告11.7.4全部73声明形状的基本调用契约及独立数值模型；不宣称全部近似精度、资源域或完整R6RS。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "base": {
+      "path": "core/src/main/java/parrot/lang/scheme/Primitives.java",
+      "symbol": "static Value calculate("
+    },
+    "numeric": {
+      "path": "core/src/main/java/parrot/lang/scheme/NumericLibrary.java",
+      "symbol": "static List<Value> division("
+    },
+    "complex": {
+      "path": "core/src/main/java/parrot/lang/scheme/ComplexNumbers.java",
+      "symbol": "static void install("
+    },
+    "text": {
+      "path": "core/src/main/java/parrot/lang/scheme/NumberSyntax.java",
+      "symbol": "static Value parse("
+    }
+  },
+  "tests": {
+    "domains": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "everyBaseNumericCallShapeChecksArityAndEveryArgument"
+    },
+    "tower": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "numericTowerPredicatesDistinguishRealObjectsFromZeroImaginaryValues"
+    },
+    "comparison": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "comparisonsKeepExactOrderingNaNsAndValidateAfterAnEarlyFalse"
+    },
+    "signs": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "signsParityExtremaAndAbsoluteValuesKeepExactnessAndFiniteClassification"
+    },
+    "arithmetic": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "exactArithmeticMatchesIndependentReducedFractionEquations"
+    },
+    "complex": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "exactComplexArithmeticMatchesIndependentCartesianFractions"
+    },
+    "conversion": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "conversionsAndRationalPartsPreserveExactBinaryValuesAndComplexComponents"
+    },
+    "division": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "euclideanAndBalancedRationalDivisionMatchIndependentIntervalModels"
+    },
+    "required-errors": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "divisionAndIntegerOnlyProceduresRaiseTheRequiredAssertionConditions"
+    },
+    "rounding": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "roundingAndRationalPartsMatchIndependentSmallIntegerModels"
+    },
+    "rationalize": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "rationalizeMatchesAnIndependentSmallestDenominatorSearch"
+    },
+    "nonfinite": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "rationalizeClassifiesOriginalExactObjectsBeforeAnyBinary64Conversion"
+    },
+    "gcd": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "gcdAndLcmMatchIndependentEuclidAndPreserveInexactContagion"
+    },
+    "power": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "powersAndIntegerSquareRootsKeepExactResultsAndBothReturnValues"
+    },
+    "axis-phase": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExactAxisExponentiationTest.java",
+      "class": "parrot.lang.scheme.ExactAxisExponentiationTest",
+      "method": "inexactAxesRetainExactExponentPhaseAndTheSideOfTheCut"
+    },
+    "elementary": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "elementaryFunctionsAndComplexGeometryKeepPrincipalBranchesAndOptionalShapes"
+    },
+    "text": {
+      "path": "core/src/test/java/parrot/lang/scheme/NumericRepresentationTest.java",
+      "class": "parrot.lang.scheme.NumericRepresentationTest",
+      "method": "seededBinary64ValuesRoundTripAcrossRadicesAndExplicitWidths"
+    },
+    "text-special": {
+      "path": "core/src/test/java/parrot/lang/scheme/NumericRepresentationTest.java",
+      "class": "parrot.lang.scheme.NumericRepresentationTest",
+      "method": "allRadicesRoundTripNonFiniteComponentsWithoutANaNIdentityAssumption"
+    },
+    "text-domain": {
+      "path": "core/src/test/java/parrot/lang/scheme/NumericRepresentationTest.java",
+      "class": "parrot.lang.scheme.NumericRepresentationTest",
+      "method": "precisionRequiresAnInexactNumberADecimalRadixAndAPositiveExactInteger"
+    },
+    "mantissa": {
+      "path": "core/src/test/java/parrot/lang/scheme/NumericMantissaWidthTest.java",
+      "class": "parrot.lang.scheme.NumericMantissaWidthTest",
+      "method": "requestedBitsRoundToNearestWithEvenMidpoints"
+    },
+    "large-complex": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExactComplexRangeTest.java",
+      "class": "parrot.lang.scheme.ExactComplexRangeTest",
+      "method": "hugeAndTinyComplexRootsKeepBothFiniteComponents"
+    },
+    "large-log": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExactComplexRangeTest.java",
+      "class": "parrot.lang.scheme.ExactComplexRangeTest",
+      "method": "logarithmsUseTheExactNormAndPrincipalArgument"
+    },
+    "large-atan": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExactComplexRangeTest.java",
+      "class": "parrot.lang.scheme.ExactComplexRangeTest",
+      "method": "exactAngleAndTwoArgumentAtanRetainAllQuadrants"
+    },
+    "roundtrip": {
+      "path": "core/src/test/java/parrot/lang/scheme/FlonumTest.java",
+      "class": "parrot.lang.scheme.FlonumTest",
+      "method": "exactBinaryConversionsRoundTripRandomFiniteDoubleValues"
+    },
+    "packed": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "packagedRationalizeKeepsFiniteExactMagnitudeAcrossLibraryAndEval"
+    },
+    "mixed-special": {
+      "path": "core/src/test/java/parrot/lang/scheme/MixedArithmeticContractTest.java",
+      "class": "parrot.lang.scheme.MixedArithmeticContractTest",
+      "method": "trueInfinitiesRemainDifferentFromEveryFiniteExactOperand"
+    },
+    "mixed-scale": {
+      "path": "core/src/test/java/parrot/lang/scheme/MixedArithmeticContractTest.java",
+      "class": "parrot.lang.scheme.MixedArithmeticContractTest",
+      "method": "finiteMixedOperationsRoundTheResultAfterExactScaling"
+    },
+    "mixed-halfway": {
+      "path": "core/src/test/java/parrot/lang/scheme/MixedArithmeticContractTest.java",
+      "class": "parrot.lang.scheme.MixedArithmeticContractTest",
+      "method": "mixedHalfwayResultsUseNearestEvenAfterTheWholeOperation"
+    },
+    "mixed-zero": {
+      "path": "core/src/test/java/parrot/lang/scheme/MixedArithmeticContractTest.java",
+      "class": "parrot.lang.scheme.MixedArithmeticContractTest",
+      "method": "mixedZerosKeepIeeeSignsWithoutCreatingNaNFromExactOverflow"
+    },
+    "mixed-decimal": {
+      "path": "core/src/test/java/parrot/lang/scheme/MixedArithmeticContractTest.java",
+      "class": "parrot.lang.scheme.MixedArithmeticContractTest",
+      "method": "sampledMixedResultsMatchIndependentHighPrecisionDecimalArithmetic"
+    },
+    "mixed-ieee": {
+      "path": "core/src/test/java/parrot/lang/scheme/MixedArithmeticContractTest.java",
+      "class": "parrot.lang.scheme.MixedArithmeticContractTest",
+      "method": "twoFlonumsKeepTheirOriginalIeeeArithmetic"
+    },
+    "mixed-complex": {
+      "path": "core/src/test/java/parrot/lang/scheme/MixedArithmeticContractTest.java",
+      "class": "parrot.lang.scheme.MixedArithmeticContractTest",
+      "method": "mixedComplexProductsAndQuotientsKeepFiniteScaledComponents"
+    },
+    "complex-intermediate": {
+      "path": "core/src/test/java/parrot/lang/scheme/MixedArithmeticContractTest.java",
+      "class": "parrot.lang.scheme.MixedArithmeticContractTest",
+      "method": "exactComplexDivisionBoundsThePublicResultAfterIntermediateCancellation"
+    }
+  },
+  "obligations": [
+    {
+      "id": "BN-01",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.1",
+      "quote": "must return the mathematically correct exact result",
+      "requirement": "全精确输入的四则/集合数值/舍入/部件维持精确结果。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base",
+        "numeric",
+        "complex"
+      ],
+      "tests": [
+        "arithmetic",
+        "complex",
+        "rounding",
+        "gcd",
+        "signs"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-02",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.1",
+      "quote": "These numerical type predicates",
+      "requirement": "八类型谓词区分真实对象类型与零虚部复数的数值类型。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base",
+        "complex"
+      ],
+      "tests": [
+        "tower",
+        "domains"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-03",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.1",
+      "quote": "These numerical predicates provide tests for the exactness",
+      "requirement": "精确性谓词要求数字，复数按两个分量判断。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base",
+        "complex"
+      ],
+      "tests": [
+        "tower",
+        "conversion",
+        "domains"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-04",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.2",
+      "quote": "The inexact procedure returns an inexact representation",
+      "requirement": "转换复数逐分量，有限binary64按精确二进制转换并可往返。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base",
+        "complex"
+      ],
+      "tests": [
+        "conversion",
+        "roundtrip"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "非数值引发 &assertion。按照第 11.7.4 节勘误，对无穷、NaN 或含这些分量的复数取 exact，VM 引发 &implementation-restriction。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-05",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "monotonically nondecreasing, or monotonically nonincreasing",
+      "requirement": "比较保持精确次序、NaN语义、相等两分量与后续参数检查。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base",
+        "complex"
+      ],
+      "tests": [
+        "comparison",
+        "domains"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-06",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "tests whether it is greater than zero",
+      "requirement": "零/正负/奇偶/有限性不因大数转换overflow或tiny下溢而误判。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base",
+        "complex"
+      ],
+      "tests": [
+        "signs",
+        "required-errors"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-07",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "These procedures return the maximum or minimum",
+      "requirement": "极值和绝对值返回正确精确值，混合参数传播非精确性。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base",
+        "numeric"
+      ],
+      "tests": [
+        "signs",
+        "domains"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-08",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "These procedures return the sum or product",
+      "requirement": "可变参数四则的单位元、单参数取负/倒数和复数精确运算。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base",
+        "complex"
+      ],
+      "tests": [
+        "arithmetic",
+        "complex",
+        "domains"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-09",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "must be neither infinite nor a NaN",
+      "requirement": "按 R6RS §11.7.4 官方勘误，两实参均精确时除数须非零。数学要求无法满足时，可报告 &implementation-restriction 或返回一至两个未指定数值。独立 VM 在此选择 NaN。",
+      "erratum": "https://r6rs.org/r6rs-errata.html",
+      "erratum_quote": "If x1 and x2 are exact, x2 must be nonzero.",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "required-errors"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-10",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "implement number-theoretic integer division",
+      "requirement": "有理数欧几里得与平衡余数区间、负除数、平局和两返回值。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "division"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-11",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "greatest common divisor or least common",
+      "requirement": "gcd/lcm支持零参、全符号、零、整值flonum及非精确传播。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base"
+      ],
+      "tests": [
+        "gcd",
+        "domains",
+        "required-errors"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-12",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "a fraction in lowest terms",
+      "requirement": "分子/分母最低项、分母正数、零分母规定为1。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base"
+      ],
+      "tests": [
+        "conversion",
+        "rounding"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-13",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "rounding to even when",
+      "requirement": "四舍入遵守负数和偶数平局，非有限输入依规定传播。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "rounding"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-14",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "any interval contains a rational number",
+      "requirement": "rationalize独立最小分母穷举；有限大数和真正无穷按原对象区分。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "rationalize",
+        "nonfinite",
+        "packed"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-15",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "These procedures compute the usual transcendental functions",
+      "requirement": "初等函数及单/双log和atan、复数主分支、大数根/对数/象限。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric",
+        "complex"
+      ],
+      "tests": [
+        "elementary",
+        "large-complex",
+        "large-log",
+        "large-atan"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-16",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "Returns the principal square root",
+      "requirement": "sqrt保持主根方向，整数平方根返回两个非负精确整数及重建不等式。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric",
+        "complex"
+      ],
+      "tests": [
+        "power",
+        "elementary",
+        "large-complex"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-17",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "must return an exact result",
+      "requirement": "精确实数整数幂维持精确结果，零底正实部与零指数特别规定。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric",
+        "complex"
+      ],
+      "tests": [
+        "power",
+        "domains"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-18",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "make-rectangular",
+      "requirement": "复数构造/分量/模长/角度保持主分支和无穷模长。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "complex"
+      ],
+      "tests": [
+        "elementary",
+        "complex",
+        "large-atan"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-19",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.4",
+      "quote": "Radix must be an exact integer object",
+      "requirement": "数值文本支持四进制、可选precision域及非数文本#f。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "complex",
+        "text"
+      ],
+      "tests": [
+        "text",
+        "text-special",
+        "text-domain",
+        "domains"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-20",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.4",
+      "quote": "precision must be an exact positive integer object",
+      "requirement": "显式精度和mantissa宽度不破坏有限值往返及最小精度要求。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "text"
+      ],
+      "tests": [
+        "text",
+        "text-domain",
+        "mantissa"
+      ],
+      "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
+      "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+    },
+    {
+      "id": "BN-21",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.1",
+      "quote": "return an inexact result when any argument is inexact",
+      "requirement": "精确数与binary64混算延后到最终结果舍入；180组独立1800位十进制/1440次运算验证，纯浮点保留400组IEEE组合。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base",
+        "complex"
+      ],
+      "tests": [
+        "mixed-scale",
+        "mixed-decimal",
+        "mixed-halfway",
+        "mixed-ieee"
+      ],
+      "positive": "独立高精度模型、舍入中点与真实极端反例；两个方向均验。",
+      "negative": "NaN/无穷/符号零按原对象判断，超限公开精确结果及取消政策保持。",
+      "rationale": "数值有限性由对象本身判断；中间值不代表返回值，不以提前缩窄失败代替数学结果。"
+    },
+    {
+      "id": "BN-22",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "For any real number object x that is neither infinite nor NaN:",
+      "requirement": "真正无穷与有限精确大数/极小数混算时不先把有限值变成inf/0。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base",
+        "complex"
+      ],
+      "tests": [
+        "mixed-special",
+        "mixed-zero"
+      ],
+      "positive": "独立高精度模型、舍入中点与真实极端反例；两个方向均验。",
+      "negative": "NaN/无穷/符号零按原对象判断，超限公开精确结果及取消政策保持。",
+      "rationale": "数值有限性由对象本身判断；中间值不代表返回值，不以提前缩窄失败代替数学结果。"
+    },
+    {
+      "id": "BN-23",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.3",
+      "quote": "These procedures return the sum or product",
+      "requirement": "混合复数有限缩放和除法保留两分量，不能先转换溢出/下溢的精确操作数。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base",
+        "complex"
+      ],
+      "tests": [
+        "mixed-complex"
+      ],
+      "positive": "独立高精度模型、舍入中点与真实极端反例；两个方向均验。",
+      "negative": "NaN/无穷/符号零按原对象判断，超限公开精确结果及取消政策保持。",
+      "rationale": "数值有限性由对象本身判断；中间值不代表返回值，不以提前缩窄失败代替数学结果。"
+    },
+    {
+      "id": "BN-24",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.1",
+      "quote": "must return the correct exact result",
+      "requirement": "复数精确除法先约简内部平方与交叉积，再检查公开结果大小；真实超限仍resource。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base",
+        "complex"
+      ],
+      "tests": [
+        "complex-intermediate"
+      ],
+      "positive": "独立高精度模型、舍入中点与真实极端反例；两个方向均验。",
+      "negative": "NaN/无穷/符号零按原对象判断，超限公开精确结果及取消政策保持。",
+      "rationale": "数值有限性由对象本身判断；中间值不代表返回值，不以提前缩窄失败代替数学结果。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-d3bc9edf850e55ae757d",
+      "signature": "(number? obj) procedure",
+      "positive": [
+        "tower"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-23c19d075a366741f408",
+      "signature": "(complex? obj) procedure",
+      "positive": [
+        "tower"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-795c2ca2e9ea8cf8403e",
+      "signature": "(real? obj) procedure",
+      "positive": [
+        "tower"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-3596d51b80377f68444b",
+      "signature": "(rational? obj) procedure",
+      "positive": [
+        "tower"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-32a28b89b54e763bcccf",
+      "signature": "(integer? obj) procedure",
+      "positive": [
+        "tower"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-357ff650bb42d5f331a0",
+      "signature": "(real-valued? obj) procedure",
+      "positive": [
+        "tower"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-9a30402e4c8d6030c2ff",
+      "signature": "(rational-valued? obj) procedure",
+      "positive": [
+        "tower"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-6b71211e77f67e073faa",
+      "signature": "(integer-valued? obj) procedure",
+      "positive": [
+        "tower"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-60ede003229d1dfe2f3d",
+      "signature": "(exact? z) procedure",
+      "positive": [
+        "tower"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-9c7df9d42a4cd3247c39",
+      "signature": "(inexact? z) procedure",
+      "positive": [
+        "tower"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-2d3be4fe38b87ed4bfd8",
+      "signature": "(inexact z) procedure",
+      "positive": [
+        "conversion"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-454e4525b46aca495023",
+      "signature": "(exact z) procedure",
+      "positive": [
+        "conversion"
+      ],
+      "negative": [
+        "domains",
+        "conversion"
+      ]
+    },
+    {
+      "id": "declaration-254445de1e71d79f7c6c",
+      "signature": "(= z1 z2 z3 ...) procedure",
+      "positive": [
+        "comparison"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-11aec0c34287b695de14",
+      "signature": "(< x1 x2 x3 ...) procedure",
+      "positive": [
+        "comparison"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-9e161971982aa83fdfef",
+      "signature": "(> x1 x2 x3 ...) procedure",
+      "positive": [
+        "comparison"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-5e93052ceb0f185f0753",
+      "signature": "(<= x1 x2 x3 ...) procedure",
+      "positive": [
+        "comparison"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-f2ace362eb18066b54a9",
+      "signature": "(>= x1 x2 x3 ...) procedure",
+      "positive": [
+        "comparison"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-7a51ee242a3cbe597eeb",
+      "signature": "(zero? z) procedure",
+      "positive": [
+        "signs"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-523272a107bb95b07602",
+      "signature": "(positive? x) procedure",
+      "positive": [
+        "signs"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-16ffb96cb16d2929faca",
+      "signature": "(negative? x) procedure",
+      "positive": [
+        "signs"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-03af0a5f17c9652b4ec4",
+      "signature": "(odd? n) procedure",
+      "positive": [
+        "signs"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-7b0c10284a92922de8cd",
+      "signature": "(even? n) procedure",
+      "positive": [
+        "signs"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-b0ad8a7708d88f4eef55",
+      "signature": "(finite? x) procedure",
+      "positive": [
+        "signs"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-f4da64a3c79b4295c297",
+      "signature": "(infinite? x) procedure",
+      "positive": [
+        "signs"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-210ed60d9368f1717004",
+      "signature": "(nan? x) procedure",
+      "positive": [
+        "signs"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-6681de8700530261aa03",
+      "signature": "(max x1 x2 ...) procedure",
+      "positive": [
+        "signs"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-f989e873448dc08c9aaa",
+      "signature": "(min x1 x2 ...) procedure",
+      "positive": [
+        "signs"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-fb9bcf35e914524f240b",
+      "signature": "(+ z1 ...) procedure",
+      "positive": [
+        "arithmetic",
+        "complex",
+        "mixed-special",
+        "mixed-scale",
+        "mixed-zero",
+        "mixed-decimal",
+        "mixed-ieee",
+        "mixed-complex",
+        "complex-intermediate"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-3acd083812c093ebb9ff",
+      "signature": "(* z1 ...) procedure",
+      "positive": [
+        "arithmetic",
+        "complex",
+        "mixed-special",
+        "mixed-scale",
+        "mixed-zero",
+        "mixed-decimal",
+        "mixed-ieee",
+        "mixed-complex",
+        "complex-intermediate"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-7b30beee3f1bc236039f",
+      "signature": "(- z) procedure",
+      "positive": [
+        "arithmetic",
+        "complex",
+        "mixed-special",
+        "mixed-scale",
+        "mixed-zero",
+        "mixed-decimal",
+        "mixed-ieee",
+        "mixed-complex",
+        "complex-intermediate"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-363e3f17a4d72ffb86ea",
+      "signature": "(- z1 z2 ...) procedure",
+      "positive": [
+        "arithmetic",
+        "complex",
+        "mixed-special",
+        "mixed-scale",
+        "mixed-zero",
+        "mixed-decimal",
+        "mixed-ieee",
+        "mixed-complex",
+        "complex-intermediate"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-5f9ae3c38d31ae6dd479",
+      "signature": "(/ z) procedure",
+      "positive": [
+        "arithmetic",
+        "complex",
+        "mixed-special",
+        "mixed-scale",
+        "mixed-zero",
+        "mixed-decimal",
+        "mixed-ieee",
+        "mixed-complex",
+        "complex-intermediate"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-eb795fa6f1f0c9c4684c",
+      "signature": "(/ z1 z2 ...) procedure",
+      "positive": [
+        "arithmetic",
+        "complex",
+        "mixed-special",
+        "mixed-scale",
+        "mixed-zero",
+        "mixed-decimal",
+        "mixed-ieee",
+        "mixed-complex",
+        "complex-intermediate"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-30f3c007815c56c2af8a",
+      "signature": "(abs x) procedure",
+      "positive": [
+        "signs"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-60287e0a8b1a199bee35",
+      "signature": "(div-and-mod x1 x2) procedure",
+      "positive": [
+        "division"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-363b53827f14b00e474b",
+      "signature": "(div x1 x2) procedure",
+      "positive": [
+        "division"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-d9f23f631f7c7157417b",
+      "signature": "(mod x1 x2) procedure",
+      "positive": [
+        "division"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-8ad050c4bb7875fcda27",
+      "signature": "(div0-and-mod0 x1 x2) procedure",
+      "positive": [
+        "division"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-e54e515871b155141dfd",
+      "signature": "(div0 x1 x2) procedure",
+      "positive": [
+        "division"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-1477fdd3ad400f4b95d1",
+      "signature": "(mod0 x1 x2) procedure",
+      "positive": [
+        "division"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-ceff626571451eba9aea",
+      "signature": "(gcd n1 ...) procedure",
+      "positive": [
+        "gcd"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-fcc9d7f765af9f34d8ce",
+      "signature": "(lcm n1 ...) procedure",
+      "positive": [
+        "gcd"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-382a9de592a581671e57",
+      "signature": "(numerator q) procedure",
+      "positive": [
+        "conversion"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-a7885018fa130a5e17f4",
+      "signature": "(denominator q) procedure",
+      "positive": [
+        "conversion"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-8bd616f3ebbc342a9be8",
+      "signature": "(floor x) procedure",
+      "positive": [
+        "rounding"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-2837f47ca52ec065ca07",
+      "signature": "(ceiling x) procedure",
+      "positive": [
+        "rounding"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-e642ffe9ac554b616674",
+      "signature": "(truncate x) procedure",
+      "positive": [
+        "rounding"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-c541e29364a8c1052d30",
+      "signature": "(round x) procedure",
+      "positive": [
+        "rounding"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-f3eb3b540f30674cd61f",
+      "signature": "(rationalize x1 x2) procedure",
+      "positive": [
+        "rationalize",
+        "nonfinite"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-7e1df9cb41767799e6d1",
+      "signature": "(exp z) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-1c3afd049948e75d4f2a",
+      "signature": "(log z) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-def87e57df8044da566e",
+      "signature": "(log z1 z2) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-1de4e46c9effbe2992b3",
+      "signature": "(sin z) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-b3f2fef8cc04fb07c1ec",
+      "signature": "(cos z) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-e307261a03aabc2e0316",
+      "signature": "(tan z) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-6749e24b2cc5cc10fe4d",
+      "signature": "(asin z) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-7d94214d4840b40f80cd",
+      "signature": "(acos z) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-c35d19bd1242cacb9c83",
+      "signature": "(atan z) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-0152024d99e12748e9dd",
+      "signature": "(atan x1 x2) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-bb997d50ff250a0227b4",
+      "signature": "(sqrt z) procedure",
+      "positive": [
+        "power"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-c227f70691f2b420168f",
+      "signature": "(exact-integer-sqrt k) procedure",
+      "positive": [
+        "power"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-285499b07e8a5eb4ab94",
+      "signature": "(expt z1 z2) procedure",
+      "positive": [
+        "power",
+        "axis-phase"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-ee743decf22cafa3fd40",
+      "signature": "(make-rectangular x1 x2) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-786b271c6ba2d9c79350",
+      "signature": "(make-polar x3 x4) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-ecfb1e520e48fb5a8555",
+      "signature": "(real-part z) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-339dbe1960a8b465ccc4",
+      "signature": "(imag-part z) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-062525a73b30fa19e178",
+      "signature": "(magnitude z) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-fa591494b4b2f7b36eaf",
+      "signature": "(angle z) procedure",
+      "positive": [
+        "elementary"
+      ],
+      "negative": [
+        "domains"
+      ]
+    },
+    {
+      "id": "declaration-f9107395368b65871254",
+      "signature": "(number->string z) procedure",
+      "positive": [
+        "text",
+        "text-special"
+      ],
+      "negative": [
+        "domains",
+        "text-domain"
+      ]
+    },
+    {
+      "id": "declaration-93fe0e7df60617347b1d",
+      "signature": "(number->string z radix) procedure",
+      "positive": [
+        "text",
+        "text-special"
+      ],
+      "negative": [
+        "domains",
+        "text-domain"
+      ]
+    },
+    {
+      "id": "declaration-e2864b6427a974b748e6",
+      "signature": "(number->string z radix precision) procedure",
+      "positive": [
+        "text",
+        "text-special"
+      ],
+      "negative": [
+        "domains",
+        "text-domain"
+      ]
+    },
+    {
+      "id": "declaration-f2ae8193d2e4c7f32360",
+      "signature": "(string->number string) procedure",
+      "positive": [
+        "text",
+        "text-special"
+      ],
+      "negative": [
+        "domains",
+        "text-domain"
+      ]
+    },
+    {
+      "id": "declaration-f1f2a746340c4802047a",
+      "signature": "(string->number string radix) procedure",
+      "positive": [
+        "text",
+        "text-special"
+      ],
+      "negative": [
+        "domains",
+        "text-domain"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "主报告控制深度及显式宿主资源边界；不是整个主报告安全性质的形式证明。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "control": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "private static final class Targets"
+    }
+  },
+  "tests": {
+    "calls": {
+      "path": "core/src/test/java/parrot/lang/scheme/ControlDepthTest.java",
+      "class": "parrot.lang.scheme.ControlDepthTest",
+      "method": "nonTailCallsCanExceedTheFormerFixedControlLimit"
+    },
+    "handlers": {
+      "path": "core/src/test/java/parrot/lang/scheme/ControlDepthTest.java",
+      "class": "parrot.lang.scheme.ControlDepthTest",
+      "method": "deeplyNestedHandlersRestoreTheirParentsAndPermitContinuableReturn"
+    },
+    "wind": {
+      "path": "core/src/test/java/parrot/lang/scheme/ControlDepthTest.java",
+      "class": "parrot.lang.scheme.ControlDepthTest",
+      "method": "deepWindScopesExecuteEveryBeforeAndAfterExactlyOnce"
+    },
+    "values": {
+      "path": "core/src/test/java/parrot/lang/scheme/ControlDepthTest.java",
+      "class": "parrot.lang.scheme.ControlDepthTest",
+      "method": "deepValueReceiversKeepBothValues"
+    },
+    "continuation": {
+      "path": "core/src/test/java/parrot/lang/scheme/ControlDepthTest.java",
+      "class": "parrot.lang.scheme.ControlDepthTest",
+      "method": "aDeepContinuationCanRestoreAllSavedCallers"
+    },
+    "condition": {
+      "path": "core/src/test/java/parrot/lang/scheme/ControlDepthTest.java",
+      "class": "parrot.lang.scheme.ControlDepthTest",
+      "method": "aLanguageFailureAtDepthStillReachesTheInstalledHandler"
+    },
+    "budget": {
+      "path": "core/src/test/java/parrot/lang/scheme/ControlDepthTest.java",
+      "class": "parrot.lang.scheme.ControlDepthTest",
+      "method": "unboundedControlGrowthStopsAtTheConfiguredAllocationBudget"
+    },
+    "snapshot": {
+      "path": "core/src/test/java/parrot/lang/scheme/ControlDepthTest.java",
+      "class": "parrot.lang.scheme.ControlDepthTest",
+      "method": "deepCaptureStillHonorsItsIndependentSnapshotBudget"
+    },
+    "tail": {
+      "path": "core/src/test/java/parrot/lang/scheme/ControlDepthTest.java",
+      "class": "parrot.lang.scheme.ControlDepthTest",
+      "method": "properTailCallsKeepConstantActiveCallerDepth"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "deepControlAndConfiguredResourceBoundariesSurvivePackaging"
+    }
+  },
+  "obligations": [
+    {
+      "id": "RCD-001",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.6",
+      "quote": "Violations of an implementation restriction must raise an exception with condition type",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "不再以固有4096控制深度限制直接终止合法程序；其它实现限制条件另有专项。",
+      "implementation": [
+        "control"
+      ],
+      "tests": [
+        "calls",
+        "condition",
+        "budget",
+        "packaged"
+      ],
+      "positive": [
+        "5000层合法程序返回精确结果，深续体恢复原控制环境"
+      ],
+      "negative": [
+        "旧任意4096截断原件保留；显式宿主配额耗尽不得由guard吞掉"
+      ],
+      "rationale": "移除固有帧数上限，控制项和wind/handler计入显式宿主账本；不能将宿主政策称为标准语言异常。"
+    },
+    {
+      "id": "RCD-002",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.8",
+      "quote": "These values are passed to the expression's continuation.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "超过旧控制深度后仍完整传递多值，不能遗失接收器。",
+      "implementation": [
+        "control"
+      ],
+      "tests": [
+        "values",
+        "packaged"
+      ],
+      "positive": [
+        "5000层合法程序返回精确结果，深续体恢复原控制环境"
+      ],
+      "negative": [
+        "旧任意4096截断原件保留；显式宿主配额耗尽不得由guard吞掉"
+      ],
+      "rationale": "移除固有帧数上限，控制项和wind/handler计入显式宿主账本；不能将宿主政策称为标准语言异常。"
+    },
+    {
+      "id": "RCD-003",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.11",
+      "quote": "supports an unbounded number of active tail calls",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "尾调用不保留Caller历史；显示宿主累计分配预算仍有限。",
+      "implementation": [
+        "control"
+      ],
+      "tests": [
+        "tail",
+        "calls"
+      ],
+      "positive": [
+        "5000层合法程序返回精确结果，深续体恢复原控制环境"
+      ],
+      "negative": [
+        "旧任意4096截断原件保留；显式宿主配额耗尽不得由guard吞掉"
+      ],
+      "rationale": "移除固有帧数上限，控制项和wind/handler计入显式宿主账本；不能将宿主政策称为标准语言异常。"
+    },
+    {
+      "id": "RCD-004",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.12",
+      "quote": "restored by invoking the escape procedure it creates.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "深控制栈的续体恢复、handler返回及wind退出保留完整动态环境。",
+      "implementation": [
+        "control"
+      ],
+      "tests": [
+        "continuation",
+        "handlers",
+        "wind",
+        "snapshot",
+        "packaged"
+      ],
+      "positive": [
+        "5000层合法程序返回精确结果，深续体恢复原控制环境"
+      ],
+      "negative": [
+        "旧任意4096截断原件保留；显式宿主配额耗尽不得由guard吞掉"
+      ],
+      "rationale": "移除固有帧数上限，控制项和wind/handler计入显式宿主账本；不能将宿主政策称为标准语言异常。"
+    }
+  ]
+}

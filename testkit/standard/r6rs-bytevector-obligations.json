@@ -1,0 +1,1104 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "字节向量60过程和1语法的66个官方声明形状及整数/IEEE/Unicode合同；资源上限为实现政策，不宣称完整R6RS。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "bytes": {
+      "path": "core/src/main/java/parrot/lang/scheme/BytevectorLibrary.java",
+      "symbol": "class BytevectorLibrary"
+    },
+    "base": {
+      "path": "core/src/main/java/parrot/lang/scheme/Primitives.java",
+      "symbol": "def(\"make-bytevector\""
+    },
+    "syntax": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "case \"endianness\""
+    }
+  },
+  "tests": {
+    "truth": {
+      "path": "core/src/test/java/parrot/lang/scheme/BytevectorContractTest.java",
+      "class": "parrot.lang.scheme.BytevectorContractTest",
+      "method": "mandatoryEndiannessAcceptsEverySchemeTruthValueAndFalseStillDetectsBom"
+    },
+    "general": {
+      "path": "core/src/test/java/parrot/lang/scheme/BytevectorContractTest.java",
+      "class": "parrot.lang.scheme.BytevectorContractTest",
+      "method": "generalOperationsPreserveDisjointnessFreshStorageAndSignedFills"
+    },
+    "integer": {
+      "path": "core/src/test/java/parrot/lang/scheme/BytevectorContractTest.java",
+      "class": "parrot.lang.scheme.BytevectorContractTest",
+      "method": "integerFieldsMatchIndependentTwosComplementArraysAcrossSizesSignsAndOffsets"
+    },
+    "native": {
+      "path": "core/src/test/java/parrot/lang/scheme/BytevectorContractTest.java",
+      "class": "parrot.lang.scheme.BytevectorContractTest",
+      "method": "nativeIntegerFieldsUseHostByteOrderAndRejectOnlyUnalignedNativeAccess"
+    },
+    "wide": {
+      "path": "core/src/test/java/parrot/lang/scheme/BytevectorContractTest.java",
+      "class": "parrot.lang.scheme.BytevectorContractTest",
+      "method": "genericFieldsAndIntegerListsPreserveWideNumbersAndElementOrder"
+    },
+    "overlap": {
+      "path": "core/src/test/java/parrot/lang/scheme/BytevectorContractTest.java",
+      "class": "parrot.lang.scheme.BytevectorContractTest",
+      "method": "overlappingCopyAgreesWithIndependentArraycopyForEverySmallRange"
+    },
+    "ieee": {
+      "path": "core/src/test/java/parrot/lang/scheme/BytevectorContractTest.java",
+      "class": "parrot.lang.scheme.BytevectorContractTest",
+      "method": "ieeeRepresentationsMatchIndependentByteBuffersIncludingSignedZeroAndSubnormals"
+    },
+    "encoding": {
+      "path": "core/src/test/java/parrot/lang/scheme/BytevectorContractTest.java",
+      "class": "parrot.lang.scheme.BytevectorContractTest",
+      "method": "unicodeEncodingsMatchIndependentCharsetsAndUtf32ScalarWordsWithoutAddingBom"
+    },
+    "replacement": {
+      "path": "core/src/test/java/parrot/lang/scheme/BytevectorContractTest.java",
+      "class": "parrot.lang.scheme.BytevectorContractTest",
+      "method": "malformedEncodingReplacementPreservesFollowingValidCharacters"
+    },
+    "invalid": {
+      "path": "core/src/test/java/parrot/lang/scheme/BytevectorContractTest.java",
+      "class": "parrot.lang.scheme.BytevectorContractTest",
+      "method": "invalidTypesRangesListsAndMutationFailuresDoNotModifyDestinations"
+    },
+    "arity": {
+      "path": "core/src/test/java/parrot/lang/scheme/BytevectorContractTest.java",
+      "class": "parrot.lang.scheme.BytevectorContractTest",
+      "method": "everyStandardProcedureChecksItsArityAndEndiannessUsesOnlyTheSymbolName"
+    },
+    "ieee-invalid": {
+      "path": "core/src/test/java/parrot/lang/scheme/BytevectorContractTest.java",
+      "class": "parrot.lang.scheme.BytevectorContractTest",
+      "method": "ieeeFieldsRejectInvalidDomainsBeforeChangingStorage"
+    },
+    "fresh": {
+      "path": "core/src/test/java/parrot/lang/scheme/BytevectorContractTest.java",
+      "class": "parrot.lang.scheme.BytevectorContractTest",
+      "method": "encodingConversionsReturnIndependentMutableStorageAndRespectEveryBomOrder"
+    }
+  },
+  "obligations": [
+    {
+      "id": "BV-01",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html",
+      "quote": "are objects of a disjoint type.",
+      "requirement": "字节向量与向量、列表、字符串互斥；长度固定，字节/八位无符号数为精确整数。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "bytes",
+        "base"
+      ],
+      "tests": [
+        "general",
+        "invalid"
+      ],
+      "positive": "对应方法的独立整数/字节数组/IEEE模型、BOM真值、别名和范围正例。",
+      "negative": "逐过程arity、精确整数/端序/索引/值域/对齐/不可变检查；未指定返回值不作固定断言。",
+      "rationale": "按冻结R6RS第2章逐组人工审计，源码和原始方法XML绑定；不将单一参考实现或测试计数当作完整符合性。"
+    },
+    {
+      "id": "BV-02",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.2",
+      "quote": "Only the name of <endianness symbol> is significant.",
+      "requirement": "端序语法仅使用名字；同名局部变量不改变结果，非法端序为语法错误。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "syntax"
+      ],
+      "tests": [
+        "arity"
+      ],
+      "positive": "对应方法的独立整数/字节数组/IEEE模型、BOM真值、别名和范围正例。",
+      "negative": "逐过程arity、精确整数/端序/索引/值域/对齐/不可变检查；未指定返回值不作固定断言。",
+      "rationale": "按冻结R6RS第2章逐组人工审计，源码和原始方法XML绑定；不将单一参考实现或测试计数当作完整符合性。"
+    },
+    {
+      "id": "BV-03",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.2",
+      "quote": "Returns a newly allocated bytevector of k bytes.",
+      "requirement": "make/copy独立存储；fill允许-128至255，缺省初值未指定。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "bytes",
+        "base"
+      ],
+      "tests": [
+        "general",
+        "invalid"
+      ],
+      "positive": "对应方法的独立整数/字节数组/IEEE模型、BOM真值、别名和范围正例。",
+      "negative": "逐过程arity、精确整数/端序/索引/值域/对齐/不可变检查；未指定返回值不作固定断言。",
+      "rationale": "按冻结R6RS第2章逐组人工审计，源码和原始方法XML绑定；不将单一参考实现或测试计数当作完整符合性。"
+    },
+    {
+      "id": "BV-04",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.2",
+      "quote": "This must work even if the memory regions for the source and the target overlap",
+      "requirement": "copy!两方向重叠按复制前源内容，零长度及边界均有效；越界不修改目标。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "bytes"
+      ],
+      "tests": [
+        "overlap",
+        "invalid"
+      ],
+      "positive": "对应方法的独立整数/字节数组/IEEE模型、BOM真值、别名和范围正例。",
+      "negative": "逐过程arity、精确整数/端序/索引/值域/对齐/不可变检查；未指定返回值不作固定断言。",
+      "rationale": "按冻结R6RS第2章逐组人工审计，源码和原始方法XML绑定；不将单一参考实现或测试计数当作完整符合性。"
+    },
+    {
+      "id": "BV-05",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.3",
+      "quote": "The bytevector-s8-ref procedure returns the byte at index k of bytevector, as a (signed) byte.",
+      "requirement": "八位读写的符号、精确性、值域与下标正确。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "bytes"
+      ],
+      "tests": [
+        "integer",
+        "invalid"
+      ],
+      "positive": "对应方法的独立整数/字节数组/IEEE模型、BOM真值、别名和范围正例。",
+      "negative": "逐过程arity、精确整数/端序/索引/值域/对齐/不可变检查；未指定返回值不作固定断言。",
+      "rationale": "按冻结R6RS第2章逐组人工审计，源码和原始方法XML绑定；不将单一参考实现或测试计数当作完整符合性。"
+    },
+    {
+      "id": "BV-06",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.4",
+      "quote": "Size must be a positive exact integer object.",
+      "requirement": "通用整数宽度为正精确整数；两端序、非对齐下标、补码、4096位数及转换列表保持。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "bytes"
+      ],
+      "tests": [
+        "wide",
+        "integer",
+        "invalid"
+      ],
+      "positive": "对应方法的独立整数/字节数组/IEEE模型、BOM真值、别名和范围正例。",
+      "negative": "逐过程arity、精确整数/端序/索引/值域/对齐/不可变检查；未指定返回值不作固定断言。",
+      "rationale": "按冻结R6RS第2章逐组人工审计，源码和原始方法XML绑定；不将单一参考实现或测试计数当作完整符合性。"
+    },
+    {
+      "id": "BV-07",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.5",
+      "quote": "k must be a multiple of 2.",
+      "requirement": "native整数读写必须按宽度对齐，显式端序允许非对齐；32/64位同一规则。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "bytes"
+      ],
+      "tests": [
+        "native",
+        "invalid"
+      ],
+      "positive": "对应方法的独立整数/字节数组/IEEE模型、BOM真值、别名和范围正例。",
+      "negative": "逐过程arity、精确整数/端序/索引/值域/对齐/不可变检查；未指定返回值不作固定断言。",
+      "rationale": "按冻结R6RS第2章逐组人工审计，源码和原始方法XML绑定；不将单一参考实现或测试计数当作完整符合性。"
+    },
+    {
+      "id": "BV-08",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.8",
+      "quote": "These procedures return the inexact real number object that best represents the IEEE-754 single-precision number",
+      "requirement": "IEEE读取返回非精确实数；单/双精度、端序、负零/次正规/无穷/NaN对照独立ByteBuffer模型。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "bytes"
+      ],
+      "tests": [
+        "ieee",
+        "ieee-invalid"
+      ],
+      "positive": "对应方法的独立整数/字节数组/IEEE模型、BOM真值、别名和范围正例。",
+      "negative": "逐过程arity、精确整数/端序/索引/值域/对齐/不可变检查；未指定返回值不作固定断言。",
+      "rationale": "按冻结R6RS第2章逐组人工审计，源码和原始方法XML绑定；不将单一参考实现或测试计数当作完整符合性。"
+    },
+    {
+      "id": "BV-09",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.8",
+      "quote": "For bytevector-ieee-double-native-set!, k must be a multiple of 8.",
+      "requirement": "IEEE native对齐/类型/有效范围和端序检查，拒绝参数时不修改存储。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "bytes"
+      ],
+      "tests": [
+        "ieee-invalid",
+        "ieee"
+      ],
+      "positive": "对应方法的独立整数/字节数组/IEEE模型、BOM真值、别名和范围正例。",
+      "negative": "逐过程arity、精确整数/端序/索引/值域/对齐/不可变检查；未指定返回值不作固定断言。",
+      "rationale": "按冻结R6RS第2章逐组人工审计，源码和原始方法XML绑定；不将单一参考实现或测试计数当作完整符合性。"
+    },
+    {
+      "id": "BV-10",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.9",
+      "quote": "encoding errors are handled as with the replace semantics of textual I/O",
+      "requirement": "UTF无效或不完整编码采用U+FFFD替换，保留下一个有效字符；具体非法字节消费政策单列。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "bytes"
+      ],
+      "tests": [
+        "replacement"
+      ],
+      "positive": "对应方法的独立整数/字节数组/IEEE模型、BOM真值、别名和范围正例。",
+      "negative": "逐过程arity、精确整数/端序/索引/值域/对齐/不可变检查；未指定返回值不作固定断言。",
+      "rationale": "按冻结R6RS第2章逐组人工审计，源码和原始方法XML绑定；不将单一参考实现或测试计数当作完整符合性。"
+    },
+    {
+      "id": "BV-11",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.9",
+      "quote": "with no byte-order mark",
+      "requirement": "UTF16/32缺省大端；编码不添加BOM，支持全部Unicode标量范围端点。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "bytes"
+      ],
+      "tests": [
+        "encoding",
+        "fresh"
+      ],
+      "positive": "对应方法的独立整数/字节数组/IEEE模型、BOM真值、别名和范围正例。",
+      "negative": "逐过程arity、精确整数/端序/索引/值域/对齐/不可变检查；未指定返回值不作固定断言。",
+      "rationale": "按冻结R6RS第2章逐组人工审计，源码和原始方法XML绑定；不将单一参考实现或测试计数当作完整符合性。"
+    },
+    {
+      "id": "BV-12",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.9",
+      "quote": "If endianness-mandatory? is a true value, endianness specifies the endianness of the encoding",
+      "requirement": "mandatory接受任意非#f真值，包括空表/0/空串/向量/过程；不限制布尔类型。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "bytes"
+      ],
+      "tests": [
+        "truth",
+        "fresh"
+      ],
+      "positive": "对应方法的独立整数/字节数组/IEEE模型、BOM真值、别名和范围正例。",
+      "negative": "逐过程arity、精确整数/端序/索引/值域/对齐/不可变检查；未指定返回值不作固定断言。",
+      "rationale": "按冻结R6RS第2章逐组人工审计，源码和原始方法XML绑定；不将单一参考实现或测试计数当作完整符合性。"
+    },
+    {
+      "id": "BV-13",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.9",
+      "quote": "in this case, the BOM is not decoded as a character.",
+      "requirement": "省略mandatory或#f时识别BOM端序且不产出BOM字符；真值则保留字符。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "bytes"
+      ],
+      "tests": [
+        "truth",
+        "fresh"
+      ],
+      "positive": "对应方法的独立整数/字节数组/IEEE模型、BOM真值、别名和范围正例。",
+      "negative": "逐过程arity、精确整数/端序/索引/值域/对齐/不可变检查；未指定返回值不作固定断言。",
+      "rationale": "按冻结R6RS第2章逐组人工审计，源码和原始方法XML绑定；不将单一参考实现或测试计数当作完整符合性。"
+    },
+    {
+      "id": "BV-14",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.9",
+      "quote": "Returns a newly allocated (unless empty) string",
+      "requirement": "非空编码解码结果独立分配且可修改；字节与字符槽不共享。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "bytes"
+      ],
+      "tests": [
+        "fresh",
+        "encoding"
+      ],
+      "positive": "对应方法的独立整数/字节数组/IEEE模型、BOM真值、别名和范围正例。",
+      "negative": "逐过程arity、精确整数/端序/索引/值域/对齐/不可变检查；未指定返回值不作固定断言。",
+      "rationale": "按冻结R6RS第2章逐组人工审计，源码和原始方法XML绑定；不将单一参考实现或测试计数当作完整符合性。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-7d904b38a5c62bf4e37a",
+      "signature": "(endianness <endianness symbol>) syntax",
+      "positive": [
+        "arity"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-4f616184d93b6e5e7a7a",
+      "signature": "(native-endianness) procedure",
+      "positive": [
+        "native",
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-b31c6bf2e808077d69d8",
+      "signature": "(bytevector? obj) procedure",
+      "positive": [
+        "general"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-52c018416aef46766be2",
+      "signature": "(make-bytevector k) procedure",
+      "positive": [
+        "general"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-82eb7dfffe38d9ef4de6",
+      "signature": "(make-bytevector k fill) procedure",
+      "positive": [
+        "general"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-535247688e50151d6398",
+      "signature": "(bytevector-length bytevector) procedure",
+      "positive": [
+        "general"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-e121941d134964b7d9aa",
+      "signature": "(bytevector=? bytevector1 bytevector2) procedure",
+      "positive": [
+        "general"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-45bcf56169299bfc35d4",
+      "signature": "(bytevector-fill! bytevector fill) procedure",
+      "positive": [
+        "general"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-3666344f600d44c8b8ab",
+      "signature": "(bytevector-copy! source source-start target target-start k) procedure",
+      "positive": [
+        "overlap"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-8fa808eb3af0530622a7",
+      "signature": "(bytevector-copy bytevector) procedure",
+      "positive": [
+        "general"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-f50243b42a25aede2ddd",
+      "signature": "(bytevector-u8-ref bytevector k) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-e9699653944b785ebf40",
+      "signature": "(bytevector-s8-ref bytevector k) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-f1303ae3398c7b987a1b",
+      "signature": "(bytevector-u8-set! bytevector k octet) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-82380ad4d50765dc605c",
+      "signature": "(bytevector-s8-set! bytevector k byte) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-740c2208f404c2a76d77",
+      "signature": "(bytevector->u8-list bytevector) procedure",
+      "positive": [
+        "wide"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-d3fc31d104d29c18e531",
+      "signature": "(u8-list->bytevector list) procedure",
+      "positive": [
+        "wide"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-e388ff3a27b20b8f401b",
+      "signature": "(bytevector-uint-ref bytevector k endianness size) procedure",
+      "positive": [
+        "wide"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-91f57503bc9832509c61",
+      "signature": "(bytevector-sint-ref bytevector k endianness size) procedure",
+      "positive": [
+        "wide"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-e908ad7284b0b18bdce0",
+      "signature": "(bytevector-uint-set! bytevector k n endianness size) procedure",
+      "positive": [
+        "wide"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-aba2516f05b3c08a6547",
+      "signature": "(bytevector-sint-set! bytevector k n endianness size) procedure",
+      "positive": [
+        "wide"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-c1fc4047d4d242150a18",
+      "signature": "(bytevector->uint-list bytevector endianness size) procedure",
+      "positive": [
+        "wide"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-4ce3c933b0aceb00c892",
+      "signature": "(bytevector->sint-list bytevector endianness size) procedure",
+      "positive": [
+        "wide"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-f226a9bcf7f47bcad741",
+      "signature": "(uint-list->bytevector list endianness size) procedure",
+      "positive": [
+        "wide"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-a3faab1409f15497fd8d",
+      "signature": "(sint-list->bytevector list endianness size) procedure",
+      "positive": [
+        "wide"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-d0d08c7910a66fe5a761",
+      "signature": "(bytevector-u16-ref bytevector k endianness) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-9b1b8b646b9dc41aba0f",
+      "signature": "(bytevector-s16-ref bytevector k endianness) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-4597619a3c5fad60fe9d",
+      "signature": "(bytevector-u16-native-ref bytevector k) procedure",
+      "positive": [
+        "native",
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-da025813552ddc7af06f",
+      "signature": "(bytevector-s16-native-ref bytevector k) procedure",
+      "positive": [
+        "native",
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-6944ed91012e997f9b92",
+      "signature": "(bytevector-u16-set! bytevector k n endianness) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-375cfecb52f209066a67",
+      "signature": "(bytevector-s16-set! bytevector k n endianness) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-8e1ad7fb91f12662e745",
+      "signature": "(bytevector-u16-native-set! bytevector k n) procedure",
+      "positive": [
+        "native",
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-c1c6079bb7dc8fdab7af",
+      "signature": "(bytevector-s16-native-set! bytevector k n) procedure",
+      "positive": [
+        "native",
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-5bd4709be29d85fdc53e",
+      "signature": "(bytevector-u32-ref bytevector k endianness) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-ab23e9f08621fb62b93a",
+      "signature": "(bytevector-s32-ref bytevector k endianness) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-dd2d8d585645bcbf69f3",
+      "signature": "(bytevector-u32-native-ref bytevector k) procedure",
+      "positive": [
+        "native",
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-d721f2171872c9b7e9b0",
+      "signature": "(bytevector-s32-native-ref bytevector k) procedure",
+      "positive": [
+        "native",
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-1b90e84a6cdeb98f62f4",
+      "signature": "(bytevector-u32-set! bytevector k n endianness) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-bd22cec472205238d79d",
+      "signature": "(bytevector-s32-set! bytevector k n endianness) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-482861209e2f088ef19f",
+      "signature": "(bytevector-u32-native-set! bytevector k n) procedure",
+      "positive": [
+        "native",
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-88b426ef191a60d1ae88",
+      "signature": "(bytevector-s32-native-set! bytevector k n) procedure",
+      "positive": [
+        "native",
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-db73cf559b10e04b58e3",
+      "signature": "(bytevector-u64-ref bytevector k endianness) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-7b26110a6091e8ade343",
+      "signature": "(bytevector-s64-ref bytevector k endianness) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-1ea166563be442db9ff8",
+      "signature": "(bytevector-u64-native-ref bytevector k) procedure",
+      "positive": [
+        "native",
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-da40bbe36c8f6a536410",
+      "signature": "(bytevector-s64-native-ref bytevector k) procedure",
+      "positive": [
+        "native",
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-e616adc156a179e43d24",
+      "signature": "(bytevector-u64-set! bytevector k n endianness) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-25ef8a5fac849ab2966a",
+      "signature": "(bytevector-s64-set! bytevector k n endianness) procedure",
+      "positive": [
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-b0678bc5ed43571a74f9",
+      "signature": "(bytevector-u64-native-set! bytevector k n) procedure",
+      "positive": [
+        "native",
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-a453ce69a16fc4422d7f",
+      "signature": "(bytevector-s64-native-set! bytevector k n) procedure",
+      "positive": [
+        "native",
+        "integer"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-570d8b67be100620f772",
+      "signature": "(bytevector-ieee-single-native-ref bytevector k) procedure",
+      "positive": [
+        "ieee"
+      ],
+      "negative": [
+        "arity",
+        "ieee-invalid"
+      ]
+    },
+    {
+      "id": "declaration-4b61b84cc3720e45c237",
+      "signature": "(bytevector-ieee-single-ref bytevector k endianness) procedure",
+      "positive": [
+        "ieee"
+      ],
+      "negative": [
+        "arity",
+        "ieee-invalid"
+      ]
+    },
+    {
+      "id": "declaration-c9e90199767969145da7",
+      "signature": "(bytevector-ieee-double-native-ref bytevector k) procedure",
+      "positive": [
+        "ieee"
+      ],
+      "negative": [
+        "arity",
+        "ieee-invalid"
+      ]
+    },
+    {
+      "id": "declaration-135d5c709e83b9731f31",
+      "signature": "(bytevector-ieee-double-ref bytevector k endianness) procedure",
+      "positive": [
+        "ieee"
+      ],
+      "negative": [
+        "arity",
+        "ieee-invalid"
+      ]
+    },
+    {
+      "id": "declaration-b8fa1a8e1b8b78ab97d8",
+      "signature": "(bytevector-ieee-single-native-set! bytevector k x) procedure",
+      "positive": [
+        "ieee"
+      ],
+      "negative": [
+        "arity",
+        "ieee-invalid"
+      ]
+    },
+    {
+      "id": "declaration-526f1c712c4e25eb8244",
+      "signature": "(bytevector-ieee-single-set! bytevector k x endianness) procedure",
+      "positive": [
+        "ieee"
+      ],
+      "negative": [
+        "arity",
+        "ieee-invalid"
+      ]
+    },
+    {
+      "id": "declaration-17eb4990237473562924",
+      "signature": "(bytevector-ieee-double-native-set! bytevector k x) procedure",
+      "positive": [
+        "ieee"
+      ],
+      "negative": [
+        "arity",
+        "ieee-invalid"
+      ]
+    },
+    {
+      "id": "declaration-fdc982c572bc7e049401",
+      "signature": "(bytevector-ieee-double-set! bytevector k x endianness) procedure",
+      "positive": [
+        "ieee"
+      ],
+      "negative": [
+        "arity",
+        "ieee-invalid"
+      ]
+    },
+    {
+      "id": "declaration-d899403baeac1ea7401c",
+      "signature": "(string->utf8 string) procedure",
+      "positive": [
+        "encoding",
+        "fresh",
+        "truth"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-2e3fba81142782608a83",
+      "signature": "(string->utf16 string) procedure",
+      "positive": [
+        "encoding",
+        "fresh",
+        "truth"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-b79ca24e0ab35f6eea52",
+      "signature": "(string->utf16 string endianness) procedure",
+      "positive": [
+        "encoding",
+        "fresh",
+        "truth"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-22e7ed7fc143a8f513cf",
+      "signature": "(string->utf32 string) procedure",
+      "positive": [
+        "encoding",
+        "fresh",
+        "truth"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-2dd666c3c68c4a1841f5",
+      "signature": "(string->utf32 string endianness) procedure",
+      "positive": [
+        "encoding",
+        "fresh",
+        "truth"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-f55525dd0af684f04348",
+      "signature": "(utf8->string bytevector) procedure",
+      "positive": [
+        "encoding",
+        "fresh",
+        "truth"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-51a5cca640aaf369d3c3",
+      "signature": "(utf16->string bytevector endianness) procedure",
+      "positive": [
+        "encoding",
+        "fresh",
+        "truth"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-566e5b342fe7ceffd61e",
+      "signature": "(utf16->string bytevector endianness endianness-mandatory) procedure",
+      "positive": [
+        "encoding",
+        "fresh",
+        "truth"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-5070e1296a1b6f0b2573",
+      "signature": "(utf32->string bytevector endianness) procedure",
+      "positive": [
+        "encoding",
+        "fresh",
+        "truth"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-6c8572f0e88e1bedeaec",
+      "signature": "(utf32->string bytevector endianness endianness-mandatory) procedure",
+      "positive": [
+        "encoding",
+        "fresh",
+        "truth"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    }
+  ]
+}

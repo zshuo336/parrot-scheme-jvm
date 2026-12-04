@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "普通变量、关键字、记录和枚举的新绑定身份与引用捕获；不关闭完整宏及阶段语义。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "region": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "final java.util.Map<Object,Object> boundBindings"
+    },
+    "resolve": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "Address resolveReference(Datum.Symbol symbol)"
+    },
+    "syntax": {
+      "path": "core/src/main/java/parrot/lang/scheme/Datum.java",
+      "symbol": "private final java.util.Map<Object,Object> bindings;"
+    },
+    "records": {
+      "path": "core/src/main/java/parrot/lang/scheme/RecordSyntax.java",
+      "symbol": "code.bind(symbol(name));"
+    },
+    "enums": {
+      "path": "core/src/main/java/parrot/lang/scheme/Enumerations.java",
+      "symbol": "code.bind(name);"
+    },
+    "exports": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "code.globals.get(code.bindingKey((Datum.Symbol)local.value))"
+    }
+  },
+  "tests": {
+    "lambda": {
+      "path": "core/src/test/java/parrot/lang/scheme/BindingContextIdentityTest.java",
+      "class": "parrot.lang.scheme.BindingContextIdentityTest",
+      "method": "lambdaFixedRestAndCaseLambdaFormalsCaptureEquivalentReferences"
+    },
+    "let": {
+      "path": "core/src/test/java/parrot/lang/scheme/BindingContextIdentityTest.java",
+      "class": "parrot.lang.scheme.BindingContextIdentityTest",
+      "method": "allOrdinaryBindingFormsAndNamedLetUseTheNewRegion"
+    },
+    "values": {
+      "path": "core/src/test/java/parrot/lang/scheme/BindingContextIdentityTest.java",
+      "class": "parrot.lang.scheme.BindingContextIdentityTest",
+      "method": "multipleValueBindingsCaptureFixedAndRestReferences"
+    },
+    "cell": {
+      "path": "core/src/test/java/parrot/lang/scheme/BindingContextIdentityTest.java",
+      "class": "parrot.lang.scheme.BindingContextIdentityTest",
+      "method": "referencesAssignmentAndFreeIdentityUseOneActualCell"
+    },
+    "internal": {
+      "path": "core/src/test/java/parrot/lang/scheme/BindingContextIdentityTest.java",
+      "class": "parrot.lang.scheme.BindingContextIdentityTest",
+      "method": "internalVariableProcedureAndSyntaxDefinitionsCaptureEquivalentReferences"
+    },
+    "top": {
+      "path": "core/src/test/java/parrot/lang/scheme/BindingContextIdentityTest.java",
+      "class": "parrot.lang.scheme.BindingContextIdentityTest",
+      "method": "topLevelVariableAndSyntaxDefinitionsUseTheWholeProgramRegion"
+    },
+    "syntax": {
+      "path": "core/src/test/java/parrot/lang/scheme/BindingContextIdentityTest.java",
+      "class": "parrot.lang.scheme.BindingContextIdentityTest",
+      "method": "localSyntaxUsesBoundIdentityAndDoesNotLeakToSiblingForms"
+    },
+    "duplicate": {
+      "path": "core/src/test/java/parrot/lang/scheme/BindingContextIdentityTest.java",
+      "class": "parrot.lang.scheme.BindingContextIdentityTest",
+      "method": "duplicateDeclarationsUseNamesAndMarksAcrossAllBindingShapes"
+    },
+    "hygiene": {
+      "path": "core/src/test/java/parrot/lang/scheme/BindingContextIdentityTest.java",
+      "class": "parrot.lang.scheme.BindingContextIdentityTest",
+      "method": "differentIntroductionMarksRetainIndependentBindingsAndHygiene"
+    },
+    "types": {
+      "path": "core/src/test/java/parrot/lang/scheme/BindingContextIdentityTest.java",
+      "class": "parrot.lang.scheme.BindingContextIdentityTest",
+      "method": "recordsAndEnumerationNamesUseTheSameDefinitionRegion"
+    },
+    "library": {
+      "path": "core/src/test/java/parrot/lang/scheme/BindingContextIdentityTest.java",
+      "class": "parrot.lang.scheme.BindingContextIdentityTest",
+      "method": "libraryMacrosAndEvalKeepBindingMetadataAcrossPhases"
+    },
+    "tail": {
+      "path": "core/src/test/java/parrot/lang/scheme/BindingContextIdentityTest.java",
+      "class": "parrot.lang.scheme.BindingContextIdentityTest",
+      "method": "newRegionPreservesMultipleValuesAndProperTailCalls"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "packagedOrdinaryBindingsCaptureEquivalentIdentifiersAcrossLibrariesAndEval"
+    }
+  },
+  "obligations": [
+    {
+      "id": "OBI-001",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.5",
+      "quote": "The procedure bound-identifier=? returns #t if a binding for one would capture a reference to the other in the output of the transformer, assuming that the reference appears within the scope of the binding, and #f otherwise.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "新绑定按名字与完整mark链捕获等价引用，不被两个标识符的旧替换key分开。固定、rest、case-lambda、let族、值绑定、内部与顶层定义、记录和枚举均一致。",
+      "implementation": [
+        "region",
+        "resolve",
+        "records",
+        "enums",
+        "exports"
+      ],
+      "tests": [
+        "lambda",
+        "let",
+        "values",
+        "internal",
+        "top",
+        "types",
+        "library",
+        "tail",
+        "packaged"
+      ],
+      "positive": [
+        "不同旧let-syntax上下文中的p/q在新绑定下均返回42"
+      ],
+      "negative": [
+        "同名异mark不能被合并"
+      ],
+      "rationale": "旧候选三条有效程序0/3而Chez3/3。新区域把boundKey映射到真实槽或全局key，不删除旧自由引用身份。"
+    },
+    {
+      "id": "OBI-002",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.1",
+      "quote": "The expander resolves identifier references by looking for the latest matching substitution to be applied to the identifier",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "最近区域优先，赋值、闭包和自由标识符比较指向同一个实际单元；较新的局部语法替换能遮蔽外层变量，内层普通变量也能遮蔽旧宏。",
+      "implementation": [
+        "region",
+        "resolve",
+        "syntax"
+      ],
+      "tests": [
+        "cell",
+        "syntax",
+        "hygiene"
+      ],
+      "positive": [
+        "赋值后两别名及捕获闭包都为42，内层修改不影响外层单元"
+      ],
+      "negative": [
+        "不能把最新局部宏误映射回较旧的变量槽，或捕获异mark外来变量"
+      ],
+      "rationale": "引用按每层区域映射查真实位置；局部语法新替换保留精确key优先，不全局归一化所有标识符。"
+    },
+    {
+      "id": "OBI-003",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.4.2",
+      "quote": "Any <variable> must not appear more than once in <formals>.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "固定与rest形参、case-lambda和派生值绑定以卫生绑定身份检查重复。不同旧替换不能绕过同名同mark检查，顺序let*及let*-values跨组重绑定合法。",
+      "implementation": [
+        "region",
+        "resolve"
+      ],
+      "tests": [
+        "duplicate",
+        "lambda",
+        "values",
+        "hygiene"
+      ],
+      "positive": [
+        "顺序重绑定返回42，不同mark形参分别得到1与2"
+      ],
+      "negative": [
+        "同名同mark的固定参数/rest参数及同一组值参数被拒绝"
+      ],
+      "rationale": "重复声明与实际捕获必须使用同一boundKey，不能只修改查找而保留key级重复漏检。"
+    },
+    {
+      "id": "OBI-004",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.18",
+      "quote": "Each binding of a <keyword> has the <form>s as its region.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "局部语法的绑定只在指定正文中生效，递归与非递归RHS规则保持，不污染兄弟表达式。",
+      "implementation": [
+        "region",
+        "syntax"
+      ],
+      "tests": [
+        "syntax",
+        "duplicate",
+        "library",
+        "packaged"
+      ],
+      "positive": [
+        "兄弟局部语法分别返回42/43，离开局部宏后外层值仍为7，递归宏正确引用等价名称"
+      ],
+      "negative": [
+        "不能把兄弟表达式中的p/q永久替换，重复局部关键字被拒绝"
+      ],
+      "rationale": "LexicalScope单独保存boundKey替换表，只施加于局部语法正文及递归RHS；Code保留区域而非修改语法对象的全局身份。"
+    },
+    {
+      "id": "OBI-005",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.2.2",
+      "quote": "All bindings established by a set of definitions, whether keyword or variable definitions, are visible within the definitions themselves.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "内部/顶层变量、过程与关键字定义使用一致区域，跨库导出、变换器和eval保留必要元数据。",
+      "implementation": [
+        "region",
+        "resolve",
+        "exports"
+      ],
+      "tests": [
+        "internal",
+        "top",
+        "library",
+        "packaged"
+      ],
+      "positive": [
+        "内部过程q调用p、库run/build以及eval均得到42"
+      ],
+      "negative": [
+        "同一内部定义区域的等价变量/关键字重复声明必须拒绝"
+      ],
+      "rationale": "复制变换器上下文时仅复制全局及宏相关身份，不复制不可达的运行局部槽；导出查实际区域key。"
+    }
+  ]
+}

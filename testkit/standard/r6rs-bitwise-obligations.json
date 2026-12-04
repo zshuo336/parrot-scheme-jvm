@@ -1,0 +1,480 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "R6RS11.4任意精度位运算17过程的调用形状、补码/区间/移位/旋转/反转。不是完整数值或R6RS验收。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "numeric": {
+      "path": "core/src/main/java/parrot/lang/scheme/NumericLibrary.java",
+      "symbol": "private static void bitwise("
+    }
+  },
+  "tests": {
+    "logic": {
+      "path": "core/src/test/java/parrot/lang/scheme/BitwiseContractTest.java",
+      "class": "parrot.lang.scheme.BitwiseContractTest",
+      "method": "arbitraryPrecisionLogicAgreesWithIndependentBooleanTruthTables"
+    },
+    "population": {
+      "path": "core/src/test/java/parrot/lang/scheme/BitwiseContractTest.java",
+      "class": "parrot.lang.scheme.BitwiseContractTest",
+      "method": "populationAndLengthMatchTextualTwosComplementModel"
+    },
+    "fields": {
+      "path": "core/src/test/java/parrot/lang/scheme/BitwiseContractTest.java",
+      "class": "parrot.lang.scheme.BitwiseContractTest",
+      "method": "fieldsCopiesRotationsAndReversalsMatchIndependentBitArrays"
+    },
+    "query": {
+      "path": "core/src/test/java/parrot/lang/scheme/BitwiseContractTest.java",
+      "class": "parrot.lang.scheme.BitwiseContractTest",
+      "method": "hugeNonnegativeIndexesQueryTheInfiniteSignExtension"
+    },
+    "noop": {
+      "path": "core/src/test/java/parrot/lang/scheme/BitwiseContractTest.java",
+      "class": "parrot.lang.scheme.BitwiseContractTest",
+      "method": "hugeNoOpUpdatesAndEmptyFieldsNeverAllocateTheirIndex"
+    },
+    "rotate": {
+      "path": "core/src/test/java/parrot/lang/scheme/BitwiseContractTest.java",
+      "class": "parrot.lang.scheme.BitwiseContractTest",
+      "method": "rotationCountsAreReducedAsExactIntegersBeforeResourceChecks"
+    },
+    "slices": {
+      "path": "core/src/test/java/parrot/lang/scheme/BitwiseContractTest.java",
+      "class": "parrot.lang.scheme.BitwiseContractTest",
+      "method": "fieldSlicesBeyondStoredBitsRetainFiniteAndSignExtendedResults"
+    },
+    "shift": {
+      "path": "core/src/test/java/parrot/lang/scheme/BitwiseContractTest.java",
+      "class": "parrot.lang.scheme.BitwiseContractTest",
+      "method": "allShiftDirectionsSupportHugeCountsForConstantResults"
+    },
+    "resource": {
+      "path": "core/src/test/java/parrot/lang/scheme/BitwiseContractTest.java",
+      "class": "parrot.lang.scheme.BitwiseContractTest",
+      "method": "actualGrowingResultsRaiseCatchableImplementationRestrictions"
+    },
+    "domain": {
+      "path": "core/src/test/java/parrot/lang/scheme/BitwiseContractTest.java",
+      "class": "parrot.lang.scheme.BitwiseContractTest",
+      "method": "allSeventeenProceduresEnforceArityAndExactIntegerDomains"
+    },
+    "ranges": {
+      "path": "core/src/test/java/parrot/lang/scheme/BitwiseContractTest.java",
+      "class": "parrot.lang.scheme.BitwiseContractTest",
+      "method": "malformedRangesBitsAndCountsRemainAssertionViolations"
+    },
+    "empty-domain": {
+      "path": "core/src/test/java/parrot/lang/scheme/BitwiseContractTest.java",
+      "class": "parrot.lang.scheme.BitwiseContractTest",
+      "method": "zeroWidthCallsStillValidateEveryOperand"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "packagedBitwiseUsesExactIndexesAndRotationCountsAcrossLibrariesAndEval"
+    },
+    "cancel": {
+      "path": "core/src/test/java/parrot/lang/scheme/PrimitiveCancellationTest.java",
+      "class": "parrot.lang.scheme.PrimitiveCancellationTest",
+      "method": "numericBitFieldReverseChecksInsideThePrimitiveInsteadOfAfterAll65536Bits"
+    }
+  },
+  "obligations": [
+    {
+      "id": "BW-01",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.4",
+      "quote": "parameter names that must be exact integer objects.",
+      "requirement": "全部17过程检查精确整数类型及调用arity。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "domain",
+        "empty-domain"
+      ],
+      "positive": "独立二补码文本/逐位数组模型、普通与巨大下标、跨库eval和CLI制品。",
+      "negative": "逐参数类型/arity/区间/bit/次数检查；固定容量超限由guard捕获实现限制，空域也检查实参。",
+      "rationale": "冻结R6RS11.4；参考进程巨大字段exit -9保留，不按参考进程资源行为定义数学语义。"
+    },
+    {
+      "id": "BW-02",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.4",
+      "quote": "one's complement",
+      "requirement": "逐位取反按无限二补码解释。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "logic"
+      ],
+      "positive": "独立二补码文本/逐位数组模型、普通与巨大下标、跨库eval和CLI制品。",
+      "negative": "逐参数类型/arity/区间/bit/次数检查；固定容量超限由guard捕获实现限制，空域也检查实参。",
+      "rationale": "冻结R6RS11.4；参考进程巨大字段exit -9保留，不按参考进程资源行为定义数学语义。"
+    },
+    {
+      "id": "BW-03",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.4",
+      "quote": "If they are passed no arguments,",
+      "requirement": "and/ior/xor零参单位元及单参恒等。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "logic"
+      ],
+      "positive": "独立二补码文本/逐位数组模型、普通与巨大下标、跨库eval和CLI制品。",
+      "negative": "逐参数类型/arity/区间/bit/次数检查；固定容量超限由guard捕获实现限制，空域也检查实参。",
+      "rationale": "冻结R6RS11.4；参考进程巨大字段exit -9保留，不按参考进程资源行为定义数学语义。"
+    },
+    {
+      "id": "BW-04",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.4",
+      "quote": "for each bit, if it is 1",
+      "requirement": "bitwise-if逐位选择两个分支。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "logic"
+      ],
+      "positive": "独立二补码文本/逐位数组模型、普通与巨大下标、跨库eval和CLI制品。",
+      "negative": "逐参数类型/arity/区间/bit/次数检查；固定容量超限由guard捕获实现限制，空域也检查实参。",
+      "rationale": "冻结R6RS11.4；参考进程巨大字段exit -9保留，不按参考进程资源行为定义数学语义。"
+    },
+    {
+      "id": "BW-05",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.4",
+      "quote": "If ei is non-negative,",
+      "requirement": "计数负数先取反再按规范补回，长度与首个1位覆盖0/负数。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "population"
+      ],
+      "positive": "独立二补码文本/逐位数组模型、普通与巨大下标、跨库eval和CLI制品。",
+      "negative": "逐参数类型/arity/区间/bit/次数检查；固定容量超限由guard捕获实现限制，空域也检查实参。",
+      "rationale": "冻结R6RS11.4；参考进程巨大字段exit -9保留，不按参考进程资源行为定义数学语义。"
+    },
+    {
+      "id": "BW-06",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.4",
+      "quote": "Ei2 must be non-negative.",
+      "requirement": "非负任意精度下标查询符号扩展，不因Java int范围拒绝常量结果。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "query",
+        "ranges"
+      ],
+      "positive": "独立二补码文本/逐位数组模型、普通与巨大下标、跨库eval和CLI制品。",
+      "negative": "逐参数类型/arity/区间/bit/次数检查；固定容量超限由guard捕获实现限制，空域也检查实参。",
+      "rationale": "冻结R6RS11.4；参考进程巨大字段exit -9保留，不按参考进程资源行为定义数学语义。"
+    },
+    {
+      "id": "BW-07",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.4",
+      "quote": "must be either 0 or 1.",
+      "requirement": "copy-bit仅接受0/1，同位写回不分配巨大mask。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "fields",
+        "noop",
+        "ranges"
+      ],
+      "positive": "独立二补码文本/逐位数组模型、普通与巨大下标、跨库eval和CLI制品。",
+      "negative": "逐参数类型/arity/区间/bit/次数检查；固定容量超限由guard捕获实现限制，空域也检查实参。",
+      "rationale": "冻结R6RS11.4；参考进程巨大字段exit -9保留，不按参考进程资源行为定义数学语义。"
+    },
+    {
+      "id": "BW-08",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.4",
+      "quote": "(inclusive) to ei3 (exclusive)",
+      "requirement": "位域采用半开区间，start<=end；巨大空域和符号扩展语义保持。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "fields",
+        "slices",
+        "noop"
+      ],
+      "positive": "独立二补码文本/逐位数组模型、普通与巨大下标、跨库eval和CLI制品。",
+      "negative": "逐参数类型/arity/区间/bit/次数检查；固定容量超限由guard捕获实现限制，空域也检查实参。",
+      "rationale": "冻结R6RS11.4；参考进程巨大字段exit -9保留，不按参考进程资源行为定义数学语义。"
+    },
+    {
+      "id": "BW-09",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.4",
+      "quote": "Returns the result of the following computation:",
+      "requirement": "有符号算术移位等价floor乘2幂，右移无限符号扩展。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "shift"
+      ],
+      "positive": "独立二补码文本/逐位数组模型、普通与巨大下标、跨库eval和CLI制品。",
+      "negative": "逐参数类型/arity/区间/bit/次数检查；固定容量超限由guard捕获实现限制，空域也检查实参。",
+      "rationale": "冻结R6RS11.4；参考进程巨大字段exit -9保留，不按参考进程资源行为定义数学语义。"
+    },
+    {
+      "id": "BW-10",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.4",
+      "quote": "bits towards the more significant bits,",
+      "requirement": "旋转向高位方向，精确次数先对width取模。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "fields",
+        "rotate"
+      ],
+      "positive": "独立二补码文本/逐位数组模型、普通与巨大下标、跨库eval和CLI制品。",
+      "negative": "逐参数类型/arity/区间/bit/次数检查；固定容量超限由guard捕获实现限制，空域也检查实参。",
+      "rationale": "冻结R6RS11.4；参考进程巨大字段exit -9保留，不按参考进程资源行为定义数学语义。"
+    },
+    {
+      "id": "BW-11",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.4",
+      "quote": "reversing the order of the bits",
+      "requirement": "位域反转保持域外位，并在逐位循环协作取消。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "fields",
+        "cancel"
+      ],
+      "positive": "独立二补码文本/逐位数组模型、普通与巨大下标、跨库eval和CLI制品。",
+      "negative": "逐参数类型/arity/区间/bit/次数检查；固定容量超限由guard捕获实现限制，空域也检查实参。",
+      "rationale": "冻结R6RS11.4；参考进程巨大字段exit -9保留，不按参考进程资源行为定义数学语义。"
+    },
+    {
+      "id": "BW-12",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.4",
+      "quote": "exact integer objects.",
+      "requirement": "固定精确数结果容量上限必须抛出可捕获的实现限制条件，不能错报参数断言或不可捕获的宿主预算失败。",
+      "strength": "实现政策",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "resource"
+      ],
+      "positive": "独立二补码文本/逐位数组模型、普通与巨大下标、跨库eval和CLI制品。",
+      "negative": "逐参数类型/arity/区间/bit/次数检查；固定容量超限由guard捕获实现限制，空域也检查实参。",
+      "rationale": "冻结R6RS11.4；参考进程巨大字段exit -9保留，不按参考进程资源行为定义数学语义。 固有容量与显式ResourceLimits/指令预算分别分类，后者仍由宿主终止。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-a16b59738373ce914b81",
+      "signature": "(bitwise-not ei) procedure",
+      "positive": [
+        "logic"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-f7ba2b4ae115e9a13a88",
+      "signature": "(bitwise-and ei1 ...) procedure",
+      "positive": [
+        "logic"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-0121615a30ddff5e37c1",
+      "signature": "(bitwise-ior ei1 ...) procedure",
+      "positive": [
+        "logic"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-e90a3e234d676d374307",
+      "signature": "(bitwise-xor ei1 ...) procedure",
+      "positive": [
+        "logic"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-3d4160f56ae2fcba25e2",
+      "signature": "(bitwise-if ei1 ei2 ei3) procedure",
+      "positive": [
+        "logic"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-c32ee07462fe2a277aa0",
+      "signature": "(bitwise-bit-count ei) procedure",
+      "positive": [
+        "population"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-951a9fa348817d889dea",
+      "signature": "(bitwise-length ei) procedure",
+      "positive": [
+        "population"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-518111cd0f42fb134987",
+      "signature": "(bitwise-first-bit-set ei) procedure",
+      "positive": [
+        "population"
+      ],
+      "negative": [
+        "domain"
+      ]
+    },
+    {
+      "id": "declaration-68aa9b973ea55305f848",
+      "signature": "(bitwise-bit-set? ei1 ei2) procedure",
+      "positive": [
+        "query"
+      ],
+      "negative": [
+        "domain",
+        "ranges"
+      ]
+    },
+    {
+      "id": "declaration-79cc067e777aa7037ffe",
+      "signature": "(bitwise-copy-bit ei1 ei2 ei3) procedure",
+      "positive": [
+        "fields"
+      ],
+      "negative": [
+        "domain",
+        "ranges"
+      ]
+    },
+    {
+      "id": "declaration-91f85086287fdead59a4",
+      "signature": "(bitwise-bit-field ei1 ei2 ei3) procedure",
+      "positive": [
+        "fields"
+      ],
+      "negative": [
+        "domain",
+        "ranges"
+      ]
+    },
+    {
+      "id": "declaration-dafabed9d83993074884",
+      "signature": "(bitwise-copy-bit-field ei1 ei2 ei3 ei4) procedure",
+      "positive": [
+        "fields"
+      ],
+      "negative": [
+        "domain",
+        "ranges"
+      ]
+    },
+    {
+      "id": "declaration-b3be0f6e5588e70a416d",
+      "signature": "(bitwise-arithmetic-shift ei1 ei2) procedure",
+      "positive": [
+        "shift"
+      ],
+      "negative": [
+        "domain",
+        "ranges"
+      ]
+    },
+    {
+      "id": "declaration-d9993f3017db50316906",
+      "signature": "(bitwise-arithmetic-shift-left ei1 ei2) procedure",
+      "positive": [
+        "shift"
+      ],
+      "negative": [
+        "domain",
+        "ranges"
+      ]
+    },
+    {
+      "id": "declaration-16999462d4395cabb25a",
+      "signature": "(bitwise-arithmetic-shift-right ei1 ei2) procedure",
+      "positive": [
+        "shift"
+      ],
+      "negative": [
+        "domain",
+        "ranges"
+      ]
+    },
+    {
+      "id": "declaration-92c6cb540d057d19f30f",
+      "signature": "(bitwise-rotate-bit-field ei1 ei2 ei3 ei4) procedure",
+      "positive": [
+        "fields"
+      ],
+      "negative": [
+        "domain",
+        "ranges"
+      ]
+    },
+    {
+      "id": "declaration-6f88e07977b0b9461605",
+      "signature": "(bitwise-reverse-bit-field ei1 ei2 ei3) procedure",
+      "positive": [
+        "fields"
+      ],
+      "negative": [
+        "domain",
+        "ranges"
+      ]
+    }
+  ]
+}

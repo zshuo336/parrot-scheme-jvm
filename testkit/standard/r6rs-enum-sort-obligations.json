@@ -1,0 +1,842 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "枚举14声明与排序3声明的逐调用形状、条件和叙述条款审计；不宣告完整R6RS。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "enums": {
+      "path": "core/src/main/java/parrot/lang/scheme/Enumerations.java",
+      "symbol": "static void install(Map<String,Value.Procedure> b)"
+    },
+    "syntax": {
+      "path": "core/src/main/java/parrot/lang/scheme/Enumerations.java",
+      "symbol": "static Datum declare(Datum datum,Compiler.Code code)"
+    },
+    "sort": {
+      "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
+      "symbol": "(define (list-sort less? xs)"
+    },
+    "merge": {
+      "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
+      "symbol": "(define (%merge less? left right)"
+    },
+    "vector": {
+      "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
+      "symbol": "(define (vector-sort! less? vector)"
+    }
+  },
+  "tests": {
+    "member": {
+      "path": "core/src/test/java/parrot/lang/scheme/EnumerationTest.java",
+      "class": "parrot.lang.scheme.EnumerationTest",
+      "method": "constructorsRemoveDuplicatesAndKeepUniverseOrder"
+    },
+    "sets": {
+      "path": "core/src/test/java/parrot/lang/scheme/EnumerationContractTest.java",
+      "class": "parrot.lang.scheme.EnumerationContractTest",
+      "method": "everySubsetPairMatchesAnIndependentFiniteSetOracle"
+    },
+    "cross": {
+      "path": "core/src/test/java/parrot/lang/scheme/EnumerationContractTest.java",
+      "class": "parrot.lang.scheme.EnumerationContractTest",
+      "method": "allSmallUniversesAndSubsetsRespectCrossTypeEqualityAndProjection"
+    },
+    "projection": {
+      "path": "core/src/test/java/parrot/lang/scheme/EnumerationContractTest.java",
+      "class": "parrot.lang.scheme.EnumerationContractTest",
+      "method": "crossTypeProjectionUsesTheTargetUniverseAndPreservesItsType"
+    },
+    "index": {
+      "path": "core/src/test/java/parrot/lang/scheme/EnumerationContractTest.java",
+      "class": "parrot.lang.scheme.EnumerationContractTest",
+      "method": "indexersAndConstructorsUseTheWholeUniverseAndCanonicalFirstOccurrenceOrder"
+    },
+    "arity": {
+      "path": "core/src/test/java/parrot/lang/scheme/EnumerationContractTest.java",
+      "class": "parrot.lang.scheme.EnumerationContractTest",
+      "method": "everyProcedureRejectsWrongArityAndNonSetArguments"
+    },
+    "invalid": {
+      "path": "core/src/test/java/parrot/lang/scheme/EnumerationContractTest.java",
+      "class": "parrot.lang.scheme.EnumerationContractTest",
+      "method": "invalidSymbolListsAndDifferentTypeAlgebraRaiseAssertions"
+    },
+    "empty": {
+      "path": "core/src/test/java/parrot/lang/scheme/EnumerationContractTest.java",
+      "class": "parrot.lang.scheme.EnumerationContractTest",
+      "method": "emptyUniversesAreFreshTypesButEqualAsSetsAndProjectionKeepsTheTargetType"
+    },
+    "syntax": {
+      "path": "core/src/test/java/parrot/lang/scheme/EnumerationContractTest.java",
+      "class": "parrot.lang.scheme.EnumerationContractTest",
+      "method": "enumerationMacrosCheckUnusedBranchesAndUncalledBodiesAtExpansion"
+    },
+    "hygiene": {
+      "path": "core/src/test/java/parrot/lang/scheme/EnumerationContractTest.java",
+      "class": "parrot.lang.scheme.EnumerationContractTest",
+      "method": "enumerationDefinitionsAreHygienicInNestedBodiesAndUseSymbolNamesOnly"
+    },
+    "stable": {
+      "path": "core/src/test/java/parrot/lang/scheme/SortingContractTest.java",
+      "class": "parrot.lang.scheme.SortingContractTest",
+      "method": "allShortSequencesMatchAnIndependentStableOrderingOracle"
+    },
+    "edges": {
+      "path": "core/src/test/java/parrot/lang/scheme/SortingContractTest.java",
+      "class": "parrot.lang.scheme.SortingContractTest",
+      "method": "emptySingletonAndAlreadySortedInputsPreserveElementsAndInput"
+    },
+    "count": {
+      "path": "core/src/test/java/parrot/lang/scheme/SortingContractTest.java",
+      "class": "parrot.lang.scheme.SortingContractTest",
+      "method": "comparisonCountsStayWithinTheRequiredAsymptoticBounds"
+    },
+    "invalidsort": {
+      "path": "core/src/test/java/parrot/lang/scheme/SortingContractTest.java",
+      "class": "parrot.lang.scheme.SortingContractTest",
+      "method": "invalidCallsRaiseAssertionsWithoutSkippingLateArgumentChecks"
+    },
+    "mutable": {
+      "path": "core/src/test/java/parrot/lang/scheme/SortingContractTest.java",
+      "class": "parrot.lang.scheme.SortingContractTest",
+      "method": "resultVectorsAreMutableAndDoNotAliasUnsortedInputs"
+    },
+    "dynamic": {
+      "path": "core/src/test/java/parrot/lang/scheme/SortingContractTest.java",
+      "class": "parrot.lang.scheme.SortingContractTest",
+      "method": "comparatorFailuresAndEscapesUseTheCallersDynamicEnvironment"
+    },
+    "reentry": {
+      "path": "core/src/test/java/parrot/lang/scheme/SortingContractTest.java",
+      "class": "parrot.lang.scheme.SortingContractTest",
+      "method": "continuationReentryDoesNotMutateAnEarlierNonDestructiveResult"
+    },
+    "packaged": {
+      "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
+      "class": "parrot.lang.scheme.cli.PackagedCliIT",
+      "method": "packagedEnumerationsKeepLibraryTypesAndSortingRemainsStableThroughEval"
+    },
+    "DescriptorContractTest.exceptionAndSortingProceduresCheckEveryPublicArity": {
+      "path": "core/src/test/java/parrot/lang/scheme/DescriptorContractTest.java",
+      "class": "parrot.lang.scheme.DescriptorContractTest",
+      "method": "exceptionAndSortingProceduresCheckEveryPublicArity"
+    },
+    "index-domain": {
+      "path": "core/src/test/java/parrot/lang/scheme/EnumerationContractTest.java",
+      "class": "parrot.lang.scheme.EnumerationContractTest",
+      "method": "indexerRequiresSymbolsEvenForTheEmptyUniverse"
+    }
+  },
+  "obligations": [
+    {
+      "id": "ENS-001",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "quote": "creates a new enumeration type whose universe consists of those symbols (in canonical order of their first appearance in the list)",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "make-enumeration每次创建新类型，去重并按首次出现顺序建立全集。",
+      "implementation": [
+        "enums"
+      ],
+      "tests": [
+        "index",
+        "empty",
+        "invalid"
+      ],
+      "positive": [
+        "重复符号全集返回(c a b)，空全集可用。"
+      ],
+      "negative": [
+        "相同符号的不同类型不可做同类型代数；非符号/非正规/循环列表拒绝。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "ENS-002",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "quote": "Returns the set of all symbols that comprise the universe of its argument, as an enumeration set.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "enum-set-universe返回完整全集并保持原枚举类型。",
+      "implementation": [
+        "enums"
+      ],
+      "tests": [
+        "index",
+        "projection",
+        "empty"
+      ],
+      "positive": [
+        "从空子集仍可取得全部全集。"
+      ],
+      "negative": [
+        "不能把输入子集误当全集或返回新类型。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "ENS-003",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "quote": "given a value not in the universe, the unary procedure returns #f.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "枚举索引器接受符号，全集内的符号返回从零开始的下标，全集外的符号返回 #f。",
+      "implementation": [
+        "enums"
+      ],
+      "tests": [
+        "index",
+        "arity",
+        "index-domain"
+      ],
+      "positive": [
+        "从空子集取得的索引器仍按全集查找。"
+      ],
+      "negative": [
+        "非符号实参引发 &assertion，零参和多参均被拒绝。"
+      ],
+      "rationale": "原句中的 value 按官方库报告第 14 章勘误读作 symbol。"
+    },
+    {
+      "id": "ENS-004",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "quote": "The values in the list must all belong to the universe.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "enum-set-constructor返回一元过程，接受全集内符号列表，允许重复且保持原类型。",
+      "implementation": [
+        "enums"
+      ],
+      "tests": [
+        "index",
+        "invalid",
+        "arity"
+      ],
+      "positive": [
+        "空子集的constructor仍可构造全集中的其它成员。"
+      ],
+      "negative": [
+        "域外符号、非符号、非正规列表和生成过程个数错误均为&assertion。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "ENS-005",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "quote": "in the canonical order of the universe of enum-set.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "enum-set->list按全集顺序返回子集成员。",
+      "implementation": [
+        "enums"
+      ],
+      "tests": [
+        "sets",
+        "cross",
+        "index"
+      ],
+      "positive": [
+        "反序/重复构造成员仍按规范顺序输出。"
+      ],
+      "negative": [
+        "操作不改变输入集合的成员或顺序。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "ENS-006",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "quote": "returns #t if its first argument is an element of its second argument, #f otherwise.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "enum-set-member?按集合成员关系返回布尔值。",
+      "implementation": [
+        "enums"
+      ],
+      "tests": [
+        "member",
+        "index",
+        "invalid",
+        "arity"
+      ],
+      "positive": [
+        "合法成员/域外符号均有返回。"
+      ],
+      "negative": [
+        "非符号参数和非枚举集合拒绝。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "ENS-007",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "quote": "if the universe of enum-set1 is a subset of the universe of enum-set2",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "enum-set-subset?同时要求全集包含关系及成员包含关系，可跨枚举类型。",
+      "implementation": [
+        "enums"
+      ],
+      "tests": [
+        "sets",
+        "cross",
+        "empty"
+      ],
+      "positive": [
+        "三符号域全部729组跨类型集合组合与独立位集合预期一致。"
+      ],
+      "negative": [
+        "相同成员但全集不包含时不能返回#t。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "ENS-008",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "quote": "This implies that the universes of the two sets are equal as sets of symbols, but does not imply that they are equal as enumeration types.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "enum-set=?要求全集和成员集各自相等，不要求同一类型或顺序。",
+      "implementation": [
+        "enums"
+      ],
+      "tests": [
+        "cross",
+        "projection",
+        "empty"
+      ],
+      "positive": [
+        "反序全集同成员相等，不同空全集类型同为真。"
+      ],
+      "negative": [
+        "成员相同而全集不同时不能相等。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "ENS-009",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "quote": "The enum-set-union procedure returns the union",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "enum-set-union按集合代数计算且要求同一枚举类型；返回新集合不改变输入。",
+      "implementation": [
+        "enums"
+      ],
+      "tests": [
+        "sets",
+        "invalid",
+        "empty"
+      ],
+      "positive": [
+        "固定三元素全集64对子集对与位集合预期一致。"
+      ],
+      "negative": [
+        "全集符号相同但类型不同也必须拒绝。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "ENS-010",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "quote": "The enum-set-intersection procedure returns the intersection",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "enum-set-intersection按集合代数计算且要求同一枚举类型；返回新集合不改变输入。",
+      "implementation": [
+        "enums"
+      ],
+      "tests": [
+        "sets",
+        "invalid",
+        "empty"
+      ],
+      "positive": [
+        "固定三元素全集64对子集对与位集合预期一致。"
+      ],
+      "negative": [
+        "全集符号相同但类型不同也必须拒绝。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "ENS-011",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "quote": "The enum-set-difference procedure returns the difference",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "enum-set-difference按集合代数计算且要求同一枚举类型；返回新集合不改变输入。",
+      "implementation": [
+        "enums"
+      ],
+      "tests": [
+        "sets",
+        "invalid",
+        "empty"
+      ],
+      "positive": [
+        "固定三元素全集64对子集对与位集合预期一致。"
+      ],
+      "negative": [
+        "全集符号相同但类型不同也必须拒绝。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "ENS-012",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "quote": "complement with respect to its universe.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "enum-set-complement相对于自身全集取补集，保留类型。",
+      "implementation": [
+        "enums"
+      ],
+      "tests": [
+        "sets",
+        "empty"
+      ],
+      "positive": [
+        "全部八子集与全集异或预期一致。"
+      ],
+      "negative": [
+        "空全集补集为空，不引入域外元素。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "ENS-013",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "quote": "dropping any elements of enum-set1 that do not belong to the universe of enum-set2.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "enum-set-projection只保留源成员与目标全集交集，结果采用目标的类型和规范顺序。",
+      "implementation": [
+        "enums"
+      ],
+      "tests": [
+        "cross",
+        "projection",
+        "empty"
+      ],
+      "positive": [
+        "729组检查且结果可与目标子集直接union，目标可为空子集。"
+      ],
+      "negative": [
+        "不能误用目标成员集限制投影，不能保留源类型。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "ENS-014",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "quote": "A define-enumeration form is a definition and can appear anywhere any other <definition> can appear.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "define-enumeration在正文/局部/宏生成/库定义处可用，定义两个卫生宏。",
+      "implementation": [
+        "syntax"
+      ],
+      "tests": [
+        "hygiene",
+        "packaged"
+      ],
+      "positive": [
+        "嵌套同名定义隔离，库前缀别名保持类型。"
+      ],
+      "negative": [
+        "定义期不能将局部枚举泄漏到外部定义区域。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "ENS-015",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html",
+      "quote": "It is a syntax violation if one or more is not.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "枚举成员宏和集合宏在展开期检查所有成员，仅名字有意义；集合宏允许重复与零成员。",
+      "implementation": [
+        "syntax"
+      ],
+      "tests": [
+        "syntax",
+        "hygiene",
+        "empty"
+      ],
+      "positive": [
+        "同名局部变量不改变成员含义。"
+      ],
+      "negative": [
+        "死分支/未调用闭包中的非法成员也为&syntax；裸关键字经eval为&syntax。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "SRT-001",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html",
+      "quote": "perform a stable sort",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "list-sort和vector-sort按严格比较器稳定升序排序。",
+      "implementation": [
+        "sort",
+        "merge"
+      ],
+      "tests": [
+        "stable",
+        "edges",
+        "packaged"
+      ],
+      "positive": [
+        "81个四元素三键输入，标签保留相等键的先后顺序。"
+      ],
+      "negative": [
+        "不能在合并相等键时翻转原输入顺序。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "SRT-002",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html",
+      "quote": "without changing list or vector in any way.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "非破坏排序保持输入结构和元素身份；允许标准许可的尾部共享。",
+      "implementation": [
+        "sort",
+        "merge"
+      ],
+      "tests": [
+        "stable",
+        "edges",
+        "mutable"
+      ],
+      "positive": [
+        "不可变输入可以排序，元素对象通过eq?保持。"
+      ],
+      "negative": [
+        "不能修改输入元素或输入向量。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "SRT-003",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html",
+      "quote": "The sorting algorithm performs O(n lg n) calls to proc",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "非破坏排序比较次数满足O(n log n)，比较参数来自输入元素。",
+      "implementation": [
+        "sort",
+        "merge"
+      ],
+      "tests": [
+        "count",
+        "stable"
+      ],
+      "positive": [
+        "8/32/128/512个置换输入，比较次数不超过n*log2(n)。"
+      ],
+      "negative": [
+        "不要求未指定的比较配对与调用顺序；不把单个有限测试当渐近证明。"
+      ],
+      "rationale": "生产为按n/2拆分的归并，递推C(n)<=C(floor(n/2))+C(ceil(n/2))+n-1；单独计数探针提供回归，不以其副作用作为可移植比较器使用范例。"
+    },
+    {
+      "id": "SRT-004",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html",
+      "quote": "If multiple returns occur from list-sort or vector-sort, the return values returned by earlier returns are not mutated.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "非破坏排序从比较器续体重入后，不修改先前已经返回的结果。",
+      "implementation": [
+        "sort",
+        "merge"
+      ],
+      "tests": [
+        "reentry"
+      ],
+      "positive": [
+        "首次结果由调用方改为99后，重入仍保留99及原后缀。"
+      ],
+      "negative": [
+        "不固定重入后的新返回值及对象身份，初次过强断言原件保留。"
+      ],
+      "rationale": "逐条对照冻结原文；合法调用由独立有限集合/稳定排序预期核对，错误调用验证条件；不以名称存在代替语义。"
+    },
+    {
+      "id": "SRT-005",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html",
+      "quote": "destructively sorts vector in ascending order",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "vector-sort!修改输入向量按比较器升序排列，返回值未指定，算法可不稳定。",
+      "implementation": [
+        "vector",
+        "merge"
+      ],
+      "tests": [
+        "stable",
+        "edges",
+        "invalidsort",
+        "count"
+      ],
+      "positive": [
+        "81种输入与排序预期一致，空向量可用；当前实现额外稳定。"
+      ],
+      "negative": [
+        "不能依赖返回值；不可变且确需写入的向量拒绝。"
+      ],
+      "rationale": "当前O(n log n)比较次数也满足标准O(n^2)上界；稳定为增强行为，不升级标准最低要求。"
+    },
+    {
+      "id": "SRT-006",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html",
+      "quote": "The implementation must check the restrictions on proc to the extent performed by applying it as described.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "比较器通过原VM调用，实际个数/值数错误为&assertion；保持外层处理器和续体。",
+      "implementation": [
+        "sort",
+        "merge",
+        "vector"
+      ],
+      "tests": [
+        "invalidsort",
+        "dynamic"
+      ],
+      "positive": [
+        "raise/逃逸在三个排序入口都由调用方处理。"
+      ],
+      "negative": [
+        "参数个数、非列表/非向量、比较器实际个数和零值返回被拒绝。"
+      ],
+      "rationale": "实现允许提前检查procedure?，包括零元素排序；这是标准may政策，不要求参考实现也提前检查。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-35b03efb0f7fbcb88e6d",
+      "signature": "(list-sort proc list) procedure",
+      "positive": [
+        "stable",
+        "edges",
+        "count",
+        "mutable",
+        "dynamic",
+        "reentry"
+      ],
+      "negative": [
+        "invalidsort",
+        "DescriptorContractTest.exceptionAndSortingProceduresCheckEveryPublicArity"
+      ]
+    },
+    {
+      "id": "declaration-bb8685070b1980077eec",
+      "signature": "(vector-sort proc vector) procedure",
+      "positive": [
+        "stable",
+        "edges",
+        "count",
+        "mutable",
+        "dynamic",
+        "reentry"
+      ],
+      "negative": [
+        "invalidsort",
+        "DescriptorContractTest.exceptionAndSortingProceduresCheckEveryPublicArity"
+      ]
+    },
+    {
+      "id": "declaration-9e57145182978053dc4c",
+      "signature": "(vector-sort! proc vector) procedure",
+      "positive": [
+        "stable",
+        "edges",
+        "count",
+        "mutable",
+        "dynamic",
+        "reentry"
+      ],
+      "negative": [
+        "invalidsort",
+        "DescriptorContractTest.exceptionAndSortingProceduresCheckEveryPublicArity"
+      ]
+    },
+    {
+      "id": "declaration-c1dcc3585f05bd7e213e",
+      "signature": "(make-enumeration symbol-list) procedure",
+      "positive": [
+        "index",
+        "member",
+        "empty"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-687b0132d241b28cead8",
+      "signature": "(enum-set-universe enum-set) procedure",
+      "positive": [
+        "sets",
+        "member",
+        "empty"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-0a635b49fce24d4d0bf5",
+      "signature": "(enum-set-indexer enum-set) procedure",
+      "positive": [
+        "index"
+      ],
+      "negative": [
+        "arity",
+        "index-domain"
+      ]
+    },
+    {
+      "id": "declaration-2004ed1d445040345344",
+      "signature": "(enum-set-constructor enum-set) procedure",
+      "positive": [
+        "index",
+        "member",
+        "empty"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-8192bda649998d207e94",
+      "signature": "(enum-set->list enum-set) procedure",
+      "positive": [
+        "sets",
+        "member",
+        "empty"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-ffb35905737f9bfdb78e",
+      "signature": "(enum-set-member? symbol enum-set) procedure",
+      "positive": [
+        "sets",
+        "member",
+        "empty"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-a564e95e379b4b9a0859",
+      "signature": "(enum-set-subset? enum-set1 enum-set2) procedure",
+      "positive": [
+        "cross",
+        "sets",
+        "empty"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-799e7bf1cf15440744dc",
+      "signature": "(enum-set=? enum-set1 enum-set2) procedure",
+      "positive": [
+        "cross",
+        "sets",
+        "empty"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-9ca0c22f5b8bc9f017a9",
+      "signature": "(enum-set-union enum-set1 enum-set2) procedure",
+      "positive": [
+        "sets",
+        "member",
+        "empty"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-ded4c453135fa78709a7",
+      "signature": "(enum-set-intersection enum-set1 enum-set2) procedure",
+      "positive": [
+        "sets",
+        "member",
+        "empty"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-bc484984da066a29abdf",
+      "signature": "(enum-set-difference enum-set1 enum-set2) procedure",
+      "positive": [
+        "sets",
+        "member",
+        "empty"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-318105ee326313a8c787",
+      "signature": "(enum-set-complement enum-set) procedure",
+      "positive": [
+        "sets",
+        "member",
+        "empty"
+      ],
+      "negative": [
+        "arity",
+        "invalid"
+      ]
+    },
+    {
+      "id": "declaration-56346a14a2009b2330f1",
+      "signature": "(enum-set-projection enum-set1 enum-set2) procedure",
+      "positive": [
+        "projection",
+        "cross"
+      ],
+      "negative": [
+        "arity"
+      ]
+    },
+    {
+      "id": "declaration-bcea00ed08155bea4b10",
+      "signature": "(define-enumeration <type-name> (<symbol> ...) <constructor-syntax>) syntax",
+      "positive": [
+        "hygiene"
+      ],
+      "negative": [
+        "syntax"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,339 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "主报告第5章5.1至5.12总则逐条人工责任审计，章节细节沿用各专项；不是安全性质形式证明。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "conditions": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "failure.code.equals(\"restriction\")"
+    },
+    "budget": {
+      "path": "core/src/main/java/parrot/lang/scheme/ResourceBudget.java",
+      "symbol": "new Source.Error(\"resource\""
+    },
+    "control": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "private static final class Targets"
+    },
+    "compiler": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "enum Op {"
+    },
+    "libraries": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "final class Libraries"
+    },
+    "storage": {
+      "path": "core/src/main/java/parrot/lang/scheme/Value.java",
+      "symbol": "public abstract class Value"
+    }
+  },
+  "tests": {
+    "library": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryTest.java",
+      "class": "parrot.lang.scheme.LibraryTest",
+      "method": "standardLibrariesHaveRealExportBoundaries"
+    },
+    "binding": {
+      "path": "core/src/test/java/parrot/lang/scheme/BodyBindingRegionTest.java",
+      "class": "parrot.lang.scheme.BodyBindingRegionTest",
+      "method": "bodyDefinitionsHaveTheWholeBodyRegionAndSequentialInitialization"
+    },
+    "lexical": {
+      "path": "core/src/test/java/parrot/lang/scheme/EngineTest.java",
+      "class": "parrot.lang.scheme.EngineTest",
+      "method": "closureUsesDefinitionEnvironmentRatherThanCallingEnvironment"
+    },
+    "handler": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "noncontinuableHandlerReturnRaisesForEveryReturnValueCount"
+    },
+    "continue": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "continuableHandlersUseThePreviousHandlerThenReinstallThemselves"
+    },
+    "prefix": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListPrefixTraversalTest.java",
+      "class": "parrot.lang.scheme.ListPrefixTraversalTest",
+      "method": "officialForAllExampleAndExistsDoNotInspectUnusedDottedSuffixes"
+    },
+    "arguments": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "controlProceduresCheckPublicArityAndActualCallbackRestrictions"
+    },
+    "syntax": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "malformedTemplatesPreventAnyTopLevelOrLibraryExecution"
+    },
+    "immutable": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryTest.java",
+      "class": "parrot.lang.scheme.LibraryTest",
+      "method": "exportedVariablesAreImmutableEvenInsideTheDefiningLibrary"
+    },
+    "restrict": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "exactMagnitudeExponentAndConversionLimitsAreCatchable"
+    },
+    "truth": {
+      "path": "core/src/test/java/parrot/lang/scheme/EngineTest.java",
+      "class": "parrot.lang.scheme.EngineTest",
+      "method": "onlyFalseIsFalseAndBranchesAreLazy"
+    },
+    "multiple": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "allStandardTailContextsPropagateZeroOneAndManyValues"
+    },
+    "discard": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "nonfinalSequenceExpressionsDiscardAnyNumberOfValues"
+    },
+    "unspecified": {
+      "path": "core/src/test/java/parrot/lang/scheme/GeneralSemanticsTest.java",
+      "class": "parrot.lang.scheme.GeneralSemanticsTest",
+      "method": "unspecifiedResultsSucceedWithoutDependingOnTheirValueOrCount"
+    },
+    "storage": {
+      "path": "core/src/test/java/parrot/lang/scheme/ImplementationRestrictionTest.java",
+      "class": "parrot.lang.scheme.ImplementationRestrictionTest",
+      "method": "storedObjectsKeepTheirLocationsAndImmutableObjectsRejectMutation"
+    },
+    "tail": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "everyRequiredTailCallContextUsesABoundedNumberOfFrames"
+    },
+    "wind": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "siblingContinuationTransfersLeaveTheCommonWindExtentInPlace"
+    },
+    "restore": {
+      "path": "core/src/test/java/parrot/lang/scheme/ConditionContractTest.java",
+      "class": "parrot.lang.scheme.ConditionContractTest",
+      "method": "reenteringAHandlerContinuationReinstallsItsOriginalHandlerOnReturn"
+    }
+  },
+  "obligations": [
+    {
+      "id": "GEN-01",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.1",
+      "quote": "A Scheme program consists of a top-level program",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "程序与显式导入库的导出边界、初始化和可见绑定遵守程序/库划分。",
+      "implementation": [
+        "libraries"
+      ],
+      "tests": [
+        "library"
+      ],
+      "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
+      "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",
+      "rationale": "以本条范围的真实方法及冻结规范原文关联，不把测试关联等同于形式证明或完整标准关闭。"
+    },
+    {
+      "id": "GEN-02",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.2",
+      "quote": "are treated as a set of letrec* bindings.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "内部定义具有整个正文区域、顺序初始化；闭包按定义位置词法解析。",
+      "implementation": [
+        "compiler"
+      ],
+      "tests": [
+        "binding",
+        "lexical"
+      ],
+      "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
+      "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",
+      "rationale": "以本条范围的真实方法及冻结规范原文关联，不把测试关联等同于形式证明或完整标准关闭。"
+    },
+    {
+      "id": "GEN-03",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.3",
+      "quote": "current exception handler",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "异常使用当前handler，非连续异常handler返回仍抛条件，连续返回恢复原handler。",
+      "implementation": [
+        "conditions"
+      ],
+      "tests": [
+        "handler",
+        "continue"
+      ],
+      "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
+      "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",
+      "rationale": "以本条范围的真实方法及冻结规范原文关联，不把测试关联等同于形式证明或完整标准关闭。"
+    },
+    {
+      "id": "GEN-04",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.4",
+      "quote": "When an implementation detects a violation of a restriction for an argument, it must raise an exception with condition type",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "检测到实际参数域违反时抛assertion；不能要求先遍历无需访问的列表后缀。",
+      "implementation": [
+        "conditions"
+      ],
+      "tests": [
+        "prefix",
+        "arguments"
+      ],
+      "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
+      "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",
+      "rationale": "以本条范围的真实方法及冻结规范原文关联，不把测试关联等同于形式证明或完整标准关闭。"
+    },
+    {
+      "id": "GEN-05",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.5",
+      "quote": "execution of that top-level program or library must not be allowed to begin.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "终止展开后语法不合法或赋值导出不可变绑定，须在程序/库执行前拒绝。",
+      "implementation": [
+        "compiler",
+        "libraries"
+      ],
+      "tests": [
+        "syntax",
+        "immutable"
+      ],
+      "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
+      "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",
+      "rationale": "以本条范围的真实方法及冻结规范原文关联，不把测试关联等同于形式证明或完整标准关闭。"
+    },
+    {
+      "id": "GEN-06",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.6",
+      "quote": "Violations of an implementation restriction must raise an exception with condition type",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "固有实现限制不能绕过当前语言异常处理；显式宿主配额单独说明。",
+      "implementation": [
+        "conditions"
+      ],
+      "tests": [
+        "restrict"
+      ],
+      "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
+      "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",
+      "rationale": "以本条范围的真实方法及冻结规范原文关联，不把测试关联等同于形式证明或完整标准关闭。"
+    },
+    {
+      "id": "GEN-07",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.7",
+      "quote": "all values count as true in such a test except for #f.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "只有#f为假；分支只执行选择的表达式。",
+      "implementation": [
+        "control"
+      ],
+      "tests": [
+        "truth"
+      ],
+      "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
+      "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",
+      "rationale": "以本条范围的真实方法及冻结规范原文关联，不把测试关联等同于形式证明或完整标准关闭。"
+    },
+    {
+      "id": "GEN-08",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.8",
+      "quote": "These values are passed to the expression's continuation.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "值数完整传递到接收续体，非末序列表达式丢弃任意值数。",
+      "implementation": [
+        "control"
+      ],
+      "tests": [
+        "multiple",
+        "discard"
+      ],
+      "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
+      "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",
+      "rationale": "以本条范围的真实方法及冻结规范原文关联，不把测试关联等同于形式证明或完整标准关闭。"
+    },
+    {
+      "id": "GEN-09",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.9",
+      "quote": "then the expression must evaluate without raising an exception",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "返回未指定值的合法操作必须成功；使用忽略任意值数的续体验证效果，不能依赖具体返回值。",
+      "implementation": [
+        "control",
+        "storage"
+      ],
+      "tests": [
+        "unspecified"
+      ],
+      "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
+      "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",
+      "rationale": "以本条范围的真实方法及冻结规范原文关联，不把测试关联等同于形式证明或完整标准关闭。"
+    },
+    {
+      "id": "GEN-10",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.10",
+      "quote": "to the object last stored in the location before the fetch.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "可变对象的别名和存储位置保持身份，显式不可变对象拒绝修改。",
+      "implementation": [
+        "storage"
+      ],
+      "tests": [
+        "storage"
+      ],
+      "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
+      "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",
+      "rationale": "以本条范围的真实方法及冻结规范原文关联，不把测试关联等同于形式证明或完整标准关闭。"
+    },
+    {
+      "id": "GEN-11",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.11",
+      "quote": "supports an unbounded number of active tail calls.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "所有标准尾上下文保持常数活动caller深度，不保留无限尾调用历史。",
+      "implementation": [
+        "control"
+      ],
+      "tests": [
+        "tail"
+      ],
+      "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
+      "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",
+      "rationale": "以本条范围的真实方法及冻结规范原文关联，不把测试关联等同于形式证明或完整标准关闭。"
+    },
+    {
+      "id": "GEN-12",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.12",
+      "quote": "restored by invoking the escape procedure it creates.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "续体恢复原wind/handler动态环境，共同wind父范围不得重复离开或进入。",
+      "implementation": [
+        "control"
+      ],
+      "tests": [
+        "wind",
+        "restore"
+      ],
+      "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
+      "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",
+      "rationale": "以本条范围的真实方法及冻结规范原文关联，不把测试关联等同于形式证明或完整标准关闭。"
+    }
+  ]
+}

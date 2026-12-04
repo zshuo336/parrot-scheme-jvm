@@ -1,0 +1,1029 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "声明式/过程宏及语法对象公共接口，复用已有身份/模板/卫生专项，新增公开调用域。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "compiler": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private void expression("
+    },
+    "engine": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "case DYNAMIC_WIND:"
+    },
+    "syntax": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxObjects.java",
+      "symbol": "static void install("
+    },
+    "patterns": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxPattern.java",
+      "symbol": "class SyntaxPattern"
+    },
+    "rules": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxRules.java",
+      "symbol": "class SyntaxRules"
+    },
+    "identifier": {
+      "path": "core/src/main/java/parrot/lang/scheme/IdentifierSyntax.java",
+      "symbol": "class IdentifierSyntax"
+    },
+    "primitives": {
+      "path": "core/src/main/java/parrot/lang/scheme/Primitives.java",
+      "symbol": "def(\"exit\", 0, 1"
+    },
+    "files": {
+      "path": "core/src/main/java/parrot/lang/scheme/StreamPorts.java",
+      "symbol": "static void install("
+    }
+  },
+  "tests": {
+    "ProceduralTransformerTest.lambdaTransformersUseSyntaxCaseAndTheFullVm": {
+      "path": "core/src/test/java/parrot/lang/scheme/ProceduralTransformerTest.java",
+      "class": "parrot.lang.scheme.ProceduralTransformerTest",
+      "method": "lambdaTransformersUseSyntaxCaseAndTheFullVm"
+    },
+    "ProceduralTransformerTest.derivedTransformersCanBeReturnedByArbitraryExpressions": {
+      "path": "core/src/test/java/parrot/lang/scheme/ProceduralTransformerTest.java",
+      "class": "parrot.lang.scheme.ProceduralTransformerTest",
+      "method": "derivedTransformersCanBeReturnedByArbitraryExpressions"
+    },
+    "SyntaxBodyTest.topLevelAndLibrarySplicesSupportExportedValuesAndTransformers": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxBodyTest.java",
+      "class": "parrot.lang.scheme.SyntaxBodyTest",
+      "method": "topLevelAndLibrarySplicesSupportExportedValuesAndTransformers"
+    },
+    "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains"
+    },
+    "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "standardAuxiliarySyntaxCannotBeUsedIndependently"
+    },
+    "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxBodyTest.java",
+      "class": "parrot.lang.scheme.SyntaxBodyTest",
+      "method": "emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules"
+    },
+    "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxBodyTest.java",
+      "class": "parrot.lang.scheme.SyntaxBodyTest",
+      "method": "localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions"
+    },
+    "ProceduralTransformerTest.malformedTransformersAndUnwrappedSymbolsAreRejected": {
+      "path": "core/src/test/java/parrot/lang/scheme/ProceduralTransformerTest.java",
+      "class": "parrot.lang.scheme.ProceduralTransformerTest",
+      "method": "malformedTransformersAndUnwrappedSymbolsAreRejected"
+    },
+    "SyntaxRulesTest.importedTransformerAndAuxiliaryNamesCanBeRenamed": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxRulesTest.java",
+      "class": "parrot.lang.scheme.SyntaxRulesTest",
+      "method": "importedTransformerAndAuxiliaryNamesCanBeRenamed"
+    },
+    "SyntaxRulesTest.introducedBindingsCannotCaptureUseSiteVariables": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxRulesTest.java",
+      "class": "parrot.lang.scheme.SyntaxRulesTest",
+      "method": "introducedBindingsCannotCaptureUseSiteVariables"
+    },
+    "SyntaxRulesTest.introducedFreeReferencesUseTheirDefiningBindings": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxRulesTest.java",
+      "class": "parrot.lang.scheme.SyntaxRulesTest",
+      "method": "introducedFreeReferencesUseTheirDefiningBindings"
+    },
+    "SyntaxRulesTest.literalIdentifiersCompareBindings": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxRulesTest.java",
+      "class": "parrot.lang.scheme.SyntaxRulesTest",
+      "method": "literalIdentifiersCompareBindings"
+    },
+    "SyntaxRulesTest.nestedAndEmptyRepetitionsPreserveDimensions": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxRulesTest.java",
+      "class": "parrot.lang.scheme.SyntaxRulesTest",
+      "method": "nestedAndEmptyRepetitionsPreserveDimensions"
+    },
+    "SyntaxRulesTest.vectorDottedPatternsAndQuotedTemplatesWork": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxRulesTest.java",
+      "class": "parrot.lang.scheme.SyntaxRulesTest",
+      "method": "vectorDottedPatternsAndQuotedTemplatesWork"
+    },
+    "SyntaxRulesTest.consecutiveEllipsesFlattenRaggedDimensions": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxRulesTest.java",
+      "class": "parrot.lang.scheme.SyntaxRulesTest",
+      "method": "consecutiveEllipsesFlattenRaggedDimensions"
+    },
+    "SyntaxRulesTest.escapedEllipsesGenerateOtherTransformers": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxRulesTest.java",
+      "class": "parrot.lang.scheme.SyntaxRulesTest",
+      "method": "escapedEllipsesGenerateOtherTransformers"
+    },
+    "SyntaxRulesTest.localAndRecursiveTransformersRespectSyntaxScope": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxRulesTest.java",
+      "class": "parrot.lang.scheme.SyntaxRulesTest",
+      "method": "localAndRecursiveTransformersRespectSyntaxScope"
+    },
+    "SyntaxRulesTest.maliciousTransformersAndMalformedRulesAreBounded": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxRulesTest.java",
+      "class": "parrot.lang.scheme.SyntaxRulesTest",
+      "method": "maliciousTransformersAndMalformedRulesAreBounded"
+    },
+    "SyntaxRulesTest.internalDefinitionsShadowOuterLiteralBindingsBeforeExpansion": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxRulesTest.java",
+      "class": "parrot.lang.scheme.SyntaxRulesTest",
+      "method": "internalDefinitionsShadowOuterLiteralBindingsBeforeExpansion"
+    },
+    "MacroTemplateValidationTest.unusedRuleTemplatesAreCheckedInDirectAndProceduralTransformers": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "unusedRuleTemplatesAreCheckedInDirectAndProceduralTransformers"
+    },
+    "MacroTemplateValidationTest.unselectedAndEmptyClausesCannotHideInvalidTemplateDimensions": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "unselectedAndEmptyClausesCannotHideInvalidTemplateDimensions"
+    },
+    "MacroTemplateValidationTest.malformedTemplatesPreventAnyTopLevelOrLibraryExecution": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "malformedTemplatesPreventAnyTopLevelOrLibraryExecution"
+    },
+    "MacroTemplateValidationTest.evalConvertsDefinitionTimeErrorsToCatchableSyntaxConditions": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "evalConvertsDefinitionTimeErrorsToCatchableSyntaxConditions"
+    },
+    "MacroTemplateValidationTest.validNestedAndEmptyRepetitionsRemainLegal": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "validNestedAndEmptyRepetitionsRemainLegal"
+    },
+    "MacroTemplateValidationTest.lowerRankVariablesCanBroadcastUnderControllingEllipses": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "lowerRankVariablesCanBroadcastUnderControllingEllipses"
+    },
+    "MacroTemplateValidationTest.ellipsisEscapesAndShadowedAuxiliariesRemainLegal": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "ellipsisEscapesAndShadowedAuxiliariesRemainLegal"
+    },
+    "MacroTemplateValidationTest.inconsistentInputLengthsAreStillCheckedAtMacroUse": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "inconsistentInputLengthsAreStillCheckedAtMacroUse"
+    },
+    "SyntaxCaseTest.patternsCaptureWrappedValuesAndTemplatesSubstituteThem": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "patternsCaptureWrappedValuesAndTemplatesSubstituteThem"
+    },
+    "SyntaxCaseTest.literalsCompareBindingsAndSupportRenaming": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "literalsCompareBindingsAndSupportRenaming"
+    },
+    "SyntaxCaseTest.patternsHandleConstantsVectorsDottedTailsAndWildcardRepetition": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "patternsHandleConstantsVectorsDottedTailsAndWildcardRepetition"
+    },
+    "SyntaxCaseTest.nestedRepeatedCapturesRetainEmptyDimensionsAndFlattening": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "nestedRepeatedCapturesRetainEmptyDimensionsAndFlattening"
+    },
+    "SyntaxCaseTest.repeatedPatternsCanHaveSuffixesAndDottedRemainders": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "repeatedPatternsCanHaveSuffixesAndDottedRemainders"
+    },
+    "SyntaxCaseTest.fendersTryTheNextClauseWithoutRepeatingTheInputExpression": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "fendersTryTheNextClauseWithoutRepeatingTheInputExpression"
+    },
+    "SyntaxCaseTest.templatesDistinguishWrappedConstantPartsAndOrdinaryAggregateParts": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "templatesDistinguishWrappedConstantPartsAndOrdinaryAggregateParts"
+    },
+    "SyntaxCaseTest.withSyntaxBindsParallelPatternsAndAllowsInternalDefinitions": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "withSyntaxBindsParallelPatternsAndAllowsInternalDefinitions"
+    },
+    "SyntaxCaseTest.patternBindingsAreLexicallyScopedAndOrdinaryBindingsCanShadowThem": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "patternBindingsAreLexicallyScopedAndOrdinaryBindingsCanShadowThem"
+    },
+    "SyntaxCaseTest.ellipsisEscapesCanGenerateOtherPatternMacros": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "ellipsisEscapesCanGenerateOtherPatternMacros"
+    },
+    "SyntaxCaseTest.emptyAndFailedMatchesRaiseSyntaxConditionsContainingTheOriginalInput": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "emptyAndFailedMatchesRaiseSyntaxConditionsContainingTheOriginalInput"
+    },
+    "SyntaxCaseTest.malformedPatternsAndTemplatesFailBeforeRuntime": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "malformedPatternsAndTemplatesFailBeforeRuntime"
+    },
+    "SyntaxCaseTest.multipleValuesAndTailPositionUseTheExistingVmControlModel": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "multipleValuesAndTailPositionUseTheExistingVmControlModel"
+    },
+    "ProceduralTransformerTest.quasiSyntaxEvaluatesUnsyntaxAndSplicesIntoListsVectorsAndDottedTails": {
+      "path": "core/src/test/java/parrot/lang/scheme/ProceduralTransformerTest.java",
+      "class": "parrot.lang.scheme.ProceduralTransformerTest",
+      "method": "quasiSyntaxEvaluatesUnsyntaxAndSplicesIntoListsVectorsAndDottedTails"
+    },
+    "IdentifierSyntaxTest.simpleIdentifierTemplatesReadTheDefiningVariableAndRejectAssignments": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxTest",
+      "method": "simpleIdentifierTemplatesReadTheDefiningVariableAndRejectAssignments"
+    },
+    "IdentifierSyntaxTest.variableTemplatesProvideReadAndAssignmentExpansion": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxTest",
+      "method": "variableTemplatesProvideReadAndAssignmentExpansion"
+    },
+    "IdentifierSyntaxTest.identifierTemplatesPreserveMultipleValuesAndTailCalls": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxTest",
+      "method": "identifierTemplatesPreserveMultipleValuesAndTailCalls"
+    },
+    "IdentifierSyntaxTest.malformedClausesPatternsAndNonvariableSyntaxAssignmentFailAtCompileTime": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxTest",
+      "method": "malformedClausesPatternsAndNonvariableSyntaxAssignmentFailAtCompileTime"
+    },
+    "ProceduralTransformerTest.variableTransformersExpandReadCallAndAssignmentUses": {
+      "path": "core/src/test/java/parrot/lang/scheme/ProceduralTransformerTest.java",
+      "class": "parrot.lang.scheme.ProceduralTransformerTest",
+      "method": "variableTransformersExpandReadCallAndAssignmentUses"
+    },
+    "SyntaxObjectTest.variableTransformerConstructorHasAnOpaqueRuntimeRepresentation": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxObjectTest.java",
+      "class": "parrot.lang.scheme.SyntaxObjectTest",
+      "method": "variableTransformerConstructorHasAnOpaqueRuntimeRepresentation"
+    },
+    "SyntaxObjectTest.identifiersAreWrappedSymbolsAndNotRawSymbolsOrOtherWrappedObjects": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxObjectTest.java",
+      "class": "parrot.lang.scheme.SyntaxObjectTest",
+      "method": "identifiersAreWrappedSymbolsAndNotRawSymbolsOrOtherWrappedObjects"
+    },
+    "SyntaxObjectTest.freeIdentityFollowsLexicalBindingsWhileBoundIdentityFollowsMarks": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxObjectTest.java",
+      "class": "parrot.lang.scheme.SyntaxObjectTest",
+      "method": "freeIdentityFollowsLexicalBindingsWhileBoundIdentityFollowsMarks"
+    },
+    "ProceduralTransformerTest.boundAndFreeIdentityDistinguishInputFromIntroducedIdentifiers": {
+      "path": "core/src/test/java/parrot/lang/scheme/ProceduralTransformerTest.java",
+      "class": "parrot.lang.scheme.ProceduralTransformerTest",
+      "method": "boundAndFreeIdentityDistinguishInputFromIntroducedIdentifiers"
+    },
+    "ProceduralTransformerTest.retainedOriginalInputsHaveTheSameAntimarkAcrossApplications": {
+      "path": "core/src/test/java/parrot/lang/scheme/ProceduralTransformerTest.java",
+      "class": "parrot.lang.scheme.ProceduralTransformerTest",
+      "method": "retainedOriginalInputsHaveTheSameAntimarkAcrossApplications"
+    },
+    "SyntaxObjectTest.syntaxConversionsTraverseListsVectorsDottedTailsAndUnicode": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxObjectTest.java",
+      "class": "parrot.lang.scheme.SyntaxObjectTest",
+      "method": "syntaxConversionsTraverseListsVectorsDottedTailsAndUnicode"
+    },
+    "SyntaxObjectTest.datumToSyntaxUsesTheTemplateContextAndPreservesEmbeddedContexts": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxObjectTest.java",
+      "class": "parrot.lang.scheme.SyntaxObjectTest",
+      "method": "datumToSyntaxUsesTheTemplateContextAndPreservesEmbeddedContexts"
+    },
+    "ProceduralTransformerTest.datumToSyntaxCanIntroduceAnIntentionalCapturingBinding": {
+      "path": "core/src/test/java/parrot/lang/scheme/ProceduralTransformerTest.java",
+      "class": "parrot.lang.scheme.ProceduralTransformerTest",
+      "method": "datumToSyntaxCanIntroduceAnIntentionalCapturingBinding"
+    },
+    "SyntaxObjectTest.temporariesAreIdentifiersWithDistinctBindingsAndAcceptBothListRepresentations": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxObjectTest.java",
+      "class": "parrot.lang.scheme.SyntaxObjectTest",
+      "method": "temporariesAreIdentifiersWithDistinctBindingsAndAcceptBothListRepresentations"
+    },
+    "CoreSyntaxControlContractTest.generatedTemporariesArePairwiseDistinctAcrossCallsAndKeepRequestedLength": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
+      "method": "generatedTemporariesArePairwiseDistinctAcrossCallsAndKeepRequestedLength"
+    },
+    "ProceduralTransformerTest.nestedQuasiSyntaxOnlyEvaluatesAtTheCorrespondingDepth": {
+      "path": "core/src/test/java/parrot/lang/scheme/ProceduralTransformerTest.java",
+      "class": "parrot.lang.scheme.ProceduralTransformerTest",
+      "method": "nestedQuasiSyntaxOnlyEvaluatesAtTheCorrespondingDepth"
+    },
+    "SyntaxObjectTest.syntaxViolationPreservesOriginalObjectsAndInferredWho": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxObjectTest.java",
+      "class": "parrot.lang.scheme.SyntaxObjectTest",
+      "method": "syntaxViolationPreservesOriginalObjectsAndInferredWho"
+    },
+    "IdentifierSyntaxTest.operatorUsesExpandIntoCallsAndKeepTheOriginalArguments": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxTest",
+      "method": "operatorUsesExpandIntoCallsAndKeepTheOriginalArguments"
+    },
+    "IdentifierSyntaxTest.getterAndSetterReferencesRemainHygienicUnderLexicalShadowing": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxTest",
+      "method": "getterAndSetterReferencesRemainHygienicUnderLexicalShadowing"
+    },
+    "IdentifierSyntaxTest.assignmentPatternsDestructureSyntaxAndHandleRepeatedElements": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxTest",
+      "method": "assignmentPatternsDestructureSyntaxAndHandleRepeatedElements"
+    },
+    "IdentifierSyntaxTest.setterKeepsUseSiteExpressionsAndEvaluatesThemOnce": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxTest",
+      "method": "setterKeepsUseSiteExpressionsAndEvaluatesThemOnce"
+    },
+    "IdentifierSyntaxTest.lexicalVariablesShadowBothIdentifierAndAssignmentMacroUses": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxTest",
+      "method": "lexicalVariablesShadowBothIdentifierAndAssignmentMacroUses"
+    },
+    "IdentifierSyntaxTest.renamedStandardKeywordsKeepTheirBindingIdentity": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxTest",
+      "method": "renamedStandardKeywordsKeepTheirBindingIdentity"
+    },
+    "IdentifierSyntaxTest.aliasesAndRecursivelyBoundIdentifierTemplatesComposeWithPatternMacros": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxTest",
+      "method": "aliasesAndRecursivelyBoundIdentifierTemplatesComposeWithPatternMacros"
+    },
+    "IdentifierSyntaxTest.exportedTemplatesRetainPrivateBindingsAndWorkThroughImportRenaming": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxTest.java",
+      "class": "parrot.lang.scheme.IdentifierSyntaxTest",
+      "method": "exportedTemplatesRetainPrivateBindingsAndWorkThroughImportRenaming"
+    }
+  },
+  "obligations": [
+    {
+      "id": "SYN-TRANSFORMER",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.3",
+      "quote": "A transformer is a transformation procedure or a variable transformer",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "transformer可由任意表达式产生；普通与变量宏分别处理read/operator/set!，非法包装拒绝。",
+      "implementation": [
+        "compiler",
+        "syntax"
+      ],
+      "tests": [
+        "ProceduralTransformerTest.lambdaTransformersUseSyntaxCaseAndTheFullVm",
+        "ProceduralTransformerTest.variableTransformersExpandReadCallAndAssignmentUses",
+        "ProceduralTransformerTest.derivedTransformersCanBeReturnedByArbitraryExpressions",
+        "ProceduralTransformerTest.malformedTransformersAndUnwrappedSymbolsAreRejected",
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "SYN-LOCAL-CONTEXT",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.18",
+      "quote": "in which case the forms within their bodies must be expressions",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "局部语法遵循正文/表达式上下文，letrec-syntax包含绑定区，空定义拼接合法而空表达式非法。",
+      "implementation": [
+        "compiler"
+      ],
+      "tests": [
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "SyntaxBodyTest.topLevelAndLibrarySplicesSupportExportedValuesAndTransformers"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "SYN-RULES",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.19",
+      "quote": "It is a syntax violation when no match is found",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "syntax-rules有序匹配、绑定身份字面量、嵌套重复/点尾/vector、卫生及无匹配错误，沿用专项详细检查。",
+      "implementation": [
+        "rules",
+        "patterns"
+      ],
+      "tests": [
+        "MacroTemplateValidationTest.unusedRuleTemplatesAreCheckedInDirectAndProceduralTransformers",
+        "MacroTemplateValidationTest.unselectedAndEmptyClausesCannotHideInvalidTemplateDimensions",
+        "MacroTemplateValidationTest.malformedTemplatesPreventAnyTopLevelOrLibraryExecution",
+        "MacroTemplateValidationTest.evalConvertsDefinitionTimeErrorsToCatchableSyntaxConditions",
+        "MacroTemplateValidationTest.validNestedAndEmptyRepetitionsRemainLegal",
+        "MacroTemplateValidationTest.lowerRankVariablesCanBroadcastUnderControllingEllipses",
+        "MacroTemplateValidationTest.ellipsisEscapesAndShadowedAuxiliariesRemainLegal",
+        "MacroTemplateValidationTest.inconsistentInputLengthsAreStillCheckedAtMacroUse",
+        "SyntaxRulesTest.introducedBindingsCannotCaptureUseSiteVariables",
+        "SyntaxRulesTest.introducedFreeReferencesUseTheirDefiningBindings",
+        "SyntaxRulesTest.literalIdentifiersCompareBindings",
+        "SyntaxRulesTest.nestedAndEmptyRepetitionsPreserveDimensions",
+        "SyntaxRulesTest.vectorDottedPatternsAndQuotedTemplatesWork",
+        "SyntaxRulesTest.consecutiveEllipsesFlattenRaggedDimensions",
+        "SyntaxRulesTest.escapedEllipsesGenerateOtherTransformers",
+        "SyntaxRulesTest.localAndRecursiveTransformersRespectSyntaxScope",
+        "SyntaxRulesTest.maliciousTransformersAndMalformedRulesAreBounded",
+        "SyntaxRulesTest.internalDefinitionsShadowOuterLiteralBindingsBeforeExpansion",
+        "SyntaxRulesTest.importedTransformerAndAuxiliaryNamesCanBeRenamed"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "SYN-IDENTIFIER-MACRO",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.19",
+      "quote": "identifier-syntax",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "identifier-syntax两种形式展开read/operator/set!；只读模板赋值错误，跨库私有绑定与尾位置保持。",
+      "implementation": [
+        "identifier",
+        "compiler"
+      ],
+      "tests": [
+        "IdentifierSyntaxTest.simpleIdentifierTemplatesReadTheDefiningVariableAndRejectAssignments",
+        "IdentifierSyntaxTest.variableTemplatesProvideReadAndAssignmentExpansion",
+        "IdentifierSyntaxTest.operatorUsesExpandIntoCallsAndKeepTheOriginalArguments",
+        "IdentifierSyntaxTest.getterAndSetterReferencesRemainHygienicUnderLexicalShadowing",
+        "IdentifierSyntaxTest.assignmentPatternsDestructureSyntaxAndHandleRepeatedElements",
+        "IdentifierSyntaxTest.setterKeepsUseSiteExpressionsAndEvaluatesThemOnce",
+        "IdentifierSyntaxTest.lexicalVariablesShadowBothIdentifierAndAssignmentMacroUses",
+        "IdentifierSyntaxTest.renamedStandardKeywordsKeepTheirBindingIdentity",
+        "IdentifierSyntaxTest.aliasesAndRecursivelyBoundIdentifierTemplatesComposeWithPatternMacros",
+        "IdentifierSyntaxTest.exportedTemplatesRetainPrivateBindingsAndWorkThroughImportRenaming",
+        "IdentifierSyntaxTest.identifierTemplatesPreserveMultipleValuesAndTailCalls",
+        "IdentifierSyntaxTest.malformedClausesPatternsAndNonvariableSyntaxAssignmentFailAtCompileTime"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "SYN-CASE",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.4",
+      "quote": "syntax-case <expression>",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "syntax-case只求输入一次，fender失败继续后续子句，捕获保持上下文，模板与重复深度错误抛syntax。",
+      "implementation": [
+        "compiler",
+        "patterns"
+      ],
+      "tests": [
+        "SyntaxCaseTest.patternsCaptureWrappedValuesAndTemplatesSubstituteThem",
+        "SyntaxCaseTest.literalsCompareBindingsAndSupportRenaming",
+        "SyntaxCaseTest.patternsHandleConstantsVectorsDottedTailsAndWildcardRepetition",
+        "SyntaxCaseTest.nestedRepeatedCapturesRetainEmptyDimensionsAndFlattening",
+        "SyntaxCaseTest.repeatedPatternsCanHaveSuffixesAndDottedRemainders",
+        "SyntaxCaseTest.fendersTryTheNextClauseWithoutRepeatingTheInputExpression",
+        "SyntaxCaseTest.templatesDistinguishWrappedConstantPartsAndOrdinaryAggregateParts",
+        "SyntaxCaseTest.withSyntaxBindsParallelPatternsAndAllowsInternalDefinitions",
+        "SyntaxCaseTest.patternBindingsAreLexicallyScopedAndOrdinaryBindingsCanShadowThem",
+        "SyntaxCaseTest.ellipsisEscapesCanGenerateOtherPatternMacros",
+        "SyntaxCaseTest.emptyAndFailedMatchesRaiseSyntaxConditionsContainingTheOriginalInput",
+        "SyntaxCaseTest.malformedPatternsAndTemplatesFailBeforeRuntime",
+        "SyntaxCaseTest.multipleValuesAndTailPositionUseTheExistingVmControlModel"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "SYN-IDENTITY",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.5",
+      "quote": "Id1 and id2 must be identifiers",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "identifier?是总谓词；free/bound比较区分词法替换、引入mark、保留input antimark，拒绝非标识符。",
+      "implementation": [
+        "syntax"
+      ],
+      "tests": [
+        "SyntaxObjectTest.identifiersAreWrappedSymbolsAndNotRawSymbolsOrOtherWrappedObjects",
+        "SyntaxObjectTest.freeIdentityFollowsLexicalBindingsWhileBoundIdentityFollowsMarks",
+        "ProceduralTransformerTest.retainedOriginalInputsHaveTheSameAntimarkAcrossApplications",
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "SYN-CONVERT",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.6",
+      "quote": "contains the same contextual information as template-id",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "syntax->datum递归去上下文；datum->syntax采用模板标识符上下文并保留嵌入语法对象上下文，允许显式capture。",
+      "implementation": [
+        "syntax"
+      ],
+      "tests": [
+        "SyntaxObjectTest.syntaxConversionsTraverseListsVectorsDottedTailsAndUnicode",
+        "SyntaxObjectTest.datumToSyntaxUsesTheTemplateContextAndPreservesEmbeddedContexts",
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "SYN-TEMPORARIES",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.7",
+      "quote": "Each temporary is guaranteed to be unique",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "列表或列表结构语法对象生成等长新标识符，跨调用free/bound均不相同，空输入返回空列表。",
+      "implementation": [
+        "syntax"
+      ],
+      "tests": [
+        "SyntaxObjectTest.temporariesAreIdentifiersWithDistinctBindingsAndAcceptBothListRepresentations",
+        "CoreSyntaxControlContractTest.generatedTemporariesArePairwiseDistinctAcrossCallsAndKeepRequestedLength",
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "SYN-DERIVED",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.8",
+      "quote": "Each <pattern> is identical in form to a syntax-case pattern",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "with-syntax并行解构并允许内部定义，quasisyntax逐层unsyntax与列表/vector/点尾拼接；辅助语法不可独立使用。",
+      "implementation": [
+        "compiler",
+        "patterns"
+      ],
+      "tests": [
+        "SyntaxCaseTest.withSyntaxBindsParallelPatternsAndAllowsInternalDefinitions",
+        "ProceduralTransformerTest.quasiSyntaxEvaluatesUnsyntaxAndSplicesIntoListsVectorsAndDottedTails",
+        "ProceduralTransformerTest.nestedQuasiSyntaxOnlyEvaluatesAtTheCorrespondingDepth",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "SYN-VIOLATION",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.9",
+      "quote": "If subform is not provided, the value of the subform field is #f",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "两种syntax-violation保留原form/subform；缺subform为#f，who可推断，不可推断则不制造who条件。",
+      "implementation": [
+        "syntax"
+      ],
+      "tests": [
+        "SyntaxObjectTest.syntaxViolationPreservesOriginalObjectsAndInferredWho",
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains"
+      ],
+      "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
+      "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
+      "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    }
+  ],
+  "declarations": [
+    {
+      "id": "declaration-b47659efd56789bb656b",
+      "signature": "(define-syntax <keyword> <expression>) syntax",
+      "positive": [
+        "ProceduralTransformerTest.lambdaTransformersUseSyntaxCaseAndTheFullVm",
+        "ProceduralTransformerTest.derivedTransformersCanBeReturnedByArbitraryExpressions",
+        "SyntaxBodyTest.topLevelAndLibrarySplicesSupportExportedValuesAndTransformers"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "ProceduralTransformerTest.malformedTransformersAndUnwrappedSymbolsAreRejected"
+      ]
+    },
+    {
+      "id": "declaration-c950dbfa628d8d42871d",
+      "signature": "(let-syntax <bindings> <form> ...) syntax",
+      "positive": [
+        "ProceduralTransformerTest.lambdaTransformersUseSyntaxCaseAndTheFullVm",
+        "ProceduralTransformerTest.derivedTransformersCanBeReturnedByArbitraryExpressions",
+        "SyntaxBodyTest.topLevelAndLibrarySplicesSupportExportedValuesAndTransformers"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "ProceduralTransformerTest.malformedTransformersAndUnwrappedSymbolsAreRejected"
+      ]
+    },
+    {
+      "id": "declaration-9b2e261775bbdcb5f495",
+      "signature": "(letrec-syntax <bindings> <form> ...) syntax",
+      "positive": [
+        "ProceduralTransformerTest.lambdaTransformersUseSyntaxCaseAndTheFullVm",
+        "ProceduralTransformerTest.derivedTransformersCanBeReturnedByArbitraryExpressions",
+        "SyntaxBodyTest.topLevelAndLibrarySplicesSupportExportedValuesAndTransformers"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxBodyTest.emptyDefinitionSplicesAndEmptyExpressionsHaveDistinctRules",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "ProceduralTransformerTest.malformedTransformersAndUnwrappedSymbolsAreRejected"
+      ]
+    },
+    {
+      "id": "declaration-9993dd00b9beb07175a3",
+      "signature": "(syntax-rules (<literal> ...) <syntax rule> ...) syntax (expand)",
+      "positive": [
+        "SyntaxRulesTest.importedTransformerAndAuxiliaryNamesCanBeRenamed",
+        "SyntaxRulesTest.introducedBindingsCannotCaptureUseSiteVariables",
+        "SyntaxRulesTest.introducedFreeReferencesUseTheirDefiningBindings",
+        "SyntaxRulesTest.literalIdentifiersCompareBindings",
+        "SyntaxRulesTest.nestedAndEmptyRepetitionsPreserveDimensions",
+        "SyntaxRulesTest.vectorDottedPatternsAndQuotedTemplatesWork",
+        "SyntaxRulesTest.consecutiveEllipsesFlattenRaggedDimensions",
+        "SyntaxRulesTest.escapedEllipsesGenerateOtherTransformers",
+        "SyntaxRulesTest.localAndRecursiveTransformersRespectSyntaxScope",
+        "SyntaxRulesTest.maliciousTransformersAndMalformedRulesAreBounded",
+        "SyntaxRulesTest.internalDefinitionsShadowOuterLiteralBindingsBeforeExpansion"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "MacroTemplateValidationTest.unusedRuleTemplatesAreCheckedInDirectAndProceduralTransformers",
+        "MacroTemplateValidationTest.unselectedAndEmptyClausesCannotHideInvalidTemplateDimensions",
+        "MacroTemplateValidationTest.malformedTemplatesPreventAnyTopLevelOrLibraryExecution",
+        "MacroTemplateValidationTest.evalConvertsDefinitionTimeErrorsToCatchableSyntaxConditions",
+        "MacroTemplateValidationTest.validNestedAndEmptyRepetitionsRemainLegal",
+        "MacroTemplateValidationTest.lowerRankVariablesCanBroadcastUnderControllingEllipses",
+        "MacroTemplateValidationTest.ellipsisEscapesAndShadowedAuxiliariesRemainLegal",
+        "MacroTemplateValidationTest.inconsistentInputLengthsAreStillCheckedAtMacroUse"
+      ]
+    },
+    {
+      "id": "declaration-552387c270b4ea509038",
+      "signature": "_ auxiliary syntax (expand)",
+      "positive": [
+        "SyntaxCaseTest.patternsCaptureWrappedValuesAndTemplatesSubstituteThem",
+        "SyntaxCaseTest.literalsCompareBindingsAndSupportRenaming",
+        "SyntaxCaseTest.patternsHandleConstantsVectorsDottedTailsAndWildcardRepetition",
+        "SyntaxCaseTest.nestedRepeatedCapturesRetainEmptyDimensionsAndFlattening",
+        "SyntaxCaseTest.repeatedPatternsCanHaveSuffixesAndDottedRemainders",
+        "SyntaxCaseTest.fendersTryTheNextClauseWithoutRepeatingTheInputExpression",
+        "SyntaxCaseTest.templatesDistinguishWrappedConstantPartsAndOrdinaryAggregateParts",
+        "SyntaxCaseTest.withSyntaxBindsParallelPatternsAndAllowsInternalDefinitions",
+        "SyntaxCaseTest.patternBindingsAreLexicallyScopedAndOrdinaryBindingsCanShadowThem",
+        "SyntaxCaseTest.ellipsisEscapesCanGenerateOtherPatternMacros",
+        "SyntaxCaseTest.emptyAndFailedMatchesRaiseSyntaxConditionsContainingTheOriginalInput",
+        "SyntaxCaseTest.malformedPatternsAndTemplatesFailBeforeRuntime",
+        "SyntaxCaseTest.multipleValuesAndTailPositionUseTheExistingVmControlModel",
+        "ProceduralTransformerTest.quasiSyntaxEvaluatesUnsyntaxAndSplicesIntoListsVectorsAndDottedTails"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-33dbe58a6061fc204873",
+      "signature": "... auxiliary syntax (expand)",
+      "positive": [
+        "SyntaxCaseTest.patternsCaptureWrappedValuesAndTemplatesSubstituteThem",
+        "SyntaxCaseTest.literalsCompareBindingsAndSupportRenaming",
+        "SyntaxCaseTest.patternsHandleConstantsVectorsDottedTailsAndWildcardRepetition",
+        "SyntaxCaseTest.nestedRepeatedCapturesRetainEmptyDimensionsAndFlattening",
+        "SyntaxCaseTest.repeatedPatternsCanHaveSuffixesAndDottedRemainders",
+        "SyntaxCaseTest.fendersTryTheNextClauseWithoutRepeatingTheInputExpression",
+        "SyntaxCaseTest.templatesDistinguishWrappedConstantPartsAndOrdinaryAggregateParts",
+        "SyntaxCaseTest.withSyntaxBindsParallelPatternsAndAllowsInternalDefinitions",
+        "SyntaxCaseTest.patternBindingsAreLexicallyScopedAndOrdinaryBindingsCanShadowThem",
+        "SyntaxCaseTest.ellipsisEscapesCanGenerateOtherPatternMacros",
+        "SyntaxCaseTest.emptyAndFailedMatchesRaiseSyntaxConditionsContainingTheOriginalInput",
+        "SyntaxCaseTest.malformedPatternsAndTemplatesFailBeforeRuntime",
+        "SyntaxCaseTest.multipleValuesAndTailPositionUseTheExistingVmControlModel",
+        "ProceduralTransformerTest.quasiSyntaxEvaluatesUnsyntaxAndSplicesIntoListsVectorsAndDottedTails"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-ec3d43855c62ba76ed14",
+      "signature": "(identifier-syntax <template>) syntax (expand)",
+      "positive": [
+        "IdentifierSyntaxTest.simpleIdentifierTemplatesReadTheDefiningVariableAndRejectAssignments",
+        "IdentifierSyntaxTest.variableTemplatesProvideReadAndAssignmentExpansion",
+        "IdentifierSyntaxTest.identifierTemplatesPreserveMultipleValuesAndTailCalls"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "IdentifierSyntaxTest.malformedClausesPatternsAndNonvariableSyntaxAssignmentFailAtCompileTime"
+      ]
+    },
+    {
+      "id": "declaration-a2ad11ceb7da16568722",
+      "signature": "(identifier-syntax (<id1> <template1>) ((set! <id2> <pattern>) <template2>)) syntax (expand)",
+      "positive": [
+        "IdentifierSyntaxTest.simpleIdentifierTemplatesReadTheDefiningVariableAndRejectAssignments",
+        "IdentifierSyntaxTest.variableTemplatesProvideReadAndAssignmentExpansion",
+        "IdentifierSyntaxTest.identifierTemplatesPreserveMultipleValuesAndTailCalls"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "IdentifierSyntaxTest.malformedClausesPatternsAndNonvariableSyntaxAssignmentFailAtCompileTime"
+      ]
+    },
+    {
+      "id": "declaration-9f2139f8ed7b0a13d453",
+      "signature": "(make-variable-transformer proc) procedure",
+      "positive": [
+        "ProceduralTransformerTest.variableTransformersExpandReadCallAndAssignmentUses",
+        "SyntaxObjectTest.variableTransformerConstructorHasAnOpaqueRuntimeRepresentation"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-8d766e5b0fa672d0dd20",
+      "signature": "(syntax-case <expression> (<literal> ...) <syntax-case clause> ...) syntax",
+      "positive": [
+        "SyntaxCaseTest.patternsCaptureWrappedValuesAndTemplatesSubstituteThem",
+        "SyntaxCaseTest.patternsHandleConstantsVectorsDottedTailsAndWildcardRepetition",
+        "SyntaxCaseTest.fendersTryTheNextClauseWithoutRepeatingTheInputExpression",
+        "SyntaxCaseTest.multipleValuesAndTailPositionUseTheExistingVmControlModel"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxCaseTest.emptyAndFailedMatchesRaiseSyntaxConditionsContainingTheOriginalInput",
+        "SyntaxCaseTest.malformedPatternsAndTemplatesFailBeforeRuntime"
+      ]
+    },
+    {
+      "id": "declaration-aec5fe96d26f6b37a56c",
+      "signature": "_ auxiliary syntax",
+      "positive": [
+        "SyntaxCaseTest.patternsCaptureWrappedValuesAndTemplatesSubstituteThem",
+        "SyntaxCaseTest.literalsCompareBindingsAndSupportRenaming",
+        "SyntaxCaseTest.patternsHandleConstantsVectorsDottedTailsAndWildcardRepetition",
+        "SyntaxCaseTest.nestedRepeatedCapturesRetainEmptyDimensionsAndFlattening",
+        "SyntaxCaseTest.repeatedPatternsCanHaveSuffixesAndDottedRemainders",
+        "SyntaxCaseTest.fendersTryTheNextClauseWithoutRepeatingTheInputExpression",
+        "SyntaxCaseTest.templatesDistinguishWrappedConstantPartsAndOrdinaryAggregateParts",
+        "SyntaxCaseTest.withSyntaxBindsParallelPatternsAndAllowsInternalDefinitions",
+        "SyntaxCaseTest.patternBindingsAreLexicallyScopedAndOrdinaryBindingsCanShadowThem",
+        "SyntaxCaseTest.ellipsisEscapesCanGenerateOtherPatternMacros",
+        "SyntaxCaseTest.emptyAndFailedMatchesRaiseSyntaxConditionsContainingTheOriginalInput",
+        "SyntaxCaseTest.malformedPatternsAndTemplatesFailBeforeRuntime",
+        "SyntaxCaseTest.multipleValuesAndTailPositionUseTheExistingVmControlModel",
+        "ProceduralTransformerTest.quasiSyntaxEvaluatesUnsyntaxAndSplicesIntoListsVectorsAndDottedTails"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-ceb7aafe27cf8626b7db",
+      "signature": "... auxiliary syntax",
+      "positive": [
+        "SyntaxCaseTest.patternsCaptureWrappedValuesAndTemplatesSubstituteThem",
+        "SyntaxCaseTest.literalsCompareBindingsAndSupportRenaming",
+        "SyntaxCaseTest.patternsHandleConstantsVectorsDottedTailsAndWildcardRepetition",
+        "SyntaxCaseTest.nestedRepeatedCapturesRetainEmptyDimensionsAndFlattening",
+        "SyntaxCaseTest.repeatedPatternsCanHaveSuffixesAndDottedRemainders",
+        "SyntaxCaseTest.fendersTryTheNextClauseWithoutRepeatingTheInputExpression",
+        "SyntaxCaseTest.templatesDistinguishWrappedConstantPartsAndOrdinaryAggregateParts",
+        "SyntaxCaseTest.withSyntaxBindsParallelPatternsAndAllowsInternalDefinitions",
+        "SyntaxCaseTest.patternBindingsAreLexicallyScopedAndOrdinaryBindingsCanShadowThem",
+        "SyntaxCaseTest.ellipsisEscapesCanGenerateOtherPatternMacros",
+        "SyntaxCaseTest.emptyAndFailedMatchesRaiseSyntaxConditionsContainingTheOriginalInput",
+        "SyntaxCaseTest.malformedPatternsAndTemplatesFailBeforeRuntime",
+        "SyntaxCaseTest.multipleValuesAndTailPositionUseTheExistingVmControlModel",
+        "ProceduralTransformerTest.quasiSyntaxEvaluatesUnsyntaxAndSplicesIntoListsVectorsAndDottedTails"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-26c1ead36f1efad97fee",
+      "signature": "(syntax <template>) syntax",
+      "positive": [
+        "SyntaxCaseTest.patternsCaptureWrappedValuesAndTemplatesSubstituteThem",
+        "SyntaxCaseTest.patternsHandleConstantsVectorsDottedTailsAndWildcardRepetition",
+        "SyntaxCaseTest.fendersTryTheNextClauseWithoutRepeatingTheInputExpression",
+        "SyntaxCaseTest.multipleValuesAndTailPositionUseTheExistingVmControlModel"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxCaseTest.emptyAndFailedMatchesRaiseSyntaxConditionsContainingTheOriginalInput",
+        "SyntaxCaseTest.malformedPatternsAndTemplatesFailBeforeRuntime"
+      ]
+    },
+    {
+      "id": "declaration-b126ca2d24f6f2366e58",
+      "signature": "(identifier? obj) procedure",
+      "positive": [
+        "SyntaxObjectTest.identifiersAreWrappedSymbolsAndNotRawSymbolsOrOtherWrappedObjects"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-ba3b3fb3d61fe3cb6aa6",
+      "signature": "(bound-identifier=? id1 id2) procedure",
+      "positive": [
+        "SyntaxObjectTest.freeIdentityFollowsLexicalBindingsWhileBoundIdentityFollowsMarks",
+        "ProceduralTransformerTest.boundAndFreeIdentityDistinguishInputFromIntroducedIdentifiers",
+        "ProceduralTransformerTest.retainedOriginalInputsHaveTheSameAntimarkAcrossApplications"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-9121988d0cdad7cfb145",
+      "signature": "(free-identifier=? id1 id2) procedure",
+      "positive": [
+        "SyntaxObjectTest.freeIdentityFollowsLexicalBindingsWhileBoundIdentityFollowsMarks",
+        "ProceduralTransformerTest.boundAndFreeIdentityDistinguishInputFromIntroducedIdentifiers",
+        "ProceduralTransformerTest.retainedOriginalInputsHaveTheSameAntimarkAcrossApplications"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-d484b0921ed5ad1d4ca9",
+      "signature": "(syntax->datum syntax-object) procedure",
+      "positive": [
+        "SyntaxObjectTest.syntaxConversionsTraverseListsVectorsDottedTailsAndUnicode"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-ee3db47ba37fbc24ed78",
+      "signature": "(datum->syntax template-id datum) procedure",
+      "positive": [
+        "SyntaxObjectTest.datumToSyntaxUsesTheTemplateContextAndPreservesEmbeddedContexts",
+        "ProceduralTransformerTest.datumToSyntaxCanIntroduceAnIntentionalCapturingBinding"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-a6a9406fd01325430f86",
+      "signature": "(generate-temporaries l) procedure",
+      "positive": [
+        "SyntaxObjectTest.temporariesAreIdentifiersWithDistinctBindingsAndAcceptBothListRepresentations",
+        "CoreSyntaxControlContractTest.generatedTemporariesArePairwiseDistinctAcrossCallsAndKeepRequestedLength"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-6a85df3272d3c3db6851",
+      "signature": "(with-syntax ((<pattern> <expression>) ...) <body>) syntax",
+      "positive": [
+        "SyntaxCaseTest.withSyntaxBindsParallelPatternsAndAllowsInternalDefinitions"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "SyntaxCaseTest.malformedPatternsAndTemplatesFailBeforeRuntime"
+      ]
+    },
+    {
+      "id": "declaration-0781bf859a0363e4896c",
+      "signature": "(quasisyntax <template>) syntax",
+      "positive": [
+        "ProceduralTransformerTest.quasiSyntaxEvaluatesUnsyntaxAndSplicesIntoListsVectorsAndDottedTails",
+        "ProceduralTransformerTest.nestedQuasiSyntaxOnlyEvaluatesAtTheCorrespondingDepth"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "MacroTemplateValidationTest.unusedRuleTemplatesAreCheckedInDirectAndProceduralTransformers",
+        "MacroTemplateValidationTest.unselectedAndEmptyClausesCannotHideInvalidTemplateDimensions",
+        "MacroTemplateValidationTest.malformedTemplatesPreventAnyTopLevelOrLibraryExecution",
+        "MacroTemplateValidationTest.evalConvertsDefinitionTimeErrorsToCatchableSyntaxConditions",
+        "MacroTemplateValidationTest.validNestedAndEmptyRepetitionsRemainLegal",
+        "MacroTemplateValidationTest.lowerRankVariablesCanBroadcastUnderControllingEllipses",
+        "MacroTemplateValidationTest.ellipsisEscapesAndShadowedAuxiliariesRemainLegal",
+        "MacroTemplateValidationTest.inconsistentInputLengthsAreStillCheckedAtMacroUse"
+      ]
+    },
+    {
+      "id": "declaration-cee10b9275d87363e02b",
+      "signature": "unsyntax auxiliary syntax",
+      "positive": [
+        "SyntaxCaseTest.patternsCaptureWrappedValuesAndTemplatesSubstituteThem",
+        "SyntaxCaseTest.literalsCompareBindingsAndSupportRenaming",
+        "SyntaxCaseTest.patternsHandleConstantsVectorsDottedTailsAndWildcardRepetition",
+        "SyntaxCaseTest.nestedRepeatedCapturesRetainEmptyDimensionsAndFlattening",
+        "SyntaxCaseTest.repeatedPatternsCanHaveSuffixesAndDottedRemainders",
+        "SyntaxCaseTest.fendersTryTheNextClauseWithoutRepeatingTheInputExpression",
+        "SyntaxCaseTest.templatesDistinguishWrappedConstantPartsAndOrdinaryAggregateParts",
+        "SyntaxCaseTest.withSyntaxBindsParallelPatternsAndAllowsInternalDefinitions",
+        "SyntaxCaseTest.patternBindingsAreLexicallyScopedAndOrdinaryBindingsCanShadowThem",
+        "SyntaxCaseTest.ellipsisEscapesCanGenerateOtherPatternMacros",
+        "SyntaxCaseTest.emptyAndFailedMatchesRaiseSyntaxConditionsContainingTheOriginalInput",
+        "SyntaxCaseTest.malformedPatternsAndTemplatesFailBeforeRuntime",
+        "SyntaxCaseTest.multipleValuesAndTailPositionUseTheExistingVmControlModel",
+        "ProceduralTransformerTest.quasiSyntaxEvaluatesUnsyntaxAndSplicesIntoListsVectorsAndDottedTails"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-e879909b0dc063cb50ca",
+      "signature": "unsyntax-splicing auxiliary syntax",
+      "positive": [
+        "SyntaxCaseTest.patternsCaptureWrappedValuesAndTemplatesSubstituteThem",
+        "SyntaxCaseTest.literalsCompareBindingsAndSupportRenaming",
+        "SyntaxCaseTest.patternsHandleConstantsVectorsDottedTailsAndWildcardRepetition",
+        "SyntaxCaseTest.nestedRepeatedCapturesRetainEmptyDimensionsAndFlattening",
+        "SyntaxCaseTest.repeatedPatternsCanHaveSuffixesAndDottedRemainders",
+        "SyntaxCaseTest.fendersTryTheNextClauseWithoutRepeatingTheInputExpression",
+        "SyntaxCaseTest.templatesDistinguishWrappedConstantPartsAndOrdinaryAggregateParts",
+        "SyntaxCaseTest.withSyntaxBindsParallelPatternsAndAllowsInternalDefinitions",
+        "SyntaxCaseTest.patternBindingsAreLexicallyScopedAndOrdinaryBindingsCanShadowThem",
+        "SyntaxCaseTest.ellipsisEscapesCanGenerateOtherPatternMacros",
+        "SyntaxCaseTest.emptyAndFailedMatchesRaiseSyntaxConditionsContainingTheOriginalInput",
+        "SyntaxCaseTest.malformedPatternsAndTemplatesFailBeforeRuntime",
+        "SyntaxCaseTest.multipleValuesAndTailPositionUseTheExistingVmControlModel",
+        "ProceduralTransformerTest.quasiSyntaxEvaluatesUnsyntaxAndSplicesIntoListsVectorsAndDottedTails"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-320728d2c09717407eef",
+      "signature": "(syntax-violation who message form) procedure",
+      "positive": [
+        "SyntaxObjectTest.syntaxViolationPreservesOriginalObjectsAndInferredWho"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    },
+    {
+      "id": "declaration-fbf7203d7d4711b058de",
+      "signature": "(syntax-violation who message form subform) procedure",
+      "positive": [
+        "SyntaxObjectTest.syntaxViolationPreservesOriginalObjectsAndInferredWho"
+      ],
+      "negative": [
+        "CoreSyntaxControlContractTest.syntaxObjectProceduresCheckAllAritiesAndIdentifierDomains",
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently"
+      ]
+    }
+  ]
+}
