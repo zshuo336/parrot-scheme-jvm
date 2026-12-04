@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "report-derived-cond",
+      "sections": [
+        "12.8"
+      ],
+      "program": "(library (sample cond) (export cond) (import (except (rnrs) cond))\n(define-syntax cond (lambda (x) (syntax-case x () [(_ c1 c2 ...) (let f ([c1 #'c1] [c2* #'(c2 ...)]) (syntax-case c2* () [() (syntax-case c1 (else =>) [(else e1 e2 ...) #'(begin e1 e2 ...)] [(e0) #'e0] [(e0 => e1) #'(let ([t e0]) (if t (e1 t)))] [(e0 e1 e2 ...) #'(if e0 (begin e1 e2 ...))])] [(c2 c3 ...) (with-syntax ([rest (f #'c2 #'(c3 ...))]) (syntax-case c1 (=>) [(e0) #'(let ([t e0]) (if t t rest))] [(e0 => e1) #'(let ([t e0]) (if t (e1 t) rest))] [(e0 e1 e2 ...) #'(if e0 (begin e1 e2 ...) rest)]))]))]))))\n(import (rnrs) (prefix (sample cond) r:))\n(define count 0)\n(define (tick x) (set! count (+ count 1)) x)\n(define answer (let ((t 'outer))\n  (list (r:cond (#f 'bad) ((tick 6) => (lambda (v) (list v t))) (else 'bad))\n        (r:cond ((tick 7)) (else 'bad))\n        (r:cond (#f) (else 'fallback)))))\n(write (list answer count))\n(newline)",
+      "stdout": "(((6 outer) 7 fallback) 2)\n"
+    },
+    {
+      "id": "report-derived-case",
+      "sections": [
+        "12.8"
+      ],
+      "program": "(library (sample case) (export case) (import (except (rnrs) case))\n(define-syntax case (lambda (x) (syntax-case x () [(_ e c1 c2 ...) #`(let ([t e]) #,(let f ([c1 #'c1] [cmore #'(c2 ...)]) (if (null? cmore) (syntax-case c1 (else) [(else e1 e2 ...) #'(begin e1 e2 ...)] [((k ...) e1 e2 ...) #'(if (memv t '(k ...)) (begin e1 e2 ...))]) (syntax-case c1 () [((k ...) e1 e2 ...) #`(if (memv t '(k ...)) (begin e1 e2 ...) #,(f (car cmore) (cdr cmore)))]))))]))))\n(import (rnrs) (prefix (sample case) r:))\n(define count 0)\n(define (key) (set! count (+ count 1)) 'b)\n(define answer (let ((t 'outer))\n  (list (r:case (key) ((a) 0) ((b c) t) (else 2))\n        (r:case 'other ((a) 0) (else 9)))))\n(write (list answer count))\n(newline)",
+      "stdout": "((outer 9) 1)\n"
+    },
+    {
+      "id": "report-derived-letrec",
+      "sections": [
+        "12.7"
+      ],
+      "program": "(library (sample letrec) (export letrec) (import (except (rnrs) letrec))\n(define <undefined> #f)\n(define-syntax letrec (lambda (x) (syntax-case x () ((_ ((i e) ...) b1 b2 ...) (with-syntax (((t ...) (generate-temporaries #'(i ...)))) #'(let ((i <undefined>) ...) (let ((t e) ...) (set! i t) ... (let () b1 b2 ...)))))))))\n(import (rnrs) (prefix (sample letrec) r:))\n(write (r:letrec ((p (lambda (n) (or (zero? n) (q (- n 1)))))\n                      (q (lambda (n) (and (positive? n) (p (- n 1))))))\n         (list (p 12) (q 12) (p 11) (q 11))))\n(newline)",
+      "stdout": "(#t #f #f #t)\n"
+    },
+    {
+      "id": "report-derived-loop",
+      "sections": [
+        "12.6"
+      ],
+      "program": "(import (rnrs))\n(define-syntax loop (lambda (x) (syntax-case x () [(k e ...) (with-syntax ([break (datum->syntax #'k 'break)]) #'(call-with-current-continuation (lambda (break) (let f () e ... (f)))))])))\n(write (let ((n 3) (ls '())) (loop (if (= n 0) (break ls))\n  (set! ls (cons n ls)) (set! n (- n 1)))))\n(newline)",
+      "stdout": "(1 2 3)\n"
+    },
+    {
+      "id": "report-derived-with-syntax",
+      "sections": [
+        "12.8"
+      ],
+      "program": "(library (sample with-syntax) (export with-syntax) (import (except (rnrs) with-syntax))\n(define-syntax with-syntax (lambda (x) (syntax-case x () ((_ ((p e0) ...) e1 e2 ...) (syntax (syntax-case (list e0 ...) () ((p ...) (let () e1 e2 ...)))))))))\n(import (rnrs) (for (prefix (sample with-syntax) r:) expand))\n(define-syntax swap-list\n  (lambda (x) (syntax-case x () [(_ a b) (r:with-syntax ([(j i) #'(a b)]) #'(list i j))])))\n(write (swap-list 10 20))\n(newline)",
+      "stdout": "(20 10)\n"
+    },
+    {
+      "id": "report-derived-syntax-rules",
+      "sections": [
+        "12.8"
+      ],
+      "program": "(library (sample syntax-rules) (export syntax-rules) (import (except (rnrs) syntax-rules))\n(define-syntax syntax-rules (lambda (x) (syntax-case x () [(_ (lit ...) [(k . p) t] ...) (for-all identifier? #'(lit ... k ...)) #'(lambda (x) (syntax-case x (lit ...) [(_ . p) #'t] ...))]))))\n(import (rnrs) (for (prefix (sample syntax-rules) r:) expand))\n(define-syntax pick\n  (r:syntax-rules (else) [(_ else v ...) (list v ...)] [(_ other v ...) (vector v ...)]))\n(write (list (pick else 4 2) (let ((else #f)) (pick else 4 2))))\n(newline)",
+      "stdout": "((4 2) #(4 2))\n"
+    },
+    {
+      "id": "report-derived-identifier-syntax",
+      "sections": [
+        "12.8"
+      ],
+      "program": "(library (sample identifier-syntax) (export identifier-syntax) (import (except (rnrs) identifier-syntax))\n(define-syntax identifier-syntax\n  (lambda (x)\n    (syntax-case x (set!)\n      [(_ e)\n       #'(lambda (x)\n           (syntax-case x ()\n             [id (identifier? #'id) #'e]\n             [(_ x (... ...)) #'(e x (... ...))]))]\n      [(_ (id exp1) ((set! var val) exp2))\n       (and (identifier? #'id) (identifier? #'var))\n       #'(make-variable-transformer\n          (lambda (x)\n            (syntax-case x (set!)\n              [(set! var val) #'exp2]\n              [(id x (... ...)) #'(exp1 x (... ...))]\n              [id (identifier? #'id) #'exp1])))]))))\n(import (rnrs) (for (prefix (sample identifier-syntax) r:) expand))\n(define backing 10)\n(define-syntax alias (r:identifier-syntax (id backing) ((set! id val) (set! backing val))))\n(define-syntax plus (r:identifier-syntax +))\n(define first alias)\n(set! alias 40)\n(write (list first alias (plus alias 2) (procedure? plus)))\n(newline)",
+      "stdout": "(10 40 42 #t)\n"
+    },
+    {
+      "id": "report-appendix-b-cond",
+      "sections": [
+        "B"
+      ],
+      "program": "(library (sample cond) (export cond) (import (except (rnrs) cond))\n(define-syntax cond (syntax-rules (else =>) ((cond (else result1 result2 ...)) (begin result1 result2 ...)) ((cond (test => result)) (let ((temp test)) (if temp (result temp)))) ((cond (test => result) clause1 clause2 ...) (let ((temp test)) (if temp (result temp) (cond clause1 clause2 ...)))) ((cond (test)) test) ((cond (test) clause1 clause2 ...) (let ((temp test)) (if temp temp (cond clause1 clause2 ...)))) ((cond (test result1 result2 ...)) (if test (begin result1 result2 ...))) ((cond (test result1 result2 ...) clause1 clause2 ...) (if test (begin result1 result2 ...) (cond clause1 clause2 ...))))))\n(import (rnrs) (prefix (sample cond) r:))\n(write (let ((temp 'outer)) (list (r:cond (#f) (8 => (lambda (n) (list n temp))))\n                         (r:cond (#f 0) (else 3)) (r:cond (9)))))\n(newline)",
+      "stdout": "((8 outer) 3 9)\n"
+    },
+    {
+      "id": "report-appendix-b-case",
+      "sections": [
+        "B"
+      ],
+      "program": "(library (sample case) (export case) (import (except (rnrs) case))\n(define-syntax case (syntax-rules (else) ((case expr0 ((key ...) res1 res2 ...) ... (else else-res1 else-res2 ...)) (let ((tmp expr0)) (cond ((memv tmp '(key ...)) res1 res2 ...) ... (else else-res1 else-res2 ...)))) ((case expr0 ((keya ...) res1a res2a ...) ((keyb ...) res1b res2b ...) ...) (let ((tmp expr0)) (cond ((memv tmp '(keya ...)) res1a res2a ...) ((memv tmp '(keyb ...)) res1b res2b ...) ...))))))\n(import (rnrs) (prefix (sample case) r:))\n(write (let ((tmp 'outer)) (list (r:case 'c ((a b) 1) ((c) tmp))\n                         (r:case 0 ((1) 'bad) (else 9)))))\n(newline)",
+      "stdout": "(outer 9)\n"
+    },
+    {
+      "id": "report-appendix-b-let-star",
+      "sections": [
+        "B"
+      ],
+      "program": "(library (sample let*) (export let*) (import (except (rnrs) let*))\n(define-syntax let* (syntax-rules () ((let* () body1 body2 ...) (let () body1 body2 ...)) ((let* ((name1 expr1) (name2 expr2) ...) body1 body2 ...) (let ((name1 expr1)) (let* ((name2 expr2) ...) body1 body2 ...))))))\n(import (rnrs) (prefix (sample let*) r:))\n(write (r:let* ((x 3) (x (+ x 4))) (define y (* x 6)) (r:let* () y)))\n(newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "report-appendix-b-letrec",
+      "sections": [
+        "B"
+      ],
+      "program": "(library (sample letrec) (export letrec) (import (except (rnrs) letrec))\n(define <undefined> #f)\n(define-syntax letrec (syntax-rules () ((letrec () body1 body2 ...) (let () body1 body2 ...)) ((letrec ((var init) ...) body1 body2 ...) (letrec-helper (var ...) () ((var init) ...) body1 body2 ...))))\n(define-syntax letrec-helper (syntax-rules () ((letrec-helper () (temp ...) ((var init) ...) body1 body2 ...) (let ((var <undefined>) ...) (let ((temp init) ...) (set! var temp) ...) (let () body1 body2 ...))) ((letrec-helper (x y ...) (temp ...) ((var init) ...) body1 body2 ...) (letrec-helper (y ...) (newtemp temp ...) ((var init) ...) body1 body2 ...)))))\n(import (rnrs) (prefix (sample letrec) r:))\n(write (r:letrec ((p (lambda (n) (if (zero? n) 'p (q (- n 1)))))\n                        (q (lambda (n) (if (zero? n) 'q (p (- n 1))))))\n                  (list (p 5) (q 5) (r:letrec () 9))))\n(newline)",
+      "stdout": "(q p 9)\n"
+    },
+    {
+      "id": "report-appendix-b-letrec-star",
+      "sections": [
+        "B"
+      ],
+      "program": "(library (sample letrec*) (export letrec*) (import (except (rnrs) letrec*))\n(define <undefined> #f)\n(define-syntax letrec* (syntax-rules () ((letrec* ((var1 init1) ...) body1 body2 ...) (let ((var1 <undefined>) ...) (set! var1 init1) ... (let () body1 body2 ...))))))\n(import (rnrs) (prefix (sample letrec*) r:))\n(write (r:letrec* ((x 7) (f (lambda () y)) (y (* x 6))) (f)))\n(newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "report-appendix-b-let-values",
+      "sections": [
+        "B"
+      ],
+      "program": "(library (sample let-values) (export let-values) (import (except (rnrs) let-values))\n(define-syntax let-values (syntax-rules () ((let-values (binding ...) body1 body2 ...) (let-values-helper1 () (binding ...) body1 body2 ...))))\n(define-syntax let-values-helper1 (syntax-rules () ((let-values ((id temp) ...) () body1 body2 ...) (let ((id temp) ...) body1 body2 ...)) ((let-values assocs ((formals1 expr1) (formals2 expr2) ...) body1 body2 ...) (let-values-helper2 formals1 () expr1 assocs ((formals2 expr2) ...) body1 body2 ...))))\n(define-syntax let-values-helper2 (syntax-rules () ((let-values-helper2 () temp-formals expr1 assocs bindings body1 body2 ...) (call-with-values (lambda () expr1) (lambda temp-formals (let-values-helper1 assocs bindings body1 body2 ...)))) ((let-values-helper2 (first . rest) (temp ...) expr1 (assoc ...) bindings body1 body2 ...) (let-values-helper2 rest (temp ... newtemp) expr1 (assoc ... (first newtemp)) bindings body1 body2 ...)) ((let-values-helper2 rest-formal (temp ...) expr1 (assoc ...) bindings body1 body2 ...) (call-with-values (lambda () expr1) (lambda (temp ... . newtemp) (let-values-helper1 (assoc ... (rest-formal newtemp)) bindings body1 body2 ...)))))))\n(import (rnrs) (prefix (sample let-values) r:))\n(write (let ((x 'outer) (newtemp 3))\n  (r:let-values (((x . tail) (values 1 2 4)) (remaining (values x newtemp)) (() (values)))\n    (list x tail remaining (r:let-values () 9)))))\n(newline)",
+      "stdout": "(1 (2 4) (outer 3) 9)\n"
+    },
+    {
+      "id": "report-appendix-b-let-star-values",
+      "sections": [
+        "B"
+      ],
+      "program": "(library (sample let*-values) (export let*-values) (import (except (rnrs) let*-values))\n(define-syntax let*-values (syntax-rules () ((let*-values () body1 body2 ...) (let () body1 body2 ...)) ((let*-values (binding1 binding2 ...) body1 body2 ...) (let-values (binding1) (let*-values (binding2 ...) body1 body2 ...))))))\n(import (rnrs) (prefix (sample let*-values) r:))\n(write (r:let*-values (((x y) (values 3 4)) ((x . rest) (values (+ x y) y)))\n  (list x rest (r:let*-values () 2))))\n(newline)",
+      "stdout": "(7 (4) 2)\n"
+    },
+    {
+      "id": "report-appendix-b-let",
+      "sections": [
+        "B"
+      ],
+      "program": "(library (sample let) (export let) (import (except (rnrs) let))\n(define-syntax let (syntax-rules () ((let ((name val) ...) body1 body2 ...) ((lambda (name ...) body1 body2 ...) val ...)) ((let tag ((name val) ...) body1 body2 ...) ((letrec ((tag (lambda (name ...) body1 body2 ...))) tag) val ...)))))\n(import (rnrs) (prefix (sample let) r:))\n(write (r:let ((sum 'outer)) (list sum\n  (r:let sum ((n 4) (s 0)) (if (zero? n) s (sum (- n 1) (+ n s)))))))\n(newline)",
+      "stdout": "(outer 10)\n"
+    }
+  ]
+}
