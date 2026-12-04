@@ -227,6 +227,19 @@ final class ComplexNumbers {
                 }
                 return power.signum()<0 ? Primitives.calculate(new Value.Int(1),result,'/',s) : result;
             }
+            if (!exact(base) && exact(exponent) && finiteComponents(base)) {
+                double re = Primitives.real(realPart(base)), im = Primitives.real(imaginaryPart(base));
+                // Preserve the exact multiple of pi, including the side of the negative real axis.
+                if (re == 0.0) {
+                    Value phase = Value.rational(BigInteger.valueOf(im < 0 ? -1 : 1), BigInteger.TWO);
+                    return exactAxisPower(Primitives.exactReal(Math.abs(im)), phase,
+                        realPart(exponent), imaginaryPart(exponent));
+                }
+                if (im == 0.0 && re < 0 && !(base instanceof Value.Real && exponent instanceof Value.Int)) {
+                    Value phase = new Value.Int(Double.compare(im, -0.0) == 0 ? -1 : 1);
+                    return exactAxisPower(Primitives.exactReal(-re), phase, realPart(exponent), imaginaryPart(exponent));
+                }
+            }
             if (exact(base) && !(exponent instanceof Value.Int)
                     && (Primitives.exact(realPart(exponent)) || Double.isFinite(Primitives.real(realPart(exponent))))
                     && (Primitives.exact(imaginaryPart(exponent)) || Double.isFinite(Primitives.real(imaginaryPart(exponent))))) {

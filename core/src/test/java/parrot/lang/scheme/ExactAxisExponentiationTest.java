@@ -29,6 +29,17 @@ class ExactAxisExponentiationTest {
             components(-1,sign*StrictMath.PI*1e-200,
                 evaluate("(expt -1 (+ 1 (/ "+(-sign)+" (expt 10 200))))"));
     }
+    @Test void inexactAxesRetainExactExponentPhaseAndTheSideOfTheCut() {
+        String half = "(+ (expt 2 54) 1/2)";
+        components(0, 1, evaluate("(expt -1.0 " + half + ")"));
+        components(0, -1, evaluate("(expt -1.0 (- " + half + "))"));
+        components(0, -1, evaluate("(expt -1.0-0.0i " + half + ")"));
+        components(0, 1, evaluate("(expt -1.0+0.0i " + half + ")"));
+        components(0, -1, evaluate("(expt 0.0-1.0i (+ (expt 2 54) 1))"));
+        components(0, 1, evaluate("(expt 0.0+1.0i (+ (expt 2 54) 1))"));
+        components(0, StrictMath.exp(-Math.PI), evaluate(
+            "(expt -1.0 (make-rectangular " + half + " 1))"));
+    }
     @Test void imaginaryAxesWithComplexExponentsKeepPrincipalRadiiAndExactPhases() {
         for (int sign:new int[]{-1,1}) {
             double radius=StrictMath.exp(-sign*Math.PI/2);
