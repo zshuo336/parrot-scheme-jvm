@@ -53,7 +53,7 @@ final class Records {
             Value.Vec fields = (Value.Vec) a.get(5);
             List<Value.Sym> names = new ArrayList<>(); List<Boolean> mutable = new ArrayList<>();
             for (int i = 0; i < fields.length(); i++) {
-                List<Value> field = Value.properList(fields.ref(i));
+                List<Value> field = Value.properList(fields.ref(i),s);
                 if (field.size() != 2) throw assertion("Expected (mutable name) or (immutable name)",s);
                 String mode = symbol(field.get(0),s).name;
                 if (!mode.equals("mutable") && !mode.equals("immutable")) throw assertion("Invalid record field mode",s);
@@ -118,13 +118,13 @@ final class Records {
                 new Value.Int(c.type.offset),new Value.Int(c.type.total)),false);
         });
         put(b, "%record-check-fields",3,(a,s) -> {
-            Type type = type(a.get(0),s); List<Value> fields = Value.properList(a.get(1));
+            Type type = type(a.get(0),s); List<Value> fields = Value.properList(a.get(1),s);
             int count = a.get(2) == Value.FALSE ? type.total : type.names.size();
             if (fields.size() != count) throw assertion("Record constructor field count mismatch",s);
             return Value.UNSPECIFIED;
         });
         put(b, "%record-create",2,(a,s) -> {
-            Type type = type(a.get(0),s); List<Value> fields = Value.properList(a.get(1));
+            Type type = type(a.get(0),s); List<Value> fields = Value.properList(a.get(1),s);
             if (fields.size() != type.total) throw assertion("Record constructor field count mismatch",s);
             return new Instance(type,fields);
         });

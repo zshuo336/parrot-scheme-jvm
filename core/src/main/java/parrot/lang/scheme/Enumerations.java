@@ -42,7 +42,7 @@ final class Enumerations {
     }
     private Enumerations() {}
     static void install(Map<String,Value.Procedure> b) {
-        put(b,"make-enumeration",1,(a,s) -> full(new Universe(Value.properList(a.get(0)),s)));
+        put(b,"make-enumeration",1,(a,s) -> full(new Universe(Value.properList(a.get(0),s),s)));
         put(b,"enum-set-universe",1,(a,s) -> full(set(a.get(0),s).universe));
         put(b,"enum-set-indexer",1,(a,s) -> {
             Universe universe = set(a.get(0),s).universe;
@@ -55,7 +55,7 @@ final class Enumerations {
             Universe universe = set(a.get(0),s).universe;
             return new Primitives.Native(1,1,(args,span) -> {
                 BitSet bits = new BitSet();
-                for (Value value : Value.properList(args.get(0))) {
+                for (Value value : Value.properList(args.get(0),span)) {
                     Integer index = universe.positions.get(symbol(value,span).name);
                     if (index == null) throw assertion("Symbol is outside enumeration universe",span); bits.set(index);
                 }

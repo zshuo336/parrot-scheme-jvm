@@ -206,12 +206,19 @@ public abstract class Value {
         return result;
     }
     public static List<Value> properList(Value value) {
+        return properList(value, null);
+    }
+    static List<Value> properList(Value value, Source.Span span) {
         List<Value> result = new ArrayList<>();
         IdentityHashMap<Value, Boolean> seen = new IdentityHashMap<>();
         while (value instanceof Pair) {
             RuntimeChecks.check();
             if (seen.put(value, true) != null) throw new IllegalArgumentException("Cyclic list");
-            if (result.size() >= 1_048_576) throw new IllegalArgumentException("List exceeds resource limit");
+            if (result.size() >= 1_048_576) {
+                String message = "List exceeds resource limit";
+                if (span != null) throw new Source.Error("restriction", message, span);
+                throw new IllegalArgumentException(message);
+            }
             ResourceBudget.allocate(48);
             Pair p = (Pair) value; result.add(p.car()); value = p.cdr();
         }

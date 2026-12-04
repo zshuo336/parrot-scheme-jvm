@@ -619,6 +619,8 @@ append 除最后参数外须为正规列表，最后参数可作为任意尾部�
 
 向量：`vector? make-vector vector vector-length vector-ref vector-set! vector->list list->vector vector-fill! vector-map vector-for-each`。向量异质、固定长度、按 0 起始索引。vector-map 返回新向量；vector-for-each 用于按序副作用。字面向量常量不应修改。
 
+把正规表展开为参数或复制到 Java 列表时，单次最多收集 1,048,576 个元素。超过这个容量的正规表触发 `&implementation-restriction`。例如，`list->vector` 和 `u8-list->bytevector` 可以通过 `guard` 处理该条件。`length` 和 `list?` 直接遍历链表，可处理更长的输入。
+
 ### 8.5 错误与控制过程
 
 `(error who message irritant ...)` 构造错误，`(assertion-violation who message irritant ...)` 报参数/断言违规；who 通常为符号、字符串或 #f。`assert` 是语法。

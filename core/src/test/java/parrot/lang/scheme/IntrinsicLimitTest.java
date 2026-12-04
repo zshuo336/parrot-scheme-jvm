@@ -46,6 +46,14 @@ class IntrinsicLimitTest {
             assertEquals("(restriction restriction restriction \"42\")", evaluate(engine, program));
         }
     }
+    @Test void listMaterializationCapacityUsesTheDynamicHandler() {
+        restricted("(let ((xs (cons 0 (cons 0 (vector->list (make-vector 1048575 0)))))) "
+            + "(list->vector xs))");
+        try (Engine engine = new Engine()) {
+            assertEquals("assertion", evaluate(engine,
+                "(guard (c ((assertion-violation? c) 'assertion) (else 'wrong)) (list->vector '(1 . 2)))"));
+        }
+    }
     @Test void ordinaryAndCallbackReadersRaiseRestrictionsForLegalDeepData() {
         String data = "(string-append (make-string 150 #\\() \"0\" (make-string 150 #\\)))";
         restricted("(get-datum (open-string-input-port " + data + "))",

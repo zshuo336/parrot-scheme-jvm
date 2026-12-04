@@ -99,7 +99,7 @@ final class Primitives {
         return (Value.Bytes) value;
     }
     private static List<Value> list(Value value, Source.Span span) {
-        try { return Value.properList(value); }
+        try { return Value.properList(value, span); }
         catch (IllegalArgumentException ex) { throw type(ex.getMessage(), span); }
     }
     static boolean number(Value value) { return value instanceof Value.Int || value instanceof Value.Rat || value instanceof Value.Real; }

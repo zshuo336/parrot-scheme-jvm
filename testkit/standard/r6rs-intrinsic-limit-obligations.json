@@ -75,6 +75,11 @@
       "class": "parrot.lang.scheme.IntrinsicLimitTest",
       "method": "datumOutputLimitsAreCatchableBeforeWritingToThePort"
     },
+    "list-capacity": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "listMaterializationCapacityUsesTheDynamicHandler"
+    },
     "files": {
       "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
       "class": "parrot.lang.scheme.IntrinsicLimitTest",
@@ -146,6 +151,7 @@
         "files",
         "ports",
         "datum-output",
+        "list-capacity",
         "budgets",
         "cancel",
         "packaged"

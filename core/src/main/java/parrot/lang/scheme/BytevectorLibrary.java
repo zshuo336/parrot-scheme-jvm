@@ -76,7 +76,7 @@ final class BytevectorLibrary {
             for (int i=0;i<value.length();i++) result.add(new Value.Int(value.ref(i))); return Value.list(result,true);
         }));
         bindings.put("u8-list->bytevector", new Primitives.Native(1,1,(a,s) -> {
-            List<Value> values=Value.properList(a.get(0)); byte[] result=new byte[ResourceBudget.array(values.size(),1)];
+            List<Value> values=Value.properList(a.get(0),s); byte[] result=new byte[ResourceBudget.array(values.size(),1)];
             for (int i=0;i<result.length;i++) {
                 BigInteger n=Primitives.integer(values.get(i),s);
                 if(n.signum()<0||n.bitLength()>8)throw new Source.Error("assertion","Expected octet",s);
@@ -112,7 +112,7 @@ final class BytevectorLibrary {
                 return Value.list(result,true);
             }));
             bindings.put(type+"int-list->bytevector",new Primitives.Native(3,3,(a,s) -> {
-                List<Value> values=Value.properList(a.get(0)); boolean le=little(a.get(1),s); int count=size(a.get(2),s);
+                List<Value> values=Value.properList(a.get(0),s); boolean le=little(a.get(1),s); int count=size(a.get(2),s);
                 if((long)values.size()*count>1_048_576)throw new Source.Error("restriction","Bytevector size limit exceeded",s);
                 Value.Bytes result=new Value.Bytes(new byte[ResourceBudget.array(values.size()*count,1)],true);
                 for(int i=0;i<values.size();i++)write(result,i*count,count,le,signed,Primitives.integer(values.get(i),s),s);return result;

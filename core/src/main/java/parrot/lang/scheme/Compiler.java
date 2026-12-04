@@ -1221,7 +1221,7 @@ final class Compiler {
             Datum elements = quasiquoteSequence(code,
                 ((Datum.Vector) datum.value).elements, null, depth, span, false);
             if (elements.value instanceof Value)
-                return new Datum(new Value.Vec(Value.properList((Value) elements.value),false),span);
+                return new Datum(new Value.Vec(Value.properList((Value) elements.value,span),false),span);
             return callIntrinsic("list->vector", List.of(elements), span);
         }
         if (!(datum.value instanceof Datum.Form)) {

@@ -1208,7 +1208,7 @@ public final class Engine implements AutoCloseable {
                                 if (args.size() < 2) throw new Source.Error("arity", "apply requires a procedure and argument list", span);
                                 scheduled = Primitives.procedure(args.get(0), span);
                                 List<Value> expanded = new ArrayList<>(args.subList(1, args.size() - 1));
-                                try { expanded.addAll(Value.properList(args.get(args.size() - 1))); }
+                                try { expanded.addAll(Value.properList(args.get(args.size() - 1), span)); }
                                 catch (IllegalArgumentException ex) { throw new Source.Error("type", ex.getMessage(), span); }
                                 args = expanded; break;
                             }
