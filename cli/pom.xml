@@ -9,6 +9,7 @@
   </dependencies>
   <build><resources>
     <resource><directory>src/main/resources</directory></resource>
+    <resource><directory>../licenses/gson</directory><targetPath>META-INF/licenses/gson</targetPath><includes><include>LICENSE</include></includes></resource>
     <resource><directory>../docs/reference</directory><targetPath>parrot/lang/scheme/cli</targetPath><includes><include>r6rs-declarations.json</include></includes></resource>
   </resources><plugins><plugin>
     <groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version>

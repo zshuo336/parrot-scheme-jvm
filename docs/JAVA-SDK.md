@@ -20,6 +20,8 @@ java -jar cli.jar examples/tail-sum-display.ss
 
 SDK 含小型语法示例、中型用法示例和大型多库程序。解压后，按 `examples/README.md` 中的说明可运行各个程序；安装了 Python 3 的环境也可以直接执行 `python3 examples/check.py` 核对输出。运行 Scheme 示例只需要 Java。
 
+包内 `THIRD-PARTY.json` 列出运行依赖的 Maven 坐标、原始 JAR 的 SHA-256、使用范围和许可文件位置。Java 嵌入依赖 ICU4J 和 Commons Numbers Complex；CLI 还使用 Gson。SDK 的 `licenses/` 目录集中附上这些依赖的许可及 Commons 的 NOTICE，单独分发的 CLI 也带有对应原文。
+
 Windows 的 Java 类路径分隔符为分号。第一个 Java 示例输出 `(42 "strasse" #t)`。第二个示例展示应用提供库源码、接收输出、读取多值、捕获带源码位置的 Scheme 条件以及出错后重新求值。CLI 脚本输出 `Hello World` 和 `5000050000`。
 
 ## 生命周期

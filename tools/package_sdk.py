@@ -1,6 +1,7 @@
 """从已安装的 Maven 制品组装可离线运行的 Java 嵌入包。"""
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -9,6 +10,52 @@ from xml.etree import ElementTree
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
+
+NOTICES = {
+    ("com.ibm.icu", "icu4j"): ["LICENSE"],
+    ("org.apache.commons", "commons-numbers-complex"): ["META-INF/LICENSE", "META-INF/NOTICE"],
+    ("com.google.code.gson", "gson"): ["META-INF/licenses/gson/LICENSE"],
+}
+
+
+def runtime_classpath(pom, classpath, repository, offline):
+    mvn = ["mvn", "-B", "-f", str(pom)]
+    if repository:
+        mvn.append(f"-Dmaven.repo.local={repository.resolve()}")
+    if offline:
+        mvn.append("-o")
+    subprocess.run([*mvn, "org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath",
+                    "-DincludeScope=runtime", f"-Dmdep.outputFile={classpath}"], check=True)
+    return [Path(p) for p in classpath.read_text().strip().split(os.pathsep)]
+
+
+def third_party(cli, jars, embedded):
+    records = []
+    notices = {}
+    with ZipFile(cli) as shaded:
+        for jar in sorted(jars):
+            artifact = jar.parent.parent.name
+            version = jar.parent.name
+            with ZipFile(jar) as dependency:
+                owners = [(group, name) for group, name in NOTICES if name == artifact
+                          and f"META-INF/maven/{group}/{name}/pom.properties" in dependency.namelist()]
+                if len(owners) != 1 or jar.name != f"{artifact}-{version}.jar":
+                    raise ValueError(f"缺少该运行依赖的来源或许可配置：{jar.name}")
+                owner = owners[0]
+                paths = []
+                for entry in NOTICES[owner]:
+                    data = ((ROOT / "licenses/gson/LICENSE").read_bytes() if artifact == "gson"
+                            else dependency.read(entry))
+                    if shaded.read(entry) != data:
+                        raise ValueError(f"CLI 内的许可与来源不同：{artifact} {entry}")
+                    path = f"licenses/{artifact}/{Path(entry).name}"
+                    notices[path] = data
+                    paths.append(path)
+            records.append(dict(coordinate=":".join((*owner, version)),
+                                scope="core-and-cli" if jar in embedded else "cli-only",
+                                sha256=hashlib.sha256(jar.read_bytes()).hexdigest(), license_files=paths))
+    notices["THIRD-PARTY.json"] = (json.dumps(records, indent=2, sort_keys=True) + "\n").encode()
+    return notices
 
 
 def package(out, repository, offline):
@@ -20,23 +67,18 @@ def package(out, repository, offline):
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as temp:
         scratch = Path(temp)
-        cp = scratch / "classpath.txt"
-        mvn = ["mvn", "-B", "-f", str(example / "pom.xml")]
-        if repository:
-            mvn.append(f"-Dmaven.repo.local={repository.resolve()}")
-        if offline:
-            mvn.append("-o")
-        subprocess.run([*mvn, "org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath",
-                        "-DincludeScope=runtime", f"-Dmdep.outputFile={cp}"], check=True)
-        jars = [Path(p) for p in cp.read_text().strip().split(os.pathsep)]
+        jars = runtime_classpath(example / "pom.xml", scratch / "embedding.txt", repository, offline)
+        cli_jars = runtime_classpath(ROOT / "cli/pom.xml", scratch / "cli.txt", repository, offline)
         matching = [jar for jar in jars if jar.name == name]
         if len(matching) != 1 or matching[0].read_bytes() != core.read_bytes():
             raise ValueError("业务消费者解析的 VM 与当前构建不同，请先执行 mvn install")
         if len({jar.name for jar in jars}) != len(jars):
             raise ValueError("运行依赖的文件名冲突")
+        if not set(jars).issubset(cli_jars):
+            raise ValueError("CLI 解析的运行库与嵌入示例不同")
+        notices = third_party(cli, set(cli_jars) - set(matching), set(jars))
         files = {"lib/" + jar.name: jar for jar in jars}
         files.update({"cli.jar": cli, "README.md": ROOT / "docs/JAVA-SDK.md",
-                      "licenses/gson/LICENSE": ROOT / "licenses/gson/LICENSE",
                       "examples/README.md": ROOT / "examples/README.md",
                       "examples/check.py": ROOT / "examples/check.py"})
         for pattern in ("*", "libraries/**/*", "small/**/*", "medium/**/*", "large/**/*"):
@@ -56,6 +98,9 @@ def package(out, repository, offline):
             checks = []
             for path, source in sorted(files.items()):
                 data = source.read_bytes()
+                store(path, data)
+                checks.append(f"{hashlib.sha256(data).hexdigest()}  {path}")
+            for path, data in sorted(notices.items()):
                 store(path, data)
                 checks.append(f"{hashlib.sha256(data).hexdigest()}  {path}")
             store("SHA256SUMS", ("\n".join(checks) + "\n").encode())
