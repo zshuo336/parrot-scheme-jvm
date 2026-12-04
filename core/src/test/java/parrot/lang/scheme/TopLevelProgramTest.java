@@ -25,6 +25,20 @@ class TopLevelProgramTest {
         assertEquals("uninitialized", assertThrows(Source.Error.class,
             () -> eval("later (define later 42) later")).code);
     }
+    @Test void prematureAssignmentRaisesAtTheWriteAndLeavesTheVariableUninitialized() {
+        String definitions = "(define events '()) "
+            + "(define (write-early!) (set! later (begin (set! events (cons 'rhs events)) 9)) "
+            + "  (set! events (cons 'leaked events))) "
+            + "(define status (guard (c ((assertion-violation? c) 'caught)) (write-early!) 'accepted)) "
+            + "(define later 42) "
+            + "(define (observe) (set! later (+ 1 later)) (list status later events)) ";
+        assertEquals("(caught 43 (rhs))", eval(definitions + "(observe)"));
+        String library = "(library (sample) (export observe) (import (rnrs)) " + definitions + ")";
+        try (Engine engine = new Engine(text -> {}, Map.of("sample.sls", library))) {
+            assertEquals("(caught 43 (rhs))", Engine.write(engine.evaluate(
+                "use.ss", "(import (rnrs) (sample)) (observe)").value));
+        }
+    }
     @Test void syntaxDefinitionsAndMacroGeneratedDefinitionsCanFollowExpressions() {
         assertEquals("(41 42 43)", eval("0 "
             + "(define-syntax def (syntax-rules () ((_ name value) (define name value)))) "

@@ -1265,8 +1265,12 @@ public final class Engine implements AutoCloseable {
                         cell.set(value);
                         current.push(Value.UNSPECIFIED); break;
                     }
-                    case SET: current.env.global(instruction.arg, span).set(current.single(span));
+                    case SET: {
+                        Cell cell = current.env.global(instruction.arg, span);
+                        cell.get(span);
+                        cell.set(current.single(span));
                         current.push(Value.UNSPECIFIED); break;
+                    }
                     case POP: current.pop(); break;
                     case DUP: current.stack.add(current.stack.get(current.stack.size() - 1)); break;
                     case SWAP: {
