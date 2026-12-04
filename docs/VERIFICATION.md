@@ -11,6 +11,19 @@ python3 -B tools/run_public_r6rs_cases.py --jar "$JAR" --java "$JAVA_HOME/bin/ja
 
 公开用例逐个启动 CLI，并核对输出、错误流、退出码和输入摘要。每次验证选择新的输出目录。
 
+## Unicode 15.1 验收
+
+在独立源码仓准备 Python 3.9+、JDK 11 或 21 及 Bash。下载官方 [UCD.zip](https://www.unicode.org/Public/15.1.0/ucd/UCD.zip)，使用生成工具核对发布数据的 SHA-256。下面的 `cli.jar` 来自待验证的 SDK，两个输出目录使用新路径。
+
+```sh
+python3 -B tools/prepare_unicode_checks.py /path/to/UCD.zip target/ucd-inputs
+bash tools/verify_unicode.sh target/ucd-inputs /path/to/cli.jar target/ucd-results
+```
+
+生成器从 Unicode 数据独立计算预期，JVM 测试直接调用该 JAR 的读取器分类及字符、字符串原语。检查覆盖全部 1,112,064 个 Unicode 标量、19,074 行正规化测试、894 个大小写上下文和 1,826 行词边界样例。270,317 个已分配且未列入正规化 Part 1 的标量另行检查四种形式的恒等性质。
+
+发布 CLI 还会通过 `(rnrs unicode)` 运行生成的 Scheme 程序，对每一行官方正规化数据检查 20 个关系，对每一行词边界数据检查大写、小写、标题大小写和折叠结果。每组保存实际输出、错误流及处理行数，失败报告会指向官方数据行。原语检查与 CLI 检查覆盖相同输入时分别计数。
+
 ## 文件打开选项
 
 在独立源码根目录指定待测 CLI 的绝对路径和一个新证据目录。驱动在临时目录准备真实文件，按 R6RS 库报告 8.2.2 核对八组选项、三种端口方向和两种文件初态。每一项都比较 Scheme 的打开结果、错误类型或初始位置，并从操作系统读取最终字节。可将 `--` 后面的命令换成其他 R6RS 实现的程序入口，运行同一份 Scheme 源码。
