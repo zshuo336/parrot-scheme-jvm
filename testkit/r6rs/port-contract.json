@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "port-range-octet",
+      "sections": [
+        "library 8.2.8",
+        "library 8.2.11",
+        "library 8.2.12"
+      ],
+      "program": "(import (rnrs))\n(define (rejected thunk) (guard (c ((assertion-violation? c) #t) (else #f)) (thunk) #f))\n(write (let-values (((p extract) (open-bytevector-output-port)))\n  (and (rejected (lambda () (put-u8 p (expt 2 100)))) (= 0 (bytevector-length (extract)))))) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-range-write-bytevector",
+      "sections": [
+        "library 8.2.8",
+        "library 8.2.11",
+        "library 8.2.12"
+      ],
+      "program": "(import (rnrs))\n(define (rejected thunk) (guard (c ((assertion-violation? c) #t) (else #f)) (thunk) #f))\n(write (let-values (((p extract) (open-bytevector-output-port)))\n  (and (rejected (lambda () (put-bytevector p #vu8(1) 0 (expt 2 100))))\n       (rejected (lambda () (put-bytevector p #vu8(1) (expt 2 100) 0)))\n       (= 0 (bytevector-length (extract)))))) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-range-write-string",
+      "sections": [
+        "library 8.2.8",
+        "library 8.2.11",
+        "library 8.2.12"
+      ],
+      "program": "(import (rnrs))\n(define (rejected thunk) (guard (c ((assertion-violation? c) #t) (else #f)) (thunk) #f))\n(write (let-values (((p extract) (open-string-output-port)))\n  (and (rejected (lambda () (put-string p \"a\" 0 (expt 2 100))))\n       (rejected (lambda () (put-string p \"a\" (expt 2 100) 0)))\n       (string=? \"\" (extract))))) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-range-read-bytevector",
+      "sections": [
+        "library 8.2.8",
+        "library 8.2.11",
+        "library 8.2.12"
+      ],
+      "program": "(import (rnrs))\n(define (rejected thunk) (guard (c ((assertion-violation? c) #t) (else #f)) (thunk) #f))\n(define p (open-bytevector-input-port #vu8(7)))\n(define b (make-bytevector 1))\n(write (and (rejected (lambda () (get-bytevector-n! p b 0 (expt 2 100))))\n            (rejected (lambda () (get-bytevector-n! p b (expt 2 100) 0))) (= 7 (get-u8 p)))) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-range-read-string",
+      "sections": [
+        "library 8.2.8",
+        "library 8.2.11",
+        "library 8.2.12"
+      ],
+      "program": "(import (rnrs))\n(define (rejected thunk) (guard (c ((assertion-violation? c) #t) (else #f)) (thunk) #f))\n(define p (open-string-input-port \"a\"))\n(define s (make-string 1))\n(write (and (rejected (lambda () (get-string-n! p s 0 (expt 2 100))))\n            (rejected (lambda () (get-string-n! p s (expt 2 100) 0))) (char=? #\\a (get-char p)))) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-contract-identity",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n(define p (open-string-input-port \"\")) (close-port p)\n(write (and (port? p) (input-port? p) (textual-port? p) (not (output-port? p)) (not (binary-port? p)) (not (port-transcoder p)) (not (port? #f)) (not (input-port? 0)) (not (output-port? '()))))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-contract-standard-kinds",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (and (binary-port? (standard-input-port)) (input-port? (standard-input-port)) (binary-port? (standard-output-port)) (output-port? (standard-output-port)) (binary-port? (standard-error-port)) (output-port? (standard-error-port)) (textual-port? (current-input-port)) (textual-port? (current-output-port)) (textual-port? (current-error-port))))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-contract-buffer-mode",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (list (buffer-mode? (buffer-mode none)) (buffer-mode? (buffer-mode line)) (buffer-mode? (buffer-mode block)) (buffer-mode? 'invalid) (buffer-mode? \"none\") (buffer-mode? (output-port-buffer-mode (standard-output-port)))))\n(newline)\n",
+      "stdout": "(#t #t #t #f #f #t)\n"
+    },
+    {
+      "id": "port-contract-binary-lookahead",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n(define p (open-bytevector-input-port #vu8(0 127 255)))\n(write (list (lookahead-u8 p) (port-position p) (get-u8 p) (port-position p) (get-bytevector-n p 2) (port-eof? p)))\n(newline)\n",
+      "stdout": "(0 0 0 1 #vu8(127 255) #t)\n"
+    },
+    {
+      "id": "port-contract-text-position",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let ((p (open-string-input-port \"A\\x1f600;B\"))) (get-char p) (let ((position (port-position p))) (let ((first (get-char p))) (set-port-position! p position) (and (char=? first (get-char p)) (char=? #\\B (get-char p)) (port-eof? p))))))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-contract-binary-partial",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let ((p (open-bytevector-input-port #vu8(1 2))) (b (make-bytevector 5 9))) (let ((n (get-bytevector-n! p b 1 3))) (list n b (eof-object? (get-bytevector-n! p b 0 1)) (get-bytevector-n! p b 5 0)))))\n(newline)\n",
+      "stdout": "(2 #vu8(9 1 2 9 9) #t 0)\n"
+    },
+    {
+      "id": "port-contract-text-partial",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let ((p (open-string-input-port \"A\\x1f600;\")) (b (make-string 4 #\\.))) (let ((n (get-string-n! p b 1 3))) (list n (map char->integer (string->list b)) (eof-object? (get-string-n! p b 0 1)) (get-string-n! p b 4 0)))))\n(newline)\n",
+      "stdout": "(2 (46 65 128512 46) #t 0)\n"
+    },
+    {
+      "id": "port-contract-some-all",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let* ((p (open-bytevector-input-port #vu8(1 2 3))) (a (get-bytevector-some p)) (b (get-bytevector-all p))) (and (positive? (bytevector-length a)) (equal? (append (bytevector->u8-list a) (if (eof-object? b) '() (bytevector->u8-list b))) '(1 2 3)) (eof-object? (get-bytevector-some p)) (eof-object? (get-bytevector-all p)))))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-contract-zero-count-eof",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let ((p (open-bytevector-input-port #vu8())) (t (open-string-input-port \"\"))) (list (get-bytevector-n p 0) (get-string-n t 0) (eof-object? (get-bytevector-all p)) (eof-object? (get-string-all t)) (eof-object? (get-line t)))))\n(newline)\n",
+      "stdout": "(#vu8() \"\" #t #t #t)\n"
+    },
+    {
+      "id": "port-contract-lines",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let ((p (open-string-input-port \"\\na\\nlast\"))) (list (get-line p) (get-line p) (get-line p) (eof-object? (get-line p)))))\n(newline)\n",
+      "stdout": "(\"\" \"a\" \"last\" #t)\n"
+    },
+    {
+      "id": "port-contract-datum-shared-position",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let ((p (open-string-input-port \"#;ignored (a . b) #(1 2)\"))) (list (get-datum p) (char->integer (get-char p)) (read p) (eof-object? (get-datum p)))))\n(newline)\n",
+      "stdout": "((a . b) 32 #(1 2) #t)\n"
+    },
+    {
+      "id": "port-contract-datum-read-error",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let ((p (open-string-input-port \"(\"))) (guard (c ((lexical-violation? c) (and (i/o-read-error? c) (i/o-error? c))) (else #f)) (get-datum p) #f)))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-contract-text-output-slices",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let-values (((p extract) (open-string-output-port))) (put-string p \"A\\x1f600;BC\" 1 2) (put-char p #\\!) (put-string p \"xy\" 1) (put-string p \"z\" 1 0) (equal? (map char->integer (string->list (extract))) '(128512 66 33 121))))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-contract-binary-output-slices",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let-values (((p extract) (open-bytevector-output-port))) (put-bytevector p #vu8(1 2 3 4) 1 2) (put-u8 p 255) (put-bytevector p #vu8(8 9) 1) (put-bytevector p #vu8(7) 1 0) (equal? (extract) #vu8(2 3 255 9))))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-contract-extract-freshness",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let-values (((p extract) (open-string-output-port))) (put-string p \"abc\") (let ((a (extract))) (string-set! a 0 #\\z) (put-string p \"def\") (let ((b (extract))) (and (string=? a \"zbc\") (string=? b \"def\") (not (eq? a b)) (string=? (extract) \"\"))))))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-contract-extract-after-close",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let-values (((p extract) (open-bytevector-output-port))) (put-u8 p 7) (close-port p) (close-port p) (list (extract) (extract))))\n(newline)\n",
+      "stdout": "(#vu8(7) #vu8())\n"
+    },
+    {
+      "id": "port-contract-normal-values",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (list (call-with-values (lambda () (call-with-port (open-string-input-port \"\") (lambda (p) (values)))) list) (call-with-values (lambda () (call-with-port (open-string-input-port \"\") (lambda (p) (values 7 8)))) list)))\n(newline)\n",
+      "stdout": "(() (7 8))\n"
+    },
+    {
+      "id": "port-contract-escape-does-not-close",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let ((p (open-string-input-port \"A\"))) (call/cc (lambda (escape) (call-with-port p (lambda (p) (escape 'left))))) (char=? #\\A (get-char p))))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-contract-output-callback-values",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (list (call-with-string-output-port (lambda (p) (put-string p \"ok\") (values))) (call-with-bytevector-output-port (lambda (p) (put-bytevector p #vu8(1 2)) (values 3 4))) (call-with-bytevector-output-port (lambda (p) (put-string p \"AB\")) (make-transcoder (utf-8-codec) (eol-style none)))))\n(newline)\n",
+      "stdout": "(\"ok\" #vu8(1 2) #vu8(65 66))\n"
+    },
+    {
+      "id": "port-contract-custom-empty-count",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let ((calls 0)) (define (unexpected . args) (set! calls (+ calls 1)) (raise 'unexpected)) (let ((p (make-custom-binary-input/output-port \"b\" unexpected unexpected #f #f #f))) (put-bytevector p #vu8()) (and (= (bytevector-length (get-bytevector-n p 0)) 0) (= (get-bytevector-n! p (make-bytevector 0) 0 0) 0) (= calls 0)))))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-contract-custom-close-once",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let ((closed 0)) (let ((p (make-custom-binary-output-port \"x\" (lambda args 1) #f #f (lambda () (set! closed (+ closed 1)) (values 7 8))))) (close-port p) (close-output-port p) (= closed 1))))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-contract-custom-position-cookie",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let ((source (open-string-input-port \"AB\"))) (let ((p (make-custom-textual-input-port \"cookie\" (lambda (b s n) (let ((n (get-string-n! source b s n))) (if (eof-object? n) 0 n))) (lambda () (port-position source)) (lambda (position) (set-port-position! source position)) #f))) (lookahead-char p) (let ((position (port-position p))) (get-char p) (set-port-position! p position) (char=? #\\A (get-char p))))))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-contract-transferred-owner",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let-values (((raw extract) (open-bytevector-output-port))) (let ((text (transcoded-port raw (make-transcoder (utf-8-codec) (eol-style none))))) (close-port raw) (put-string text \"AB\") (close-port text) (equal? (extract) #vu8(65 66)))))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "port-contract-datum-output-delimiter",
+      "sections": [
+        "library 8.2.5-8.3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let-values (((p extract) (open-string-output-port))) (put-datum p '(a 1)) (put-char p #\\space) (write '#(2 3) p) (newline p) (string=? (extract) \"(a 1) #(2 3)\\n\")))\n(newline)\n",
+      "stdout": "#t\n"
+    }
+  ]
+}

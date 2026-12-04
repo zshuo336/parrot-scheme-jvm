@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "macro-duplicate-rules-literals",
+      "sections": ["11.19", "12.4"],
+      "program": "(import (rnrs)) (define-syntax m (syntax-rules (tag tag) ((_ tag) 'yes) ((_ x) 'no))) (write (list (m tag) (m other))) (newline)",
+      "stdout": "(yes no)\n"
+    },
+    {
+      "id": "macro-duplicate-procedural-rules-literals",
+      "sections": ["11.19", "12.4"],
+      "program": "(import (rnrs)) (define-syntax m (let () (syntax-rules (tag tag) ((_ tag) 'yes) ((_ x) 'no)))) (write (list (m tag) (m other))) (newline)",
+      "stdout": "(yes no)\n"
+    },
+    {
+      "id": "macro-duplicate-case-literals",
+      "sections": ["12.4"],
+      "program": "(import (rnrs)) (write (list (syntax-case #'tag (tag tag) (tag 'yes) (_ 'no)) (syntax-case #'other (tag tag) (tag 'yes) (_ 'no)))) (newline)",
+      "stdout": "(yes no)\n"
+    },
+    {
+      "id": "macro-generated-rules-literal-marks",
+      "sections": ["11.19", "12.1", "12.5"],
+      "program": "(import (rnrs)) (write (let ((x 1)) (let-syntax ((make (syntax-rules () ((_ p) (let-syntax ((m (syntax-rules (x) ((_ p) 'variable) ((_ x) 'literal)))) (list (m 9) (m x))))))) (let ((x 2)) (make x))))) (newline)",
+      "stdout": "(variable variable)\n"
+    },
+    {
+      "id": "macro-generated-procedural-literal-marks",
+      "sections": ["11.19", "12.1", "12.5"],
+      "program": "(import (rnrs)) (write (let ((x 1)) (let-syntax ((make (syntax-rules () ((_ p) (let-syntax ((m (let () (syntax-rules (x) ((_ p) 'variable) ((_ x) 'literal))))) (list (m 9) (m x))))))) (let ((x 2)) (make x))))) (newline)",
+      "stdout": "(variable variable)\n"
+    },
+    {
+      "id": "macro-generated-case-literal-marks",
+      "sections": ["12.1", "12.4", "12.5"],
+      "program": "(import (rnrs)) (write (let ((x 1)) (let-syntax ((make (syntax-rules () ((_ p) (syntax-case #'9 (x) (p 'variable) (_ 'other)))))) (let ((x 2)) (make x))))) (newline)",
+      "stdout": "variable\n"
+    },
+    {
+      "id": "macro-coexisting-same-name-literals",
+      "sections": ["11.19", "12.1", "12.5"],
+      "program": "(import (rnrs)) (write (let ((x 1)) (let-syntax ((make (syntax-rules () ((_ p) (let-syntax ((m (syntax-rules (x p) ((_ p) 'input) ((_ x) 'introduced) ((_ y) 'other)))) (list (m p) (m x) (m 9))))))) (let ((x 2)) (make x))))) (newline)",
+      "stdout": "(input introduced other)\n"
+    },
+    {
+      "id": "macro-alias-literal-membership",
+      "sections": ["12.4", "12.5"],
+      "program": "(import (rnrs) (rename (only (rnrs) car) (car first))) (write (syntax-case #'unknown (first) (car 'variable) (_ 'literal))) (newline)",
+      "stdout": "variable\n"
+    }
+  ]
+}

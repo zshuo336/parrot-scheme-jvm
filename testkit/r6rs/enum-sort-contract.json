@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "scope": "枚举与排序的定向独立对照；不代表完整语言符合性。",
+  "cases": [
+    {
+      "id": "enum-sort-canonical",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define u (make-enumeration '(c a c b a))) (define i (enum-set-indexer u)) (write (list (enum-set->list u) (i 'c) (i 'a) (i 'b) (i 'x) (i 0) (i #f) (i \"c\"))) (newline)\n",
+      "stdout": "((c a b) 0 1 2 #f #f #f #f)\n"
+    },
+    {
+      "id": "enum-sort-whole-universe",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define u (make-enumeration '(a b c))) (define c (enum-set-constructor u)) (define empty (c '())) (write (list (enum-set->list ((enum-set-constructor empty) '(c a a))) ((enum-set-indexer empty) 'b) (enum-set->list (enum-set-universe empty)))) (newline)\n",
+      "stdout": "((a c) 1 (a b c))\n"
+    },
+    {
+      "id": "enum-sort-algebra",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define u (make-enumeration '(a b c))) (define c (enum-set-constructor u)) (define x (c '(a b))) (define y (c '(b c))) (write (map enum-set->list (list (enum-set-union x y) (enum-set-intersection x y) (enum-set-difference x y) (enum-set-complement x) x y))) (newline)\n",
+      "stdout": "((a b c) (b) (a) (c) (a b) (b c))\n"
+    },
+    {
+      "id": "enum-sort-universes",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define a (make-enumeration '(a b))) (define b (make-enumeration '(b a c))) (define c (make-enumeration '(b a))) (write (list (enum-set-subset? a b) (enum-set-subset? b a) (enum-set=? a c) (enum-set=? ((enum-set-constructor a) '()) ((enum-set-constructor b) '())))) (newline)\n",
+      "stdout": "(#t #f #t #f)\n"
+    },
+    {
+      "id": "enum-sort-projection",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define a (make-enumeration '(a b c))) (define b (make-enumeration '(d c a))) (define cb (enum-set-constructor b)) (define p (enum-set-projection a (cb '()))) (write (list (enum-set->list p) (enum-set->list (enum-set-union p (cb '(d)))) (enum-set=? (enum-set-universe p) b))) (newline)\n",
+      "stdout": "((c a) (d c a) #t)\n"
+    },
+    {
+      "id": "enum-sort-fresh-types",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define a (make-enumeration '(a b))) (define b (make-enumeration '(a b))) (define (reject op) (guard (c ((assertion-violation? c) #t)) (op a b) #f)) (write (list (enum-set=? a b) (reject enum-set-union) (reject enum-set-intersection) (reject enum-set-difference))) (newline)\n",
+      "stdout": "(#t #t #t #t)\n"
+    },
+    {
+      "id": "enum-sort-empty",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define a (make-enumeration '())) (define b (make-enumeration '())) (write (list (enum-set->list (enum-set-complement a)) (enum-set->list (enum-set-projection a b)) (enum-set=? a b) (enum-set-subset? a b))) (newline)\n",
+      "stdout": "(() () #t #t)\n"
+    },
+    {
+      "id": "enum-sort-macros",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define-enumeration color (red green blue) colors) (write (list (let ((red 0)) (color red)) (enum-set->list (colors blue red blue)) (enum-set->list (colors)) (let () (define-enumeration color (green) colors) (enum-set->list (colors green))))) (newline)\n",
+      "stdout": "(red (red blue) () (green))\n"
+    },
+    {
+      "id": "enum-sort-macro-generated",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define-syntax make-colors (syntax-rules () ((_ name) (define-enumeration member (red blue) name)))) (make-colors colors) (write (enum-set->list (colors blue red))) (newline)\n",
+      "stdout": "(red blue)\n"
+    },
+    {
+      "id": "enum-sort-macro-errors",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define e (environment '(rnrs))) (define (rejected form) (guard (c ((syntax-violation? c) #t)) (eval form e) #f)) (write (map rejected '((let () (define-enumeration color (red) colors) (if #f (colors bad) 42)) (let () (define-enumeration color (red) colors) (lambda () (color bad))) (let () (define-enumeration color (red) colors) color) (let () (define-enumeration color (red) colors) colors)))) (newline)\n",
+      "stdout": "(#t #t #t #t)\n"
+    },
+    {
+      "id": "enum-sort-symbol-errors",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define e (environment '(rnrs))) (define (rejected form) (guard (c ((assertion-violation? c) #t)) (eval form e) #f)) (write (map rejected '((make-enumeration #f) (make-enumeration '(a . b)) (make-enumeration '(a 1)) ((enum-set-constructor (make-enumeration '(a))) '(bad)) ((enum-set-constructor (make-enumeration '(a))) '(a . b)) (enum-set-member? 1 (make-enumeration '(a)))))) (newline)\n",
+      "stdout": "(#t #t #t #t #t #t)\n"
+    },
+    {
+      "id": "enum-sort-arities",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define e (environment '(rnrs))) (define (rejected form) (guard (c ((assertion-violation? c) #t)) (eval form e) #f)) (write (map rejected '((make-enumeration) (enum-set-universe #f #f) (enum-set-indexer) (enum-set-constructor) (enum-set->list) (enum-set-member? 'a) (enum-set-subset?) (enum-set=?) (enum-set-union) (enum-set-intersection) (enum-set-difference) (enum-set-complement) (enum-set-projection)))) (newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t #t #t #t #t #t)\n"
+    },
+    {
+      "id": "enum-sort-sort-official",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(write (list (list-sort < '(3 5 2 1)) (vector-sort < '#(3 5 2 1)))) (newline)\n",
+      "stdout": "((1 2 3 5) #(1 2 3 5))\n"
+    },
+    {
+      "id": "enum-sort-sort-stable",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define (less? x y) (< (car x) (car y))) (write (list (list-sort less? '((2 a) (1 b) (2 c) (1 d))) (vector-sort less? '#((2 a) (1 b) (2 c) (1 d))))) (newline)\n",
+      "stdout": "(((1 b) (1 d) (2 a) (2 c)) #((1 b) (1 d) (2 a) (2 c)))\n"
+    },
+    {
+      "id": "enum-sort-sort-immutable-input",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define xs '(3 2 1)) (define v '#(3 2 1)) (define a (list-sort < xs)) (define b (vector-sort < v)) (write (list a b xs v)) (newline)\n",
+      "stdout": "((1 2 3) #(1 2 3) (3 2 1) #(3 2 1))\n"
+    },
+    {
+      "id": "enum-sort-sort-destructive",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define v (vector 3 5 2 1)) (vector-sort! < v) (write v) (newline)\n",
+      "stdout": "#(1 2 3 5)\n"
+    },
+    {
+      "id": "enum-sort-sort-empty-single",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define v (vector)) (vector-sort! < v) (write (list (list-sort < '()) (vector-sort < '#()) v (list-sort < '(1)) (vector-sort < '#(1)))) (newline)\n",
+      "stdout": "(() #() #() (1) #(1))\n"
+    },
+    {
+      "id": "enum-sort-sort-identity",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define x (cons 1 2)) (write (list (eq? x (car (list-sort (lambda (a b) #f) (list x)))) (eq? x (vector-ref (vector-sort (lambda (a b) #f) (vector x)) 0)))) (newline)\n",
+      "stdout": "(#t #t)\n"
+    },
+    {
+      "id": "enum-sort-sort-handler",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define (cmp a b) (raise 'sentinel)) (write (list (guard (c ((eq? c 'sentinel) 42)) (list-sort cmp '(2 1))) (guard (c ((eq? c 'sentinel) 42)) (vector-sort cmp '#(2 1))) (guard (c ((eq? c 'sentinel) 42)) (vector-sort! cmp (vector 2 1))))) (newline)\n",
+      "stdout": "(42 42 42)\n"
+    },
+    {
+      "id": "enum-sort-sort-escape",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(write (list (call/cc (lambda (k) (list-sort (lambda (a b) (k 42)) '(2 1)))) (call/cc (lambda (k) (vector-sort (lambda (a b) (k 42)) '#(2 1)))) (call/cc (lambda (k) (vector-sort! (lambda (a b) (k 42)) (vector 2 1)))))) (newline)\n",
+      "stdout": "(42 42 42)\n"
+    },
+    {
+      "id": "enum-sort-sort-reentry-list",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs))\n(define saved #f) (define first #f) (define again #f) (define (less? x y) (if saved (< x y) (call/cc (lambda (k) (set! saved k) (< x y))))) (let ((result (list-sort less? '(3 1 2)))) (if again (begin (write first) (newline)) (begin (set! first result) (set-car! first 99) (set! again #t) (saved #f))))\n",
+      "stdout": "(99 2 3)\n"
+    },
+    {
+      "id": "enum-sort-sort-reentry-vector",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html"
+      ],
+      "program": "(import (rnrs))\n(define saved #f) (define first #f) (define again #f) (define (less? x y) (if saved (< x y) (call/cc (lambda (k) (set! saved k) (< x y))))) (let ((result (vector-sort less? '#(3 1 2)))) (if again (begin (write first) (newline)) (begin (set! first result) (vector-set! first 0 99) (set! again #t) (saved #f))))\n",
+      "stdout": "#(99 2 3)\n"
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "eval-condition-direct",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(set! + 2) (environment '(rnrs))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-lambda",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(lambda () (set! + 2)) (environment '(rnrs))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-dead-branch",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(if #f (set! + 2) 42) (environment '(rnrs))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-nested-lambda",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(lambda () (lambda () (set! + 2))) (environment '(rnrs))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-begin",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(begin 42 (set! + 2)) (environment '(rnrs))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-syntax-rules",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(let-syntax ((assign (syntax-rules () ((_ x) (set! x 2))))) (assign +)) (environment '(rnrs))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-syntax-case",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(let-syntax ((assign (lambda (stx) (syntax-case stx () ((_ x) #'(set! x 2)))))) (assign +)) (environment '(rnrs))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-identifier-setter",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(let-syntax ((x (identifier-syntax (id +) ((set! id value) (set! + value))))) (set! x 2)) (environment '(rnrs))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-nested-eval",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(eval '(set! + 2) (environment '(rnrs))) (environment '(rnrs) '(rnrs eval))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-renamed",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(set! sum 2) (environment '(rename (rnrs) (+ sum)))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-prefixed",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(r:set! r:+ 2) (environment '(prefix (rnrs) r:))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-only",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(set! + 2) (environment '(only (rnrs) set! +))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-report-environment",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(set! car #f) (scheme-report-environment 5)))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-library-variable",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(library (eval state) (export n cell bump!) (import (rnrs)) (define n 1) (define private 1) (define cell (vector 1)) (define (bump!) (set! private (+ private 1)) private)) (import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(set! n 2) (environment '(rnrs) '(eval state))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-library-alias",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(library (eval state) (export n cell bump!) (import (rnrs)) (define n 1) (define private 1) (define cell (vector 1)) (define (bump!) (set! private (+ private 1)) private)) (import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(set! total 2) (environment '(rnrs) '(rename (eval state) (n total)))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-library-local-mutation",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(library (eval state) (export n cell bump!) (import (rnrs)) (define n 1) (define private 1) (define cell (vector 1)) (define (bump!) (set! private (+ private 1)) private)) (import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(let ((result (bump!))) (list result n)) (environment '(rnrs) '(eval state))))) (newline)",
+      "stdout": "(2 1)\n"
+    },
+    {
+      "id": "eval-condition-object-mutation",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(library (eval state) (export n cell bump!) (import (rnrs)) (define n 1) (define private 1) (define cell (vector 1)) (define (bump!) (set! private (+ private 1)) private)) (import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(begin (vector-set! cell 0 42) (vector-ref cell 0)) (environment '(rnrs) '(eval state))))) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "eval-condition-exported-macro",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(library (eval macros) (export assign) (import (rnrs)) (define-syntax assign (syntax-rules () ((_ target) (set! target 42))))) (import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(assign +) (environment '(rnrs) '(eval macros))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-local",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(let ((+ 1)) (set! + 42) +) (environment '(rnrs) '(rnrs eval))))) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "eval-condition-internal",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '((lambda () (define x 1) (set! x 42) x)) (environment '(rnrs) '(rnrs eval))))) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "eval-condition-local-closure",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(let ((+ 1)) ((lambda () (set! + 42))) +) (environment '(rnrs) '(rnrs eval))))) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "eval-condition-quoted",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval ''(set! + 2) (environment '(rnrs) '(rnrs eval))))) (newline)",
+      "stdout": "(set! + 2)\n"
+    },
+    {
+      "id": "eval-condition-local-macro",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(let ((x 1)) (let-syntax ((m (syntax-rules () ((_ t) (set! t 42))))) (m x)) x) (environment '(rnrs) '(rnrs eval))))) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "eval-condition-shadowed-set",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(let ((set! (lambda (x y) (+ x y)))) (set! 40 2)) (environment '(rnrs) '(rnrs eval))))) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "eval-condition-definition",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(define x 1) (environment '(rnrs) '(rnrs eval))))) (newline)",
+      "stdout": "(#f #t)\n"
+    },
+    {
+      "id": "eval-condition-splicing-definition",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(begin (define x 1) x) (environment '(rnrs) '(rnrs eval))))) (newline)",
+      "stdout": "(#f #t)\n"
+    },
+    {
+      "id": "eval-condition-unbound-target",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(set! missing 1) (environment '(rnrs) '(rnrs eval))))) (newline)",
+      "stdout": "(#f #t)\n"
+    },
+    {
+      "id": "eval-condition-malformed-set",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(set! +) (environment '(rnrs) '(rnrs eval))))) (newline)",
+      "stdout": "(#f #t)\n"
+    },
+    {
+      "id": "eval-condition-malformed-if",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(if #t) (environment '(rnrs) '(rnrs eval))))) (newline)",
+      "stdout": "(#f #t)\n"
+    },
+    {
+      "id": "eval-condition-runtime-assertion",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(car 1) (environment '(rnrs) '(rnrs eval))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "eval-condition-syntax-form",
+      "sections": [
+        "16",
+        "11.4.4"
+      ],
+      "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(guard (c ((syntax-violation? c) (let ((form (syntax-violation-form c))) (if (equal? form '(if #t)) form (syntax->datum form))))) (eval '(if #t) (environment '(rnrs)))) (environment '(rnrs) '(rnrs eval))))) (newline)",
+      "stdout": "(if #t)\n"
+    }
+  ]
+}

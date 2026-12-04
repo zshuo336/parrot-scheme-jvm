@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "scope": "本地固定容量政策；Chez容量不同，不作为同输出参考差分资产。",
+  "cases": [
+    {
+      "id": "intrinsic-limit-exact-exponent",
+      "program": "(import (rnrs)) (write (guard (c ((implementation-restriction-violation? c) 'restriction) (else 'wrong-condition)) (expt 2 65537) 'unexpected)) (newline)\n",
+      "stdout": "restriction\n",
+      "sections": [
+        "R6RS 5.3",
+        "R6RS 5.6"
+      ]
+    },
+    {
+      "id": "intrinsic-limit-exact-result-size",
+      "program": "(import (rnrs)) (write (guard (c ((implementation-restriction-violation? c) 'restriction) (else 'wrong-condition)) (expt 2 65536) 'unexpected)) (newline)\n",
+      "stdout": "restriction\n",
+      "sections": [
+        "R6RS 5.3",
+        "R6RS 5.6"
+      ]
+    },
+    {
+      "id": "intrinsic-limit-numeric-read",
+      "program": "(import (rnrs)) (write (guard (c ((implementation-restriction-violation? c) 'restriction) (else 'wrong-condition)) (string->number \"#e1e19001\") 'unexpected)) (newline)\n",
+      "stdout": "restriction\n",
+      "sections": [
+        "R6RS 5.3",
+        "R6RS 5.6"
+      ]
+    },
+    {
+      "id": "intrinsic-limit-datum-read",
+      "program": "(import (rnrs)) (write (guard (c ((implementation-restriction-violation? c) 'restriction) (else 'wrong-condition)) (get-datum (open-string-input-port (string-append (make-string 150 #\\() \"0\" (make-string 150 #\\))))) 'unexpected)) (newline)\n",
+      "stdout": "restriction\n",
+      "sections": [
+        "R6RS 5.3",
+        "R6RS 5.6"
+      ]
+    },
+    {
+      "id": "intrinsic-limit-unicode-capacity",
+      "program": "(import (rnrs)) (write (guard (c ((implementation-restriction-violation? c) 'restriction) (else 'wrong-condition)) (string-upcase (make-string 1048575 #\\xFB03)) 'unexpected)) (newline)\n",
+      "stdout": "restriction\n",
+      "sections": [
+        "R6RS 5.3",
+        "R6RS 5.6"
+      ]
+    },
+    {
+      "id": "intrinsic-limit-string-append",
+      "program": "(import (rnrs)) (write (guard (c ((implementation-restriction-violation? c) 'restriction) (else 'wrong-condition)) (string-append (make-string 600000 #\\a) (make-string 600000 #\\b)) 'unexpected)) (newline)\n",
+      "stdout": "restriction\n",
+      "sections": [
+        "R6RS 5.3",
+        "R6RS 5.6"
+      ]
+    }
+  ]
+}

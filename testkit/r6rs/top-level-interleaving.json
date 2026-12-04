@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {"id":"top-level-interleaved-values","sections":["8.1","8.2"],"program":"(import (rnrs))\n(display 'a)\n(define x 41)\n(display x)\n(define y (+ x 1))\n(write y)\n(newline)\n","stdout":"a4142\n"},
+    {"id":"top-level-forward-binding","sections":["8.1","8.2"],"program":"(import (rnrs))\n(define (get) later)\n(display 'start)\n(define later 42)\n(write (get))\n(newline)\n","stdout":"start42\n"},
+    {"id":"top-level-syntax-after-expression","sections":["8.1","11.2.2"],"program":"(import (rnrs))\n(display 'start)\n(define-syntax answer (syntax-rules () ((_) 42)))\n(write (answer))\n(newline)\n","stdout":"start42\n"},
+    {"id":"top-level-generated-definitions","sections":["8.1","11.2"],"program":"(import (rnrs))\n(define-syntax def (syntax-rules () ((_ name value) (define name value))))\n(display 'start)\n(begin (def answer 42) (write answer))\n(newline)\n","stdout":"start42\n"},
+    {"id":"top-level-local-syntax-splicing","sections":["8.1","11.18"],"program":"(import (rnrs))\n(display 'start)\n(let-syntax ((def (syntax-rules () ((_ name value) (define name value))))) (def answer 42))\n(write answer)\n(newline)\n","stdout":"start42\n"},
+    {"id":"top-level-empty-splices","sections":["8.1","11.4.7"],"program":"(import (rnrs))\n(display 42)\n(begin)\n(let-syntax ())\n(letrec-syntax ())\n(newline)\n","stdout":"42\n"},
+    {"id":"top-level-record-enum-after-expression","sections":["8.1","records","enums"],"program":"(import (rnrs))\n(display 'start)\n(define-record-type item (fields value))\n(write (item-value (make-item 42)))\n(define-enumeration color (red blue) colors)\n(write (color red))\n(newline)\n","stdout":"start42red\n"},
+    {"id":"top-level-nonfinal-multiple-values","sections":["8.1","8.2"],"program":"(import (rnrs))\n(values 1 2)\n(define answer 42)\n(values)\n(write answer)\n(newline)\n","stdout":"42\n"}
+  ]
+}

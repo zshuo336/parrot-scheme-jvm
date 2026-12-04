@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "zero-base-positive-complex-exponent",
+      "sections": ["report 11.7.4.3"],
+      "program": "(import (rnrs)) (write (for-all (lambda (z) (= (expt 0 z) 0)) '(1+i 1-i 1.0+1.0i 1.0-1.0i 5+.0000312i))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "constructed-zero-base-positive-complex-exponent",
+      "sections": ["report 11.7.4.3"],
+      "program": "(import (rnrs)) (write (for-all (lambda (base) (for-all (lambda (z) (= (expt base z) 0)) '(1+i 1-i))) (list 0/7 #e0.0 0+0i (make-rectangular 0 0) (exact -0.0)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "zero-base-positive-tiny-exponent-component",
+      "sections": ["report 11.7.4.3"],
+      "program": "(import (rnrs)) (write (let ((tiny (expt 10 -400))) (for-all (lambda (z) (= (expt 0 z) 0)) (list (make-rectangular tiny 1) (make-rectangular tiny -1))))) (newline)",
+      "stdout": "#t\n"
+    }
+  ]
+}

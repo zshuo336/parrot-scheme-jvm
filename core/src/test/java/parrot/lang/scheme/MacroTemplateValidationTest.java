@@ -1,0 +1,76 @@
+package parrot.lang.scheme;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class MacroTemplateValidationTest {
+    private String eval(String text) {
+        try (Engine engine = new Engine()) {
+            return engine.evaluate("template-validation.ss", "(import (rnrs)) " + text).value.toString();
+        }
+    }
+    @Test void unusedRuleTemplatesAreCheckedInDirectAndProceduralTransformers() {
+        for (String wrapper : new String[]{"%s", "(let () %s)"}) {
+            for (String rule : new String[]{"((_ (x ...)) x)", "((_ x) '(fixed ...))",
+                    "((_ x) ...)", "((_ x) (... x x))", "((_ (x ...)) '(x ... ...))"}) {
+                String transformer = String.format(wrapper, "(syntax-rules () " + rule + ")");
+                Source.Error failure = assertThrows(Source.Error.class,
+                    () -> eval("(define-syntax m " + transformer + ") 'not-rejected"), transformer);
+                assertEquals("syntax", failure.code);
+                assertEquals("template-validation.ss", failure.span.name);
+            }
+        }
+    }
+    @Test void unselectedAndEmptyClausesCannotHideInvalidTemplateDimensions() {
+        assertEquals("syntax", assertThrows(Source.Error.class, () -> eval("(define-syntax m (syntax-rules () "
+            + "((_ (x ...)) x) ((_ x) 'ok))) (m 1)")).code);
+        assertEquals("syntax", assertThrows(Source.Error.class, () -> eval("(define-syntax m (syntax-rules () "
+            + "((_ (x ...)) '(x ... ...)))) (m ())")).code);
+        assertEquals("syntax", assertThrows(Source.Error.class, () -> eval("(define-syntax m (syntax-rules () "
+            + "((_ ((x ...) ...)) '((x ...) ... ...)))) (m ())")).code);
+    }
+    @Test void malformedTemplatesPreventAnyTopLevelOrLibraryExecution() {
+        for (String source : new String[]{
+                "(import (rnrs)) (display 'wrong) (define-syntax m (syntax-rules () ((_ (x ...)) x)))",
+                "(library (bad-template) (export) (import (rnrs)) (define-syntax m "
+                    + "(syntax-rules () ((_ (x ...)) x))) (display 'wrong)) (import (rnrs) (bad-template))"}) {
+            StringBuilder output = new StringBuilder();
+            try (Engine engine = new Engine(output::append)) {
+                assertEquals("syntax", assertThrows(Source.Error.class,
+                    () -> engine.evaluate("template-validation.ss", source)).code);
+                assertEquals("", output.toString());
+            }
+        }
+    }
+    @Test void evalConvertsDefinitionTimeErrorsToCatchableSyntaxConditions() {
+        try (Engine engine = new Engine()) {
+            assertEquals("#t", engine.evaluate("template-eval.ss", "(import (rnrs) (rnrs eval)) "
+                + "(guard (c ((syntax-violation? c) #t) (else #f)) "
+                + "(eval '(let () (define-syntax m (syntax-rules () ((_ (x ...)) x))) 'wrong) "
+                + "(environment '(rnrs))) #f)").value.toString());
+        }
+    }
+    @Test void validNestedAndEmptyRepetitionsRemainLegal() {
+        assertEquals("(() (1 2 3) (((1) (2 3)) ()))", eval("(define-syntax flatten "
+            + "(syntax-rules () ((_ ((x ...) ...)) '(x ... ...)))) "
+            + "(define-syntax nested (syntax-rules () ((_ ((x ...) ...)) '((x ...) ...)))) "
+            + "(list (flatten ()) (flatten (() (1 2) () (3))) (list (nested ((1) (2 3))) (nested ())))"));
+    }
+    @Test void lowerRankVariablesCanBroadcastUnderControllingEllipses() {
+        assertEquals("(((a 1) (a 2)) ())", eval("(define-syntax m "
+            + "(syntax-rules () ((_ fixed (x ...)) '((fixed x) ...)))) (list (m a (1 2)) (m a ()))"));
+        assertEquals("((a 1 9) (a 2 9))", eval("(define-syntax m (syntax-rules () "
+            + "((_ fixed ((x ...) ...) tail) '((fixed x tail) ... ...)))) (m a ((1) () (2)) 9)"));
+    }
+    @Test void ellipsisEscapesAndShadowedAuxiliariesRemainLegal() {
+        assertEquals("(a ... ...)", eval("(define-syntax m (syntax-rules () "
+            + "((_ x) '(... (x ... ...))))) (m a)"));
+        assertEquals("7", eval("(let ((... 1)) (let-syntax ((m (syntax-rules () ((_ ...) ...)))) (m 7)))"));
+    }
+    @Test void inconsistentInputLengthsAreStillCheckedAtMacroUse() {
+        assertEquals("unused", eval("(define-syntax m (syntax-rules () "
+            + "((_ (x ...) (y ...)) '((x y) ...)))) 'unused"));
+        assertEquals("syntax", assertThrows(Source.Error.class, () -> eval("(define-syntax m (syntax-rules () "
+            + "((_ (x ...) (y ...)) '((x y) ...)))) (m (1 2) (3))")).code);
+    }
+}

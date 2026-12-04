@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "cached-output-definition-bindings",
+      "sections": ["libraries 12.1", "libraries 12.3", "libraries 12.4"],
+      "program": "(import (rnrs)) (define base 40) (define-syntax answer (let ((cached #'(+ base 2))) (lambda (input) cached))) (write (let ((base 900) (+ #f)) (list (answer) (answer)))) (newline)",
+      "stdout": "(42 42)\n"
+    },
+    {
+      "id": "cached-output-local-introductions",
+      "sections": ["libraries 12.1", "libraries 12.3", "libraries 12.4"],
+      "program": "(import (rnrs)) (define-syntax answer (let ((cached #'(let ((temporary 40)) (+ temporary 2)))) (lambda (input) cached))) (write (let ((temporary 100)) (list (answer) (answer) temporary))) (newline)",
+      "stdout": "(42 42 100)\n"
+    },
+    {
+      "id": "nested-transformer-retains-outer-input",
+      "sections": ["libraries 12.1", "libraries 12.3", "libraries 12.4"],
+      "program": "(import (rnrs)) (define-syntax through (lambda (input) (syntax-case input () ((_ value) #'(let-syntax ((read (lambda (ignored) #'value))) (let ((temporary 100)) (read))))))) (write (let ((temporary 42)) (through temporary))) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "generated-transformer-caches-captured-expression",
+      "sections": ["libraries 12.1", "libraries 12.3", "libraries 12.4"],
+      "program": "(import (rnrs)) (define-syntax make-get (lambda (input) (syntax-case input () ((_ name value) #'(define-syntax name (let ((cached #'value)) (lambda (ignored) cached))))))) (define secret 41) (make-get get (+ secret 1)) (write (let ((secret 900) (+ #f)) (list (get) (get)))) (newline)",
+      "stdout": "(42 42)\n"
+    },
+    {
+      "id": "generated-variable-transformer-retains-target",
+      "sections": ["libraries 12.1", "libraries 12.3", "libraries 12.4"],
+      "program": "(import (rnrs)) (define-syntax make-ref (lambda (input) (syntax-case input () ((_ name slot) #'(define-syntax name (make-variable-transformer (lambda (use) (syntax-case use (set!) ((set! _ value) #'(set! slot value)) (id (identifier? #'id) #'slot))))))))) (define cell 1) (make-ref ref cell) (write (let ((cell 100)) (set! ref 42) (list ref cell))) (newline) (write cell) (newline)",
+      "stdout": "(42 100)\n42\n"
+    }
+  ]
+}

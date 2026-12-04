@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "transcoder-malformed-utf-8-codec-ignore",
+      "program": "(import (rnrs))\n(define (collect bytes codec mode callback?)\n  (let* ((tx (make-transcoder codec (eol-style none) mode))\n         (p (if callback?\n                (let ((raw (open-bytevector-input-port bytes)))\n                  (transcoded-port\n                    (make-custom-binary-input-port \"octets\"\n                      (lambda (buffer start count)\n                        (let ((n (get-bytevector-n! raw buffer start (min count 1))))\n                          (if (eof-object? n) 0 n))) #f #f #f) tx))\n                (open-bytevector-input-port bytes tx))))\n    (let loop ((result '()) (remaining 64))\n      (if (= remaining 0) 'stuck\n          (let ((c (guard (error ((i/o-decoding-error? error) -1)) (get-char p))))\n            (if (eof-object? c) (reverse result)\n                (loop (cons (if (char? c) (char->integer c) c) result) (- remaining 1))))))))\n(write (list (collect #vu8(255 65) (utf-8-codec) 'ignore #f) (collect #vu8(194 65) (utf-8-codec) 'ignore #f) (collect #vu8(224 128 128 65) (utf-8-codec) 'ignore #f) (collect #vu8(237 160 128 65) (utf-8-codec) 'ignore #f) (collect #vu8(244 144 128 128 65) (utf-8-codec) 'ignore #f) (collect #vu8(192 175 65) (utf-8-codec) 'ignore #f) (collect #vu8(240 159 152 65) (utf-8-codec) 'ignore #f) (collect #vu8(240 159) (utf-8-codec) 'ignore #f) (collect #vu8(226 130) (utf-8-codec) 'ignore #f) (collect #vu8(194) (utf-8-codec) 'ignore #f)))\n(newline)\n",
+      "stdout": "((65) (65) (65) (65) (65) (65) (65) () () ())\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-malformed-utf-8-codec-replace",
+      "program": "(import (rnrs))\n(define (collect bytes codec mode callback?)\n  (let* ((tx (make-transcoder codec (eol-style none) mode))\n         (p (if callback?\n                (let ((raw (open-bytevector-input-port bytes)))\n                  (transcoded-port\n                    (make-custom-binary-input-port \"octets\"\n                      (lambda (buffer start count)\n                        (let ((n (get-bytevector-n! raw buffer start (min count 1))))\n                          (if (eof-object? n) 0 n))) #f #f #f) tx))\n                (open-bytevector-input-port bytes tx))))\n    (let loop ((result '()) (remaining 64))\n      (if (= remaining 0) 'stuck\n          (let ((c (guard (error ((i/o-decoding-error? error) -1)) (get-char p))))\n            (if (eof-object? c) (reverse result)\n                (loop (cons (if (char? c) (char->integer c) c) result) (- remaining 1))))))))\n(write (list (collect #vu8(255 65) (utf-8-codec) 'replace #f) (collect #vu8(194 65) (utf-8-codec) 'replace #f) (collect #vu8(224 128 128 65) (utf-8-codec) 'replace #f) (collect #vu8(237 160 128 65) (utf-8-codec) 'replace #f) (collect #vu8(244 144 128 128 65) (utf-8-codec) 'replace #f) (collect #vu8(192 175 65) (utf-8-codec) 'replace #f) (collect #vu8(240 159 152 65) (utf-8-codec) 'replace #f) (collect #vu8(240 159) (utf-8-codec) 'replace #f) (collect #vu8(226 130) (utf-8-codec) 'replace #f) (collect #vu8(194) (utf-8-codec) 'replace #f)))\n(newline)\n",
+      "stdout": "((65533 65) (65533 65) (65533 65533 65533 65) (65533 65533 65533 65) (65533 65533 65533 65533 65) (65533 65533 65) (65533 65) (65533) (65533) (65533))\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-malformed-utf-8-codec-raise",
+      "program": "(import (rnrs))\n(define (collect bytes codec mode callback?)\n  (let* ((tx (make-transcoder codec (eol-style none) mode))\n         (p (if callback?\n                (let ((raw (open-bytevector-input-port bytes)))\n                  (transcoded-port\n                    (make-custom-binary-input-port \"octets\"\n                      (lambda (buffer start count)\n                        (let ((n (get-bytevector-n! raw buffer start (min count 1))))\n                          (if (eof-object? n) 0 n))) #f #f #f) tx))\n                (open-bytevector-input-port bytes tx))))\n    (let loop ((result '()) (remaining 64))\n      (if (= remaining 0) 'stuck\n          (let ((c (guard (error ((i/o-decoding-error? error) -1)) (get-char p))))\n            (if (eof-object? c) (reverse result)\n                (loop (cons (if (char? c) (char->integer c) c) result) (- remaining 1))))))))\n(write (list (collect #vu8(255 65) (utf-8-codec) 'raise #f) (collect #vu8(194 65) (utf-8-codec) 'raise #f) (collect #vu8(224 128 128 65) (utf-8-codec) 'raise #f) (collect #vu8(237 160 128 65) (utf-8-codec) 'raise #f) (collect #vu8(244 144 128 128 65) (utf-8-codec) 'raise #f) (collect #vu8(192 175 65) (utf-8-codec) 'raise #f) (collect #vu8(240 159 152 65) (utf-8-codec) 'raise #f) (collect #vu8(240 159) (utf-8-codec) 'raise #f) (collect #vu8(226 130) (utf-8-codec) 'raise #f) (collect #vu8(194) (utf-8-codec) 'raise #f)))\n(newline)\n",
+      "stdout": "((-1 65) (-1 65) (-1 -1 -1 65) (-1 -1 -1 65) (-1 -1 -1 -1 65) (-1 -1 65) (-1 65) (-1) (-1) (-1))\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-malformed-utf-16-codec-ignore",
+      "program": "(import (rnrs))\n(define (collect bytes codec mode callback?)\n  (let* ((tx (make-transcoder codec (eol-style none) mode))\n         (p (if callback?\n                (let ((raw (open-bytevector-input-port bytes)))\n                  (transcoded-port\n                    (make-custom-binary-input-port \"octets\"\n                      (lambda (buffer start count)\n                        (let ((n (get-bytevector-n! raw buffer start (min count 1))))\n                          (if (eof-object? n) 0 n))) #f #f #f) tx))\n                (open-bytevector-input-port bytes tx))))\n    (let loop ((result '()) (remaining 64))\n      (if (= remaining 0) 'stuck\n          (let ((c (guard (error ((i/o-decoding-error? error) -1)) (get-char p))))\n            (if (eof-object? c) (reverse result)\n                (loop (cons (if (char? c) (char->integer c) c) result) (- remaining 1))))))))\n(write (list (collect #vu8(254 255 216 0 0 65) (utf-16-codec) 'ignore #f) (collect #vu8(255 254 0 216 65 0) (utf-16-codec) 'ignore #f) (collect #vu8(254 255 220 0 0 65) (utf-16-codec) 'ignore #f) (collect #vu8(255 254 0 220 65 0) (utf-16-codec) 'ignore #f) (collect #vu8(254 255 216 0 65) (utf-16-codec) 'ignore #f) (collect #vu8(255 254 0 216 65) (utf-16-codec) 'ignore #f) (collect #vu8(254) (utf-16-codec) 'ignore #f) (collect #vu8(255) (utf-16-codec) 'ignore #f)))\n(newline)\n",
+      "stdout": "((65) (65) (65) (65) () () () ())\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-malformed-utf-16-codec-replace",
+      "program": "(import (rnrs))\n(define (collect bytes codec mode callback?)\n  (let* ((tx (make-transcoder codec (eol-style none) mode))\n         (p (if callback?\n                (let ((raw (open-bytevector-input-port bytes)))\n                  (transcoded-port\n                    (make-custom-binary-input-port \"octets\"\n                      (lambda (buffer start count)\n                        (let ((n (get-bytevector-n! raw buffer start (min count 1))))\n                          (if (eof-object? n) 0 n))) #f #f #f) tx))\n                (open-bytevector-input-port bytes tx))))\n    (let loop ((result '()) (remaining 64))\n      (if (= remaining 0) 'stuck\n          (let ((c (guard (error ((i/o-decoding-error? error) -1)) (get-char p))))\n            (if (eof-object? c) (reverse result)\n                (loop (cons (if (char? c) (char->integer c) c) result) (- remaining 1))))))))\n(write (list (collect #vu8(254 255 216 0 0 65) (utf-16-codec) 'replace #f) (collect #vu8(255 254 0 216 65 0) (utf-16-codec) 'replace #f) (collect #vu8(254 255 220 0 0 65) (utf-16-codec) 'replace #f) (collect #vu8(255 254 0 220 65 0) (utf-16-codec) 'replace #f) (collect #vu8(254 255 216 0 65) (utf-16-codec) 'replace #f) (collect #vu8(255 254 0 216 65) (utf-16-codec) 'replace #f) (collect #vu8(254) (utf-16-codec) 'replace #f) (collect #vu8(255) (utf-16-codec) 'replace #f)))\n(newline)\n",
+      "stdout": "((65533 65) (65533 65) (65533 65) (65533 65) (65533 65533) (65533 65533) (65533) (65533))\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-malformed-utf-16-codec-raise",
+      "program": "(import (rnrs))\n(define (collect bytes codec mode callback?)\n  (let* ((tx (make-transcoder codec (eol-style none) mode))\n         (p (if callback?\n                (let ((raw (open-bytevector-input-port bytes)))\n                  (transcoded-port\n                    (make-custom-binary-input-port \"octets\"\n                      (lambda (buffer start count)\n                        (let ((n (get-bytevector-n! raw buffer start (min count 1))))\n                          (if (eof-object? n) 0 n))) #f #f #f) tx))\n                (open-bytevector-input-port bytes tx))))\n    (let loop ((result '()) (remaining 64))\n      (if (= remaining 0) 'stuck\n          (let ((c (guard (error ((i/o-decoding-error? error) -1)) (get-char p))))\n            (if (eof-object? c) (reverse result)\n                (loop (cons (if (char? c) (char->integer c) c) result) (- remaining 1))))))))\n(write (list (collect #vu8(254 255 216 0 0 65) (utf-16-codec) 'raise #f) (collect #vu8(255 254 0 216 65 0) (utf-16-codec) 'raise #f) (collect #vu8(254 255 220 0 0 65) (utf-16-codec) 'raise #f) (collect #vu8(255 254 0 220 65 0) (utf-16-codec) 'raise #f) (collect #vu8(254 255 216 0 65) (utf-16-codec) 'raise #f) (collect #vu8(255 254 0 216 65) (utf-16-codec) 'raise #f) (collect #vu8(254) (utf-16-codec) 'raise #f) (collect #vu8(255) (utf-16-codec) 'raise #f)))\n(newline)\n",
+      "stdout": "((-1 65) (-1 65) (-1 65) (-1 65) (-1 -1) (-1 -1) (-1) (-1))\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-malformed-callback-suspension",
+      "program": "(import (rnrs))\n(define (collect bytes codec mode callback?)\n  (let* ((tx (make-transcoder codec (eol-style none) mode))\n         (p (if callback?\n                (let ((raw (open-bytevector-input-port bytes)))\n                  (transcoded-port\n                    (make-custom-binary-input-port \"octets\"\n                      (lambda (buffer start count)\n                        (let ((n (get-bytevector-n! raw buffer start (min count 1))))\n                          (if (eof-object? n) 0 n))) #f #f #f) tx))\n                (open-bytevector-input-port bytes tx))))\n    (let loop ((result '()) (remaining 64))\n      (if (= remaining 0) 'stuck\n          (let ((c (guard (error ((i/o-decoding-error? error) -1)) (get-char p))))\n            (if (eof-object? c) (reverse result)\n                (loop (cons (if (char? c) (char->integer c) c) result) (- remaining 1))))))))\n(write (list (collect #vu8(65 240 159 152 128 255 66 240 159) (utf-8-codec) 'ignore #t) (collect #vu8(65 240 159 152 128 255 66 240 159) (utf-8-codec) 'replace #t) (collect #vu8(65 240 159 152 128 255 66 240 159) (utf-8-codec) 'raise #t) (collect #vu8(254 255 254 255 216 61 222 0 216 0 0 65 216) (utf-16-codec) 'ignore #t) (collect #vu8(254 255 254 255 216 61 222 0 216 0 0 65 216) (utf-16-codec) 'replace #t) (collect #vu8(254 255 254 255 216 61 222 0 216 0 0 65 216) (utf-16-codec) 'raise #t) (collect #vu8(255 254 255 254 61 216 0 222 0 216 65 0 216) (utf-16-codec) 'ignore #t) (collect #vu8(255 254 255 254 61 216 0 222 0 216 65 0 216) (utf-16-codec) 'replace #t) (collect #vu8(255 254 255 254 61 216 0 222 0 216 65 0 216) (utf-16-codec) 'raise #t)))\n(newline)\n",
+      "stdout": "((65 128512 66) (65 128512 65533 66 65533) (65 128512 -1 66 -1) (65279 128512 65) (65279 128512 65533 65 65533) (65279 128512 -1 65 -1) (65279 128512 65) (65279 128512 65533 65 65533) (65279 128512 -1 65 -1))\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-malformed-prefix-preserves-feff",
+      "program": "(import (rnrs))\n(define (collect bytes codec mode callback?)\n  (let* ((tx (make-transcoder codec (eol-style none) mode))\n         (p (if callback?\n                (let ((raw (open-bytevector-input-port bytes)))\n                  (transcoded-port\n                    (make-custom-binary-input-port \"octets\"\n                      (lambda (buffer start count)\n                        (let ((n (get-bytevector-n! raw buffer start (min count 1))))\n                          (if (eof-object? n) 0 n))) #f #f #f) tx))\n                (open-bytevector-input-port bytes tx))))\n    (let loop ((result '()) (remaining 64))\n      (if (= remaining 0) 'stuck\n          (let ((c (guard (error ((i/o-decoding-error? error) -1)) (get-char p))))\n            (if (eof-object? c) (reverse result)\n                (loop (cons (if (char? c) (char->integer c) c) result) (- remaining 1))))))))\n(write (list (collect #vu8(255 239 187 191 65) (utf-8-codec) 'ignore #f) (collect #vu8(255 239 187 191 65) (utf-8-codec) 'replace #f) (collect #vu8(255 239 187 191 65) (utf-8-codec) 'raise #f) (collect #vu8(255 239 187 191 65) (utf-8-codec) 'ignore #t) (collect #vu8(255 239 187 191 65) (utf-8-codec) 'replace #t) (collect #vu8(255 239 187 191 65) (utf-8-codec) 'raise #t)))\n(newline)\n",
+      "stdout": "((65279 65) (65533 65279 65) (-1 65279 65) (65279 65) (65533 65279 65) (-1 65279 65))\n",
+      "sections": [
+        "8.2.4"
+      ]
+    }
+  ]
+}

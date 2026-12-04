@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "subnormal-default-widths",
+      "sections": ["4.2.8", "11.7.4.3"],
+      "program": "#!r6rs\n(import (rnrs))\n(define (ends-with? text suffix)\n  (let ((offset (- (string-length text) (string-length suffix))))\n    (and (>= offset 0) (string=? suffix (substring text offset (string-length text))))))\n(write\n  (let loop ((exponent -1074))\n    (or (= exponent -1022)\n        (let* ((n (expt 2.0 exponent))\n               (width (+ exponent 1075))\n               (suffix (string-append \"|\" (number->string width))))\n          (and (ends-with? (number->string n) suffix)\n               (ends-with? (number->string (- n)) suffix)\n               (eqv? n (string->number (number->string n)))\n               (eqv? (- n) (string->number (number->string (- n))))\n               (loop (+ exponent 1)))))))\n(newline)\n",
+      "stdout": "#t\n",
+      "note": "主报告4.2.8关于非正规数实际位宽的建议已选定落实；若参考实现未落实，保留原分歧，不将建议伪装为强制词法要求。"
+    }
+  ]
+}

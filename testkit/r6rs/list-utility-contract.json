@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "scope": "列表工具的顺序、身份、多值、动态环境及续体重复返回；不包含标准未要求的回调顺序。",
+  "cases": [
+    {
+      "id": "list-utility-contract-fold-order",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(write (list\n (fold-left (lambda (a x y) (list (+ (car a) x y) (+ (cadr a) 1))) '(0 7) '(1 2 3) '(4 5 6))\n (fold-right (lambda (x y a) (append a (list y x))) '(10) '(1 2 3) '(4 5 6)))) (newline)\n",
+      "stdout": "((21 10) (10 6 3 5 2 4 1))\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html"
+      ]
+    },
+    {
+      "id": "list-utility-contract-map-reentry",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(define saved #f) (define first #f) (define phase 0) (define result #f)\n(define (proc x) (if (= x 1) (call/cc (lambda (k) (set! saved k) #t)) #t))\n(set! result (map proc '(1 2)))\n(if (= phase 0) (begin (set! first result) (set! phase 1) (saved #f)) (begin (write (list first result)) (newline)))\n",
+      "stdout": "((#t #t) (#f #t))\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.9"
+      ]
+    },
+    {
+      "id": "list-utility-contract-filter-reentry",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(define saved #f) (define first #f) (define phase 0) (define result #f)\n(define (proc x) (if (= x 1) (call/cc (lambda (k) (set! saved k) #t)) #t))\n(set! result (filter proc '(1 2)))\n(if (= phase 0) (begin (set! first result) (set! phase 1) (saved #f)) (begin (write (list first result)) (newline)))\n",
+      "stdout": "((1 2) (2))\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.9"
+      ]
+    },
+    {
+      "id": "list-utility-contract-remp-reentry",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(define saved #f) (define first #f) (define phase 0) (define result #f)\n(define (proc x) (if (= x 1) (call/cc (lambda (k) (set! saved k) #t)) #t))\n(set! result (remp proc '(1 2)))\n(if (= phase 0) (begin (set! first result) (set! phase 1) (saved #f)) (begin (write (list first result)) (newline)))\n",
+      "stdout": "(() (1))\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.9"
+      ]
+    },
+    {
+      "id": "list-utility-contract-partition-reentry",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(define saved #f) (define first #f) (define phase 0) (define result #f)\n(define (proc x) (if (= x 1) (call/cc (lambda (k) (set! saved k) #t)) #t))\n(set! result (call-with-values (lambda () (partition proc '(1 2))) list))\n(if (= phase 0) (begin (set! first result) (set! phase 1) (saved #f)) (begin (write (list first result)) (newline)))\n",
+      "stdout": "(((1 2) ()) ((2) (1)))\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.9"
+      ]
+    },
+    {
+      "id": "list-utility-contract-search-identity",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(define key (list 'a)) (define other (list 'a)) (define tail (list key 2))\n(define xs (cons 0 tail)) (define entry (cons key 'value)) (define entries (list (cons 0 'zero) entry))\n(write (and (eq? (member other xs) tail) (not (memq other xs)) (eq? (memq key xs) tail)\n (eq? (memv key xs) tail) (eq? (memp pair? xs) tail) (eq? (assoc other entries) entry)\n (not (assq other entries)) (eq? (assq key entries) entry) (eq? (assv key entries) entry)\n (eq? (assp pair? entries) entry))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html"
+      ]
+    },
+    {
+      "id": "list-utility-contract-select-remove",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(define a (list 'a)) (define b (list 'b)) (define xs (list a b a))\n(write (list (filter (lambda (x) (eq? x a)) xs)\n (call-with-values (lambda () (partition (lambda (x) (eq? x a)) xs)) list)\n (remp (lambda (x) (eq? x a)) xs) (remove '(a) xs) (remv a xs) (remq a xs))) (newline)\n",
+      "stdout": "(((a) (a)) (((a) (a)) ((b))) ((b)) ((b)) ((b)) ((b)))\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html"
+      ]
+    },
+    {
+      "id": "list-utility-contract-dynamic-callback",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(write (with-exception-handler (lambda (c) 42)\n (lambda () (list (map (lambda (x) (raise-continuable x)) '(1 2))\n (call/cc (lambda (escape) (filter (lambda (x) (escape 'escaped)) '(1 2)))))))) (newline)\n",
+      "stdout": "((42 42) escaped)\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.9"
+      ]
+    },
+    {
+      "id": "list-utility-contract-traverse-scalars",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(define events '())\n(string-for-each (lambda (a b) (set! events (cons (list (char->integer a) (char->integer b)) events))) \"A\\x1F600;\" \"BC\")\n(write (list (vector-map + '#(1 2) '#(10 20)) events\n (let ((tail (list 3 4))) (eq? (cddr (cons* 1 2 tail)) tail)))) (newline)\n",
+      "stdout": "(#(11 22) ((128512 67) (65 66)) #t)\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.12",
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.13"
+      ]
+    },
+    {
+      "id": "list-utility-contract-callback-value-count",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(define (bad f) (guard (c ((assertion-violation? c) #t) (else #f)) (f) #f))\n(write (and (for-all bad (list (lambda () (map (lambda () 1) '(1)))\n (lambda () (filter (lambda args (values 1 2)) '(1)))\n (lambda () (fold-left (lambda args (values)) 0 '(1)))\n (lambda () (vector-map (lambda args (values 1 2)) '#(1)))))\n (begin (for-each (lambda args (values)) '(1))\n (vector-for-each (lambda args (values 1 2)) '#(1)) #t))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html"
+      ]
+    },
+    {
+      "id": "ordered-traversal-shared-inputs",
+      "program": "(import (rnrs) (rnrs mutable-strings))\n(let ((v (vector 1 2)) (w (vector 3 4)) (s (string #\\a #\\b)))\n  (vector-for-each (lambda (x y) (write (list x y)) (vector-set! v 1 7) (vector-set! w 1 9)) v w)\n  (newline)\n  (string-for-each (lambda (x y) (write (list (char->integer x) (char->integer y))) (string-set! s 1 (integer->char #x1f600))) s s)\n  (newline))\n",
+      "stdout": "(1 3)(7 9)\n(97 97)(128512 128512)\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.12",
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.13"
+      ]
+    },
+    {
+      "id": "ordered-traversal-continuation-reentry",
+      "program": "(import (rnrs))\n(let ((v (vector 1 2)) (resume #f) (seen '()))\n  (vector-for-each (lambda (x) (set! seen (cons x seen))\n                     (when (= x 1) (call/cc (lambda (k) (set! resume k))))) v)\n  (when resume (let ((k resume)) (set! resume #f) (vector-set! v 1 7) (k #t)))\n  (write (reverse seen)) (newline))\n",
+      "stdout": "(1 2 7)\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.13"
+      ]
+    },
+    {
+      "id": "list-utility-contract-vector-map-reentry",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(define saved #f) (define first #f) (define phase 0) (define result #f)\n(define (proc x) (if (= x 1) (call/cc (lambda (k) (set! saved k) #t)) #t))\n(set! result (vector-map proc '#(1 2)))\n(if (= phase 0) (begin (set! first result) (set! phase 1) (saved #f)) (begin (write (list first result)) (newline)))\n",
+      "stdout": "(#(#t #t) #(#f #t))\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.9"
+      ]
+    }
+  ]
+}

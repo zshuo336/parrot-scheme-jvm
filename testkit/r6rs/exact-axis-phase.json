@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "positive-imaginary-axis-large-rational-phase",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs)) (let* ((p (/ (expt 10 400) 3)) (z (expt +i p))) (write (and (< (abs (+ (real-part z) 0.5)) 1e-12) (< (abs (- (imag-part z) (/ (sqrt 3.0) 2))) 1e-12)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "negative-imaginary-axis-large-rational-phase",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs)) (let* ((p (/ (expt 10 400) 3)) (z (expt -i p))) (write (and (< (abs (+ (real-part z) 0.5)) 1e-12) (< (abs (+ (imag-part z) (/ (sqrt 3.0) 2))) 1e-12)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "imaginary-axis-shifted-large-rational-phase",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs)) (let* ((p (/ (+ (expt 10 400) 1) 3)) (z (expt +i p))) (write (and (< (abs (+ (real-part z) (/ (sqrt 3.0) 2))) 1e-12) (< (abs (- (imag-part z) 0.5)) 1e-12)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "imaginary-axis-large-rational-complex-exponent",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs)) (let* ((p (/ (expt 10 400) 3)) (z (expt +i (make-rectangular p 1))) (r (exp (/ (- (angle -1)) 2)))) (write (and (< (abs (+ (real-part z) (/ r 2))) 1e-12) (< (abs (- (imag-part z) (* r (/ (sqrt 3.0) 2)))) 1e-12)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "overflowed-axis-radius-retains-finite-real-component",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs)) (let* ((n (expt 10 400)) (z (expt (- (* n n)) (+ 1/2 (/ 1 n))))) (write (and (< (abs (+ (real-part z) (angle -1))) 1e-11) (eqv? (imag-part z) +inf.0)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "tiny-axis-base-retains-finite-real-component",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs)) (let* ((n (expt 10 400)) (z (expt (/ -1 (* n n)) (+ -1/2 (/ 1 n))))) (write (and (< (abs (- (real-part z) (angle -1))) 1e-11) (eqv? (imag-part z) -inf.0)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "overflowed-radius-has-two-finite-components",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs)) (let* ((z (expt (- (expt 2 4097)) 1/4)) (expected (* (expt 2.0 1023.0) (expt 2.0 0.75)))) (write (and (finite? (real-part z)) (finite? (imag-part z)) (< (abs (- (/ (real-part z) expected) 1)) 1e-12) (< (abs (- (/ (imag-part z) expected) 1)) 1e-12)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-distance-from-negative-real-axis-stays-nonzero",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs)) (let ((z (expt -1 (- 1 (/ 1 (expt 10 200)))))) (write (and (< (abs (+ (real-part z) 1)) 1e-12) (< (abs (- (/ (imag-part z) 1e-200) (angle -1))) 1e-12)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "subnormal-axis-distance-retains-finite-scaled-component",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs)) (let* ((z (expt (- (expt 10 400)) (+ 1/2 (expt 10 -323))))) (write (and (< (abs (+ (/ (real-part z) 1e-123) (angle -1))) 1e-11) (< (abs (- (/ (imag-part z) 1e200) 1)) 1e-12)))) (newline)",
+      "stdout": "#t\n"
+    }
+  ]
+}

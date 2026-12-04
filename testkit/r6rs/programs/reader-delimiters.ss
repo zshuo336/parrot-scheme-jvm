@@ -1,0 +1,10 @@
+#!r6rs
+(import (rnrs))
+(define (reject? text)
+  (let ((p (open-string-input-port (string-append "#!r6rs\n" text))))
+    (guard (c ((lexical-violation? c)
+               (and (i/o-read-error? c) (eq? p (i/o-error-port c)))))
+      (read p)
+      #f)))
+(write (for-all reject? '("name'x" "1`x" "#t,x" "#\\a,@x" "(a .'x)")))
+(newline)

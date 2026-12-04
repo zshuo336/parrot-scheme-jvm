@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {"id":"identifier-getter-binds-its-keyword-name","sections":["11.19","12.8"],"program":"(import (rnrs)) (define-syntax name (identifier-syntax (id 'id) ((set! target value) 'target))) (write name) (newline)","stdout":"name\n"},
+    {"id":"identifier-getter-operator-binds-its-keyword-name","sections":["11.19","12.8"],"program":"(import (rnrs)) (define-syntax alias (identifier-syntax (self (lambda args 'self)) ((set! target value) value))) (write (alias 1 2)) (newline)","stdout":"alias\n"},
+    {"id":"identifier-setter-binds-assignment-target","sections":["11.19","12.8"],"program":"(import (rnrs)) (define-syntax name (identifier-syntax (_ 0) ((set! target value) (list 'target value)))) (write (set! name 42)) (newline)","stdout":"(name 42)\n"},
+    {"id":"identifier-derived-setter-list-pattern","sections":["11.19","12.8"],"program":"(import (rnrs)) (define-syntax items (let () (identifier-syntax (_ 'unused) ((set! target (a ...)) (list 'target a ...))))) (write (list (set! items (10 20 30)) (set! items ()))) (newline)","stdout":"((items 10 20 30) (items))\n"},
+    {"id":"identifier-derived-setter-vector-pattern","sections":["11.19","12.8"],"program":"(import (rnrs)) (define-syntax items (if #t (identifier-syntax (_ 'unused) ((set! target #(x ... tail)) (list 'target x ... tail))) (identifier-syntax #f))) (write (set! items #(1 2 3))) (newline)","stdout":"(items 1 2 3)\n"},
+    {"id":"identifier-derived-setter-dotted-pattern","sections":["11.19","12.8"],"program":"(import (rnrs)) (define-syntax items (let () (identifier-syntax (_ 'unused) ((set! target (first . rest)) (list 'target first 'rest))))) (write (set! items (1 . tail))) (newline)","stdout":"(items 1 tail)\n"}
+  ]
+}

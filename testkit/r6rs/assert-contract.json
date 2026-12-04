@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "scope": "R6RS 11.14 assert 成功返回原值、对象身份、单次求值及卫生绑定回归。",
+  "cases": [
+    {
+      "id": "assert-true-values",
+      "program": "#!r6rs\n(import (rnrs))\n(write (list (assert 42) (assert 0) (assert #t) (assert '()) (assert 'ok) (assert \"value\") (+ 1 (assert 42)) ((lambda () (assert 42))))) (newline)\n",
+      "stdout": "(42 0 #t () ok \"value\" 43 42)\n",
+      "sections": ["https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.14"]
+    },
+    {
+      "id": "assert-object-identity-and-once",
+      "program": "#!r6rs\n(import (rnrs))\n(let ((object (vector 42)) (count 0))\n (let ((result (assert (begin (set! count (+ count 1)) object))))\n  (write (list (eq? object result) count)) (newline)))\n",
+      "stdout": "(#t 1)\n",
+      "sections": ["https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.14"]
+    },
+    {
+      "id": "assert-false-once-and-condition",
+      "program": "#!r6rs\n(import (rnrs))\n(let ((count 0))\n (write (guard (c ((assertion-violation? c) (list (message-condition? c) count)))\n  (assert (begin (set! count (+ count 1)) #f)))) (newline))\n",
+      "stdout": "(#t 1)\n",
+      "sections": ["https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.14"]
+    },
+    {
+      "id": "assert-hygiene-macro-and-eval",
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define-syntax checked (syntax-rules () ((_ x) (assert x))))\n(write (list\n (let ((if #f) (or #f) (temporary #f) (assertion-violation #f)) (assert 42))\n (let ((if #f) (or #f) (assertion-violation #f))\n  (guard (c ((assertion-violation? c) (message-condition? c))) (assert #f)))\n (checked 42) (eval '(assert 42) (environment '(rnrs))))) (newline)\n",
+      "stdout": "(42 #t 42 42)\n",
+      "sections": ["https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.14"]
+    }
+  ]
+}

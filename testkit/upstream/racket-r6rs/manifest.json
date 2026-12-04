@@ -1,0 +1,394 @@
+{
+  "passed": true,
+  "commit": "5d4c41696b02dda6e265818c0221c5efc892b02e",
+  "driver_sha256": "9160fb8c60931959d1237318c76b4073dca4b64a26a9dc4043a9c5250ebf7258",
+  "files": {
+    "source/LICENSE.txt": {
+      "upstream": "LICENSE.txt",
+      "bytes": 941,
+      "sha256": "b7e13e76b3af52f8d617161b991d8b09f6f7a7aec4dcee166e3abd8ca66a805e"
+    },
+    "source/README.md": {
+      "upstream": "README.md",
+      "bytes": 817,
+      "sha256": "189893b7c4c7a1f1c9f60879ad0762170a596a4b4b9599988e4b326f90016984"
+    },
+    "source/r6rs-test/info.rkt": {
+      "upstream": "r6rs-test/info.rkt",
+      "bytes": 210,
+      "sha256": "138749199cb28f608c1ba4f58b8edb6489b2cd10a68deeba93ae7f0ab1f49385"
+    },
+    "source/tests/r6rs/README.txt": {
+      "upstream": "r6rs-test/tests/r6rs/README.txt",
+      "bytes": 4256,
+      "sha256": "c7c87bab6b392310859233522aa8b7fcdd0f3cb46f4e5c29786e159198c49626"
+    },
+    "source/tests/r6rs/arithmetic/bitwise.sls": {
+      "upstream": "r6rs-test/tests/r6rs/arithmetic/bitwise.sls",
+      "bytes": 10063,
+      "sha256": "51083c49dacb979df009ee148054a7a9bd5f15a3102c438f19e578b2514a8313"
+    },
+    "source/tests/r6rs/arithmetic/fixnums.sls": {
+      "upstream": "r6rs-test/tests/r6rs/arithmetic/fixnums.sls",
+      "bytes": 10988,
+      "sha256": "ca109af92fd7609beb39216905d31bf68130e5c10167926a6d5c492991f9f100"
+    },
+    "source/tests/r6rs/arithmetic/flonums.sls": {
+      "upstream": "r6rs-test/tests/r6rs/arithmetic/flonums.sls",
+      "bytes": 9390,
+      "sha256": "460cd35f9edecbc209f953d6fb0cf044e0f5cdf261835fe0916e227153a73b0e"
+    },
+    "source/tests/r6rs/base.sls": {
+      "upstream": "r6rs-test/tests/r6rs/base.sls",
+      "bytes": 50736,
+      "sha256": "3545defc3ca069b886b34065c9120791c44021f77e23374c0606df06d5b6b7be"
+    },
+    "source/tests/r6rs/bytevectors.sls": {
+      "upstream": "r6rs-test/tests/r6rs/bytevectors.sls",
+      "bytes": 18298,
+      "sha256": "e40fa4d5467caac54e615b7aee7a46e2dcf254708a7dcdd2ea45f68fa8c5b426"
+    },
+    "source/tests/r6rs/conditions.sls": {
+      "upstream": "r6rs-test/tests/r6rs/conditions.sls",
+      "bytes": 6983,
+      "sha256": "741b87a65d6142a1a01b989060db39ffd063b084ce97e02a11e38bfe25e6a4bb"
+    },
+    "source/tests/r6rs/contrib.sls": {
+      "upstream": "r6rs-test/tests/r6rs/contrib.sls",
+      "bytes": 786,
+      "sha256": "6189fc58872258d7b109630627d30fa576e51e16b8c3e67aea146c862dc7b21c"
+    },
+    "source/tests/r6rs/contrib/helper1.sls": {
+      "upstream": "r6rs-test/tests/r6rs/contrib/helper1.sls",
+      "bytes": 406,
+      "sha256": "cb07ed0f5d17a8e6d64747574fc9543d9bbb4db3d1aa70e8ab113c20762936f9"
+    },
+    "source/tests/r6rs/control.sls": {
+      "upstream": "r6rs-test/tests/r6rs/control.sls",
+      "bytes": 1047,
+      "sha256": "2549f42c5690db0da9e6aaeb2e0c68055085e865cf587b39fa80dfd9a749500a"
+    },
+    "source/tests/r6rs/enums.sls": {
+      "upstream": "r6rs-test/tests/r6rs/enums.sls",
+      "bytes": 3855,
+      "sha256": "be3568da04cbf53f2f0daa148d724923aff8d1c7f8563b4a81e5e09ed99aac91"
+    },
+    "source/tests/r6rs/eval.sls": {
+      "upstream": "r6rs-test/tests/r6rs/eval.sls",
+      "bytes": 1380,
+      "sha256": "573f65fe9c3a044bcffacbe69236533dfad80b4c30c17c6124705fbd59937709"
+    },
+    "source/tests/r6rs/exceptions.sls": {
+      "upstream": "r6rs-test/tests/r6rs/exceptions.sls",
+      "bytes": 2798,
+      "sha256": "009e1aac46f6d2b4671d3f2ffa6c77e644d653dddee7491795b11070c0414e5f"
+    },
+    "source/tests/r6rs/hashtables.sls": {
+      "upstream": "r6rs-test/tests/r6rs/hashtables.sls",
+      "bytes": 6164,
+      "sha256": "e169f8974cd06df558f5f74edd5a359671bbee2966c640f0ec77de220ea0b845"
+    },
+    "source/tests/r6rs/info.rkt": {
+      "upstream": "r6rs-test/tests/r6rs/info.rkt",
+      "bytes": 67,
+      "sha256": "a65a476f02d708534fe924e44cc085b0551dd981307a1ab19b259b81fbd6ac08"
+    },
+    "source/tests/r6rs/io/ports.sls": {
+      "upstream": "r6rs-test/tests/r6rs/io/ports.sls",
+      "bytes": 29940,
+      "sha256": "7acd6cbf943a04e4b295e990f70e7ebc29cff4c91ddf05a3504a052b1f65cbc8"
+    },
+    "source/tests/r6rs/io/simple.sls": {
+      "upstream": "r6rs-test/tests/r6rs/io/simple.sls",
+      "bytes": 3272,
+      "sha256": "f256133ac0f34d9e9c4cd874c08e0bb392db23f7e37210c0e12e6f8b8fd56a27"
+    },
+    "source/tests/r6rs/io/sync.rkt": {
+      "upstream": "r6rs-test/tests/r6rs/io/sync.rkt",
+      "bytes": 181,
+      "sha256": "4ec9873780021d2fcf45a301f35d3c441b9b081b1a27b724c3fb57cceaf0b0f0"
+    },
+    "source/tests/r6rs/lists.sls": {
+      "upstream": "r6rs-test/tests/r6rs/lists.sls",
+      "bytes": 5155,
+      "sha256": "4bc17a30dac9e2cebc35f6363b1296293cff1f3c86404f5b2c87f194af07e412"
+    },
+    "source/tests/r6rs/mutable-pairs.sls": {
+      "upstream": "r6rs-test/tests/r6rs/mutable-pairs.sls",
+      "bytes": 722,
+      "sha256": "364b0a698a772e7d8e7b9c1085731d15732b8d28ba102103fb48dd1538c5a5f4"
+    },
+    "source/tests/r6rs/mutable-strings.sls": {
+      "upstream": "r6rs-test/tests/r6rs/mutable-strings.sls",
+      "bytes": 591,
+      "sha256": "5b8d378753bc5def93b46dafb08d367fdcb64f284b9c12ee13048d54e54f95f7"
+    },
+    "source/tests/r6rs/programs.sls": {
+      "upstream": "r6rs-test/tests/r6rs/programs.sls",
+      "bytes": 252,
+      "sha256": "b29d4b02c1ba249f8dc639b07de20f1b2bac8a2a7fc0ba289561cc4bfed25ff1"
+    },
+    "source/tests/r6rs/r5rs.sls": {
+      "upstream": "r6rs-test/tests/r6rs/r5rs.sls",
+      "bytes": 5250,
+      "sha256": "d24440fb9ad28df2268c02924840b6717faf100b2f235b1e4ba69e865c2fd452"
+    },
+    "source/tests/r6rs/reader.sls": {
+      "upstream": "r6rs-test/tests/r6rs/reader.sls",
+      "bytes": 2792,
+      "sha256": "a84b85904fcc0a75ed41f052f1979ce9382cdd195d960c4cc4dc48addc929890"
+    },
+    "source/tests/r6rs/records/procedural.sls": {
+      "upstream": "r6rs-test/tests/r6rs/records/procedural.sls",
+      "bytes": 4074,
+      "sha256": "3059aad0e9b151b2818df03f1ad5162a27af37c04c8fadc64edc671c8f985854"
+    },
+    "source/tests/r6rs/records/syntactic.sls": {
+      "upstream": "r6rs-test/tests/r6rs/records/syntactic.sls",
+      "bytes": 5546,
+      "sha256": "1020a8af191a89f868f2b0b18b0af64d217a6bddfde5d59262ea8c29ffbb3565"
+    },
+    "source/tests/r6rs/run-via-eval.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run-via-eval.sps",
+      "bytes": 1932,
+      "sha256": "745c9b547f857909bb72306e384f176dbffd4f65cd1e7f1cb3683f7f23a1d0ea"
+    },
+    "source/tests/r6rs/run.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run.sps",
+      "bytes": 1451,
+      "sha256": "6a83e8a728333c6b3b70c7e034435862bb711f24ff399bd5fd79e094d194c655"
+    },
+    "source/tests/r6rs/run/arithmetic/bitwise.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/arithmetic/bitwise.sps",
+      "bytes": 210,
+      "sha256": "3e1b039de8526f96f9ddbfff5beff2085f369d0ce160e34a73aa9350bcc53a4f"
+    },
+    "source/tests/r6rs/run/arithmetic/fixnums.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/arithmetic/fixnums.sps",
+      "bytes": 210,
+      "sha256": "aa722f766d6bab076564bf02a67a99bbd9a50145e10c95054a04a4ef372fd3e6"
+    },
+    "source/tests/r6rs/run/arithmetic/flonums.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/arithmetic/flonums.sps",
+      "bytes": 210,
+      "sha256": "fe7c205693d2f63e6222e0a5e7b8875b5f6b07c37daf522e7fdaddd11c66d3da"
+    },
+    "source/tests/r6rs/run/base.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/base.sps",
+      "bytes": 168,
+      "sha256": "38b37b636c1559851df7d788283b04794465c3713525916581d01aead39be0e4"
+    },
+    "source/tests/r6rs/run/bytevectors.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/bytevectors.sps",
+      "bytes": 189,
+      "sha256": "af0f5dfab40706c7593a27a84d41d8c1ec55bda881429c0b4ec7c4277a76bc69"
+    },
+    "source/tests/r6rs/run/conditions.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/conditions.sps",
+      "bytes": 186,
+      "sha256": "8b28ff929ae84977aae7e2fed58ab46538efe03c6367c2eb361fa911c9896eaa"
+    },
+    "source/tests/r6rs/run/contrib.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/contrib.sps",
+      "bytes": 170,
+      "sha256": "bac35ab314eeb33d482c76d311304609a782a02dfe60b4560f0fef40e1a0d5ce"
+    },
+    "source/tests/r6rs/run/control.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/control.sps",
+      "bytes": 177,
+      "sha256": "099ff78d76e72ef0d818ba63f95201eeb7c68a1ae8dd3f293e0f8392d6348a58"
+    },
+    "source/tests/r6rs/run/enums.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/enums.sps",
+      "bytes": 171,
+      "sha256": "57c8030f5b049d4b576f1701c6d6fd01c8e7b9c3808ddbc74b30416be98eef80"
+    },
+    "source/tests/r6rs/run/eval.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/eval.sps",
+      "bytes": 168,
+      "sha256": "96ef29cc5d6bf53f6d3f3143f6eeab0e3dd08892be984d4255dd3b0f51280d5e"
+    },
+    "source/tests/r6rs/run/exceptions.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/exceptions.sps",
+      "bytes": 186,
+      "sha256": "99037ea44f2e38898d87dc09e1c963aefab7132986bda6367852d9c55509b90e"
+    },
+    "source/tests/r6rs/run/hashtables.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/hashtables.sps",
+      "bytes": 186,
+      "sha256": "e5554a1443530e3540f830de72e95fe6238d856319c23e719636ae888264d9d9"
+    },
+    "source/tests/r6rs/run/io/ports.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/io/ports.sps",
+      "bytes": 180,
+      "sha256": "5fd0fd90ffb99b174482e1bde71650fdf40227021813642bb809a1197fea8220"
+    },
+    "source/tests/r6rs/run/io/simple.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/io/simple.sps",
+      "bytes": 183,
+      "sha256": "677d1f02e0751a6029d65af89602847ecbd8554703f18391064a28818fad1dc5"
+    },
+    "source/tests/r6rs/run/lists.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/lists.sps",
+      "bytes": 171,
+      "sha256": "fc7bb786093f2970072ee2538aec4a5502b6e1d220b128abe1ea5f2c44f6e512"
+    },
+    "source/tests/r6rs/run/mutable-pairs.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/mutable-pairs.sps",
+      "bytes": 195,
+      "sha256": "159785590382c37adff49d52566fef31db92dcf0dba4821ec39a6ae4f1028378"
+    },
+    "source/tests/r6rs/run/mutable-strings.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/mutable-strings.sps",
+      "bytes": 201,
+      "sha256": "238ef2d157c3d64d0b71ccf1421cccd7c5181f5d1d40560e0ab5e5a1a02023ff"
+    },
+    "source/tests/r6rs/run/programs.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/programs.sps",
+      "bytes": 180,
+      "sha256": "6235a2111cbdbf3bd114887ba9a94b87126bb6b2c140d390904b429326e8cd7e"
+    },
+    "source/tests/r6rs/run/r5rs.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/r5rs.sps",
+      "bytes": 168,
+      "sha256": "fa59f2075042203c3182712e7f3315e60121ac80cc3e6655472a2f99241fcd72"
+    },
+    "source/tests/r6rs/run/reader.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/reader.sps",
+      "bytes": 174,
+      "sha256": "6d2e8a2048c00f6d54fb696085313abb00526200f0ab10cc335aee9f0a883da8"
+    },
+    "source/tests/r6rs/run/records/procedural.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/records/procedural.sps",
+      "bytes": 210,
+      "sha256": "37dcc2def62d90c70972adb0b78f24ad33b379d189b4ed8a51fb6834eb60f762"
+    },
+    "source/tests/r6rs/run/records/syntactic.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/records/syntactic.sps",
+      "bytes": 207,
+      "sha256": "669eebe14349ef12e0e9d9bf89e74b710f81a239b99552dcda4d8f5329680cf9"
+    },
+    "source/tests/r6rs/run/run.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/run.sps",
+      "bytes": 165,
+      "sha256": "7595ac75e5c9f33b851dd780fb6d98e99d3e0d863e908593d25a1445653580fd"
+    },
+    "source/tests/r6rs/run/sorting.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/sorting.sps",
+      "bytes": 177,
+      "sha256": "76bcbad594dcddfcf29f75d6fb2fc0c2ab4e18c46abcde7fd006fd8fe5d2c641"
+    },
+    "source/tests/r6rs/run/syntax-case.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/syntax-case.sps",
+      "bytes": 189,
+      "sha256": "261e7194d0d339ca28a6b10690e798a313f39cf6ac7781ea032d7055af5bcb52"
+    },
+    "source/tests/r6rs/run/test.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/test.sps",
+      "bytes": 168,
+      "sha256": "a2403529756b8605b7fa436ee65357abb754832b14ca5702693423f5513ba049"
+    },
+    "source/tests/r6rs/run/unicode.sps": {
+      "upstream": "r6rs-test/tests/r6rs/run/unicode.sps",
+      "bytes": 177,
+      "sha256": "6d4ee256bad4c2adacaaa492a5bd7b554115fb7fa2d549039f9688fa33020be6"
+    },
+    "source/tests/r6rs/sorting.sls": {
+      "upstream": "r6rs-test/tests/r6rs/sorting.sls",
+      "bytes": 359,
+      "sha256": "1301108096188f463f68dfc4c914642d280812cfb9788b36daf9a4186807c04c"
+    },
+    "source/tests/r6rs/syntax-case.sls": {
+      "upstream": "r6rs-test/tests/r6rs/syntax-case.sls",
+      "bytes": 11642,
+      "sha256": "6542f77691d0bfa4fcf91f7325f85a77c4f303f2188a0841753f06e28a7feb37"
+    },
+    "source/tests/r6rs/test.sls": {
+      "upstream": "r6rs-test/tests/r6rs/test.sls",
+      "bytes": 6972,
+      "sha256": "82dc3c8939c3761930d21df2382825ee046fc62004cf6f8c5a5bcbdfcafde372"
+    },
+    "source/tests/r6rs/unicode.sls": {
+      "upstream": "r6rs-test/tests/r6rs/unicode.sls",
+      "bytes": 5663,
+      "sha256": "212e53491b16f6d2d68cf94c0c9b8caa5878ebd1c91085185db1c6e1f0390428"
+    },
+    "licenses/LICENSE-MIT.txt": {
+      "upstream_url": "https://raw.githubusercontent.com/racket/racket/b09637572e557c4788cb756d5934970095307aeb/racket/src/LICENSE-MIT.txt",
+      "bytes": 1024,
+      "sha256": "6ae314acf8e015716cdfbed46fdc6ded0a599411b8b98cd61c87f9940f85ffc7"
+    },
+    "licenses/LICENSE-APACHE.txt": {
+      "upstream_url": "https://raw.githubusercontent.com/racket/racket/b09637572e557c4788cb756d5934970095307aeb/racket/src/LICENSE-APACHE.txt",
+      "bytes": 10847,
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    }
+  },
+  "archive": {
+    "url": "https://codeload.github.com/racket/r6rs/tar.gz/5d4c41696b02dda6e265818c0221c5efc892b02e",
+    "bytes": 544230,
+    "sha256": "43367ebe00483068ca9da6fa3d4f29cee4db5705ac0c9fe567c49eb4d965ff02"
+  },
+  "license_source_commit": "b09637572e557c4788cb756d5934970095307aeb",
+  "license_policy": "上游Apache-2.0 OR MIT，完整许可说明及两个全文原样保留；不含Racket实现或标准正文的已解包副本",
+  "libraries": [
+    "source/tests/r6rs/arithmetic/bitwise.sls",
+    "source/tests/r6rs/arithmetic/fixnums.sls",
+    "source/tests/r6rs/arithmetic/flonums.sls",
+    "source/tests/r6rs/base.sls",
+    "source/tests/r6rs/bytevectors.sls",
+    "source/tests/r6rs/conditions.sls",
+    "source/tests/r6rs/contrib.sls",
+    "source/tests/r6rs/contrib/helper1.sls",
+    "source/tests/r6rs/control.sls",
+    "source/tests/r6rs/enums.sls",
+    "source/tests/r6rs/eval.sls",
+    "source/tests/r6rs/exceptions.sls",
+    "source/tests/r6rs/hashtables.sls",
+    "source/tests/r6rs/io/ports.sls",
+    "source/tests/r6rs/io/simple.sls",
+    "source/tests/r6rs/lists.sls",
+    "source/tests/r6rs/mutable-pairs.sls",
+    "source/tests/r6rs/mutable-strings.sls",
+    "source/tests/r6rs/programs.sls",
+    "source/tests/r6rs/r5rs.sls",
+    "source/tests/r6rs/reader.sls",
+    "source/tests/r6rs/records/procedural.sls",
+    "source/tests/r6rs/records/syntactic.sls",
+    "source/tests/r6rs/sorting.sls",
+    "source/tests/r6rs/syntax-case.sls",
+    "source/tests/r6rs/test.sls",
+    "source/tests/r6rs/unicode.sls"
+  ],
+  "programs": [
+    "source/tests/r6rs/run-via-eval.sps",
+    "source/tests/r6rs/run.sps",
+    "source/tests/r6rs/run/arithmetic/bitwise.sps",
+    "source/tests/r6rs/run/arithmetic/fixnums.sps",
+    "source/tests/r6rs/run/arithmetic/flonums.sps",
+    "source/tests/r6rs/run/base.sps",
+    "source/tests/r6rs/run/bytevectors.sps",
+    "source/tests/r6rs/run/conditions.sps",
+    "source/tests/r6rs/run/contrib.sps",
+    "source/tests/r6rs/run/control.sps",
+    "source/tests/r6rs/run/enums.sps",
+    "source/tests/r6rs/run/eval.sps",
+    "source/tests/r6rs/run/exceptions.sps",
+    "source/tests/r6rs/run/hashtables.sps",
+    "source/tests/r6rs/run/io/ports.sps",
+    "source/tests/r6rs/run/io/simple.sps",
+    "source/tests/r6rs/run/lists.sps",
+    "source/tests/r6rs/run/mutable-pairs.sps",
+    "source/tests/r6rs/run/mutable-strings.sps",
+    "source/tests/r6rs/run/programs.sps",
+    "source/tests/r6rs/run/r5rs.sps",
+    "source/tests/r6rs/run/reader.sps",
+    "source/tests/r6rs/run/records/procedural.sps",
+    "source/tests/r6rs/run/records/syntactic.sps",
+    "source/tests/r6rs/run/run.sps",
+    "source/tests/r6rs/run/sorting.sps",
+    "source/tests/r6rs/run/syntax-case.sps",
+    "source/tests/r6rs/run/test.sps",
+    "source/tests/r6rs/run/unicode.sps"
+  ]
+}

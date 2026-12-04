@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "specialized-fixnum-range",
+      "program": "(import (rnrs))\n\n(write (list (>= (fixnum-width) 24) (= (least-fixnum) (- (expt 2 (- (fixnum-width) 1)))) (= (greatest-fixnum) (- (expt 2 (- (fixnum-width) 1)) 1)) (fixnum? (least-fixnum)) (fixnum? (greatest-fixnum)) (fixnum? (+ (greatest-fixnum) 1)) (fixnum? 1.0)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #f #f)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-fixnum-predicates",
+      "program": "(import (rnrs))\n\n(write (list (fx=? 2 2 2) (fx<? -3 0 8) (fx>? 8 0 -3) (fx<=? 0 0 8) (fx>=? 8 0 0) (fxzero? 0) (fxpositive? 1) (fxnegative? -1) (fxodd? -3) (fxeven? -4) (fxmin 8 0 -3) (fxmax 8 0 -3)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t #t #t -3 8)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-fixnum-arithmetic",
+      "program": "(import (rnrs))\n\n(write (list (fx+ 3 4) (fx* 3 4) (fx- 3 4) (fx- -4)))\n(newline)\n",
+      "stdout": "(7 12 -1 4)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-fixnum-carry",
+      "program": "(import (rnrs))\n(define (check f model) (let* ((x (greatest-fixnum)) (y (least-fixnum)) (z -42)) (let-values (((low high) (f x y z))) (and (fixnum? low) (fixnum? high) (= (+ low (* high (expt 2 (fixnum-width)))) (model x y z))))))\n(write (list (check fx+/carry +) (check fx-/carry (lambda (a b c) (- a b c))) (check fx*/carry (lambda (a b c) (+ (* a b) c)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-fixnum-division",
+      "program": "(import (rnrs))\n\n(write (list (call-with-values (lambda () (fxdiv-and-mod -13 -4)) list) (call-with-values (lambda () (fxdiv0-and-mod0 6 4)) list) (fxdiv -13 4) (fxmod -13 4) (fxdiv0 -13 4) (fxmod0 -13 4)))\n(newline)\n",
+      "stdout": "((4 3) (2 -2) -4 3 -3 -1)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-fixnum-logic",
+      "program": "(import (rnrs))\n\n(write (list (fxand) (fxior) (fxxor) (fxnot 42) (fxand -42 77 255) (fxior 42 77) (fxxor -42 77) (fxif 42 77 -1) (fxbit-count -42) (fxlength -42) (fxfirst-bit-set -40)))\n(newline)\n",
+      "stdout": "(-1 0 0 -43 68 111 -101 -35 -4 6 3)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-fixnum-fields",
+      "program": "(import (rnrs))\n\n(write (list (fxbit-set? -42 (- (fixnum-width) 1)) (fxcopy-bit 42 0 1) (fxbit-field -42 1 6) (fxcopy-bit-field -42 1 5 3) (fxrotate-bit-field 42 1 5 1) (fxreverse-bit-field 42 1 5) (fxarithmetic-shift -5 -1) (fxarithmetic-shift-left -5 4) (fxarithmetic-shift-right -5 4)))\n(newline)\n",
+      "stdout": "(#t 43 11 -58 52 52 -3 -80 -1)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-fixnum-overflow",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((implementation-restriction-violation? c) (not (assertion-violation? c))) (else #f)) (fx+ (greatest-fixnum) 1) #f) (guard (c ((implementation-restriction-violation? c) (not (assertion-violation? c))) (else #f)) (fx- (least-fixnum)) #f) (guard (c ((implementation-restriction-violation? c) (not (assertion-violation? c))) (else #f)) (fx* (least-fixnum) -1) #f) (guard (c ((implementation-restriction-violation? c) (not (assertion-violation? c))) (else #f)) (fxdiv (least-fixnum) -1) #f) (guard (c ((implementation-restriction-violation? c) (not (assertion-violation? c))) (else #f)) (fxarithmetic-shift-left 1 (- (fixnum-width) 1)) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-flonum-predicates",
+      "program": "(import (rnrs))\n\n(write (list (flonum? 1) (flonum? 1.0) (fl=? 0.0 -0.0) (fl<? 0.0 -0.0) (fl=? +nan.0 +nan.0) (fl>=? +nan.0 1.0) (flinteger? -0.0) (flzero? -0.0) (flodd? -3.0) (flnegative? -0.0) (fleven? 1e20) (flinfinite? +inf.0) (flfinite? +nan.0) (flnan? +nan.0)))\n(newline)\n",
+      "stdout": "(#f #t #t #f #f #f #t #t #t #f #t #t #f #t)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-flonum-arithmetic",
+      "program": "(import (rnrs))\n\n(write (list (fl+) (fl*) (fl+ 1.0 2.0 3.0) (fl* 2.0 3.0 4.0) (fl- 3.0) (fl- 1.0 2.0 3.0) (fl/ 2.0) (fl/ 12.0 3.0 2.0) (flnan? (fl* 0.0 +inf.0)) (flinfinite? (fl/ 1.0 0.0))))\n(newline)\n",
+      "stdout": "(0.0 1.0 6.0 24.0 -3.0 -4.0 0.5 2.0 #t #t)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-flonum-comparisons",
+      "program": "(import (rnrs))\n\n(write (list (fl<? -1.0 0.0 1.0) (fl>? 1.0 0.0 -1.0) (fl<=? 0.0 0.0 1.0) (fl>=? 1.0 0.0 0.0) (flmin 8.0 0.0 -3.0) (flmax 8.0 0.0 -3.0) (flpositive? 2.0) (flnegative? -2.0)))\n(newline)\n",
+      "stdout": "(#t #t #t #t -3.0 8.0 #t #t)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-flonum-division",
+      "program": "(import (rnrs))\n\n(write (list (call-with-values (lambda () (fldiv-and-mod -13.0 -4.0)) list) (call-with-values (lambda () (fldiv0-and-mod0 6.0 4.0)) list) (fldiv -13.0 4.0) (flmod -13.0 4.0) (fldiv0 -13.0 4.0) (flmod0 -13.0 4.0)))\n(newline)\n",
+      "stdout": "((4.0 3.0) (2.0 -2.0) -4.0 3.0 -3.0 -1.0)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-flonum-rational-rounding",
+      "program": "(import (rnrs))\n\n(write (list (flnumerator 0.75) (fldenominator 0.75) (flabs -3.5) (flfloor -3.5) (flceiling -3.5) (fltruncate -3.5) (flround 2.5) (flround 3.5) (flround -2.5) (flround -3.5)))\n(newline)\n",
+      "stdout": "(3.0 4.0 3.5 -4.0 -3.0 -3.0 2.0 4.0 -2.0 -4.0)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-flonum-elementary",
+      "program": "(import (rnrs))\n\n(write (list (flexp 0.0) (fllog 1.0) (flsin 0.0) (flcos 0.0) (fltan 0.0) (flasin 0.0) (flacos 1.0) (flatan 0.0) (fllog 4.0 2.0) (fl<? 1.5 (flatan 1.0 0.0) 1.6)))\n(newline)\n",
+      "stdout": "(1.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 2.0 #t)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-flonum-expt-domains",
+      "program": "(import (rnrs))\n\n(write (list (flsqrt 4.0) (flexpt 2.0 3.0) (flnan? (flsqrt -1.0)) (flnan? (fllog -1.0)) (flnan? (flasin 2.0)) (flnan? (flacos 2.0)) (flnan? (flexpt -1.0 0.5))))\n(newline)\n",
+      "stdout": "(2.0 8.0 #t #t #t #t #t)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-conversions",
+      "program": "(import (rnrs))\n\n(write (list (real->flonum 1/2) (fixnum->flonum 3) (real->flonum 1) (flinfinite? (real->flonum +inf.0)) (flnan? (real->flonum +nan.0))))\n(newline)\n",
+      "stdout": "(0.5 3.0 1.0 #t #t)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-flonum-conditions",
+      "program": "(import (rnrs))\n(define a (make-no-infinities-violation))\n(define b (make-no-nans-violation))\n(write (list (no-infinities-violation? a) (implementation-restriction-violation? a) (no-nans-violation? a) (no-nans-violation? b) (implementation-restriction-violation? b) (no-infinities-violation? b)))\n(newline)\n",
+      "stdout": "(#t #t #f #t #t #f)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    },
+    {
+      "id": "specialized-check-after-failed-comparison",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t)) (fx<? 3 2 1.0) #f) (guard (c ((assertion-violation? c) #t)) (fl<? 3.0 2.0 1) #f) (guard (c ((assertion-violation? c) #t)) (flmin +nan.0 1) #f) (guard (c ((assertion-violation? c) #t)) (flmax +nan.0 1) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t)\n",
+      "sections": [
+        "11.2",
+        "11.3"
+      ]
+    }
+  ]
+}

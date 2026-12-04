@@ -1,0 +1,29 @@
+# Scheme 示例
+
+先在项目根目录运行 `mvn package`。以下命令均从项目根目录执行。
+
+## 小型语法示例
+
+- `bin/parrot-scheme examples/small/closure.ss` 创建两个独立计数器，演示 `lambda` 捕获局部变量和 `set!`。输出 `(12 5 13)`。
+- `bin/parrot-scheme examples/small/multiple-values.ss` 用 `values` 返回上下界，再用 `let-values` 接收。输出 `(3 9 6)`。
+- `bin/parrot-scheme examples/small/hygienic-macro.ss` 用 `syntax-rules` 定义交换宏。调用方和宏内部都用了 `temp`，展开后仍能交换调用方的两个变量。输出 `(new original)`。
+
+## 中型用法示例
+
+- `bin/parrot-scheme examples/medium/word-count.ss` 对不同大小写和 Unicode 拼写做词频统计。程序用散列表累加，以次数和单词排序，输出 `(("scheme" . 2) ("strasse" . 2) ("λ" . 1))`。
+- `bin/parrot-scheme examples/medium/expression.ss` 解释一门四则运算子语言中的加法、乘法和单变量绑定。内层变量可遮蔽外层变量，未绑定变量通过条件处理。输出 `(51 unbound)`。
+
+## 大型综合示例
+
+账本程序由入口 `main.ss`、记录解析库 `(demo entry)` 和对账库 `(demo ledger)` 组成。每笔输入是 `(交易号 账户 金额)`，金额为最小货币单位的非零精确整数。程序按交易号去重，保留有效交易，返回各账户余额以及被拒绝的记录序号和原因。错误记录不会占用交易号，后续修正记录仍能入账。
+
+```sh
+bin/parrot-scheme \
+  --library examples/large/ledger/demo/entry.sls \
+  --library examples/large/ledger/demo/ledger.sls \
+  examples/large/ledger/main.ss examples/large/ledger/entries.dat
+```
+
+随附七条记录，四条入账。输出为 `((accepted 4) (balances ((cash 950) (reserve 50))) (rejected ((4 duplicate) (5 amount) (7 shape))))`。可以替换最后一个参数，将自己的文件传给程序。在 `examples/large/ledger` 内运行时，省略输入参数会读取当前目录的 `entries.dat`。
+
+运行 `python3 examples/check.py` 可核对六个程序、默认文件入口和空账本。Java 消费者示例见[独立 Maven 项目](embedding/pom.xml)。

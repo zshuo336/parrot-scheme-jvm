@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "datum-string-scalar-roundtrip",
+      "sections": ["4.2.7", "11.13", "library 8.2.7", "library 8.2.9", "library 8.2.10", "library 8.2.12"],
+      "program": "#!r6rs\n(import (rnrs))\n(define sample (list->string (map integer->char '(0 7 8 9 10 11 12 13 34 92 127 133 8232 8233 128512 1114111))))\n(define text (call-with-string-output-port (lambda (p) (put-datum p sample))))\n(write (equal? sample (get-datum (open-string-input-port text))))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "datum-symbol-name-roundtrip",
+      "sections": ["4.2.4", "11.10", "library 8.2.7", "library 8.2.9", "library 8.2.10", "library 8.2.12"],
+      "program": "#!r6rs\n(import (rnrs))\n(define names (append '(\"a\" \"a b\" \"1\" \"+\" \"-\" \"...\" \".\" \".x\" \"#t\" \"a;b\" \"a'b\" \"a|b\" \"a\\\\b\" \"a:b\" \"你好😀\") (map (lambda (cp) (string (integer->char cp))) '(0 9 10 13 133 8232 8233 1114111))))\n(write (for-all (lambda (name) (let* ((symbol (string->symbol name)) (text (call-with-string-output-port (lambda (p) (put-datum p symbol))))) (eq? symbol (get-datum (open-string-input-port text))))) names))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "datum-custom-port-mixed-roundtrip",
+      "sections": ["4.3", "library 8.2.7", "library 8.2.9", "library 8.2.10", "library 8.2.12", "library 17", "library 18"],
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(define datums (list #t #f '() '(a 1/3 . b) '#(1 (two) #vu8(0 255)) #\\x10ffff 1+2i -0.0 (string (integer->char 8232))))\n(define text (call-with-string-output-port (lambda (p) (for-each (lambda (x) (put-datum p x) (put-char p #\\space)) datums))))\n(define offset 0)\n(define port (make-custom-textual-input-port \"single-scalar\" (lambda (buffer start count) (if (or (= count 0) (= offset (string-length text))) 0 (begin (string-set! buffer start (string-ref text offset)) (set! offset (+ offset 1)) 1))) #f #f #f))\n(define matched (for-all (lambda (expected) (equal? expected (get-datum port))) datums))\n(define ended (eof-object? (get-datum port)))\n(define pair (get-datum (open-string-input-port \"(1 2)\")))\n(set-car! pair 3)\n(write (and matched ended (equal? pair '(3 2))))\n(newline)\n(close-port port)\n",
+      "stdout": "#t\n"
+    }
+  ]
+}

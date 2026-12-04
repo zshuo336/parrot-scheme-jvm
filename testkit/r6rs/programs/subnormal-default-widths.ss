@@ -1,0 +1,17 @@
+#!r6rs
+(import (rnrs))
+(define (ends-with? text suffix)
+  (let ((offset (- (string-length text) (string-length suffix))))
+    (and (>= offset 0) (string=? suffix (substring text offset (string-length text))))))
+(write
+  (let loop ((exponent -1074))
+    (or (= exponent -1022)
+        (let* ((n (expt 2.0 exponent))
+               (width (+ exponent 1075))
+               (suffix (string-append "|" (number->string width))))
+          (and (ends-with? (number->string n) suffix)
+               (ends-with? (number->string (- n)) suffix)
+               (eqv? n (string->number (number->string n)))
+               (eqv? (- n) (string->number (number->string (- n))))
+               (loop (+ exponent 1)))))))
+(newline)

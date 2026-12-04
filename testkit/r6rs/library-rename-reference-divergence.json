@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "library-rename-one-source-two-aliases",
+      "sections": ["7.1"],
+      "program": "(import (rnrs) (rename (only (rnrs base) +) (+ add) (+ sum))) (write (list (add 20 22) (sum 40 2) (eq? add sum))) (newline)",
+      "stdout": "(42 42 #t)\n"
+    },
+    {
+      "id": "library-rename-one-keyword-two-aliases",
+      "sections": ["7.1"],
+      "program": "(import (rnrs) (rename (only (rnrs base) if) (if choose) (if branch))) (write (list (choose #t 1 (error #f \"wrong branch\")) (branch #f (error #f \"wrong branch\") 2))) (newline)",
+      "stdout": "(1 2)\n"
+    }
+  ]
+}

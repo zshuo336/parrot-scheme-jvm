@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "scope": "R6RS11.15明确的仅在实际调用时检查责任；Chez提前检查差异单列，原失败保留。",
+  "cases": [
+    {
+      "id": "core-control-uncalled-thunk",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'premature-check)) (call/cc (lambda (escape) (dynamic-wind (lambda () (escape 42)) #f values))))) (newline)\n",
+      "stdout": "42\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-uncalled-after",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'premature-check)) (call/cc (lambda (escape) (dynamic-wind (lambda () (escape 42)) values #f))))) (newline)\n",
+      "stdout": "42\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-neither-called",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'premature-check)) (call/cc (lambda (escape) (dynamic-wind (lambda () (escape 42)) #f #f))))) (newline)\n",
+      "stdout": "42\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    }
+  ]
+}

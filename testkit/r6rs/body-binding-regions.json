@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "body-region-fixed-and-rest",
+      "sections": ["11.3", "11.4.2"],
+      "program": "(import (rnrs)) (write (list ((lambda (x) (define x 42) x) 1) ((lambda x (define x 43) x) 1 2) ((lambda (a . x) (define x 44) x) 1 2) (let ((x 1)) (define (x) 45) (x)))) (newline)",
+      "stdout": "(42 43 44 45)\n"
+    },
+    {
+      "id": "body-region-syntax-shadows-formal",
+      "sections": ["11.3", "11.2.2", "11.18"],
+      "program": "(import (rnrs)) (write (list (let ((x 1)) (define-syntax x (syntax-rules () ((_) 42))) (x)) (let ((x 1)) (let-syntax ((def (syntax-rules () ((_ name) (define name 43))))) (def x)) x) (let ((x 1)) (define-syntax x (lambda (stx) #'44)) x))) (newline)",
+      "stdout": "(42 43 44)\n"
+    },
+    {
+      "id": "body-region-let-family",
+      "sections": ["11.3", "11.4.6"],
+      "program": "(import (rnrs)) (write (list (let ((x 7)) (define x 41) x) (let* ((x 7)) (define x 42) x) (letrec ((x 7)) (define x 43) x) (letrec* ((x 7)) (define x 44) x) (let-values (((x) 7)) (define x 45) x) (let*-values (((x) 7)) (define x 46) x))) (newline)",
+      "stdout": "(41 42 43 44 45 46)\n"
+    },
+    {
+      "id": "body-region-captured-formal",
+      "sections": ["11.3", "11.4.4"],
+      "program": "(import (rnrs)) (write ((lambda (x) ((lambda (outer) (define x 1) (set! x 42) (list (outer) x)) (lambda () x))) 7)) (newline)",
+      "stdout": "(7 42)\n"
+    },
+    {
+      "id": "body-region-initialization-order",
+      "sections": ["11.3", "11.4.6"],
+      "program": "(import (rnrs)) (write ((lambda (x y) (define (get) x) (define x 42) (define y (+ (get) 1)) (list (get) y)) 1 2)) (newline)",
+      "stdout": "(42 43)\n"
+    },
+    {
+      "id": "body-region-uninitialized-inner",
+      "sections": ["11.3", "11.4.6"],
+      "program": "(import (rnrs)) (write (guard (c ((assertion-violation? c) #t) (else #f)) ((lambda (x) (define x x) x) 7))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "body-region-case-record-enumeration",
+      "sections": ["11.3", "11.4.2", "records syntactic", "enums"],
+      "program": "(import (rnrs)) (write (list ((case-lambda ((x) (define x 41) x)) 1) (let ((item #f)) (define-record-type item (fields value)) (item-value (make-item 42))) (let ((color #f)) (define-enumeration color (red blue) colors) (color red)))) (newline)",
+      "stdout": "(41 42 red)\n"
+    },
+    {
+      "id": "body-region-tail-multiple-values",
+      "sections": ["11.3", "11.15"],
+      "program": "(import (rnrs)) (write (call-with-values (lambda () (let loop ((n 10000) (remaining 10000)) (define n (- remaining 1)) (if (= n 0) (values 42 43) (loop n n)))) list)) (newline)",
+      "stdout": "(42 43)\n"
+    }
+  ]
+}

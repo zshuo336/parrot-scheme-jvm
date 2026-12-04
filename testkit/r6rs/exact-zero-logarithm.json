@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "exact-zero-natural-log-assertion",
+      "sections": ["report 11.7.4.3"],
+      "program": "(import (rnrs)) (write (guard (c ((assertion-violation? c) #t) (else #f)) (log 0) #f)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-zero-log-numerator-assertion",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs)) (write (for-all (lambda (base) (guard (c ((assertion-violation? c) #t) (else #f)) (log 0 base) #f)) '(2 -2 1+i))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-zero-log-base-assertion",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs)) (write (for-all (lambda (n) (guard (c ((assertion-violation? c) #t) (else #f)) (log n 0) #f)) '(2 -2 1+i))) (newline)",
+      "stdout": "#t\n"
+    }
+  ]
+}

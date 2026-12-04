@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "mutable-record-captured-field",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define-syntax build (syntax-rules () ((_ field) (let ()\n  (define-record-type t (fields (mutable field)))\n  (define r (make-t 1)) (t-x-set! r 42) (write (t-x r)) (newline)))))\n(let ((t-x-set! 0)) (build x))\n",
+      "stdout": "42\n",
+      "sections": [
+        "R6RS libraries 6.2"
+      ]
+    },
+    {
+      "id": "mutable-record-captured-type",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define-syntax build (syntax-rules () ((_ type maker getter setter) (let ()\n  (define-record-type type (fields (mutable x)))\n  (define r (maker 1)) (setter r 42) (write (getter r)) (newline)))))\n(build t make-t t-x t-x-set!)\n",
+      "stdout": "42\n",
+      "sections": [
+        "R6RS libraries 6.2"
+      ]
+    },
+    {
+      "id": "mutable-record-case-captured-field",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define-syntax build (lambda (stx) (syntax-case stx () ((_ field) #'(let ()\n  (define-record-type t (fields (mutable field)))\n  (define r (make-t 1)) (t-x-set! r 42) (write (t-x r)) (newline))))))\n(let ((t-x-set! 0)) (build x))\n",
+      "stdout": "42\n",
+      "sections": [
+        "R6RS libraries 6.2"
+      ]
+    },
+    {
+      "id": "mutable-record-case-captured-type",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define-syntax build (lambda (stx) (syntax-case stx () ((_ type maker getter setter) #'(let ()\n  (define-record-type type (fields (mutable x)))\n  (define r (maker 1)) (setter r 42) (write (getter r)) (newline))))))\n(build t make-t t-x t-x-set!)\n",
+      "stdout": "42\n",
+      "sections": [
+        "R6RS libraries 6.2"
+      ]
+    },
+    {
+      "id": "condition-components-identity-order",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define a (make-message-condition \"first\")) (define b (make-message-condition \"second\"))\n(define c (condition (condition) a (condition (make-error) (condition b a))))\n(write (list (map message-condition? (simple-conditions c))\n  (eq? a (car (simple-conditions c))) (eq? a (list-ref (simple-conditions c) 3))\n  (condition-message c) (condition? (condition))\n  ((condition-predicate (record-type-descriptor &condition)) (condition)))) (newline)\n\n",
+      "stdout": "((#t #f #t #t) #t #t \"first\" #t #f)\n",
+      "sections": [
+        "R6RS libraries 7.2.1"
+      ]
+    },
+    {
+      "id": "condition-opaque-subtype",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define-record-type (&hidden make-hidden hidden-record?)\n  (parent &condition) (opaque #t) (fields (immutable value hidden-value)))\n(define r (make-hidden 42))\n(define p (condition-predicate (record-type-descriptor &hidden)))\n(define a (condition-accessor (record-type-descriptor &hidden) hidden-value))\n(write (list (record? r) (condition? r) (p r) (p (condition (make-warning) r))\n  (a (condition r (make-hidden 99))) (eq? r (car (simple-conditions r))) (p 42))) (newline)\n\n",
+      "stdout": "(#f #t #t #t 42 #t #f)\n",
+      "sections": [
+        "R6RS libraries 7.2.1",
+        "R6RS libraries 6.3"
+      ]
+    },
+    {
+      "id": "condition-inherited-duplicate-fields",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define-condition-type &a &condition make-a a? (x a-x))\n(define-condition-type &b &a make-b b? (x b-x))\n(define-condition-type &c &b make-c c? (x c-x))\n(define value (condition (make-b 1 2) (make-c 3 4 5)))\n(write (list (a? value) (b? value) (c? value) (a-x value) (b-x value) (c-x value)\n  (record-type-sealed? (record-type-descriptor &c))\n  (record-type-opaque? (record-type-descriptor &c))\n  (record-field-mutable? (record-type-descriptor &c) 0))) (newline)\n\n",
+      "stdout": "(#t #t #t 1 2 5 #f #f #f)\n",
+      "sections": [
+        "R6RS libraries 7.2.1"
+      ]
+    },
+    {
+      "id": "condition-accessor-reentrant-continuation",
+      "program": "(import (rnrs) (rnrs eval))\n\n(write\n (let ((saved #f) (phase 0) (seen '()))\n  (let* ((r (make-message-condition \"value\"))\n         (access (condition-accessor (record-type-descriptor &message)\n            (lambda (part) (call/cc (lambda (k) (set! saved k) (condition-message part)))))))\n    (let ((v (access (condition (make-error) r))))\n      (set! seen (cons v seen))\n      (if (= phase 0) (begin (set! phase 1) (saved \"resumed\")) (reverse seen)))))) (newline)\n\n",
+      "stdout": "(\"value\" \"resumed\")\n",
+      "sections": [
+        "R6RS libraries 7.2.1",
+        "R6RS libraries 7.1"
+      ]
+    },
+    {
+      "id": "condition-accessor-handler-multiple-values",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define get (condition-accessor (record-type-descriptor &message)\n  (lambda (r) (raise-continuable (condition-message r)))))\n(write (with-exception-handler (lambda (x) (values x 42))\n  (lambda () (call-with-values (lambda () (get (make-message-condition \"ok\"))) list)))) (newline)\n\n",
+      "stdout": "(\"ok\" 42)\n",
+      "sections": [
+        "R6RS libraries 7.2.1",
+        "R6RS libraries 7.1"
+      ]
+    },
+    {
+      "id": "condition-accessor-domains",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define (bad thunk) (guard (c ((assertion-violation? c) #t) (else #f)) (thunk) #f))\n(define other (make-record-type-descriptor 'other #f #f #f #f '#()))\n(define type (record-type-descriptor &message))\n(write (list (bad (lambda () (condition 1))) (bad (lambda () (simple-conditions 1)))\n  (bad (lambda () (condition-predicate other))) (bad (lambda () (condition-predicate 1)))\n  (bad (lambda () (condition-accessor other values)))\n  (bad (lambda () ((condition-accessor type values) (make-error))))\n  (bad (lambda () (condition-message (condition))))\n  (bad (lambda () ((condition-predicate type))))\n  (bad (lambda () ((condition-accessor type values) (make-message-condition \"x\") 1))))) (newline)\n\n",
+      "stdout": "(#t #t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "R6RS libraries 7.2.1"
+      ]
+    },
+    {
+      "id": "condition-constructor-preserves-payload",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define payload (list 'arbitrary 42))\n(write (list (eq? payload (condition-message (make-message-condition payload)))\n  (eq? payload (condition-irritants (make-irritants-condition payload)))\n  (eq? payload (syntax-violation-form (make-syntax-violation payload #f)))))(newline)\n\n",
+      "stdout": "(#t #t #t)\n",
+      "sections": [
+        "R6RS libraries 7.3"
+      ]
+    },
+    {
+      "id": "handler-zero-and-multiple-values",
+      "program": "(import (rnrs) (rnrs eval))\n\n(write (list\n (with-exception-handler (lambda (x) (values))\n   (lambda () (call-with-values (lambda () (raise-continuable 'x)) list)))\n (with-exception-handler (lambda (x) (values 1 2 3))\n   (lambda () (call-with-values (lambda () (raise-continuable 'x)) list)))\n (with-exception-handler (lambda (x) 'unused)\n   (lambda () (call-with-values (lambda () (values 4 5)) list)))))(newline)\n\n",
+      "stdout": "(() (1 2 3) (4 5))\n",
+      "sections": [
+        "R6RS libraries 7.1"
+      ]
+    },
+    {
+      "id": "handler-outer-then-reinstall",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define events '())\n(define (note x) (set! events (cons x events)))\n(define answer\n (with-exception-handler (lambda (x) (note (list 'outer x)) (+ x 10))\n  (lambda () (with-exception-handler\n   (lambda (x) (note (list 'inner x)) (+ 100 (raise-continuable x)))\n   (lambda () (let* ((a (raise-continuable 1)) (b (raise-continuable 2))) (list a b)))))))\n(write (list answer (reverse events))) (newline)\n\n",
+      "stdout": "((111 112) ((inner 1) (outer 1) (inner 2) (outer 2)))\n",
+      "sections": [
+        "R6RS libraries 7.1"
+      ]
+    },
+    {
+      "id": "handler-return-from-noncontinuable",
+      "program": "(import (rnrs) (rnrs eval))\n\n(write (map (lambda (count)\n (call/cc (lambda (escape)\n  (with-exception-handler (lambda (c) (escape (non-continuable-violation? c)))\n   (lambda () (with-exception-handler (lambda (x) (apply values (let loop ((n count))\n     (if (= n 0) '() (cons 1 (loop (- n 1)))))))\n    (lambda () (raise 'anything)))))))) '(0 1 3))) (newline)\n\n",
+      "stdout": "(#t #t #t)\n",
+      "sections": [
+        "R6RS libraries 7.1"
+      ]
+    },
+    {
+      "id": "handler-continuation-reentry",
+      "program": "(import (rnrs) (rnrs eval))\n\n(write (let ((saved #f) (phase 0) (events '()))\n (let ((answer\n  (with-exception-handler (lambda (x)\n    (call/cc (lambda (k) (set! saved k) (+ x 1))))\n   (lambda () (+ (raise-continuable 1) (raise-continuable 10))))))\n  (set! events (cons answer events))\n  (if (= phase 0) (begin (set! phase 1) (saved 100)) (reverse events))))) (newline)\n\n",
+      "stdout": "(13 102)\n",
+      "sections": [
+        "R6RS libraries 7.1"
+      ]
+    },
+    {
+      "id": "guard-clause-dynamic-environment",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define events '()) (define (note x) (set! events (cons x events)))\n(define answer (with-exception-handler (lambda (x) (note 'outer) 40)\n (lambda () (guard (c ((begin (note 'test) #t) =>\n   (lambda (x) (+ 2 (raise-continuable 'from-clause)))))\n  (dynamic-wind (lambda () (note 'before)) (lambda () (raise 'body)) (lambda () (note 'after)))))))\n(write (list answer (reverse events))) (newline)\n\n",
+      "stdout": "(42 (before after test outer))\n",
+      "sections": [
+        "R6RS libraries 7.1"
+      ]
+    },
+    {
+      "id": "guard-rethrow-continuable-environment",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define events '()) (define (note x) (set! events (cons x events)))\n(define answer (call/cc (lambda (escape)\n (with-exception-handler (lambda (x) (note 'outer) (escape x))\n  (lambda () (guard (c ((pair? c) 'wrong))\n   (dynamic-wind (lambda () (note 'before)) (lambda () (raise-continuable 42)) (lambda () (note 'after)))))))))\n(write (list answer (reverse events))) (newline)\n\n",
+      "stdout": "(42 (before after before outer after))\n",
+      "sections": [
+        "R6RS libraries 7.1"
+      ]
+    },
+    {
+      "id": "guard-tail-and-zero-values",
+      "program": "(import (rnrs) (rnrs eval))\n\n(write (list (call-with-values (lambda () (guard (c (else 9)) (values))) list)\n (let loop ((n 20000)) (guard (c ((number? c) (if (= c 0) 42 (loop (- c 1))))) (raise n))))) (newline)\n\n",
+      "stdout": "(() 42)\n",
+      "sections": [
+        "R6RS libraries 7.1"
+      ]
+    },
+    {
+      "id": "handler-arity-at-invocation",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define (bad thunk) (guard (c ((assertion-violation? c) #t) (else #f)) (thunk) #f))\n(write (list (bad (lambda () (with-exception-handler (lambda () 1) (lambda () (raise 1)))))\n  (bad (lambda () (with-exception-handler (lambda () 1) (lambda () (raise-continuable 1)))))\n  (bad (lambda () (with-exception-handler (lambda (c) (raise c)) (lambda (x) x))))\n  (bad (lambda () (with-exception-handler 1 (lambda () 2)))))) (newline)\n\n",
+      "stdout": "(#t #t #t #t)\n",
+      "sections": [
+        "R6RS libraries 7.1"
+      ]
+    },
+    {
+      "id": "error-condition-fields-and-who",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define (inspect call) (guard (c (else (list (error? c) (assertion-violation? c)\n  (condition-message c) (condition-irritants c) (who-condition? c)\n  (if (who-condition? c) (condition-who c) #f)))) (call)))\n(write (list (inspect (lambda () (error #f \"bad\" 1 2)))\n  (inspect (lambda () (assertion-violation 'source \"no\" 'x)))\n  (inspect (lambda () (error \"string-source\" \"message\"))))) (newline)\n\n",
+      "stdout": "((#t #f \"bad\" (1 2) #f #f) (#f #t \"no\" (x) #t source) (#t #f \"message\" () #t \"string-source\"))\n",
+      "sections": [
+        "R6RS libraries 7.1",
+        "R6RS libraries 7.3"
+      ]
+    },
+    {
+      "id": "condition-macro-hygiene-eval",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define-syntax build (syntax-rules () ((_ value) (let ()\n (define-condition-type &custom &error make-custom custom? (x custom-x))\n (let ((c (condition (make-custom value) (make-message-condition \"x\"))))\n   (list (custom? c) (custom-x c) (error? c)))))))\n(write (let ((make-custom 0) (custom? 0) (custom-x 0)) (build 42))) (newline)\n(write (eval '(let () (define-condition-type &custom &error make-custom custom? (x custom-x))\n (custom-x (condition (make-custom 43) (make-custom 44)))) (environment '(rnrs)))) (newline)\n\n",
+      "stdout": "(#t 42 #t)\n43\n",
+      "sections": [
+        "R6RS libraries 7.2.1",
+        "R6RS libraries 16"
+      ]
+    },
+    {
+      "id": "condition-constructor-arities",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define groups (list\n (cons 0 (list make-warning make-serious-condition make-error make-violation\n  make-assertion-violation make-non-continuable-violation make-implementation-restriction-violation\n  make-lexical-violation make-no-infinities-violation make-no-nans-violation make-undefined-violation\n  make-i/o-error make-i/o-read-error make-i/o-write-error))\n (cons 1 (list make-message-condition make-irritants-condition make-who-condition\n  make-i/o-invalid-position-error make-i/o-filename-error make-i/o-file-protection-error\n  make-i/o-file-is-read-only-error make-i/o-file-already-exists-error make-i/o-file-does-not-exist-error\n  make-i/o-port-error make-i/o-decoding-error))\n (cons 2 (list make-syntax-violation make-i/o-encoding-error))))\n(define (args n) (if (= n 0) '() (cons #f (args (- n 1)))))\n(write (for-all (lambda (group) (for-all (lambda (p) (for-all (lambda (n)\n (guard (c ((assertion-violation? c) #t) (else #f)) (apply p (args n)) #f))\n (if (= (car group) 0) '(1) (list (- (car group) 1) (+ (car group) 1))))) (cdr group))) groups)) (newline)\n\n",
+      "stdout": "#t\n",
+      "sections": [
+        "R6RS libraries 7.3",
+        "R6RS libraries 8.1"
+      ]
+    },
+    {
+      "id": "condition-syntax-domains",
+      "program": "(import (rnrs) (rnrs eval))\n\n(define (invalid form) (guard (c ((syntax-violation? c) #t) (else #f))\n (eval (list 'let '() form #t) (environment '(rnrs))) #f))\n(write (map invalid '(\n (define-condition-type 1 &condition make-t t?)\n (define-condition-type &t 1 make-t t?)\n (define-condition-type &t &condition 1 t?)\n (define-condition-type &t &condition make-t 1)\n (define-condition-type &t &condition make-t t? (1 get))\n (define-condition-type &t &condition make-t t? (x 1))\n (define-condition-type &t &condition make-t t? (x get extra))\n (define-condition-type &t &condition make-t t? (x . get))\n (define-condition-type &t &condition same same)\n (define-condition-type &t &condition make-t t? (x get) (y get))))) (newline)\n\n",
+      "stdout": "(#t #t #t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "R6RS libraries 7.2.1"
+      ]
+    },
+    {
+      "id": "condition-library-callback-eval",
+      "program": "\n(library (contract condition) (export &custom make-custom custom? custom-x)\n (import (rnrs)) (define-condition-type &custom &error make-custom custom? (x custom-x)))\n(import (rnrs) (rnrs eval) (contract condition))\n(define get (condition-accessor (record-type-descriptor &custom)\n (lambda (c) (raise-continuable (custom-x c)))))\n(write (list (with-exception-handler (lambda (x) (values x 43))\n (lambda () (call-with-values (lambda () (get (condition (make-warning) (make-custom 42)))) list)))\n (eval '(let ((c (condition (make-custom 44) (make-custom 99)))) (list (custom? c) (custom-x c) (error? c)))\n (environment '(rnrs) '(contract condition))))) (newline)\n",
+      "stdout": "((42 43) (#t 44 #t))\n",
+      "sections": [
+        "R6RS libraries 7.1",
+        "R6RS libraries 7.2.1",
+        "R6RS libraries 16"
+      ]
+    },
+    {
+      "id": "condition-standard-hierarchy",
+      "program": "(import (rnrs) (rnrs eval))\n(define vals (list (make-message-condition 'message) (make-warning) (make-serious-condition) (make-error) (make-violation) (make-assertion-violation) (make-irritants-condition '(1 2)) (make-who-condition 'source) (make-non-continuable-violation) (make-implementation-restriction-violation) (make-lexical-violation) (make-no-infinities-violation) (make-no-nans-violation) (make-syntax-violation 'form 'subform) (make-undefined-violation) (make-i/o-error) (make-i/o-read-error) (make-i/o-write-error) (make-i/o-invalid-position-error 12) (make-i/o-filename-error \"file\") (make-i/o-file-protection-error \"file\") (make-i/o-file-is-read-only-error \"file\") (make-i/o-file-already-exists-error \"file\") (make-i/o-file-does-not-exist-error \"file\") (make-i/o-port-error (current-output-port)) (make-i/o-decoding-error (current-input-port)) (make-i/o-encoding-error (current-output-port) #\\x)))\n(define predicates (list message-condition? warning? serious-condition? error? violation? assertion-violation? irritants-condition? who-condition? non-continuable-violation? implementation-restriction-violation? lexical-violation? no-infinities-violation? no-nans-violation? syntax-violation? undefined-violation? i/o-error? i/o-read-error? i/o-write-error? i/o-invalid-position-error? i/o-filename-error? i/o-file-protection-error? i/o-file-is-read-only-error? i/o-file-already-exists-error? i/o-file-does-not-exist-error? i/o-port-error? i/o-decoding-error? i/o-encoding-error?))\n(write (map (lambda (v) (map (lambda (p) (p v)) predicates)) vals)) (newline)\n",
+      "stdout": "((#t #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f) (#f #t #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f) (#f #f #t #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f) (#f #f #t #t #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f) (#f #f #t #f #t #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f) (#f #f #t #f #t #t #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f) (#f #f #f #f #f #f #t #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f) (#f #f #f #f #f #f #f #t #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f) (#f #f #t #f #t #f #f #f #t #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f) (#f #f #t #f #t #f #f #f #f #t #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f) (#f #f #t #f #t #f #f #f #f #f #t #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f) (#f #f #t #f #t #f #f #f #f #t #f #t #f #f #f #f #f #f #f #f #f #f #f #f #f #f #f) (#f #f #t #f #t #f #f #f #f #t #f #f #t #f #f #f #f #f #f #f #f #f #f #f #f #f #f) (#f #f #t #f #t #f #f #f #f #f #f #f #f #t #f #f #f #f #f #f #f #f #f #f #f #f #f) (#f #f #t #f #t #f #f #f #f #f #f #f #f #f #t #f #f #f #f #f #f #f #f #f #f #f #f) (#f #f #t #t #f #f #f #f #f #f #f #f #f #f #f #t #f #f #f #f #f #f #f #f #f #f #f) (#f #f #t #t #f #f #f #f #f #f #f #f #f #f #f #t #t #f #f #f #f #f #f #f #f #f #f) (#f #f #t #t #f #f #f #f #f #f #f #f #f #f #f #t #f #t #f #f #f #f #f #f #f #f #f) (#f #f #t #t #f #f #f #f #f #f #f #f #f #f #f #t #f #f #t #f #f #f #f #f #f #f #f) (#f #f #t #t #f #f #f #f #f #f #f #f #f #f #f #t #f #f #f #t #f #f #f #f #f #f #f) (#f #f #t #t #f #f #f #f #f #f #f #f #f #f #f #t #f #f #f #t #t #f #f #f #f #f #f) (#f #f #t #t #f #f #f #f #f #f #f #f #f #f #f #t #f #f #f #t #t #t #f #f #f #f #f) (#f #f #t #t #f #f #f #f #f #f #f #f #f #f #f #t #f #f #f #t #f #f #t #f #f #f #f) (#f #f #t #t #f #f #f #f #f #f #f #f #f #f #f #t #f #f #f #t #f #f #f #t #f #f #f) (#f #f #t #t #f #f #f #f #f #f #f #f #f #f #f #t #f #f #f #f #f #f #f #f #t #f #f) (#f #f #t #t #f #f #f #f #f #f #f #f #f #f #f #t #f #f #f #f #f #f #f #f #t #t #f) (#f #f #t #t #f #f #f #f #f #f #f #f #f #f #f #t #f #f #f #f #f #f #f #f #t #f #t))\n",
+      "sections": [
+        "R6RS libraries 7.3",
+        "R6RS libraries 8.1"
+      ]
+    }
+  ]
+}

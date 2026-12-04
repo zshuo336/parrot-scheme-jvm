@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "reader-abbreviations-are-not-delimiters",
+      "sections": ["report 4.2.1", "libraries 8.2.9"],
+      "program": "#!r6rs\n(import (rnrs))\n(define (reject? text)\n  (let ((p (open-string-input-port (string-append \"#!r6rs\\n\" text))))\n    (guard (c ((lexical-violation? c)\n               (and (i/o-read-error? c) (eq? p (i/o-error-port c)))))\n      (read p)\n      #f)))\n(write (for-all reject? '(\"name'x\" \"1`x\" \"#t,x\" \"#\\\\a,@x\" \"(a .'x)\")))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "callback-reader-abbreviations-are-not-delimiters",
+      "sections": ["report 4.2.1", "libraries 8.2.7", "libraries 8.2.9"],
+      "program": "#!r6rs\n(import (rnrs))\n(define (input text)\n  (let ((source (open-string-input-port (string-append \"#!r6rs\\n\" text))))\n    (make-custom-textual-input-port\n      \"lexical\"\n      (lambda (buffer start count)\n        (let ((n (get-string-n! source buffer start count)))\n          (if (eof-object? n) 0 n)))\n      #f #f #f)))\n(define (reject? text)\n  (let ((p (input text)))\n    (guard (c ((lexical-violation? c)\n               (and (i/o-read-error? c) (eq? p (i/o-error-port c)))))\n      (read p)\n      #f)))\n(write (for-all reject? '(\"name'x\" \"1`x\" \"#t,x\" \"#\\\\a,@x\" \"(a .'x)\")))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "reader-compound-boundaries-and-punctuation-characters",
+      "sections": ["report 4.2.1", "report 4.2.6", "report 4.3"],
+      "program": "#!r6rs\n(import (rnrs))\n(define (two? text)\n  (let ((p (open-string-input-port (string-append \"#!r6rs\\n\" text))))\n    (let* ((a (read p)) (b (read p)))\n      (and (not (eof-object? a)) (not (eof-object? b)) (eof-object? (read p))))))\n(write\n  (and\n    (for-all two? '(\"1#t\" \"name(2)\" \"()'x\" \"\\\"s\\\"'x\" \"1 'x\" \"#\\\\a ,x\"))\n    (for-all (lambda (text) (char? (read (open-string-input-port (string-append \"#!r6rs\\n\" text)))))\n             '(\"#\\\\'\" \"#\\\\`\" \"#\\\\,\"))))\n(newline)\n",
+      "stdout": "#t\n"
+    }
+  ]
+}

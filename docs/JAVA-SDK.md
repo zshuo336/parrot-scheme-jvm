@@ -1,0 +1,23 @@
+# Java 业务嵌入
+
+最低运行环境为 Java 11。Maven 项目依赖 `parrot.lang.scheme:parrot-scheme-jvm:0.2.0-SNAPSHOT`。
+在独立语言源码根目录执行 `mvn install` 会安装父 POM、运行库和 CLI。另一台构建机需要安装同一源码，或者从组织的 Maven 仓库解析这些制品。运行库通过 Maven 引入 ICU4J 和 Commons Numbers Complex。
+
+## 离线使用二进制包
+
+解压 ZIP，在解压目录运行下面的命令。Java 业务的编译和运行类路径使用 `lib/*`。CLI 自带依赖，可单独运行。
+
+```sh
+shasum -a 256 -c SHA256SUMS
+mkdir -p classes
+javac --release 11 -encoding UTF-8 -cp 'lib/*' -d classes examples/*.java
+java -cp 'classes:lib/*' EmbeddingExample
+java -cp 'classes:lib/*' EmbeddingContracts
+java -jar cli.jar examples/tail-sum-display.ss
+```
+
+Windows 的 Java 类路径分隔符为分号。第一个 Java 示例输出 `(42 "strasse" #t)`。第二个示例展示应用提供库源码、接收输出、读取多值、捕获带源码位置的 Scheme 条件以及出错后重新求值。CLI 脚本输出 `Hello World` 和 `5000050000`。
+
+## 生命周期
+
+用 `try (Engine engine = new Engine(...))` 管理引擎。首次执行后在所属线程上求值和关闭。每次 `evaluate` 都提供来源文件名，诊断通过 `Source.Error` 返回；需要跨次保留交互定义时使用引擎的 `Interaction` 接口。Scheme 文件 I/O 使用宿主进程的权限，业务需要授权、事务和隔离时由调用方提供。

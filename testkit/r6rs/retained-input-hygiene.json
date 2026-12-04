@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "generated-shadowed-helper",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write \n      (let ((x 41))\n        (define-syntax maker\n          (syntax-rules ()\n            ((_ name) (define-syntax name (syntax-rules () ((_) (+ x 1)))))))\n        (maker get)\n        (let ((x 99) (+ #f)) (get)))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "generated-macro-distinct-applications",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write \n      (let ()\n        (define-syntax maker\n          (syntax-rules ()\n            ((_ name value)\n             (define-syntax name\n               (syntax-rules () ((_ arg) (let ((tmp value)) (+ tmp arg))))))))\n        (maker a 40) (maker b 41)\n        (let ((tmp 100)) (list (a 2) (b 1) tmp)))) (newline)\n",
+      "stdout": "(42 42 100)\n"
+    },
+    {
+      "id": "nested-generated-capture",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write \n      (let ()\n        (define-syntax make-outer\n          (lambda (stx)\n            (syntax-case stx ()\n              ((_ name) #'(define-syntax name\n                            (lambda (stx)\n                              (syntax-case stx ()\n                                ((_ id value) #'(let ((id value)) id)))))))))\n        (make-outer capture)\n        (let ((x 100)) (list (capture x 42) x)))) (newline)\n",
+      "stdout": "(42 100)\n"
+    },
+    {
+      "id": "renamed-context-new-syntax-scope",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write \n      (let ((x 40))\n        (define-syntax finish\n          (lambda (stx)\n            (syntax-case stx ()\n              ((_ template) (datum->syntax #'template 'x)))))\n        (let-syntax ((x (identifier-syntax 42))) (finish y)))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "renamed-context-shadowed-syntax-scope",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write \n      (let-syntax ((x (identifier-syntax 40))) (let ()\n        (define-syntax finish\n          (lambda (stx)\n            (syntax-case stx ()\n              ((_ template) (datum->syntax #'template 'x)))))\n        (let-syntax ((x (identifier-syntax 42))) (finish y))))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "marks-above-syntax-substitution",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write \n      (let-syntax ((x (identifier-syntax 42))) (let ()\n        (define-syntax first\n          (syntax-rules () ((_) (second y))))\n        (define-syntax second\n          (lambda (stx)\n            (syntax-case stx ()\n              ((_ template) (datum->syntax #'template 'x)))))\n        (let-syntax ((x (identifier-syntax 99))) (first))))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "marks-below-syntax-substitution",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write \n      (let ((x 40))\n        (define-syntax first\n          (syntax-rules () ((_) (let-syntax ((x (identifier-syntax 42))) (second y)))))\n        (define-syntax second\n          (lambda (stx)\n            (syntax-case stx ()\n              ((_ template) (datum->syntax #'template 'x)))))\n        (let-syntax ((x (identifier-syntax 99))) (first)))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "multiple-substitutions-around-mark",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write \n      (let-syntax ((x (identifier-syntax 40))) (let ()\n        (define-syntax first\n          (syntax-rules () ((_) (let-syntax ((x (identifier-syntax 42))) (second y)))))\n        (define-syntax second\n          (lambda (stx)\n            (syntax-case stx ()\n              ((_ template) (datum->syntax #'template 'x)))))\n        (let-syntax ((x (identifier-syntax 99))) (first))))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "helper-context-vs-use-context",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write \n      (let ((x 40))\n        (define-syntax first\n          (lambda (stx)\n            (syntax-case stx ()\n              ((_ template)\n               (with-syntax ((x-use (datum->syntax #'template 'x)))\n                 #'(let ((x 42)) (list x x-use)))))))\n        (let ((x 99)) (first y)))) (newline)\n",
+      "stdout": "(42 99)\n"
+    },
+    {
+      "id": "introduced-syntax-use-retains-earlier-context",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write \n      (let-syntax ((x (identifier-syntax 40))) (let ()\n        (define-syntax first\n          (syntax-rules () ((_) (let-syntax ((x (identifier-syntax 42))) (list x (second))))))\n        (define-syntax second (lambda (stx) #'x))\n        (let-syntax ((x (identifier-syntax 99))) (first))))) (newline)\n",
+      "stdout": "(42 40)\n"
+    },
+    {
+      "id": "generated-macro-renamed-template",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write \n      (let-syntax ((x (identifier-syntax 40))) (let ()\n        (define-syntax maker\n          (lambda (stx)\n            (syntax-case stx ()\n              ((_ name) #'(define-syntax name\n                (lambda (stx)\n                  (syntax-case stx ()\n                    ((_ template) (datum->syntax #'template 'x)))))))))\n        (maker get)\n        (let-syntax ((x (identifier-syntax 42))) (get y))))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "retained-antimark-binding-captures-current-input",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write \n  (let ((x 99))\n    (define-syntax m\n      (let ((saved #f))\n        (lambda (stx)\n          (syntax-case stx ()\n            ((_ id)\n             (if saved\n               (with-syntax ((old saved)) #'(let ((old 42)) id))\n               (begin (set! saved #'id) #'0)))))))\n    (m x)\n    (m x))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "retained-antimark-reference-captured-by-current-binding",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write \n  (let ((x 99))\n    (define-syntax m\n      (let ((saved #f))\n        (lambda (stx)\n          (syntax-case stx ()\n            ((_ id)\n             (if saved\n               (with-syntax ((old saved)) #'(let ((id 42)) old))\n               (begin (set! saved #'id) #'0)))))))\n    (m x)\n    (m x))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "retained-free-reference-old-substitution",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write (let ((x 42)) (define-syntax m (let ((saved #f)) (lambda (stx) (syntax-case stx () ((_ id) (if saved (with-syntax ((old saved)) #'old) (begin (set! saved #'id) #'0))))))) (m x) (let ((x 99)) (m x)))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "retained-new-binding-overrides-both-substitutions",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write (let ((x 10)) (define-syntax m (let ((saved #f)) (lambda (stx) (syntax-case stx () ((_ id) (if saved (with-syntax ((old saved)) #'(let ((id 42)) old)) (begin (set! saved #'id) #'0))))))) (m x) (let ((x 99)) (m x)))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "retained-local-syntax-captures-current",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write (let ((x 99)) (define-syntax m (let ((saved #f)) (lambda (stx) (syntax-case stx () ((_ id) (if saved (with-syntax ((old saved)) #'(let-syntax ((old (identifier-syntax 42))) id)) (begin (set! saved #'id) #'0))))))) (m x) (m x))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "retained-syntax-definition-captures-current",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write (let ((x 99)) (define-syntax m (let ((saved #f)) (lambda (stx) (syntax-case stx () ((_ id) (if saved (with-syntax ((old saved)) #'(let () (define-syntax old (identifier-syntax 42)) id)) (begin (set! saved #'id) #'0))))))) (m x) (m x))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "retained-pattern-variable-captures-current",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write (let ((x 99)) (define-syntax m (let ((saved #f)) (lambda (stx) (syntax-case stx () ((_ id) (if saved (with-syntax ((old saved)) #'(syntax->datum (with-syntax ((old #'42)) #'id))) (begin (set! saved #'id) #'0))))))) (m x) (m x))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "retained-record-definition-captures-current",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write (let ((x 99)) (define-syntax m (let ((saved #f)) (lambda (stx) (syntax-case stx () ((_ id) (if saved (with-syntax ((old saved)) #'(let () (define-record-type (old make-r r?) (fields)) (eq? (record-type-descriptor old) (record-type-descriptor id)))) (begin (set! saved #'id) #'0))))))) (m x) (m x))) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "retained-different-introduction-mark-stays-distinct",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write (let ((x 99)) (define-syntax m (let ((saved #f)) (lambda (stx) (syntax-case stx () ((_ id) (if saved (with-syntax ((old saved)) #'(let ((old 42)) id)) (begin (set! saved #'id) #'0))))))) (define-syntax introduce (syntax-rules () ((_) (m x)))) (m x) (introduce))) (newline)\n",
+      "stdout": "99\n"
+    },
+    {
+      "id": "retained-earlier-introduction-mark-is-preserved",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write (let () (define-syntax introduce (syntax-rules () ((_) (let ((x 99)) (define-syntax m (let ((saved #f)) (lambda (stx) (syntax-case stx () ((_ id) (if saved (with-syntax ((old saved)) #'(let ((old 42)) id)) (begin (set! saved #'id) #'0))))))) (m x) (m x))))) (introduce))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "retained-free-syntax-old-substitution",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write (let-syntax ((x (identifier-syntax 42))) (let () (define-syntax m (let ((saved #f)) (lambda (stx) (syntax-case stx () ((_ id) (if saved (with-syntax ((old saved)) #'old) (begin (set! saved #'id) #'0))))))) (m x) (let-syntax ((x (identifier-syntax 99))) (m x))))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "retained-free-record-old-descriptor",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write (let () (define-record-type (x make-x x?) (fields)) (define-syntax m (let ((saved #f)) (lambda (stx) (syntax-case stx () ((_ id) (if saved (with-syntax ((old saved)) #'(record-type-descriptor old)) (begin (set! saved #'id) #'0))))))) (m x) (let ((original (record-type-descriptor x))) (let () (define-record-type (x make-y y?) (fields)) (eq? original (m x)))))) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "retained-assignment-old-cell",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write (let ((x 1)) (define-syntax m (let ((saved #f)) (lambda (stx) (syntax-case stx () ((_ id) (if saved (with-syntax ((old saved)) #'(set! old 42)) (begin (set! saved #'id) #'0))))))) (m x) (let ((get (lambda () x))) (let ((x 99)) (m x) (list (get) x))))) (newline)\n",
+      "stdout": "(42 99)\n"
+    },
+    {
+      "id": "retained-later-macro-renames-old-context",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write (let ((y 42)) (define-syntax m (let ((saved #f)) (lambda (stx) (syntax-case stx () ((_ id) (if saved (with-syntax ((old saved)) #'(rename old)) (begin (set! saved #'id) #'0))))))) (define-syntax rename (lambda (stx) (syntax-case stx () ((_ template) (datum->syntax #'template 'y))))) (m x) (let ((y 99)) (m x)))) (newline)\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "retained-later-macro-does-not-capture-new-introduction",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write (let ((y 1)) (define-syntax m (let ((saved #f)) (lambda (stx) (syntax-case stx () ((_ id) (if saved (with-syntax ((old saved)) #'(let-syntax ((y (identifier-syntax 42))) (rename old))) (begin (set! saved #'id) #'0))))))) (define-syntax rename (lambda (stx) (syntax-case stx () ((_ template) (datum->syntax #'template 'y))))) (m x) (let ((y 99)) (m x)))) (newline)\n",
+      "stdout": "1\n"
+    }
+  ]
+}

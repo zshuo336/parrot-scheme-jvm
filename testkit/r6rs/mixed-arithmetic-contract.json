@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "mixed-infinity-addition",
+      "program": "(import (rnrs)) (define h (expt 10 400)) (define tiny (/ 1 h)) (write (list (= (+ +inf.0 (- h)) +inf.0) (= (+ -inf.0 h) -inf.0) (= (- +inf.0 h) +inf.0) (= (- -inf.0 (- h)) -inf.0))) (newline)",
+      "stdout": "(#t #t #t #t)\n",
+      "sections": [
+        "11.7.4.3"
+      ]
+    },
+    {
+      "id": "mixed-infinity-product",
+      "program": "(import (rnrs)) (define h (expt 10 400)) (define tiny (/ 1 h)) (write (list (= (* tiny +inf.0) +inf.0) (= (* (- tiny) +inf.0) -inf.0) (= (* tiny -inf.0) -inf.0))) (newline)",
+      "stdout": "(#t #t #t)\n",
+      "sections": [
+        "11.7.4.3"
+      ]
+    },
+    {
+      "id": "mixed-infinity-division",
+      "program": "(import (rnrs)) (define h (expt 10 400)) (define tiny (/ 1 h)) (write (list (= (/ h +inf.0) 0.0) (= (/ (- h) -inf.0) 0.0) (= (/ +inf.0 tiny) +inf.0) (= (/ tiny 0.0) +inf.0))) (newline)",
+      "stdout": "(#t #t #t #t)\n",
+      "sections": [
+        "11.7.4.3"
+      ]
+    },
+    {
+      "id": "mixed-scaled-multiplication",
+      "program": "(import (rnrs)) (define h (expt 10 400)) (define tiny (/ 1 h)) (write (list (< 0.9e-100 (* tiny 1e300) 1.1e-100) (< 0.9e100 (* h 1e-300) 1.1e100))) (newline)",
+      "stdout": "(#t #t)\n",
+      "sections": [
+        "11.7.4.3"
+      ]
+    },
+    {
+      "id": "mixed-scaled-division",
+      "program": "(import (rnrs)) (define h (expt 10 400)) (define tiny (/ 1 h)) (write (list (< 0.9e100 (/ h 1e300) 1.1e100) (< 0.9e-100 (/ 1e300 h) 1.1e-100))) (newline)",
+      "stdout": "(#t #t)\n",
+      "sections": [
+        "11.7.4.3"
+      ]
+    },
+    {
+      "id": "mixed-rounding-midpoints",
+      "program": "(import (rnrs))\n\n(write (list (= (+ 1.0 (/ 1 (expt 2 53))) 1.0) (= (+ (+ 1.0 (inexact (/ 1 (expt 2 52)))) (/ 1 (expt 2 53))) (+ 1.0 (inexact (/ 1 (expt 2 51)))))))\n(newline)\n",
+      "stdout": "(#t #t)\n",
+      "sections": [
+        "11.7.1",
+        "11.7.4.3"
+      ]
+    },
+    {
+      "id": "mixed-signed-zero",
+      "program": "(import (rnrs))\n(define h (expt 10 400))\n(write (list (eqv? (* h -0.0) -0.0) (eqv? (* (- h) -0.0) 0.0) (eqv? (/ -0.0 h) -0.0) (eqv? (/ (- h) +inf.0) -0.0) (= (/ (/ 1 h) 0.0) +inf.0)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t)\n",
+      "sections": [
+        "11.7.1",
+        "11.7.4.3"
+      ]
+    },
+    {
+      "id": "mixed-complex-scaling",
+      "program": "(import (rnrs))\n(define h (expt 10 400)) (define z (make-rectangular h h)) (define t (make-rectangular (/ 1 h) (/ 1 h)))\n(write (let ((a (* z 1e-300)) (b (/ z 1e300)) (c (* t 1e300))) (list (< 0.9e100 (real-part a) 1.1e100) (< 0.9e100 (imag-part a) 1.1e100) (< 0.9e100 (real-part b) 1.1e100) (< 0.9e100 (imag-part b) 1.1e100) (< 0.9e-100 (real-part c) 1.1e-100) (< 0.9e-100 (imag-part c) 1.1e-100))))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t)\n",
+      "sections": [
+        "11.7.1",
+        "11.7.4.3"
+      ]
+    },
+    {
+      "id": "mixed-complex-exact-intermediate",
+      "program": "(import (rnrs))\n(define h (expt 2 40000)) (define z (make-rectangular h h))\n(write (list (= (/ z z) 1) (= (/ z (make-rectangular h (- h))) +i)))\n(newline)\n",
+      "stdout": "(#t #t)\n",
+      "sections": [
+        "11.7.1",
+        "11.7.4.3"
+      ]
+    },
+    {
+      "id": "mixed-finite-subnormal-result",
+      "program": "(import (rnrs))\n(define x (/ (+ (* 3 (expt 2 54)) 1) (expt 2 1129)))\n(write (list (= (* x 1.0) (* 2.0 (inexact (/ 1 (expt 2 1074))))) (= (* (/ 1 (expt 2 1075)) 1.0) 0.0)))\n(newline)\n",
+      "stdout": "(#t #t)\n",
+      "sections": [
+        "11.7.1",
+        "11.7.4.3"
+      ]
+    },
+    {
+      "id": "mixed-complex-zero",
+      "program": "(import (rnrs)) (define z (make-rectangular (expt 10 400) (expt 10 400))) (write (list (= (* z 0.0) 0) (= (* 0.0 z) 0))) (newline)",
+      "stdout": "(#t #t)\n",
+      "sections": [
+        "11.7.4.3"
+      ]
+    }
+  ]
+}

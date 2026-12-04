@@ -1,0 +1,355 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "scope": "基础语法/33尾上下文/多值/宏接口及文件程序契约，不代表全部符合性。",
+  "cases": [
+    {
+      "id": "core-control-tail-01",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (loop (- n 1))))\n(write (and (equal? (call-with-values (lambda () (values 7 8 9)) list) '(7 8 9))\n (null? (call-with-values (lambda () (values)) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-02",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (if #t (loop (- n 1)) 0)))\n(write (and (equal? (call-with-values (lambda () (if #t (values 7 8 9) 0)) list) '(7 8 9))\n (null? (call-with-values (lambda () (if #t (values) 0)) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-03",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (if #f 0 (loop (- n 1)))))\n(write (and (equal? (call-with-values (lambda () (if #f 0 (values 7 8 9))) list) '(7 8 9))\n (null? (call-with-values (lambda () (if #f 0 (values))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-04",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (if #t (loop (- n 1)))))\n(write (and (equal? (call-with-values (lambda () (if #t (values 7 8 9))) list) '(7 8 9))\n (null? (call-with-values (lambda () (if #t (values))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-05",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (begin (values 1 2) (loop (- n 1)))))\n(write (and (equal? (call-with-values (lambda () (begin (values 1 2) (values 7 8 9))) list) '(7 8 9))\n (null? (call-with-values (lambda () (begin (values 1 2) (values))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-06",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 ((lambda () (values) (loop (- n 1))))))\n(write (and (equal? (call-with-values (lambda () ((lambda () (values) (values 7 8 9)))) list) '(7 8 9))\n (null? (call-with-values (lambda () ((lambda () (values) (values)))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-07",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (let ((x 1)) (loop (- n 1)))))\n(write (and (equal? (call-with-values (lambda () (let ((x 1)) (values 7 8 9))) list) '(7 8 9))\n (null? (call-with-values (lambda () (let ((x 1)) (values))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-08",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (let* ((x 1) (x 2)) (loop (- n 1)))))\n(write (and (equal? (call-with-values (lambda () (let* ((x 1) (x 2)) (values 7 8 9))) list) '(7 8 9))\n (null? (call-with-values (lambda () (let* ((x 1) (x 2)) (values))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-09",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (letrec ((x (lambda () 1))) (loop (- n 1)))))\n(write (and (equal? (call-with-values (lambda () (letrec ((x (lambda () 1))) (values 7 8 9))) list) '(7 8 9))\n (null? (call-with-values (lambda () (letrec ((x (lambda () 1))) (values))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-10",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (letrec* ((x 1) (y x)) (loop (- n 1)))))\n(write (and (equal? (call-with-values (lambda () (letrec* ((x 1) (y x)) (values 7 8 9))) list) '(7 8 9))\n (null? (call-with-values (lambda () (letrec* ((x 1) (y x)) (values))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-11",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (let-values (((x y) (values 1 2))) (loop (- n 1)))))\n(write (and (equal? (call-with-values (lambda () (let-values (((x y) (values 1 2))) (values 7 8 9))) list) '(7 8 9))\n (null? (call-with-values (lambda () (let-values (((x y) (values 1 2))) (values))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-12",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (let*-values (((x) 1) ((x) x)) (loop (- n 1)))))\n(write (and (equal? (call-with-values (lambda () (let*-values (((x) 1) ((x) x)) (values 7 8 9))) list) '(7 8 9))\n (null? (call-with-values (lambda () (let*-values (((x) 1) ((x) x)) (values))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-13",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (let named () (loop (- n 1)))))\n(write (and (equal? (call-with-values (lambda () (let named () (values 7 8 9))) list) '(7 8 9))\n (null? (call-with-values (lambda () (let named () (values))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-14",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (cond (#f 0) (#t (loop (- n 1))))))\n(write (and (equal? (call-with-values (lambda () (cond (#f 0) (#t (values 7 8 9)))) list) '(7 8 9))\n (null? (call-with-values (lambda () (cond (#f 0) (#t (values)))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-15",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (cond (#f 0) (else (loop (- n 1))))))\n(write (and (equal? (call-with-values (lambda () (cond (#f 0) (else (values 7 8 9)))) list) '(7 8 9))\n (null? (call-with-values (lambda () (cond (#f 0) (else (values)))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-16",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (cond (42 => (lambda (x) (loop (- n 1)))))))\n(write (and (equal? (call-with-values (lambda () (cond (42 => (lambda (x) (values 7 8 9))))) list) '(7 8 9))\n (null? (call-with-values (lambda () (cond (42 => (lambda (x) (values))))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-17",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (case 'x ((y) 0) ((x) (loop (- n 1))))))\n(write (and (equal? (call-with-values (lambda () (case 'x ((y) 0) ((x) (values 7 8 9)))) list) '(7 8 9))\n (null? (call-with-values (lambda () (case 'x ((y) 0) ((x) (values)))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-18",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (case 'x (else (loop (- n 1))))))\n(write (and (equal? (call-with-values (lambda () (case 'x (else (values 7 8 9)))) list) '(7 8 9))\n (null? (call-with-values (lambda () (case 'x (else (values)))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-19",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (and #t (loop (- n 1)))))\n(write (and (equal? (call-with-values (lambda () (and #t (values 7 8 9))) list) '(7 8 9))\n (null? (call-with-values (lambda () (and #t (values))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-20",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (or #f (loop (- n 1)))))\n(write (and (equal? (call-with-values (lambda () (or #f (values 7 8 9))) list) '(7 8 9))\n (null? (call-with-values (lambda () (or #f (values))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-21",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (when #t (loop (- n 1)))))\n(write (and (equal? (call-with-values (lambda () (when #t (values 7 8 9))) list) '(7 8 9))\n (null? (call-with-values (lambda () (when #t (values))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-22",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (unless #f (loop (- n 1)))))\n(write (and (equal? (call-with-values (lambda () (unless #f (values 7 8 9))) list) '(7 8 9))\n (null? (call-with-values (lambda () (unless #f (values))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-23",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (do ((x 1)) (#t (loop (- n 1))))))\n(write (and (equal? (call-with-values (lambda () (do ((x 1)) (#t (values 7 8 9)))) list) '(7 8 9))\n (null? (call-with-values (lambda () (do ((x 1)) (#t (values)))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-24",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 ((case-lambda (() (loop (- n 1)))))))\n(write (and (equal? (call-with-values (lambda () ((case-lambda (() (values 7 8 9))))) list) '(7 8 9))\n (null? (call-with-values (lambda () ((case-lambda (() (values))))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-25",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (apply (lambda () (loop (- n 1))) '())))\n(write (and (equal? (call-with-values (lambda () (apply (lambda () (values 7 8 9)) '())) list) '(7 8 9))\n (null? (call-with-values (lambda () (apply (lambda () (values)) '())) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-26",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (call-with-values (lambda () (values)) (lambda () (loop (- n 1))))))\n(write (and (equal? (call-with-values (lambda () (call-with-values (lambda () (values)) (lambda () (values 7 8 9)))) list) '(7 8 9))\n (null? (call-with-values (lambda () (call-with-values (lambda () (values)) (lambda () (values)))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-27",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (call/cc (lambda (k) (loop (- n 1))))))\n(write (and (equal? (call-with-values (lambda () (call/cc (lambda (k) (values 7 8 9)))) list) '(7 8 9))\n (null? (call-with-values (lambda () (call/cc (lambda (k) (values)))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-28",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (call-with-current-continuation (lambda (k) (loop (- n 1))))))\n(write (and (equal? (call-with-values (lambda () (call-with-current-continuation (lambda (k) (values 7 8 9)))) list) '(7 8 9))\n (null? (call-with-values (lambda () (call-with-current-continuation (lambda (k) (values)))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-29",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (let-syntax ((m (syntax-rules () ((_ x) x)))) (m (loop (- n 1))))))\n(write (and (equal? (call-with-values (lambda () (let-syntax ((m (syntax-rules () ((_ x) x)))) (m (values 7 8 9)))) list) '(7 8 9))\n (null? (call-with-values (lambda () (let-syntax ((m (syntax-rules () ((_ x) x)))) (m (values)))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-30",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (letrec-syntax ((m (syntax-rules () ((_ x) x)))) (m (loop (- n 1))))))\n(write (and (equal? (call-with-values (lambda () (letrec-syntax ((m (syntax-rules () ((_ x) x)))) (m (values 7 8 9)))) list) '(7 8 9))\n (null? (call-with-values (lambda () (letrec-syntax ((m (syntax-rules () ((_ x) x)))) (m (values)))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-31",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (syntax-case #'x () (_ (loop (- n 1))))))\n(write (and (equal? (call-with-values (lambda () (syntax-case #'x () (_ (values 7 8 9)))) list) '(7 8 9))\n (null? (call-with-values (lambda () (syntax-case #'x () (_ (values)))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-32",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (with-syntax ((x #'1)) (loop (- n 1)))))\n(write (and (equal? (call-with-values (lambda () (with-syntax ((x #'1)) (values 7 8 9))) list) '(7 8 9))\n (null? (call-with-values (lambda () (with-syntax ((x #'1)) (values))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-tail-33",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (guard (c (else (loop (- n 1)))) (raise #f))))\n(write (and (equal? (call-with-values (lambda () (guard (c (else (values 7 8 9))) (raise #f))) list) '(7 8 9))\n (null? (call-with-values (lambda () (guard (c (else (values))) (raise #f))) list)) (= (loop 1000) 42))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-discarded-values",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(write (list (begin (values) 42)\n (let () (values 1 2) 42) (let* () (values) 42) (letrec () (values 1 2) 42)\n (letrec* () (values) 42) (let-values () (values 1 2) 42) (let*-values () (values) 42)\n (cond (#t (values 1 2) 42)) (case 'x ((x) (values) 42))\n (when #t (values 1 2) 42) (unless #f (values) 42) (do () (#t (values 1 2) 42)))) (newline)\n",
+      "stdout": "(42 42 42 42 42 42 42 42 42 42 42 42)\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-siblings",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define events '()) (define saved #f) (define phase 0)\n(define (note x) (set! events (cons x events)))\n(dynamic-wind (lambda () (note 'outer-in)) (lambda ()\n (dynamic-wind (lambda () (note 'a-in))\n  (lambda () (call/cc (lambda (k) (set! saved k))) (note 'a-body)) (lambda () (note 'a-out)))\n (dynamic-wind (lambda () (note 'b-in))\n  (lambda () (note 'b-body) (when (= phase 0) (set! phase 1) (saved 42))) (lambda () (note 'b-out))))\n (lambda () (note 'outer-out)))\n(write (reverse events)) (newline)\n",
+      "stdout": "(outer-in a-in a-body a-out b-in b-body b-out a-in a-body a-out b-in b-body b-out outer-out)\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-before-escape",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define events '()) (define saved #f) (define phase 0)\n(define (note x) (set! events (cons x events)))\n(call/cc (lambda (escape)\n (dynamic-wind (lambda () (note 'before) (when (= phase 1) (escape 'blocked)))\n  (lambda () (call/cc (lambda (k) (set! saved k))) (note 'body)) (lambda () (note 'after)))\n (set! phase 1) (saved 42)))\n(write (reverse events)) (newline)\n",
+      "stdout": "(before body after before)\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-missing-body",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define e (environment '(rnrs)))\n(write (for-all (lambda (form) (guard (c ((syntax-violation? c) #t) (else #f)) (eval form e) #f))\n '((when #t) (unless #f) (when) (unless) (lambda ()) (if #t) (quote a b)\n   (cond (else 1) (#t 2)) (let-values (((x x) (values 1 2))) x)\n   (do ((x 1) (x 2)) (#t x)) (case-lambda ((x))) (assert #t #t)))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-6.html",
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.4.2"
+      ]
+    },
+    {
+      "id": "core-control-public-arities",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (bad p args) (guard (c ((assertion-violation? c) #t) (else #f)) (apply p args) #f))\n(write (and (eq? call/cc call-with-current-continuation)\n (for-all (lambda (p) (and (bad p '()) (bad p '(#f #f)))) (list call/cc call-with-current-continuation))\n (for-all (lambda (p) (and (bad p '()) (bad p '(#f)) (bad p '(#f #f #f)))) (list call-with-values))\n (bad dynamic-wind '(#f #f)) (bad dynamic-wind '(#f #f #f #f))\n (bad apply '()) (bad apply (list values)) (bad apply (list values '(1 . 2))))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-syntax-api-domain",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (bad p args) (guard (c ((assertion-violation? c) #t) (else #f)) (apply p args) #f))\n(write (and\n (for-all (lambda (p) (and (bad p '()) (bad p '(#f #f))))\n   (list identifier? syntax->datum generate-temporaries make-variable-transformer))\n (for-all (lambda (p) (and (bad p '(#f)) (bad p '(#f #f #f))))\n   (list bound-identifier=? free-identifier=? datum->syntax))\n (bad syntax-violation '(#f #f)) (bad syntax-violation '(#f #f #f #f #f))\n (bad datum->syntax (list #f 'x)) (bad generate-temporaries '(#f))\n (bad make-variable-transformer '(#f))\n (bad bound-identifier=? (list #'x 'x)) (bad free-identifier=? (list 'x #'x))\n (for-all (lambda (v) (not (identifier? v))) (list #f 1 'x '#() #'(x) #'42)))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.5",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.7"
+      ]
+    },
+    {
+      "id": "core-control-temporaries",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define ids (append (generate-temporaries '(1 1 1 1 1 1 1 1)) (generate-temporaries #'(x x x x x x x x))))\n(define (distinct xs) (or (null? xs) (and (identifier? (car xs))\n (for-all (lambda (y) (and (not (bound-identifier=? (car xs) y)) (not (free-identifier=? (car xs) y)))) (cdr xs))\n (distinct (cdr xs)))))\n(write (and (= (length ids) 16) (null? (generate-temporaries '())) (distinct ids))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.7"
+      ]
+    },
+    {
+      "id": "core-control-macro-tail",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define-syntax transfer\n (lambda (s) (syntax-case s () ((_ body) #'(case-lambda (() body))))))\n(define (loop n) (if (= n 0) (values 7 8) ((transfer (loop (- n 1))))))\n(write (call-with-values (lambda () (loop 1000)) list)) (newline)\n",
+      "stdout": "(7 8)\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.4",
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.15"
+      ]
+    },
+    {
+      "id": "core-control-file-program-domain",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (bad p args) (guard (c ((assertion-violation? c) #t) (else #f)) (apply p args) #f))\n(write (and (for-all (lambda (p) (and (bad p '()) (bad p '(#f #f)) (bad p '(#f)))) (list file-exists? delete-file))\n (bad command-line '(#f)) (bad exit '(#t #f))\n (not (file-exists? \"parrot-scheme-fixed-absent-c077cc278bee\"))\n (guard (c ((i/o-file-does-not-exist-error? c) (string=? (i/o-error-filename c) \"parrot-scheme-fixed-absent-c077cc278bee\")) (else #f))\n  (delete-file \"parrot-scheme-fixed-absent-c077cc278bee\") #f)\n (pair? (command-line)) (for-all string? (command-line)))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-10.html",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-11.html"
+      ]
+    },
+    {
+      "id": "core-control-exit",
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(display \"ready\\n\") (exit #t) (display 'unreachable)\n",
+      "stdout": "ready\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-11.html"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "library-initializer-continuation-resume",
+      "program": "(library (shared) (export slots) (import (rnrs)) (define slots (vector #f #f)))\n(library (suspended) (export value) (import (rnrs) (shared))\n (define value (call/cc (lambda (k) (vector-set! slots 1 k) ((vector-ref slots 0) 'escaped)))))\n(import (rnrs) (rnrs eval) (shared))\n(write (let ((phase 0) (events '()))\n (let ((answer (call/cc (lambda (escape) (vector-set! slots 0 escape) (environment '(suspended))))))\n  (if (= phase 0)\n   (begin (set! phase 1)\n    (set! events (list answer\n     (guard (c ((assertion-violation? c) 'incomplete)) (environment '(suspended)))))\n    ((vector-ref slots 1) 42))\n   (list events (eval 'value answer) (eval 'value (environment '(suspended)))))))) (newline)\n",
+      "stdout": "((escaped incomplete) 42 42)\n",
+      "sections": [
+        "7.1",
+        "7.2"
+      ]
+    },
+    {
+      "id": "library-definition-continuation-repeat",
+      "program": "(library (saved) (export value resume) (import (rnrs))\n (define slot (vector #f))\n (define value (call/cc (lambda (k) (vector-set! slot 0 k) 42)))\n (define (resume x) ((vector-ref slot 0) x)))\n(import (rnrs) (rnrs eval))\n(write (let ((attempts 0)) (call/cc (lambda (done)\n (with-exception-handler (lambda (c) (done (if (assertion-violation? c) 'rejected 'other)))\n  (lambda () (let ((env (environment '(saved))))\n   (set! attempts (+ attempts 1))\n   (if (= attempts 1) ((eval 'resume env) 99) (done 'unchecked))))))))) (newline)\n",
+      "stdout": "rejected\n",
+      "sections": [
+        "7.1",
+        "7.2"
+      ]
+    },
+    {
+      "id": "library-initializer-values-failure-isolation",
+      "program": "(library (bad) (export first second) (import (rnrs))\n (define first 1) (define second (values 2 3)))\n(library (good) (export value) (import (rnrs)) (define value 42))\n(import (rnrs) (rnrs eval))\n(write (list (guard (c ((assertion-violation? c) 'bad)) (environment '(bad)))\n (guard (c ((assertion-violation? c) 'incomplete)) (environment '(bad)))\n (eval 'value (environment '(good))))) (newline)\n",
+      "stdout": "(bad incomplete 42)\n",
+      "sections": [
+        "7.1",
+        "7.2"
+      ]
+    }
+  ]
+}

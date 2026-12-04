@@ -1,0 +1,307 @@
+package parrot.lang.scheme;
+
+import java.math.BigInteger;
+import java.util.List;
+import java.util.Map;
+import org.apache.commons.numbers.complex.Complex;
+
+final class ComplexNumbers {
+    private static final Value ZERO = new Value.Int(0);
+    private ComplexNumbers() {}
+    static boolean number(Value v) { return Primitives.number(v) || v instanceof Value.Cpx; }
+    static Value require(Value v,Source.Span s) {
+        if (!number(v)) throw new Source.Error("assertion","Expected number",s); return v;
+    }
+    static Value realPart(Value v) { return v instanceof Value.Cpx ? ((Value.Cpx)v).real : v; }
+    static Value imaginaryPart(Value v) { return v instanceof Value.Cpx ? ((Value.Cpx)v).imaginary : ZERO; }
+    static boolean zero(Value v) { return Primitives.exact(v) ? Primitives.numerator(v).signum()==0 : Primitives.real(v)==0; }
+    static boolean realValued(Value v) { return number(v) && zero(imaginaryPart(v)); }
+    static boolean exact(Value v) { return Primitives.exact(realPart(v)) && Primitives.exact(imaginaryPart(v)); }
+    static boolean equal(Value x,Value y) {
+        return scalarEqual(realPart(x),realPart(y)) && scalarEqual(imaginaryPart(x),imaginaryPart(y));
+    }
+    private static boolean scalarEqual(Value x,Value y) {
+        if (x instanceof Value.Real && Double.isNaN(Primitives.real(x)) || y instanceof Value.Real && Double.isNaN(Primitives.real(y))) return false;
+        return Primitives.compare(x,y)==0;
+    }
+    static Value convert(Value v,boolean exact) {
+        if (v instanceof Value.Cpx) return Value.rectangular(convert(realPart(v),exact),convert(imaginaryPart(v),exact));
+        return exact ? Primitives.exact(v) ? v : Primitives.exactReal(Primitives.real(v)) : new Value.Real(Primitives.real(v));
+    }
+    private static Complex approximate(Value v) { return Complex.ofCartesian(Primitives.real(realPart(v)),Primitives.real(imaginaryPart(v))); }
+    private static Complex logarithm(Value v) {
+        if (Primitives.exact(v) && !zero(v)) {
+            BigInteger n = Primitives.numerator(v);
+            return Complex.ofCartesian(NumericLibrary.logPositive(Value.rational(n.abs(),Primitives.denominator(v))),
+                n.signum()<0 ? Math.PI : 0.0);
+        }
+        if (v instanceof Value.Cpx && exact(v))
+            return Complex.ofCartesian(NumericLibrary.logPositive(squaredMagnitude(v)) / 2,
+                NumericLibrary.atan2(imaginaryPart(v),realPart(v)));
+        return approximate(v).log();
+    }
+    private static Value squaredMagnitude(Value v) {
+        Value re=realPart(v),im=imaginaryPart(v);
+        BigInteger a=Primitives.numerator(re),b=Primitives.denominator(re);
+        BigInteger c=Primitives.numerator(im),d=Primitives.denominator(im);
+        BigInteger common=b.gcd(d),left=d.divide(common),right=b.divide(common);
+        BigInteger x=a.multiply(left),y=c.multiply(right),denominator=b.multiply(left);
+        // Internal exact intermediates may be wider than the public exact result limit.
+        return Value.rational(x.multiply(x).add(y.multiply(y)),denominator.multiply(denominator));
+    }
+    private static Value squareRoot(Value v) {
+        Value re=realPart(v),im=imaginaryPart(v);
+        int shift=Math.max(NumericLibrary.scaleExponent(re),NumericLibrary.scaleExponent(im)) & ~1;
+        Complex scaled=Complex.ofCartesian(Primitives.real(NumericLibrary.scaleExact(re,-shift)),
+            Primitives.real(NumericLibrary.scaleExact(im,-shift))).sqrt();
+        boolean positive=Primitives.numerator(re).signum()>=0;
+        double main=positive ? scaled.getReal() : Math.abs(scaled.getImaginary());
+        Value denominator=NumericLibrary.scaleExact(Primitives.exactReal(2*main),shift/2);
+        // Recover the small component from the original input, even when common scaling rounded it to zero.
+        double minor=Primitives.real(Value.rational(Primitives.numerator(im).abs().multiply(Primitives.denominator(denominator)),
+            Primitives.denominator(im).multiply(Primitives.numerator(denominator))));
+        double large=Math.scalb(main,shift/2),sign=Primitives.numerator(im).signum();
+        return value(Complex.ofCartesian(positive ? large : minor,Math.copySign(positive ? minor : large,sign)));
+    }
+    private static Value value(Complex v) { return Value.rectangular(new Value.Real(v.getReal()),new Value.Real(v.getImaginary())); }
+    private static Value exactFinite(Value v) { return Primitives.exact(v) ? v : Primitives.exactReal(Primitives.real(v)); }
+    private static Value piMultiple(Value v) {
+        BigInteger d=Primitives.denominator(v);
+        return Value.rational(Primitives.numerator(v).mod(d.shiftLeft(1)),d);
+    }
+    private static double phaseComponent(double logMagnitude,double factor,double logFactor) {
+        double magnitude=StrictMath.exp(logMagnitude);
+        if (Double.isFinite(magnitude) && magnitude>=Double.MIN_NORMAL && Math.abs(factor)>=Double.MIN_NORMAL)
+            return magnitude*factor;
+        return Math.copySign(StrictMath.exp(logMagnitude+logFactor),factor);
+    }
+    private static Value piPhasePower(double logMagnitude, Value exponent) {
+        Value turn=piMultiple(exponent);
+        BigInteger n=Primitives.numerator(turn),d=Primitives.denominator(turn);
+        int quadrant=n.shiftLeft(2).add(d).divide(d.shiftLeft(1)).intValue();
+        Value residual=Value.rational(n.shiftLeft(1).subtract(d.multiply(BigInteger.valueOf(quadrant))),d.shiftLeft(1));
+        if (zero(residual)) {
+            double magnitude=StrictMath.exp(logMagnitude);
+            switch (quadrant&3) {
+                case 0: return new Value.Real(magnitude);
+                case 1: return Value.rectangular(new Value.Real(0),new Value.Real(magnitude));
+                case 2: return new Value.Real(-magnitude);
+                default: return Value.rectangular(new Value.Real(0),new Value.Real(-magnitude));
+            }
+        }
+        // Keep the exact distance from an axis until each output component has been scaled.
+        Value distance=Value.rational(Primitives.numerator(residual).abs(),Primitives.denominator(residual));
+        double angle=Math.PI*Primitives.real(distance),sin=StrictMath.sin(angle),cos=StrictMath.cos(angle);
+        double logSin=NumericLibrary.logPositive(distance)+StrictMath.log(Math.PI)
+            +(angle==0 ? 0 : StrictMath.log(sin/angle));
+        double cosine=phaseComponent(logMagnitude,cos,StrictMath.log(cos));
+        double sine=Math.copySign(phaseComponent(logMagnitude,sin,logSin),Primitives.numerator(residual).signum());
+        switch (quadrant&3) {
+            case 0: return Value.rectangular(new Value.Real(cosine),new Value.Real(sine));
+            case 1: return Value.rectangular(new Value.Real(-sine),new Value.Real(cosine));
+            case 2: return Value.rectangular(new Value.Real(-cosine),new Value.Real(-sine));
+            default: return Value.rectangular(new Value.Real(sine),new Value.Real(-cosine));
+        }
+    }
+    private static Value exactAxisPower(Value magnitude,Value phase,Value p,Value q) {
+        double real=NumericLibrary.logProduct(magnitude,p)
+            -NumericLibrary.multiplyApproximation(Math.PI,NumericLibrary.multiplyExact(phase,q));
+        Value turn=NumericLibrary.multiplyExact(phase,p);
+        if (zero(q) || Primitives.compare(magnitude,new Value.Int(1))==0) return piPhasePower(real,turn);
+        double imaginary=NumericLibrary.logProduct(magnitude,q)+Math.PI*Primitives.real(piMultiple(turn));
+        return value(Complex.ofCartesian(real,imaginary).exp());
+    }
+    private static Value exactBasePower(Value base, Value exponent) {
+        Value p=exactFinite(realPart(exponent)),q=exactFinite(imaginaryPart(exponent));
+        if (Primitives.exact(base)) {
+            BigInteger n=Primitives.numerator(base);
+            Value absolute=Value.rational(n.abs(),Primitives.denominator(base));
+            return exactAxisPower(absolute,n.signum()<0 ? new Value.Int(1) : ZERO,p,q);
+        }
+        if (zero(realPart(base))) {
+            Value imaginary=imaginaryPart(base);
+            BigInteger n=Primitives.numerator(imaginary);
+            Value absolute=Value.rational(n.abs(),Primitives.denominator(imaginary));
+            return exactAxisPower(absolute,Value.rational(BigInteger.valueOf(n.signum()),BigInteger.TWO),p,q);
+        }
+        Value norm=squaredMagnitude(base),halfP=NumericLibrary.scaleExact(p,-1),halfQ=NumericLibrary.scaleExact(q,-1);
+        double real=NumericLibrary.logProduct(norm,halfP)-NumericLibrary.atan2Product(imaginaryPart(base),realPart(base),q);
+        double imaginary=NumericLibrary.logProduct(norm,halfQ)+NumericLibrary.atan2Product(imaginaryPart(base),realPart(base),p);
+        return value(Complex.ofCartesian(real,imaginary).exp());
+    }
+    static Value calculate(Value x,Value y,char op,Source.Span s) {
+        require(x,s); require(y,s);
+        if ((op=='*' || op=='/') && exact(x)!=exact(y) && finiteComponents(x) && finiteComponents(y)
+                && losesExactComponent(exact(x)?x:y) && (op=='*' || !(zero(realPart(y)) && zero(imaginaryPart(y)))))
+            return convert(exactCartesian(convert(x,true),convert(y,true),op),false);
+        if (op=='/' && (!exact(x) || !exact(y))) return value(approximate(x).divide(approximate(y)));
+        if (op=='*' && (!exact(x) || !exact(y))) return value(approximate(x).multiply(approximate(y)));
+        Value a = realPart(x), b = imaginaryPart(x), c = realPart(y), d = imaginaryPart(y);
+        if (op=='+' || op=='-') return Value.rectangular(Primitives.calculate(a,c,op,s),Primitives.calculate(b,d,op,s));
+        return Primitives.bounded(exactCartesian(x,y,op),s);
+    }
+    private static boolean finiteComponents(Value v) {
+        for(Value part:List.of(realPart(v),imaginaryPart(v)))
+            if(!Primitives.exact(part) && !Double.isFinite(Primitives.real(part)))return false;
+        return true;
+    }
+    private static boolean losesExactComponent(Value v) {
+        for(Value part:List.of(realPart(v),imaginaryPart(v))) {
+            double approximation=Primitives.real(part);
+            if(!Double.isFinite(approximation) || Primitives.compare(part,Primitives.exactReal(approximation))!=0)return true;
+        }
+        return false;
+    }
+    private static Value exactCartesian(Value x,Value y,char op) {
+        // Intermediate products are not public results and can exceed the public exact-size limit.
+        Value a=realPart(x),b=imaginaryPart(x),c=realPart(y),d=imaginaryPart(y);
+        Value ac=Primitives.exactCalculation(a,c,'*'),bd=Primitives.exactCalculation(b,d,'*');
+        Value ad=Primitives.exactCalculation(a,d,'*'),bc=Primitives.exactCalculation(b,c,'*');
+        if(op=='*')return Value.rectangular(Primitives.exactCalculation(ac,bd,'-'),Primitives.exactCalculation(ad,bc,'+'));
+        Value denominator=Primitives.exactCalculation(Primitives.exactCalculation(c,c,'*'),Primitives.exactCalculation(d,d,'*'),'+');
+        return Value.rectangular(Primitives.exactCalculation(Primitives.exactCalculation(ac,bd,'+'),denominator,'/'),
+            Primitives.exactCalculation(Primitives.exactCalculation(bc,ad,'-'),denominator,'/'));
+    }
+    static void install(Map<String,Value.Procedure> b) {
+        put(b,"make-rectangular",2,(a,s) -> Value.rectangular(a.get(0),a.get(1)));
+        put(b,"make-polar",2,(a,s) -> polar(a.get(0),a.get(1),s));
+        put(b,"real-part",1,(a,s) -> realPart(require(a.get(0),s)));
+        put(b,"imag-part",1,(a,s) -> imaginaryPart(require(a.get(0),s)));
+        Primitives.Native sqrt = (Primitives.Native)b.get("sqrt");
+        put(b,"magnitude",1,(a,s) -> {
+            Value v = require(a.get(0),s);
+            if (!exact(v)) return new Value.Real(approximate(v).abs());
+            return Primitives.bounded(sqrt.call(List.of(squaredMagnitude(v)),s),s);
+        });
+        put(b,"angle",1,(a,s) -> {
+            Value v=require(a.get(0),s);
+            return new Value.Real(NumericLibrary.atan2(imaginaryPart(v),realPart(v)));
+        });
+        b.put("string->number",new Primitives.Native(1,2,(a,s) -> {
+            if (!(a.get(0) instanceof Value.Str)) throw new Source.Error("assertion","Expected string",s);
+            int radix = a.size()==2 ? radix(a.get(1),s) : 10;
+            try {
+                Value parsed = NumberSyntax.parse(((Value.Str)a.get(0)).text(),radix,s); return parsed==null ? Value.FALSE : parsed;
+            } catch (Source.Error error) { if (!error.code.equals("reader")) throw error; return Value.FALSE; }
+        }));
+        b.put("number->string",new Primitives.Native(1,3,(a,s) -> {
+            Value number = require(a.get(0),s); int radix = a.size()>=2 ? radix(a.get(1),s) : 10;
+            if (a.size()==3) {
+                if (exact(number) || radix!=10) throw new Source.Error("assertion","Precision requires an inexact number and radix 10",s);
+                int precision = Primitives.boundedLength(a.get(2),s);
+                if (precision==0) throw new Source.Error("assertion","Precision must be positive",s);
+                return new Value.Str(NumberSyntax.format(number,radix,precision),true);
+            }
+            return new Value.Str(NumberSyntax.format(number,radix),true);
+        }));
+        Primitives.Native oldZero = (Primitives.Native)b.get("zero?");
+        put(b,"zero?",1,(a,s) -> {
+            Value n = require(a.get(0),s);
+            return n instanceof Value.Cpx ? Value.bool(zero(realPart(n)) && zero(imaginaryPart(n))) : oldZero.call(a,s);
+        });
+        Primitives.Native oldExpt = (Primitives.Native)b.get("expt");
+        put(b,"expt",2,(a,s) -> {
+            Value base = require(a.get(0),s), exponent = require(a.get(1),s);
+            if (zero(realPart(base)) && zero(imaginaryPart(base))) {
+                if (zero(realPart(exponent)) && zero(imaginaryPart(exponent)))
+                    return exact(base) && exact(exponent) ? new Value.Int(1) : new Value.Real(1);
+                Value re=realPart(exponent);
+                if (Primitives.exact(re) ? Primitives.numerator(re).signum()>0 : Primitives.real(re)>0)
+                    return exact(base) ? ZERO : new Value.Real(0);
+                throw new Source.Error("unsupported","Zero base requires a zero exponent or a positive real exponent component",s);
+            }
+            if (base instanceof Value.Cpx && exact(base) && exponent instanceof Value.Int) {
+                BigInteger power = ((Value.Int)exponent).value;
+                if (power.abs().compareTo(BigInteger.valueOf(65536))>0) throw new Source.Error("restriction","Exponent limit exceeded",s);
+                Value result = new Value.Int(1), factor = base; int count = power.abs().intValue();
+                while (count>0) {
+                    RuntimeChecks.check();
+                    if ((count&1)!=0) result = Primitives.calculate(result,factor,'*',s);
+                    count >>>= 1; if (count!=0) factor = Primitives.calculate(factor,factor,'*',s);
+                }
+                return power.signum()<0 ? Primitives.calculate(new Value.Int(1),result,'/',s) : result;
+            }
+            if (exact(base) && !(exponent instanceof Value.Int)
+                    && (Primitives.exact(realPart(exponent)) || Double.isFinite(Primitives.real(realPart(exponent))))
+                    && (Primitives.exact(imaginaryPart(exponent)) || Double.isFinite(Primitives.real(imaginaryPart(exponent))))) {
+                if (Primitives.exact(base) && exponent instanceof Value.Real) {
+                    double rounded=Primitives.real(base);
+                    if (Double.isFinite(rounded) && Primitives.compare(base,Primitives.exactReal(rounded))==0) {
+                        try { return oldExpt.call(a,s); }
+                        catch (Source.Error failure) { if (!failure.code.equals("unsupported")) throw failure; }
+                    }
+                }
+                return exactBasePower(base,exponent);
+            }
+            if (!(base instanceof Value.Cpx) && !(exponent instanceof Value.Cpx)) {
+                try { return oldExpt.call(a,s); } catch (Source.Error failure) { if (!failure.code.equals("unsupported")) throw failure; }
+            }
+            return value(approximate(base).pow(approximate(exponent)));
+        });
+        for (String op : List.of("exp","log","sin","cos","tan","asin","acos","atan","sqrt")) {
+            Primitives.Native original = (Primitives.Native)b.get(op);
+            b.put(op,new Primitives.Native(1,op.equals("atan") || op.equals("log") ? 2 : 1,(a,s) -> {
+                Value input = require(a.get(0),s);
+                if (op.equals("log")) for (Value argument : a) {
+                    require(argument,s);
+                    if (exact(argument) && zero(realPart(argument)) && zero(imaginaryPart(argument)))
+                        throw new Source.Error("assertion","log is undefined for exact zero",s);
+                }
+                if (a.size()==2 && op.equals("atan")) return original.call(a,s);
+                if (!(input instanceof Value.Cpx) && (a.size()==1 || !(require(a.get(1),s) instanceof Value.Cpx))) {
+                    try {
+                        if (op.equals("log") && a.size()==2) {
+                            Value base=a.get(1);
+                            boolean negative=Primitives.exact(base) ? Primitives.numerator(base).signum()<0 : Primitives.real(base)<0;
+                            if (negative) throw new Source.Error("unsupported","Complex logarithm base",s);
+                        }
+                        return original.call(a,s);
+                    } catch (Source.Error failure) { if (!failure.code.equals("unsupported")) throw failure; }
+                }
+                if (op.equals("sqrt") && exact(input)) {
+                    Value re = realPart(input), im = imaginaryPart(input);
+                    if (zero(im) && Primitives.numerator(re).signum()<0) {
+                        Value positive = sqrt.call(List.of(Primitives.calculate(ZERO,re,'-',s)),s);
+                        return Value.rectangular(ZERO,positive);
+                    }
+                    if(input instanceof Value.Cpx)return squareRoot(input);
+                }
+                Complex z = approximate(input);
+                Complex result = op.equals("exp") ? z.exp() : op.equals("log") ? logarithm(input) : op.equals("sin") ? z.sin()
+                    : op.equals("cos") ? z.cos() : op.equals("tan") ? z.tan() : op.equals("asin") ? z.asin()
+                    : op.equals("acos") ? z.acos() : op.equals("atan") ? z.atan() : z.sqrt();
+                if (a.size()==2) result = result.divide(logarithm(require(a.get(1),s)));
+                return value(result);
+            }));
+        }
+    }
+    static Value polar(Value radius,Value angle,Source.Span span) {
+        if (!Primitives.number(radius) || !Primitives.number(angle)) throw new Source.Error("assertion","Expected real polar components",span);
+        if (Primitives.exact(angle) && zero(angle)) return radius;
+        double r = Primitives.real(radius), theta = Primitives.real(angle);
+        double re = polarComponent(radius,r,StrictMath.cos(theta));
+        double im;
+        if (Primitives.exact(angle) && Math.abs(theta) < Double.MIN_NORMAL && !zero(angle)
+                && !zero(radius) && (Primitives.exact(radius) || Double.isFinite(r))) {
+            // sin(theta)/theta is indistinguishable from one here. Rounding theta first can erase the component.
+            im = Primitives.real(NumericLibrary.multiplyExact(exactFinite(radius),angle));
+        } else {
+            im = polarComponent(radius,r,StrictMath.sin(theta));
+        }
+        return Value.rectangular(new Value.Real(re),new Value.Real(im));
+    }
+    private static double polarComponent(Value radius,double roundedRadius,double direction) {
+        if (Primitives.exact(radius) && Double.isInfinite(roundedRadius) && Double.isFinite(direction)) {
+            if (direction == 0.0) return roundedRadius < 0 ? -direction : direction;
+            return NumericLibrary.multiplyApproximation(direction,radius);
+        }
+        return roundedRadius*direction;
+    }
+    private static int radix(Value value,Source.Span span) {
+        BigInteger n = Primitives.integer(value,span);
+        if (!List.of(BigInteger.valueOf(2),BigInteger.valueOf(8),BigInteger.TEN,BigInteger.valueOf(16)).contains(n))
+            throw new Source.Error("assertion","Expected radix 2, 8, 10, or 16",span);
+        return n.intValue();
+    }
+    private static void put(Map<String,Value.Procedure> b,String name,int count,Primitives.Body body) { b.put(name,new Primitives.Native(count,count,body)); }
+}

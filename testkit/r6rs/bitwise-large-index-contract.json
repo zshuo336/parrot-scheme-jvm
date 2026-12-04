@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "note": "前两项Chez旧基线exit -9，按无限补码和空区间数学语义单独验证，避免重复运行参考实现巨大字段。此文件不把参考进程失败改写成符合。",
+  "cases": [
+    {
+      "id": "bitwise-large-empty-fields",
+      "program": "(import (rnrs))\n(define huge (expt 2 100))\n(write (list (bitwise-reverse-bit-field 42 huge huge) (bitwise-copy-bit-field 42 huge huge -1)))\n(newline)\n",
+      "stdout": "(42 42)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-large-sign-extended-fields",
+      "program": "(import (rnrs))\n(define huge (expt 2 100))\n(write (list (bitwise-bit-field 42 huge (+ huge 1)) (bitwise-bit-field -42 huge (+ huge 1))))\n(newline)\n",
+      "stdout": "(0 1)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-large-wide-noop-fields",
+      "program": "(import (rnrs))\n(define huge (expt 2 100))\n(write (list (bitwise-copy-bit-field -42 huge (+ huge 100) -1) (bitwise-copy-bit-field 42 0 huge 3) (bitwise-copy-bit-field -42 0 huge -3)))\n(newline)\n",
+      "stdout": "(-42 3 -3)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-large-shifts",
+      "program": "(import (rnrs))\n(define huge (expt 2 100))\n(write (list (bitwise-arithmetic-shift-left 0 huge) (bitwise-arithmetic-shift -42 (- huge)) (bitwise-arithmetic-shift-right 42 huge) (bitwise-arithmetic-shift-right -42 huge)))\n(newline)\n",
+      "stdout": "(0 -1 0 -1)\n",
+      "sections": [
+        "11.4"
+      ]
+    }
+  ]
+}

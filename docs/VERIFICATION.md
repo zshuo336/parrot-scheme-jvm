@@ -1,0 +1,27 @@
+# 独立语言工程的验证
+
+在项目根目录执行以下命令。JDK 11 和 21 分别通过 `JAVA_HOME` 选择。Maven 首次解析依赖需要可用的 Maven 仓库，已有本地依赖时可增加 `-o`。
+
+```sh
+mvn clean install
+python3 -B examples/check.py
+JAR="$PWD/cli/target/parrot-scheme-jvm-cli-0.2.0-SNAPSHOT.jar"
+python3 -B tools/run_public_r6rs_cases.py --jar "$JAR" --java "$JAVA_HOME/bin/java" --output target/public-r6rs
+```
+
+公开用例逐个启动 CLI，并核对输出、错误流、退出码和输入摘要。每次验证选择新的输出目录。
+
+## Chez 与外部套件
+
+用 `tools/freeze_chez_runtime.py` 的 `--executable`、`--petite`、`--scheme` 和 `--source-root` 指定同一份 Chez 构建及其 Git 源码，`--output` 指向空的新目录。将生成的目录赋给 `CHEZ_RUNTIME`。外部 Racket R6RS 套件、上游许可证和输入摘要随源码交付。
+
+```sh
+python3 -B tools/run_r6rs_differential.py --jar "$JAR" --java "$JAVA_HOME/bin/java" \
+  --chez-runtime "$CHEZ_RUNTIME" --cases testkit/r6rs/differential.json --output target/chez-diff
+python3 -B tools/run_external_r6rs.py --jar "$JAR" --java "$JAVA_HOME/bin/java" \
+  --chez-runtime "$CHEZ_RUNTIME" --suite testkit/upstream/racket-r6rs --output target/external
+python3 -B tools/run_r6rs_differential.py --jar "$JAR" --java "$JAVA_HOME/bin/java" \
+  --chez-runtime "$CHEZ_RUNTIME" --cases testkit/r6rs/upstream-portability.json --output target/portable-ports
+```
+
+原样套件的主聚合在本版本报告 8,901 项中的 7 项失败。1 项要求特定实现的报错文字，4 项要求自定义文本端口位置是整数，另 2 项源于上游回调把字符数量作为子串结束下标。两个上游入口还引用了缺失的库或过程。原样运行器保留这些失败并返回非零。可移植用例分别验证词法条件、错误消息、端口位置往返、写回调起始位置和数量。完整符合性还需逐条核对 R6RS 主报告和库报告的义务。

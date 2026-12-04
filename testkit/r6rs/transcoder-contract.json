@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "transcoder-utf16-leading-feff-roundtrip",
+      "program": "(import (rnrs))\n(write (let* ((text (string #\\xFEFF #\\A)) (tx (make-transcoder (utf-16-codec) (eol-style none)))) (map char->integer (string->list (bytevector->string (string->bytevector text tx) tx)))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-utf16-double-bom-big",
+      "program": "(import (rnrs))\n(write (map char->integer (string->list (get-string-all (open-bytevector-input-port #vu8(254 255 254 255 0 65) (make-transcoder (utf-16-codec) (eol-style none)))))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-utf16-double-bom-little",
+      "program": "(import (rnrs))\n(write (map char->integer (string->list (get-string-all (open-bytevector-input-port #vu8(255 254 255 254 65 0) (make-transcoder (utf-16-codec) (eol-style none)))))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-lookahead-big",
+      "program": "(import (rnrs))\n(define p (open-bytevector-input-port #vu8(254 255 254 255 0 65) (make-transcoder (utf-16-codec) (eol-style none))))\n(let* ((a (lookahead-char p)) (b (lookahead-char p)) (c (get-char p)) (d (get-char p)) (e (get-char p))) (write (list (char->integer a) (char->integer b) (char->integer c) (char->integer d) (eof-object? e))))\n(newline)\n",
+      "stdout": "(65279 65279 65279 65 #t)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-lookahead-little",
+      "program": "(import (rnrs))\n(define p (open-bytevector-input-port #vu8(255 254 255 254 65 0) (make-transcoder (utf-16-codec) (eol-style none))))\n(let* ((a (lookahead-char p)) (b (lookahead-char p)) (c (get-char p)) (d (get-char p)) (e (get-char p))) (write (list (char->integer a) (char->integer b) (char->integer c) (char->integer d) (eof-object? e))))\n(newline)\n",
+      "stdout": "(65279 65279 65279 65 #t)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-empty-or-bom-0",
+      "program": "(import (rnrs) (rnrs eval))\n(write (list (string-length (bytevector->string #vu8() (make-transcoder (utf-16-codec) (eol-style none)))) (eof-object? (get-char (open-bytevector-input-port #vu8() (make-transcoder (utf-16-codec) (eol-style none)))))))\n(newline)\n",
+      "stdout": "(0 #t)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-empty-or-bom-1",
+      "program": "(import (rnrs) (rnrs eval))\n(write (list (string-length (bytevector->string #vu8(254 255) (make-transcoder (utf-16-codec) (eol-style none)))) (eof-object? (get-char (open-bytevector-input-port #vu8(254 255) (make-transcoder (utf-16-codec) (eol-style none)))))))\n(newline)\n",
+      "stdout": "(0 #t)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-empty-or-bom-2",
+      "program": "(import (rnrs) (rnrs eval))\n(write (list (string-length (bytevector->string #vu8(255 254) (make-transcoder (utf-16-codec) (eol-style none)))) (eof-object? (get-char (open-bytevector-input-port #vu8(255 254) (make-transcoder (utf-16-codec) (eol-style none)))))))\n(newline)\n",
+      "stdout": "(0 #t)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-bomless-big-endian",
+      "program": "(import (rnrs) (rnrs eval))\n(write (map char->integer (string->list (bytevector->string #vu8(0 65 254 255 0 66) (make-transcoder (utf-16-codec) (eol-style none))))))\n(newline)\n",
+      "stdout": "(65 65279 66)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-codec-identities",
+      "program": "(import (rnrs) (rnrs eval))\n(write (list (eqv? (latin-1-codec) (latin-1-codec)) (eqv? (utf-8-codec) (utf-8-codec)) (eqv? (utf-16-codec) (utf-16-codec))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-default-options",
+      "program": "(import (rnrs) (rnrs eval))\n(write (let ((tx (make-transcoder (utf-8-codec)))) (list (eqv? (utf-8-codec) (transcoder-codec tx)) (eq? (native-eol-style) (transcoder-eol-style tx)) (transcoder-error-handling-mode tx))))\n(newline)\n",
+      "stdout": "(#t #t replace)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-output-eol-none",
+      "program": "(import (rnrs) (rnrs eval))\n(write (bytevector=? (string->utf8 \"A\\n\\r\\x85;\\x2028;B\") (string->bytevector \"A\\n\\r\\x85;\\x2028;B\" (make-transcoder (utf-8-codec) (eol-style none)))))\n(newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-output-eol-lf",
+      "program": "(import (rnrs) (rnrs eval))\n(write (bytevector=? (string->utf8 \"A\\n\\r\\x85;\\x2028;B\") (string->bytevector \"A\\n\\r\\x85;\\x2028;B\" (make-transcoder (utf-8-codec) (eol-style lf)))))\n(newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-input-eol-lf",
+      "program": "(import (rnrs) (rnrs eval))\n(write (string=? \"A\\nB\\nC\\nD\\nE\\nF\\n\" (bytevector->string (string->utf8 \"A\\rB\\r\\nC\\x85;D\\r\\x85;E\\x2028;F\\n\") (make-transcoder (utf-8-codec) (eol-style lf)))))\n(newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-output-eol-cr",
+      "program": "(import (rnrs) (rnrs eval))\n(write (bytevector=? (string->utf8 \"A\\r\\r\\x85;\\x2028;B\") (string->bytevector \"A\\n\\r\\x85;\\x2028;B\" (make-transcoder (utf-8-codec) (eol-style cr)))))\n(newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-input-eol-cr",
+      "program": "(import (rnrs) (rnrs eval))\n(write (string=? \"A\\nB\\nC\\nD\\nE\\nF\\n\" (bytevector->string (string->utf8 \"A\\rB\\r\\nC\\x85;D\\r\\x85;E\\x2028;F\\n\") (make-transcoder (utf-8-codec) (eol-style cr)))))\n(newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-output-eol-crlf",
+      "program": "(import (rnrs) (rnrs eval))\n(write (bytevector=? (string->utf8 \"A\\r\\n\\r\\x85;\\x2028;B\") (string->bytevector \"A\\n\\r\\x85;\\x2028;B\" (make-transcoder (utf-8-codec) (eol-style crlf)))))\n(newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-input-eol-crlf",
+      "program": "(import (rnrs) (rnrs eval))\n(write (string=? \"A\\nB\\nC\\nD\\nE\\nF\\n\" (bytevector->string (string->utf8 \"A\\rB\\r\\nC\\x85;D\\r\\x85;E\\x2028;F\\n\") (make-transcoder (utf-8-codec) (eol-style crlf)))))\n(newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-output-eol-nel",
+      "program": "(import (rnrs) (rnrs eval))\n(write (bytevector=? (string->utf8 \"A\\x85;\\r\\x85;\\x2028;B\") (string->bytevector \"A\\n\\r\\x85;\\x2028;B\" (make-transcoder (utf-8-codec) (eol-style nel)))))\n(newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-input-eol-nel",
+      "program": "(import (rnrs) (rnrs eval))\n(write (string=? \"A\\nB\\nC\\nD\\nE\\nF\\n\" (bytevector->string (string->utf8 \"A\\rB\\r\\nC\\x85;D\\r\\x85;E\\x2028;F\\n\") (make-transcoder (utf-8-codec) (eol-style nel)))))\n(newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-output-eol-crnel",
+      "program": "(import (rnrs) (rnrs eval))\n(write (bytevector=? (string->utf8 \"A\\r\\x85;\\r\\x85;\\x2028;B\") (string->bytevector \"A\\n\\r\\x85;\\x2028;B\" (make-transcoder (utf-8-codec) (eol-style crnel)))))\n(newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-input-eol-crnel",
+      "program": "(import (rnrs) (rnrs eval))\n(write (string=? \"A\\nB\\nC\\nD\\nE\\nF\\n\" (bytevector->string (string->utf8 \"A\\rB\\r\\nC\\x85;D\\r\\x85;E\\x2028;F\\n\") (make-transcoder (utf-8-codec) (eol-style crnel)))))\n(newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-output-eol-ls",
+      "program": "(import (rnrs) (rnrs eval))\n(write (bytevector=? (string->utf8 \"A\\x2028;\\r\\x85;\\x2028;B\") (string->bytevector \"A\\n\\r\\x85;\\x2028;B\" (make-transcoder (utf-8-codec) (eol-style ls)))))\n(newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-input-eol-ls",
+      "program": "(import (rnrs) (rnrs eval))\n(write (string=? \"A\\nB\\nC\\nD\\nE\\nF\\n\" (bytevector->string (string->utf8 \"A\\rB\\r\\nC\\x85;D\\r\\x85;E\\x2028;F\\n\") (make-transcoder (utf-8-codec) (eol-style ls)))))\n(newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-utf8-one-bom",
+      "program": "(import (rnrs) (rnrs eval))\n(write (map char->integer (string->list (bytevector->string #vu8(239 187 191 239 187 191 65) (make-transcoder (utf-8-codec) (eol-style none))))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-latin1-no-bom",
+      "program": "(import (rnrs) (rnrs eval))\n(write (map char->integer (string->list (bytevector->string #vu8(239 187 191 65) (make-transcoder (latin-1-codec) (eol-style none))))))\n(newline)\n",
+      "stdout": "(239 187 191 65)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-latin1-errors",
+      "program": "(import (rnrs) (rnrs eval))\n(write (list (bytevector->u8-list (string->bytevector \"A\\x1F600;B\" (make-transcoder (latin-1-codec)))) (bytevector->u8-list (string->bytevector \"A\\x1F600;B\" (make-transcoder (latin-1-codec) (eol-style none) (error-handling-mode ignore)))) (let-values (((p extract) (open-bytevector-output-port (make-transcoder (latin-1-codec) (eol-style none) (error-handling-mode raise))))) (guard (c ((i/o-encoding-error? c) (list (eq? p (i/o-error-port c)) (char->integer (i/o-encoding-error-char c))))) (put-char p #\\x1F600) (flush-output-port p)))))\n(newline)\n",
+      "stdout": "((65 63 66) (65 66) (#t 128512))\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-decoding-ignore-replace",
+      "program": "(import (rnrs))\n(write (list (map char->integer (string->list (bytevector->string #vu8(65 255 66) (native-transcoder)))) (bytevector->string #vu8(65 255 66) (make-transcoder (utf-8-codec) (eol-style none) (error-handling-mode ignore)))))\n(newline)\n",
+      "stdout": "((65 65533 66) \"AB\")\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-syntax-names",
+      "program": "(import (rnrs) (rnrs eval))\n(write (let ((lf #f) (crlf #f) (raise #f)) (list (eol-style lf) (eol-style crlf) (error-handling-mode raise))))\n(newline)\n",
+      "stdout": "(lf crlf raise)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    }
+  ]
+}

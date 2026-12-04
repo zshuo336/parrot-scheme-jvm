@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "exact-negative-tiny-log-base-exact-numerators",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs)) (define base (/ -1 (expt 10 400))) (define denominator-log (make-rectangular (* -400 (log 10.0)) (angle -1))) (write (for-all (lambda (n) (< (magnitude (- (log n base) (/ (log n) denominator-log))) 1e-14)) '(1 2 1/2))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-negative-tiny-log-base-inexact-numerators",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs)) (define base (/ -1 (expt 10 400))) (define denominator-log (make-rectangular (* -400 (log 10.0)) (angle -1))) (write (for-all (lambda (n) (< (magnitude (- (log n base) (/ (log n) denominator-log))) 1e-14)) '(1.0 2.0 0.5))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-negative-tiny-rational-log-base-range",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs)) (define scale (expt 10 400)) (define base (/ -3 (* 7 scale))) (define denominator-log (make-rectangular (+ (log (/ 3.0 7.0)) (* -400 (log 10.0))) (angle -1))) (write (for-all (lambda (n) (< (magnitude (- (log n base) (/ (log n) denominator-log))) 1e-13)) (list scale (/ 1 scale)))) (newline)",
+      "stdout": "#t\n"
+    }
+  ]
+}

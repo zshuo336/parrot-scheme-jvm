@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "r6rs-comment-adjacency",
+      "sections": [
+        "report 4.2.1",
+        "report 4.2.3",
+        "libraries 8.2.9"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(define (input text custom?)\n  (let ((source (open-string-input-port (string-append \"#!r6rs\\n\" text))))\n    (if custom?\n        (make-custom-textual-input-port\n          \"comment\" (lambda (b s n)\n                      (let ((k (get-string-n! source b s n)))\n                        (if (eof-object? k) 0 k)))\n          #f #f #f)\n        source)))\n(write\n  (for-all\n    (lambda (custom?)\n      (for-all\n        (lambda (prefix)\n          (for-all (lambda (text expected)\n                     (equal? (read (input (string-append prefix text) custom?)) expected))\n                   '(\"42\" \"'x\" \"X\" \"#t\" \"()\")\n                   '(42 (quote x) X #t ())))\n        '(\"#!r6rs\" \"#!r6rs#!r6rs\" \"#|x|##!r6rs\")))\n    '(#f #t)))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "nonfinite-radices",
+      "sections": [
+        "report 4.2.1",
+        "report 4.2.8",
+        "libraries 8.2.9"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(define (input text custom?)\n  (let ((source (open-string-input-port (string-append \"#!r6rs\\n\" text))))\n    (if custom?\n        (make-custom-textual-input-port\n          \"nonfinite\" (lambda (b s n)\n                        (let ((k (get-string-n! source b s n)))\n                          (if (eof-object? k) 0 k)))\n          #f #f #f)\n        source)))\n(define (same-number? a b)\n  (define (same-real? a b) (if (nan? a) (nan? b) (eqv? a b)))\n  (and (same-real? (real-part a) (real-part b))\n       (same-real? (imag-part a) (imag-part b))))\n(write\n  (for-all\n    (lambda (prefix radix)\n      (for-all\n        (lambda (text)\n          (let* ((source (string-append prefix text))\n                 (body (if (= (string-length prefix) 4) (string-append \"#i\" text) text))\n                 (expected (string->number body)))\n            (and (same-number? (string->number source) expected)\n                 (same-number? (string->number body radix) expected)\n                 (for-all (lambda (custom?)\n                            (same-number? (read (input source custom?)) expected))\n                          '(#f #t)))))\n        '(\"+inf.0\" \"-inf.0\" \"+nan.0\" \"-nan.0\" \"+inf.0i\" \"1+inf.0i\" \"+inf.0@0\")))\n    '(\"#b\" \"#o\" \"#d\" \"#x\" \"#i#b\" \"#i#o\" \"#i#d\" \"#i#x\")\n    '(2 8 10 16 2 8 10 16)))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "mantissa-rounding",
+      "sections": [
+        "report 4.2.1",
+        "report 4.2.8",
+        "libraries 8.2.9"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(define (input text custom?)\n  (let ((source (open-string-input-port (string-append \"#!r6rs\\n\" text))))\n    (if custom?\n        (make-custom-textual-input-port\n          \"mantissa\" (lambda (b s n)\n                       (let ((k (get-string-n! source b s n)))\n                         (if (eof-object? k) 0 k)))\n          #f #f #f)\n        source)))\n(write\n  (for-all\n    (lambda (text expected)\n      (and (eqv? (string->number text) expected)\n           (for-all (lambda (custom?) (eqv? (read (input text custom?)) expected))\n                    '(#f #t))))\n    '(\"1.1|1\" \"1.25|2\" \"1.75|2\" \"7|2\" \"-1.25|2\" \"-1.75|2\"\n      \"1.25000000000000001|2\" \"1.24999999999999999|2\"\n      \"-1.25000000000000001|2\" \"1.0|0\" \"-1.0|0\"\n      \"3e-324|1\" \"-3e-324|1\" \"1.1|1+1.75|2i\")\n    '(1.0 1.0 2.0 8.0 -1.0 -2.0 1.5 1.0 -1.5 0.0 -0.0 0.0 -0.0 1.0+2.0i)))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "mantissa-exact",
+      "sections": [
+        "report 4.2.1",
+        "report 4.2.8",
+        "libraries 8.2.9"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(write\n  (and\n    (for-all\n      (lambda (text expected) (eqv? (string->number text) expected))\n      '(\"#e1.1|1\" \"#e1.1|53\" \"#e1.1|54\" \"#e1.1|0\" \"#e1.25000000000000001|2\"\n        \"#e1.1\" \"#e1.1|1+1.75|2i\" \"#e1.5|1000\")\n      '(1 2476979795053773/2251799813685248 9907919180215091/9007199254740992\n        0 3/2 11/10 1+2i 3/2))\n    (= (string->number \"#e1e400|1\") (expt 2 1329))\n    (= (string->number \"#e1e-400|1\") (expt 2 -1329))))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "numeric-representation-portable",
+      "sections": [
+        "report 11.7.4.3"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(write\n  (and\n    (for-all\n      (lambda (radix)\n        (for-all\n          (lambda (n)\n            (let ((text (number->string n radix)))\n              (and (eqv? n (string->number text radix))\n                   (eqv? (inexact n) (string->number (string-append \"#i\" text) radix)))))\n          '(1/2 3/4 255 -255 1/2+3/4i)))\n      '(2 8 10 16))\n    (for-all\n      (lambda (p)\n        (for-all (lambda (n) (eqv? n (string->number (number->string n 10 p))))\n                 '(0.0 -0.0 1.1 1.5 1e308 4.9e-324 1.5e-323 2.2250738585072014e-308)))\n      '(1 2 3 52 53 54 1000))))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-polar",
+      "sections": [
+        "report 4.2.8",
+        "report 11.7.4.3"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(define (reject? text)\n  (let ((p (open-string-input-port (string-append \"#!r6rs\\n\" text))))\n    (and (not (string->number text))\n         (guard (c ((lexical-violation? c) (and (i/o-read-error? c) (eq? p (i/o-error-port c)))))\n           (read p) #f))))\n(write\n  (and\n    (for-all reject? '(\"#e1@1\" \"#e1.0@1\" \"#e1@1.1|2\"))\n    (for-all (lambda (text) (eqv? (string->number text) 0)) '(\"#e0@1\" \"#e0.0@-1\"))\n    (eqv? (string->number \"#e1.5@0\") 3/2)))\n(newline)\n",
+      "stdout": "#t\n"
+    }
+  ]
+}

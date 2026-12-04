@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "unicode-titlecase-cased-combining-first",
+      "sections": ["unicode 1.2", "unicode 1.1"],
+      "program": "(import (rnrs)) (write (map (lambda (text) (map char->integer (string->list (string-titlecase text)))) (list \"\\x345;\" \"\\x345;A\" \"a \\x345;B\" \"\\x345;\\x301;\"))) (newline)",
+      "stdout": "((921) (921 65) (65 32 921 66) (921 769))\n"
+    },
+    {
+      "id": "unicode-titlecase-cased-combining-context",
+      "sections": ["unicode 1.2", "unicode 1.1"],
+      "program": "(import (rnrs)) (write (map (lambda (text) (map char->integer (string->list (string-titlecase text)))) (list \"a\\x345;B\" \"1\\x345;A\" \"'\\x345;A\" \"\\x301;\\x345;A\"))) (newline)",
+      "stdout": "((65 837 98) (49 921 97) (39 921 65) (769 921 65))\n"
+    },
+    {
+      "id": "unicode-titlecase-combining-through-eval",
+      "sections": ["unicode 1.2", "eval"],
+      "program": "(import (rnrs) (rnrs eval)) (write (eval '(map char->integer (string->list (string-titlecase \"\\x345;A\"))) (environment '(rnrs)))) (newline)",
+      "stdout": "(921 65)\n"
+    }
+  ]
+}

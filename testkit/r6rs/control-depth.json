@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "control-depth-non-tail",
+      "program": "(import (rnrs))\n(write (let loop ((n 5000)) (if (zero? n) 0 (+ 1 (loop (- n 1))))))\n(newline)\n",
+      "stdout": "5000\n",
+      "sections": [
+        "R6RS 5.3",
+        "R6RS 5.6",
+        "R6RS 5.8",
+        "R6RS 5.12",
+        "R6RS 11.15"
+      ]
+    },
+    {
+      "id": "control-depth-handlers",
+      "program": "(import (rnrs))\n(write (let loop ((n 5000)) (if (zero? n) (raise-continuable 42) (with-exception-handler (lambda (c) c) (lambda () (loop (- n 1)))))))\n(newline)\n",
+      "stdout": "42\n",
+      "sections": [
+        "R6RS 5.3",
+        "R6RS 5.6",
+        "R6RS 5.8",
+        "R6RS 5.12",
+        "R6RS 11.15"
+      ]
+    },
+    {
+      "id": "control-depth-wind",
+      "program": "(import (rnrs))\n(write (let ((entered 0) (left 0)) (let loop ((n 5000)) (unless (zero? n) (dynamic-wind (lambda () (set! entered (+ entered 1))) (lambda () (loop (- n 1))) (lambda () (set! left (+ left 1)))))) (list entered left)))\n(newline)\n",
+      "stdout": "(5000 5000)\n",
+      "sections": [
+        "R6RS 5.3",
+        "R6RS 5.6",
+        "R6RS 5.8",
+        "R6RS 5.12",
+        "R6RS 11.15"
+      ]
+    },
+    {
+      "id": "control-depth-catch-deep",
+      "program": "(import (rnrs))\n(write (guard (c ((assertion-violation? c) 42)) (let loop ((n 5000)) (if (zero? n) (car 1) (+ 1 (loop (- n 1)))))))\n(newline)\n",
+      "stdout": "42\n",
+      "sections": [
+        "R6RS 5.3",
+        "R6RS 5.6",
+        "R6RS 5.8",
+        "R6RS 5.12",
+        "R6RS 11.15"
+      ]
+    },
+    {
+      "id": "control-depth-values",
+      "program": "(import (rnrs))\n(write (call-with-values (lambda () (let loop ((n 5000)) (if (zero? n) (values 20 22) (call-with-values (lambda () (loop (- n 1))) values)))) +))\n(newline)\n",
+      "stdout": "42\n",
+      "sections": [
+        "R6RS 5.3",
+        "R6RS 5.6",
+        "R6RS 5.8",
+        "R6RS 5.12",
+        "R6RS 11.15"
+      ]
+    },
+    {
+      "id": "control-depth-continuation",
+      "program": "(import (rnrs))\n(write (let ((saved #f) (again #t)) (let ((answer (let loop ((n 5000)) (if (zero? n) (call/cc (lambda (k) (set! saved k) 0)) (+ 1 (loop (- n 1))))))) (if again (begin (set! again #f) (saved 42)) answer))))\n(newline)\n",
+      "stdout": "5042\n",
+      "sections": [
+        "R6RS 5.3",
+        "R6RS 5.6",
+        "R6RS 5.8",
+        "R6RS 5.12",
+        "R6RS 11.15"
+      ]
+    },
+    {
+      "id": "control-depth-tail",
+      "program": "(import (rnrs)) (write (let loop ((n 100000) (s 0)) (if (zero? n) s (loop (- n 1) (+ s n))))) (newline)\n",
+      "stdout": "5000050000\n",
+      "sections": [
+        "R6RS 5.11",
+        "R6RS 11.20"
+      ]
+    }
+  ]
+}

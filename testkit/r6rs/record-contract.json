@@ -1,0 +1,268 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "cases": [
+    {
+      "id": "record-type-input-field-private",
+      "program": "(import (rnrs)) (define-syntax build (syntax-rules () ((_ type maker getter) (let () (define-record-type type (fields x)) (getter (maker 42)))))) (write (build t make-t t-x)) (newline)\n",
+      "stdout": "42\n",
+      "sections": [
+        "libraries 6.2",
+        "11.19"
+      ]
+    },
+    {
+      "id": "record-protocol-false-base",
+      "sections": [
+        "lib:6.2",
+        "lib:6.3"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) #t) (else (list 'wrong-condition (syntax-violation? c)))) (eval '(let () (define-record-type t (fields x) (protocol #f)) (make-t 1)) (environment '(rnrs))) #f)) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "record-protocol-false-parent",
+      "sections": [
+        "lib:6.2",
+        "lib:6.3"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) #t) (else (list 'wrong-condition (syntax-violation? c)))) (eval '(let () (define-record-type t (fields x)) (define-record-type u (parent t) (fields y) (protocol #f)) (make-u 1 2)) (environment '(rnrs))) #f)) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "record-protocol-false-parent-rtd",
+      "sections": [
+        "lib:6.2",
+        "lib:6.3"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) #t) (else (list 'wrong-condition (syntax-violation? c)))) (eval '(let () (define-record-type t (fields x)) (define-record-type u (parent-rtd (record-type-descriptor t) (record-constructor-descriptor t)) (fields y) (protocol #f)) (make-u 1 2)) (environment '(rnrs))) #f)) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "record-parent-rtd-false-type",
+      "sections": [
+        "lib:6.2",
+        "lib:6.3"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) #t) (else (list 'wrong-condition (syntax-violation? c)))) (eval '(let () (define-record-type t (parent-rtd #f #f) (fields x)) (make-t 1)) (environment '(rnrs))) #f)) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "record-parent-rtd-false-constructor",
+      "sections": [
+        "lib:6.2",
+        "lib:6.3"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) #t) (else (list 'wrong-condition (syntax-violation? c)))) (eval '(let () (define-record-type t (fields x)) (define-record-type u (parent-rtd (record-type-descriptor t) #f) (fields y)) (make-u 1 2)) (environment '(rnrs))) #f)) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "record-custom-child-default-parent",
+      "sections": [
+        "lib:6.2",
+        "lib:6.3"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define t (make-record-type-descriptor 't #f #f #f #f '#((immutable x)))) (define u (make-record-type-descriptor 'u t #f #f #f '#((immutable y)))) (define tc (make-record-constructor-descriptor t #f #f)) (define uc (make-record-constructor-descriptor u tc (lambda (n) (lambda (v) ((n v) (+ v 1)))))) (define r ((record-constructor uc) 41)) (write (list ((record-accessor t 0) r) ((record-accessor u 0) r))) (newline)\n",
+      "stdout": "(41 42)\n"
+    },
+    {
+      "id": "record-implicit-macro-hygiene",
+      "sections": [
+        "lib:6.2",
+        "lib:6.3"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(let ((make-t 0) (t? 0) (t-x 0)) (define-syntax go (syntax-rules () ((_) (let () (define-record-type t (fields x)) (t-x (make-t 42)))))) (write (go)) (newline))\n",
+      "stdout": "42\n"
+    },
+    {
+      "id": "record-explicit-protocol-side-effect",
+      "sections": [
+        "lib:6.2",
+        "lib:6.3"
+      ],
+      "program": "(import (rnrs) (rnrs eval))\n(define events '()) (define-record-type t (fields x) (protocol (begin (set! events (cons 'eval events)) (lambda (p) (set! events (cons 'call events)) p)))) (define r (make-t 42)) (write (list (t-x r) (reverse events))) (newline)\n",
+      "stdout": "(42 (eval call))\n"
+    },
+    {
+      "id": "record-mutable-macro-hygiene",
+      "program": "(import (rnrs) (rnrs eval))\n(let ((make-t 0) (t? 0) (t-x 0) (t-x-set! 0)) (define-syntax go (syntax-rules () ((_ v) (let () (define-record-type t (fields (mutable x))) (define r (make-t v)) (t-x-set! r 42) (list (t-x r) (t? r)))))) (write (go 7)) (newline))\n",
+      "stdout": "(42 #t)\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-syntax-case-hygiene",
+      "program": "(import (rnrs) (rnrs eval))\n(let ((make-t 0) (t? 0) (t-x 0) (t-x-set! 0)) (define-syntax go (lambda (stx) (syntax-case stx () ((_ v) #'(let () (define-record-type t (fields (mutable x))) (define r (make-t v)) (t-x-set! r 42) (list (t-x r) (t? r))))))) (write (go 7)) (newline))\n",
+      "stdout": "(42 #t)\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-field-input-type-private",
+      "program": "(import (rnrs)) (define-syntax build (syntax-rules () ((_ field) (let () (define-record-type t (fields field)) (t-x (make-t 42)))))) (write (build x)) (newline)\n",
+      "stdout": "42\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-repeated-introductions",
+      "program": "(import (rnrs) (rnrs eval))\n(define-syntax make (syntax-rules () ((_ value) (let () (define-record-type t (fields x)) (let ((r (make-t value))) (list r t? t-x)))))) (define a (make 1)) (define b (make 2)) (write (list ((caddr a) (car a)) ((caddr b) (car b)) ((cadr a) (car b)) ((cadr b) (car a)))) (newline)\n",
+      "stdout": "(1 2 #f #f)\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-macro-eval-context",
+      "program": "(import (rnrs) (rnrs eval))\n(write (eval '(let ((make-t 0) (t-x 0)) (define-syntax build (syntax-rules () ((_) (let () (define-record-type t (fields x)) (t-x (make-t 42)))))) (build)) (environment '(rnrs)))) (newline)\n",
+      "stdout": "42\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-parent-rtd-valid",
+      "program": "(import (rnrs) (rnrs eval))\n(define-record-type t (fields x)) (define-record-type u (parent-rtd (record-type-descriptor t) (record-constructor-descriptor t)) (fields y)) (define r (make-u 41 42)) (write (list (t-x r) (u-y r) (t? r) (u? r))) (newline)\n",
+      "stdout": "(41 42 #t #t)\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-uid-display-name",
+      "program": "(import (rnrs) (rnrs eval))\n(define a (make-record-type-descriptor 'one #f 'same #f #f '#((mutable x) (immutable x)))) (define b (make-record-type-descriptor 'two #f 'same #f #f '#((mutable x) (immutable x)))) (write (list (eqv? a b) (record-type-name a) (record-type-field-names a) (record-field-mutable? a 0) (record-field-mutable? a 1))) (newline)\n",
+      "stdout": "(#t one #(x x) #t #f)\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-uid-field-incompatibility",
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) #t) (else #f)) (make-record-type-descriptor 't #f 'same #f #f '#((mutable x))) (make-record-type-descriptor 't #f 'same #f #f '#((immutable x))) #f)) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-uid-declared-opacity",
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) #t) (else #f)) (define p (make-record-type-descriptor 'p #f #f #f #t '#())) (make-record-type-descriptor 't p 'same #f #f '#()) (make-record-type-descriptor 't p 'same #f #t '#()) #f)) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-opacity-inheritance",
+      "program": "(import (rnrs) (rnrs eval))\n(define p (make-record-type-descriptor 'p #f #f #f #t '#((mutable x)))) (define t (make-record-type-descriptor 't p #f #f #f '#((immutable x)))) (define r ((record-constructor (make-record-constructor-descriptor t #f #f)) 41 42)) ((record-mutator p 0) r 43) (write (list (record? r) (record-type-opaque? t) ((record-predicate p) r) ((record-accessor p 0) r) ((record-accessor t 0) r) (guard (c ((assertion-violation? c) #t)) (record-rtd r) #f))) (newline)\n",
+      "stdout": "(#f #t #t 43 42 #t)\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-sealed-parent",
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) #t) (else #f)) (define p (make-record-type-descriptor 'p #f #f #t #f '#())) (make-record-type-descriptor 't p #f #f #f '#()) #f)) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-immutable-mutator",
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) #t) (else #f)) (define t (make-record-type-descriptor 't #f #f #f #f '#((immutable x)))) (record-mutator t 0) #f)) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-wrong-instance",
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) #t) (else #f)) (define t (make-record-type-descriptor 't #f #f #f #f '#((mutable x)))) (define u (make-record-type-descriptor 't #f #f #f #f '#((mutable x)))) ((record-accessor t 0) ((record-constructor (make-record-constructor-descriptor u #f #f)) 42)) #f)) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-constructor-custom-result",
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) #t) (else #f)) (define t (make-record-type-descriptor 't #f #f #f #f '#())) (record-constructor (make-record-constructor-descriptor t #f (lambda (p) 42))) #f)) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-constructor-continuation",
+      "program": "(import (rnrs) (rnrs eval))\n(define t (make-record-type-descriptor 't #f #f #f #f '#((immutable x)))) (define events '()) (define r (call/cc (lambda (escape) (record-constructor (make-record-constructor-descriptor t #f (lambda (p) (dynamic-wind (lambda () (set! events (cons 'in events))) (lambda () (escape (p 42))) (lambda () (set! events (cons 'out events)))))))))) (write (list ((record-accessor t 0) r) (reverse events))) (newline)\n",
+      "stdout": "(42 (in out))\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-default-child-custom-parent",
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) #t) (else #f)) (define t (make-record-type-descriptor 't #f #f #f #f '#())) (define u (make-record-type-descriptor 'u t #f #f #f '#())) (define tc (make-record-constructor-descriptor t #f (lambda (p) p))) (make-record-constructor-descriptor u tc #f) #f)) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-descriptor-empty-fields",
+      "program": "(import (rnrs) (rnrs eval))\n(define-record-type a) (define-record-type b (parent a)) (define r (make-b)) (write (list (a? r) (b? r) (record-type-field-names (record-type-descriptor a)) (eq? (record-rtd r) (record-type-descriptor b)))) (newline)\n",
+      "stdout": "(#t #t #() #t)\n",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ]
+    },
+    {
+      "id": "record-exported-macro-hygiene",
+      "sections": [
+        "libraries 6.2",
+        "7.1",
+        "11.19"
+      ],
+      "program": "(library (record maker) (export build) (import (rnrs)) (define-syntax build (syntax-rules () ((_ v) (let () (define-record-type t (fields (mutable x))) (define r (make-t v)) (t-x-set! r (+ (t-x r) 1)) (list (t-x r) (t? r)))))))\n(import (rnrs) (rnrs eval) (rename (record maker) (build construct))) (write (list (let ((make-t 0) (t-x 0) (t-x-set! 0) (t? 0)) (construct 41)) (eval '(let ((make-t 0) (t-x 0) (t-x-set! 0) (t? 0)) (build 42)) (environment '(rnrs) '(record maker))))) (newline)\n",
+      "stdout": "((42 #t) (43 #t))\n"
+    }
+  ]
+}

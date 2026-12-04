@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "bytevector-utf16-resynchronization-policy",
+      "program": "(import (rnrs))\n(write (map char->integer (string->list (utf16->string #vu8(216 0 0 65) (endianness big)))))\n(newline)\n",
+      "stdout": "(65533 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    }
+  ]
+}

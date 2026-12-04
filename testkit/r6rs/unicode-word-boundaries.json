@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "unicode-titlecase-default-midletter",
+      "sections": ["unicode 1.2", "UAX29 WB6 WB7"],
+      "program": "(import (rnrs)) (write (map string-titlecase '(\"a:A\" \"a:\\x308;A\" \"a\\xFE55;A\" \"a\\xFF1A;A\" \"a:a:\" \"a:a,a\"))) (newline)",
+      "stdout": "(\"A:a\" \"A:\u0308a\" \"A\ufe55a\" \"A\uff1aa\" \"A:a:\" \"A:a,A\")\n"
+    },
+    {
+      "id": "unicode-titlecase-separate-words-sigma",
+      "sections": ["unicode 1.2", "UAX29 WB6 WB7"],
+      "program": "(import (rnrs)) (write (map string-titlecase '(\"a::A\" \"a:1A\" \"a.\\x3A3;\" \"a:\\x3A3;\" \"a:\\x3A3;A\"))) (newline)",
+      "stdout": "(\"A::A\" \"A:1A\" \"A.\u03c2\" \"A:\u03c2\" \"A:\u03c3a\")\n"
+    },
+    {
+      "id": "unicode-titlecase-default-boundaries-eval",
+      "sections": ["unicode 1.2", "eval"],
+      "program": "(import (rnrs) (rnrs eval)) (write (eval '(string-titlecase \"a:A\") (environment '(rnrs)))) (newline)",
+      "stdout": "\"A:a\"\n"
+    }
+  ]
+}

@@ -1,0 +1,914 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "exact-large-nonsquare-root",
+      "sections": [
+        "report 11.7.3"
+      ],
+      "program": "(import (rnrs)) (define x (* 2 (expt 10 400))) (write (< (abs (- (/ (sqrt x) 1e200) (sqrt 2.0))) 1e-14)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-small-nonsquare-root",
+      "sections": [
+        "report 11.7.3"
+      ],
+      "program": "(import (rnrs)) (define x (/ 2 (expt 10 400))) (write (< (abs (- (/ (sqrt x) 1e-200) (sqrt 2.0))) 1e-14)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-negative-nonsquare-root",
+      "sections": [
+        "report 11.7.3"
+      ],
+      "program": "(import (rnrs)) (define big (sqrt (* -2 (expt 10 400)))) (define small (sqrt (/ -2 (expt 10 400)))) (write (and (zero? (real-part big)) (zero? (real-part small)) (< (abs (- (/ (imag-part big) 1e200) (sqrt 2.0))) 1e-14) (< (abs (- (/ (imag-part small) 1e-200) (sqrt 2.0))) 1e-14))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-logarithm-outside-double-range",
+      "sections": [
+        "report 11.7.3"
+      ],
+      "program": "(import (rnrs)) (define big (expt 10 1000)) (define expected (* 1000 (log 10.0))) (write (and (< (abs (- (log big) expected)) 1e-10) (< (abs (+ (log (/ 1 big)) expected)) 1e-10) (< (abs (- (log big (* big big)) 0.5)) 1e-14))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-negative-logarithm-principal-branch",
+      "sections": [
+        "report 11.7.3"
+      ],
+      "program": "(import (rnrs)) (define big (expt 10 1000)) (define z (log (- big))) (define q (log (- big) big)) (write (and (< (abs (- (real-part z) (* 1000 (log 10.0)))) 1e-10) (< (abs (- (imag-part z) (angle -1))) 1e-14) (< (abs (- (real-part q) 1.0)) 1e-14) (> (imag-part q) 0.0))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "identifier-retained-original-antimark",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5"
+      ],
+      "program": "(import (rnrs)) (define-syntax same (let ((saved #f)) (lambda (s) (syntax-case s () ((_ id) (let ((result (and saved (bound-identifier=? saved #'id)))) (set! saved #'id) (datum->syntax #'id result))))))) (write (let ((results (list (same x) (same x) (same x)))) (list (length (filter (lambda (x) x) results)) (length results)))) (newline)",
+      "stdout": "(2 3)\n"
+    },
+    {
+      "id": "identifier-retained-substitutions-and-free-binding",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5"
+      ],
+      "program": "(import (rnrs)) (define-syntax compare (let ((saved #f)) (lambda (s) (syntax-case s () ((_ id) (let ((result (and saved (list (bound-identifier=? saved #'id) (free-identifier=? saved #'id))))) (set! saved #'id) (datum->syntax #'id (list 'quote result)))))))) (write (let ((x 1)) (let ((results (list (compare x) (let ((x 2)) (compare x))))) (or (equal? results '(#f (#t #f))) (equal? results '((#t #f) #f)))))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "identifier-retained-introduction-marks",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5"
+      ],
+      "program": "(import (rnrs)) (define-syntax same (let ((saved '())) (lambda (s) (syntax-case s () ((_ id) (let ((result (exists (lambda (other) (bound-identifier=? other #'id)) saved))) (set! saved (cons #'id saved)) (datum->syntax #'id result))))))) (define-syntax introduce (syntax-rules () ((_) (list (same x) (same x))))) (write (let ((results (append (introduce) (introduce)))) (list (length (filter (lambda (x) x) results)) (length results)))) (newline)",
+      "stdout": "(2 4)\n"
+    },
+    {
+      "id": "identifier-datum-to-syntax-retained-antimark",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (define-syntax compare (let ((saved #f)) (lambda (s) (syntax-case s () ((_ id) (let ((result (and saved (bound-identifier=? (datum->syntax saved 'y) (datum->syntax #'id 'y))))) (set! saved #'id) (datum->syntax #'id result))))))) (write (let ((results (list (compare x) (compare y)))) (list (length (filter (lambda (x) x) results)) (length results)))) (newline)",
+      "stdout": "(1 2)\n"
+    },
+    {
+      "id": "syntax-body-official-definition-splice",
+      "sections": [
+        "report 11.3",
+        "report 11.18"
+      ],
+      "program": "(import (rnrs)) (write (let () (let-syntax ((def (syntax-rules () ((_ stuff ...) (define stuff ...))))) (def foo 42)) foo)) (newline) (write (let () (let-syntax ()) 5)) (newline)",
+      "stdout": "42\n5\n"
+    },
+    {
+      "id": "syntax-body-forward-region-and-order",
+      "sections": [
+        "report 11.3",
+        "report 11.18"
+      ],
+      "program": "(import (rnrs)) (write (let () (define (read) x) (let-syntax ((def (syntax-rules () ((_ name value) (define name value))))) (def x 42)) (define y (+ (read) 1)) (list (read) y))) (newline)",
+      "stdout": "(42 43)\n"
+    },
+    {
+      "id": "syntax-body-private-transformer-retention",
+      "sections": [
+        "report 11.3",
+        "report 11.18"
+      ],
+      "program": "(import (rnrs)) (define-syntax private (syntax-rules () ((_) 'outer))) (write (let () (let-syntax ((private (syntax-rules () ((_) 42)))) (define-syntax public (syntax-rules () ((_) (private))))) (list (public) (private)))) (newline)",
+      "stdout": "(42 outer)\n"
+    },
+    {
+      "id": "syntax-body-official-recursive-rhs-context",
+      "sections": [
+        "report 11.18"
+      ],
+      "program": "(import (rnrs)) (write (list (let ((f (lambda (x) (+ x 1)))) (let-syntax ((f (syntax-rules () ((_ x) x))) (g (syntax-rules () ((_ x) (f x))))) (list (f 1) (g 1)))) (let ((f (lambda (x) (+ x 1)))) (letrec-syntax ((f (syntax-rules () ((_ x) x))) (g (syntax-rules () ((_ x) (f x))))) (list (f 1) (g 1)))))) (newline)",
+      "stdout": "((1 2) (1 1))\n"
+    },
+    {
+      "id": "syntax-body-contextual-keyword-capture",
+      "sections": [
+        "report 11.18",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write (let () (let-syntax ((answer (syntax-rules () ((_) 42)))) (define-syntax use (lambda (stx) (datum->syntax #'anchor '(answer)))) (define x (use))) x)) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "syntax-body-introduced-keywords",
+      "sections": [
+        "report 11.18",
+        "report 11.19"
+      ],
+      "program": "(import (rnrs)) (define-syntax block (syntax-rules () ((_ name) (let-syntax ((private (syntax-rules () ((_) 42)))) (define name (private)))))) (write (let ((private 99)) (block result) (list result private))) (newline)",
+      "stdout": "(42 99)\n"
+    },
+    {
+      "id": "syntax-body-library-generated-exports",
+      "sections": [
+        "report 7.1",
+        "report 11.18"
+      ],
+      "program": "(library (local syntax) (export answer get) (import (rnrs)) (let-syntax ((def (syntax-rules () ((_ name value) (define name value)))) (defmacro (syntax-rules () ((_ name value) (define-syntax name (syntax-rules () ((_) value))))))) (def answer 42) (defmacro get 43))) (import (rnrs) (local syntax)) (write (list answer (get))) (newline)",
+      "stdout": "(42 43)\n"
+    },
+    {
+      "id": "syntax-body-contextual-runtime-shadow",
+      "sections": [
+        "report 11.18",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs)) (write (let-syntax ((answer (syntax-rules () ((_) 1)))) (let ((answer 42)) (define-syntax get (lambda (stx) (datum->syntax #'anchor 'answer))) (get)))) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "expansion-nested-eval-library-visit",
+      "sections": [
+        "report 7.2",
+        "libraries 12.3",
+        "libraries 16"
+      ],
+      "program": "(library (helper) (export inner) (import (rnrs)) (define-syntax inner (lambda (stx) #'42))) (import (rnrs) (for (rnrs eval) expand)) (define-syntax outer (let ((e (environment '(rnrs) '(helper)))) (lambda (stx) (datum->syntax #'outer (eval '(inner) e))))) (write (list (outer) (outer))) (newline)",
+      "stdout": "(42 42)\n"
+    },
+    {
+      "id": "expansion-nested-continuation-escape",
+      "sections": [
+        "report 11.15",
+        "libraries 12.3",
+        "libraries 16"
+      ],
+      "program": "(library (shared) (export box) (import (rnrs)) (define box (vector #f))) (library (inner) (export inner) (import (rnrs) (for (shared) expand)) (define-syntax inner (lambda (stx) ((vector-ref box 0) #'42)))) (import (rnrs) (for (rnrs eval) expand) (for (shared) expand)) (define-syntax outer (lambda (stx) (call/cc (lambda (leave) (vector-set! box 0 leave) (eval '(inner) (environment '(rnrs) '(inner))) #'0)))) (write (outer)) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "expansion-nested-wind-escape",
+      "sections": [
+        "report 11.15",
+        "libraries 12.3",
+        "libraries 16"
+      ],
+      "program": "(library (shared) (export box add events) (import (rnrs)) (define box (vector #f)) (define entries '()) (define (add e) (set! entries (append entries (list e)))) (define (events) entries)) (library (inner) (export inner) (import (rnrs) (for (shared) expand)) (define-syntax inner (lambda (stx) (dynamic-wind (lambda () (add 'inner-in)) (lambda () ((vector-ref box 0) #'42)) (lambda () (add 'inner-out)))))) (import (rnrs) (for (rnrs eval) expand) (for (shared) expand)) (define-syntax outer (lambda (stx) (let ((value (call/cc (lambda (leave) (vector-set! box 0 leave) (dynamic-wind (lambda () (add 'outer-in)) (lambda () (eval '(inner) (environment '(rnrs) '(inner)))) (lambda () (add 'outer-out))))))) (datum->syntax #'outer (list 'quote (list (syntax->datum value) (events))))))) (write (outer)) (newline)",
+      "stdout": "(42 (outer-in inner-in inner-out outer-out))\n"
+    },
+    {
+      "id": "expansion-nested-handler-recovery",
+      "sections": [
+        "report 11.14",
+        "libraries 12.3",
+        "libraries 16"
+      ],
+      "program": "(library (inner) (export bad good) (import (rnrs)) (define-syntax bad (lambda (stx) (syntax-violation 'bad \"nested\" stx))) (define-syntax good (lambda (stx) #'42))) (import (rnrs) (for (rnrs eval) expand)) (define-syntax outer (lambda (stx) (let ((e (environment '(rnrs) '(inner)))) (let ((caught (guard (c ((syntax-violation? c) (condition-message c))) (eval '(bad) e)))) (datum->syntax #'outer (list 'quote (list caught (eval '(good) e)))))))) (write (outer)) (newline)",
+      "stdout": "(\"nested\" 42)\n"
+    },
+    {
+      "id": "expansion-multiple-compiler-escape",
+      "sections": [
+        "report 11.15",
+        "libraries 12.3",
+        "libraries 16"
+      ],
+      "program": "(library (shared) (export box) (import (rnrs)) (define box (vector #f))) (library (last) (export last) (import (rnrs) (for (shared) expand)) (define-syntax last (lambda (stx) ((vector-ref box 0) #'42)))) (library (middle) (export middle) (import (rnrs) (for (rnrs eval) expand)) (define-syntax middle (lambda (stx) (eval '(last) (environment '(rnrs) '(last))) #'0))) (import (rnrs) (for (rnrs eval) expand) (for (shared) expand)) (define-syntax outer (lambda (stx) (call/cc (lambda (leave) (vector-set! box 0 leave) (eval '(middle) (environment '(rnrs) '(middle))) #'0)))) (write (outer)) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "library-expansion-helper",
+      "sections": [
+        "report 7.2",
+        "libraries 12.3"
+      ],
+      "program": "(library (helper) (export twice) (import (rnrs)) (define secret 21) (define (twice n) (+ n secret))) (import (rnrs) (for (helper) expand)) (define-syntax answer (lambda (stx) (datum->syntax #'answer (twice 21)))) (write (answer)) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "library-shared-expansion-state",
+      "sections": [
+        "report 7.2",
+        "libraries 12.3"
+      ],
+      "program": "(library (counter) (export next) (import (rnrs)) (define n 0) (define (next) (set! n (+ n 1)) n)) (import (rnrs) (for (counter) expand)) (define-syntax a (let ((initial (next))) (lambda (stx) (datum->syntax #'a (if (identifier? stx) initial (next)))))) (define-syntax b (let ((initial (next))) (lambda (stx) (datum->syntax #'b (if (identifier? stx) initial (next)))))) (write (list-sort < (list a b (a) (b)))) (newline)",
+      "stdout": "(1 2 3 4)\n"
+    },
+    {
+      "id": "library-reexport-expansion-level",
+      "sections": [
+        "report 7.2"
+      ],
+      "program": "(library (helper) (export answer) (import (rnrs)) (define secret 40) (define (answer n) (+ n secret))) (library (relay) (export result) (import (for (rename (only (helper) answer) (answer result)) expand))) (import (rnrs) (relay)) (define-syntax answer (lambda (stx) (datum->syntax #'answer (result 2)))) (write (answer)) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "library-meta-two-transformer",
+      "sections": [
+        "report 7.2",
+        "libraries 12.3"
+      ],
+      "program": "(library (helper) (export result) (import (rnrs)) (define (result) 42)) (import (rnrs) (for (helper) (meta 2))) (define-syntax outer (let-syntax ((inner (lambda (stx) (with-syntax ((n (datum->syntax #'inner (result)))) #'(lambda (input) #'n))))) (inner))) (write (outer)) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "library-negative-level-introduction",
+      "sections": [
+        "report 7.2",
+        "libraries 12.4"
+      ],
+      "program": "(library (introducer) (export make-add) (import (except (rnrs base) +) (for (only (rnrs base) +) (meta -1)) (rnrs syntax-case)) (define (make-add stx) (syntax-case stx () ((_ n) #'(+ n 2))))) (import (rnrs) (for (introducer) expand)) (define-syntax add-two make-add) (write (add-two 40)) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "library-official-mvlet-let-div",
+      "sections": [
+        "report 7.3",
+        "libraries 12.4"
+      ],
+      "program": "(library (my-helpers id-stuff) (export find-dup) (import (rnrs)) (define (find-dup l) (and (pair? l) (let loop ((rest (cdr l))) (cond ((null? rest) (find-dup (cdr l))) ((bound-identifier=? (car l) (car rest)) (car rest)) (else (loop (cdr rest)))))))) (library (my-helpers values-stuff) (export mvlet) (import (rnrs) (for (my-helpers id-stuff) expand)) (define-syntax mvlet (lambda (stx) (syntax-case stx () ((_ ((id ...) expr) body0 body ...) (not (find-dup #'(id ...))) #'(call-with-values (lambda () expr) (lambda (id ...) body0 body ...))))))) (library (let-div) (export let-div) (import (rnrs) (my-helpers values-stuff) (rnrs r5rs)) (define (quotient+remainder n d) (let ((q (quotient n d))) (values q (- n (* q d))))) (define-syntax let-div (syntax-rules () ((_ n d (q r) body0 body ...) (mvlet ((q r) (quotient+remainder n d)) body0 body ...))))) (import (rnrs) (let-div)) (write (let-div 17 5 (q r) (list q r))) (newline)",
+      "stdout": "(3 2)\n"
+    },
+    {
+      "id": "library-expansion-control-operators",
+      "sections": [
+        "report 7.2",
+        "report 11.15"
+      ],
+      "program": "(library (helper) (export compute) (import (rnrs)) (define hidden 40) (define (compute) (call/cc (lambda (return) (return (+ hidden 2)))))) (import (rnrs) (for (helper) expand)) (define-syntax result (lambda (stx) (datum->syntax #'result (compute)))) (write (result)) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "library-zero-level-import",
+      "sections": [
+        "report 7.1"
+      ],
+      "program": "(import (rnrs) (for (rnrs base))) (write 42) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "syntax-mixed-list-contexts",
+      "sections": [
+        "libraries 12.2",
+        "libraries 12.4"
+      ],
+      "program": "(import (rnrs)) (write (syntax-case (cons #'a #'(b c)) () ((x . rest) (syntax-case #'rest () ((y . end) (list (pair? #'rest) (pair? #'end) (syntax->datum #'rest))))))) (newline)",
+      "stdout": "(#f #f (b c))\n"
+    },
+    {
+      "id": "procedural-generated-temporaries",
+      "sections": [
+        "libraries 12.7",
+        "libraries 12.8"
+      ],
+      "program": "(import (for (rnrs) run expand)) (define-syntax once (lambda (s) (syntax-case s () ((_ e) (with-syntax (((t) (generate-temporaries #'(e)))) #'(let ((t e)) (+ t t))))))) (write (let ((temporary 100) (n 0)) (let ((result (once (begin (set! n (+ n 1)) n)))) (list result temporary n)))) (newline)",
+      "stdout": "(2 100 1)\n"
+    },
+    {
+      "id": "procedural-derived-and-stateful",
+      "sections": [
+        "libraries 12.3",
+        "libraries 12.8"
+      ],
+      "program": "(import (for (rnrs) run expand)) (define-syntax items (let () (syntax-rules () ((_ x ...) (list x ...))))) (define-syntax serial (let ((n 0)) (lambda (s) (set! n (+ n 1)) (syntax-case s () ((k) (datum->syntax #'k n)))))) (write (list (items 1 2 3) (list-sort < (list (serial) (serial) (serial))))) (newline)",
+      "stdout": "((1 2 3) (1 2 3))\n"
+    },
+    {
+      "id": "syntax-object-conversions",
+      "sections": [
+        "libraries 12.4",
+        "libraries 12.6",
+        "libraries 12.7"
+      ],
+      "program": "(import (rnrs)) (write (list (identifier? #'x) (identifier? 'x) (syntax->datum #'(a #(b) . c)) (syntax->datum (cons #'x (cons #'y #'z))) (syntax->datum (datum->syntax #'here '(a #((b . c))))) (let ((ids (generate-temporaries #'(a a)))) (list (identifier? (car ids)) (bound-identifier=? (car ids) (cadr ids)) (length ids))))) (newline)",
+      "stdout": "(#t #f (a #(b) . c) (x y . z) (a #((b . c))) (#t #f 2))\n"
+    },
+    {
+      "id": "syntax-identifier-contexts",
+      "sections": [
+        "libraries 12.5",
+        "libraries 12.6"
+      ],
+      "program": "(import (rnrs) (rename (only (rnrs) car) (car first))) (write (let ((x 1)) (let ((outer #'x)) (let ((x 2)) (list (free-identifier=? outer #'x) (bound-identifier=? outer #'x) (free-identifier=? outer (datum->syntax outer 'x)) (free-identifier=? #'car #'first) (bound-identifier=? #'car #'first)))))) (newline)",
+      "stdout": "(#f #t #t #t #f)\n"
+    },
+    {
+      "id": "syntax-case-template-dimensions",
+      "sections": [
+        "libraries 12.4",
+        "libraries 12.8"
+      ],
+      "program": "(import (rnrs)) (write (syntax-case #'((1 2) () (3)) () (((x ...) ...) (list (syntax->datum #'((x ...) ...)) (syntax->datum #'(x ... ...)))))) (newline) (write (with-syntax (((x y) #'(a b)) (n 3)) (define result #'(y x n)) (syntax->datum result))) (newline)",
+      "stdout": "(((1 2) () (3)) (1 2 3))\n(b a 3)\n"
+    },
+    {
+      "id": "syntax-case-fenders-and-representation",
+      "sections": [
+        "libraries 12.4"
+      ],
+      "program": "(import (rnrs)) (write (let ((inputs 0) (fenders 0)) (let ((result (syntax-case (begin (set! inputs (+ inputs 1)) #'x) () (x (begin (set! fenders (+ fenders 1)) #f) 'bad) (x (begin (set! fenders (+ fenders 1)) (identifier? #'x)) 'ok)))) (list result inputs fenders)))) (newline) (write (syntax-case #'name () (x (list (pair? #'(literal)) (pair? #'(x literal)) (vector? #'#(literal)) (vector? #'#(x literal)))))) (newline)",
+      "stdout": "(ok 1 2)\n(#f #t #f #t)\n"
+    },
+    {
+      "id": "procedural-macro-hygiene",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.3",
+        "libraries 12.4"
+      ],
+      "program": "(import (for (rnrs) run expand)) (define x 3) (define-syntax swap (lambda (s) (syntax-case s () ((_ v) #'(let ((temporary 2)) (set! v temporary)))))) (define-syntax get-x (lambda (s) #'x)) (write (let ((temporary 100) (x 1)) (swap x) (list x temporary (get-x)))) (newline)",
+      "stdout": "(2 100 3)\n"
+    },
+    {
+      "id": "procedural-variable-transformer",
+      "sections": [
+        "libraries 12.3",
+        "libraries 12.4"
+      ],
+      "program": "(import (for (rnrs) run expand) (rnrs mutable-pairs)) (define cell (cons 1 2)) (define-syntax v (make-variable-transformer (lambda (s) (syntax-case s (set!) ((set! _ e) #'(set-car! cell e)) (id (identifier? #'id) #'(car cell)) ((_ e) #'(+ (car cell) e)))))) (set! v 9) (write (list v (v 0))) (newline)",
+      "stdout": "(9 9)\n"
+    },
+    {
+      "id": "procedural-controlled-capture",
+      "sections": [
+        "libraries 12.6",
+        "libraries 12.8"
+      ],
+      "program": "(import (for (rnrs) run expand)) (define-syntax loop (lambda (s) (syntax-case s () ((k body ...) (with-syntax ((break (datum->syntax #'k 'break))) #'(call/cc (lambda (break) body ...))))))) (write (loop (break 17))) (newline)",
+      "stdout": "17\n"
+    },
+    {
+      "id": "procedural-identifier-equivalence",
+      "sections": [
+        "libraries 12.1",
+        "libraries 12.5",
+        "libraries 12.8"
+      ],
+      "program": "(import (for (rnrs) run expand)) (write (let ((fred 17)) (define-syntax a (lambda (s) (syntax-case s () ((_ id) #'(b id fred))))) (define-syntax b (lambda (s) (syntax-case s () ((_ id1 id2) #`(list #,(free-identifier=? #'id1 #'id2) #,(bound-identifier=? #'id1 #'id2)))))) (a fred))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "quasisyntax-insertion-and-nesting",
+      "sections": [
+        "libraries 12.8"
+      ],
+      "program": "(import (rnrs)) (write (let ((b #'b) (cs (list #'c #'d))) (list (syntax->datum #`(a #,b #,@cs)) (syntax->datum #`#(a #,b #,@cs)) (syntax->datum #`(a . #, #'tail)) (syntax->datum (quasisyntax (a (unsyntax #'b #'c) (unsyntax-splicing))))))) (newline) (write (let ((x #'name)) (syntax->datum #`(a #`(b #,x #,#,x))))) (newline)",
+      "stdout": "((a b c d) #(a b c d) (a . tail) (a b c))\n(a (quasisyntax (b (unsyntax x) (unsyntax name))))\n"
+    },
+    {
+      "id": "syntax-violation-original-forms",
+      "sections": [
+        "libraries 12.9"
+      ],
+      "program": "(import (rnrs)) (write (let ((form #'(sample x)) (sub #'x)) (guard (c ((syntax-violation? c) (list (condition-who c) (condition-message c) (eq? form (syntax-violation-form c)) (eq? sub (syntax-violation-subform c))))) (syntax-violation #f \"bad\" form sub)))) (newline)",
+      "stdout": "(sample \"bad\" #t #t)\n"
+    },
+    {
+      "id": "backslash-character",
+      "sections": [
+        "report 4.2.6"
+      ],
+      "program": "(import (rnrs)) (write (char->integer #\\\\)) (newline)",
+      "stdout": "92\n"
+    },
+    {
+      "id": "long-custom-datum",
+      "sections": [
+        "libraries 8.2.7",
+        "libraries 8.2.9"
+      ],
+      "program": "(import (rnrs)) (define source (open-string-input-port (make-string 5000 #\\a))) (define p (make-custom-textual-input-port \"long\" (lambda (b s n) (let ((count (get-string-n! source b s n))) (if (eof-object? count) 0 count))) #f #f #f)) (write (string-length (symbol->string (read p)))) (newline)",
+      "stdout": "5000\n"
+    },
+    {
+      "id": "tail-recursion",
+      "sections": [
+        "report 11.4.6"
+      ],
+      "program": "(import (rnrs)) (write (let loop ((n 100000) (sum 0)) (if (= n 0) sum (loop (- n 1) (+ n sum))))) (newline)",
+      "stdout": "5000050000\n"
+    },
+    {
+      "id": "multiple-values",
+      "sections": [
+        "report 11.15"
+      ],
+      "program": "(import (rnrs)) (write (let-values (((a b) (values 2 3))) (call-with-values (lambda () (values a b)) (lambda (x y) (list (+ x y) (* x y)))))) (newline)",
+      "stdout": "(5 6)\n"
+    },
+    {
+      "id": "dynamic-wind",
+      "sections": [
+        "report 11.15"
+      ],
+      "program": "(import (rnrs)) (define events '()) (define (add x) (set! events (append events (list x)))) (define result (call/cc (lambda (leave) (dynamic-wind (lambda () (add 'before)) (lambda () (leave 7)) (lambda () (add 'after)))))) (write (list result events)) (newline)",
+      "stdout": "(7 (before after))\n"
+    },
+    {
+      "id": "identifier-property",
+      "sections": [
+        "libraries 12.3"
+      ],
+      "program": "(import (rnrs)) (define state (vector 1)) (define-syntax view (identifier-syntax (_ (vector-ref state 0)) ((set! _ e) (vector-set! state 0 e)))) (set! view 8) (write (list view ((lambda (state) view) 99))) (newline)",
+      "stdout": "(8 8)\n"
+    },
+    {
+      "id": "macro-hygiene",
+      "sections": [
+        "report 11.19"
+      ],
+      "program": "(import (rnrs)) (define-syntax swap! (syntax-rules () ((_ a b) (let ((temp a)) (set! a b) (set! b temp))))) (write (let ((temp 1) (other 2)) (swap! temp other) (list temp other))) (newline)",
+      "stdout": "(2 1)\n"
+    },
+    {
+      "id": "exact-rationals",
+      "sections": [
+        "report 11.7"
+      ],
+      "program": "(import (rnrs)) (write (list (+ 1/3 1/6) (* 12345678901234567890 9) (exact (inexact 1/2)))) (newline)",
+      "stdout": "(1/2 111111110111111111010 1/2)\n"
+    },
+    {
+      "id": "unicode-scalars",
+      "sections": [
+        "libraries 1"
+      ],
+      "program": "(import (rnrs)) (write (list (string-length \"A\\x1f600;\") (char->integer (string-ref \"A\\x1f600;\" 1)) (string=? (string-foldcase \"Stra\\xdf;e\") \"strasse\") (string=? (string-normalize-nfc \"e\\x301;\") \"\\xe9;\"))) (newline)",
+      "stdout": "(2 128512 #t #t)\n"
+    },
+    {
+      "id": "bytevector-endian",
+      "sections": [
+        "libraries 2.4"
+      ],
+      "program": "(import (rnrs)) (define b (make-bytevector 4 0)) (bytevector-u32-set! b 0 305419896 (endianness big)) (write (list (bytevector->u8-list b) (bytevector-u32-ref b 0 (endianness little)))) (newline)",
+      "stdout": "((18 52 86 120) 2018915346)\n"
+    },
+    {
+      "id": "records",
+      "sections": [
+        "libraries 6.2"
+      ],
+      "program": "(import (rnrs)) (define-record-type point (fields (mutable x) y)) (define p (make-point 1 2)) (point-x-set! p 9) (write (list (point? p) (point-x p) (point-y p))) (newline)",
+      "stdout": "(#t 9 2)\n"
+    },
+    {
+      "id": "custom-conditions",
+      "sections": [
+        "libraries 7.2"
+      ],
+      "program": "(import (rnrs)) (define-condition-type &limit &error make-limit limit? (value limit-value)) (write (guard (c ((limit? c) (list (limit-value c) (condition-message c)))) (raise (condition (make-limit 8) (make-message-condition \"limit\"))))) (newline)",
+      "stdout": "(8 \"limit\")\n"
+    },
+    {
+      "id": "hashtable-collision",
+      "sections": [
+        "libraries 13"
+      ],
+      "program": "(import (rnrs)) (define h (make-hashtable (lambda (x) 0) string=?)) (hashtable-set! h \"a\" 1) (hashtable-set! h \"b\" 2) (hashtable-update! h \"a\" (lambda (n) (+ n 1)) 0) (write (list (hashtable-size h) (hashtable-ref h \"a\" #f) (hashtable-ref h \"b\" #f))) (newline)",
+      "stdout": "(2 2 2)\n"
+    },
+    {
+      "id": "stable-sort",
+      "sections": [
+        "libraries 4"
+      ],
+      "program": "(import (rnrs)) (write (list-sort (lambda (a b) (< (car a) (car b))) '((2 a) (1 b) (2 c) (1 d)))) (newline)",
+      "stdout": "((1 b) (1 d) (2 a) (2 c))\n"
+    },
+    {
+      "id": "enumerations",
+      "sections": [
+        "libraries 14"
+      ],
+      "program": "(import (rnrs)) (define-enumeration color (red green blue) colors) (write (list (enum-set-subset? (colors red) (colors red blue)) (enum-set=? (enum-set-union (colors red) (colors blue)) (colors red blue)))) (newline)",
+      "stdout": "(#t #t)\n"
+    },
+    {
+      "id": "string-port-position",
+      "sections": [
+        "libraries 8.2.6",
+        "libraries 8.2.9"
+      ],
+      "program": "(import (rnrs)) (define p (open-string-input-port \"A\\x1f600;B\")) (define a (get-char p)) (define b (lookahead-char p)) (define position (port-position p)) (define c (get-char p)) (set-port-position! p position) (write (list (char->integer a) (char->integer b) (char->integer c) (char->integer (get-char p)))) (newline)",
+      "stdout": "(65 128512 128512 128512)\n"
+    },
+    {
+      "id": "utf16-roundtrip",
+      "sections": [
+        "libraries 8.2.4",
+        "libraries 8.2.5"
+      ],
+      "program": "(import (rnrs)) (define tx (make-transcoder (utf-16-codec) (eol-style none))) (define text \"A\\x1f600;\") (write (list (string=? text (bytevector->string (string->bytevector text tx) tx)) (bytevector->u8-list (string->bytevector text tx)))) (newline)",
+      "stdout": "(#t (254 255 0 65 216 61 222 0))\n"
+    },
+    {
+      "id": "custom-binary-input",
+      "sections": [
+        "libraries 8.2.7",
+        "libraries 8.2.8"
+      ],
+      "program": "(import (rnrs)) (define source (open-bytevector-input-port #vu8(4 5 6))) (define p (make-custom-binary-input-port \"in\" (lambda (b s n) (let ((count (get-bytevector-n! source b s n))) (if (eof-object? count) 0 count))) (lambda () (port-position source)) (lambda (pos) (set-port-position! source pos)) #f)) (define ahead (lookahead-u8 p)) (define position (port-position p)) (define first (get-u8 p)) (set-port-position! p position) (write (list ahead position first (bytevector->u8-list (get-bytevector-all p)))) (newline)",
+      "stdout": "(4 0 4 (4 5 6))\n"
+    },
+    {
+      "id": "custom-textual-cookie",
+      "sections": [
+        "libraries 8.2.7"
+      ],
+      "program": "(import (rnrs)) (define source (open-string-input-port \"A\\x1f600;B\")) (define p (make-custom-textual-input-port \"in\" (lambda (b s n) (let ((count (get-string-n! source b s (min n 1)))) (if (eof-object? count) 0 count))) (lambda () (port-position source)) (lambda (pos) (set-port-position! source pos)) #f)) (define ahead (lookahead-char p)) (define first (get-char p)) (define position (port-position p)) (define second (get-char p)) (set-port-position! p position) (write (list (char->integer ahead) (char->integer first) (string=? (get-string-all p) \"\\x1f600;B\"))) (newline)",
+      "stdout": "(65 65 #t)\n"
+    },
+    {
+      "id": "custom-partial-output",
+      "sections": [
+        "libraries 8.2.10",
+        "libraries 8.2.12"
+      ],
+      "program": "(import (rnrs)) (define sink \"\") (define p (make-custom-textual-output-port \"out\" (lambda (b s n) (let ((count (min 1 n))) (set! sink (string-append sink (substring b s (+ s count)))) count)) #f #f #f)) (put-string p \".A\\x1f600;B.\" 1 3) (flush-output-port p) (write (list (string-length sink) (string=? sink \"A\\x1f600;B\"))) (newline)",
+      "stdout": "(3 #t)\n"
+    },
+    {
+      "id": "custom-duplex-binary",
+      "sections": [
+        "libraries 8.2.13"
+      ],
+      "program": "(import (rnrs)) (define data (make-bytevector 3 0)) (define index 0) (define p (make-custom-binary-input/output-port \"duplex\" (lambda (b s n) (let ((count (min n (- 3 index)))) (bytevector-copy! data index b s count) (set! index (+ index count)) count)) (lambda (b s n) (let ((count (min n (- 3 index)))) (bytevector-copy! b s data index count) (set! index (+ index count)) count)) (lambda () index) (lambda (n) (set! index n)) #f)) (put-bytevector p #vu8(7 8 9)) (set-port-position! p 0) (write (bytevector->u8-list (get-bytevector-n p 3))) (newline)",
+      "stdout": "(7 8 9)\n"
+    },
+    {
+      "id": "custom-close",
+      "sections": [
+        "libraries 8.2.6",
+        "libraries 8.2.10"
+      ],
+      "program": "(import (rnrs)) (define count 0) (define p (make-custom-textual-output-port \"out\" (lambda (b s n) n) #f #f (lambda () (set! count (+ count 1)) (values 1 2)))) (close-port p) (close-port p) (write count) (newline)",
+      "stdout": "1\n"
+    },
+    {
+      "id": "custom-transcoder",
+      "sections": [
+        "libraries 8.2.6",
+        "libraries 8.2.7"
+      ],
+      "program": "(import (rnrs)) (define source (open-bytevector-input-port #vu8(255 254 65 0 61 216 0 222 13 0 10 0))) (define raw (make-custom-binary-input-port \"raw\" (lambda (b s n) (let ((count (get-bytevector-n! source b s n))) (if (eof-object? count) 0 count))) #f #f #f)) (define p (transcoded-port raw (make-transcoder (utf-16-codec) (eol-style lf)))) (write (string=? (get-string-all p) \"A\\x1f600;\\n\")) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "custom-datum-comments",
+      "sections": [
+        "report 4.2",
+        "libraries 8.2.9"
+      ],
+      "program": "(import (rnrs)) (define source (open-string-input-port \"#|a #|b|# c|# #;(skip) '(1 #vu8(2 3)) 9\")) (define p (make-custom-textual-input-port \"datum\" (lambda (b s n) (let ((count (get-string-n! source b s n))) (if (eof-object? count) 0 count))) #f #f #f)) (let* ((a (get-datum p)) (b (char->integer (get-char p))) (c (get-datum p)) (d (eof-object? (get-datum p)))) (write (list a b c d)) (newline))",
+      "stdout": "((quote (1 #vu8(2 3))) 32 9 #t)\n"
+    },
+    {
+      "id": "callback-exceptions",
+      "sections": [
+        "libraries 7.1",
+        "libraries 8.2.7"
+      ],
+      "program": "(import (rnrs)) (define p (make-custom-binary-input-port \"in\" (lambda (b s n) (raise 'offline)) #f #f #f)) (write (guard (c (else c)) (get-u8 p))) (newline)",
+      "stdout": "offline\n"
+    },
+    {
+      "id": "explicit-eval",
+      "sections": [
+        "libraries 16"
+      ],
+      "program": "(import (rnrs) (rnrs eval)) (write (eval '(let ((x 40)) (+ x 2)) (environment '(rnrs)))) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "r5rs-delay",
+      "sections": [
+        "libraries 17"
+      ],
+      "program": "(import (rnrs) (rnrs r5rs)) (define count 0) (define promise (delay (begin (set! count (+ count 1)) 7))) (let* ((a (force promise)) (b (force promise))) (write (list a b count)) (newline))",
+      "stdout": "(7 7 1)\n"
+    },
+    {
+      "id": "exact-complex-magnitude-temporary-range",
+      "sections": [
+        "report 11.7.3"
+      ],
+      "program": "(import (rnrs)) (define scale (bitwise-arithmetic-shift 1 40000)) (write (= (magnitude (make-rectangular (* 3 scale) (* 4 scale))) (* 5 scale))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-complex-large-square-root",
+      "sections": [
+        "report 11.7.3"
+      ],
+      "program": "(import (rnrs)) (define scale (expt 10 400)) (define z (sqrt (make-rectangular scale scale))) (write (< (magnitude (- (/ z 1e200) (sqrt 1.0+1.0i))) 1e-14)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-complex-small-square-root",
+      "sections": [
+        "report 11.7.3"
+      ],
+      "program": "(import (rnrs)) (define scale (/ 1 (expt 10 400))) (define z (sqrt (make-rectangular scale scale))) (write (< (magnitude (- (/ z 1e-200) (sqrt 1.0+1.0i))) 1e-14)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-complex-large-logarithm",
+      "sections": [
+        "report 11.7.3"
+      ],
+      "program": "(import (rnrs)) (define scale (expt 10 400)) (define z (log (make-rectangular scale scale))) (write (and (< (abs (- (real-part z) (+ (* 400 (log 10.0)) (/ (log 2.0) 2)))) 1e-10) (< (abs (- (imag-part z) (/ (angle -1) 4))) 1e-14))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-complex-small-logarithm",
+      "sections": [
+        "report 11.7.3"
+      ],
+      "program": "(import (rnrs)) (define scale (/ 1 (expt 10 400))) (define z (log (make-rectangular scale (- scale)))) (write (and (< (abs (- (real-part z) (+ (* -400 (log 10.0)) (/ (log 2.0) 2)))) 1e-10) (< (abs (+ (imag-part z) (/ (angle -1) 4))) 1e-14))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-complex-large-angle",
+      "sections": [
+        "report 11.7.3"
+      ],
+      "program": "(import (rnrs)) (define scale (expt 10 400)) (write (< (abs (- (angle (make-rectangular (* 2 scale) scale)) (atan 0.5))) 1e-14)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-complex-small-angle",
+      "sections": [
+        "report 11.7.3"
+      ],
+      "program": "(import (rnrs)) (define scale (/ 1 (expt 10 400))) (write (< (abs (- (angle (make-rectangular (- (* 2 scale)) scale)) (atan 1.0 -2.0))) 1e-14)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-two-argument-atan-range",
+      "sections": [
+        "report 11.7.3"
+      ],
+      "program": "(import (rnrs)) (define scale (expt 10 400)) (write (and (< (abs (- (atan scale (* 2 scale)) (atan 0.5))) 1e-14) (< (abs (- (atan (/ 1 scale) (/ -2 scale)) (atan 1.0 -2.0))) 1e-14))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-negative-tiny-log-base-exact-numerators",
+      "sections": [
+        "report 11.7.3.2",
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (define base (/ -1 (expt 10 400))) (define denominator-log (make-rectangular (* -400 (log 10.0)) (angle -1))) (write (for-all (lambda (n) (< (magnitude (- (log n base) (/ (log n) denominator-log))) 1e-14)) '(1 2 1/2))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-negative-tiny-log-base-inexact-numerators",
+      "sections": [
+        "report 11.7.3.2",
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (define base (/ -1 (expt 10 400))) (define denominator-log (make-rectangular (* -400 (log 10.0)) (angle -1))) (write (for-all (lambda (n) (< (magnitude (- (log n base) (/ (log n) denominator-log))) 1e-14)) '(1.0 2.0 0.5))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-negative-tiny-rational-log-base-range",
+      "sections": [
+        "report 11.7.3.2",
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (define scale (expt 10 400)) (define base (/ -3 (* 7 scale))) (define denominator-log (make-rectangular (+ (log (/ 3.0 7.0)) (* -400 (log 10.0))) (angle -1))) (write (for-all (lambda (n) (< (magnitude (- (log n base) (/ (log n) denominator-log))) 1e-13)) (list scale (/ 1 scale)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-zero-natural-log-assertion",
+      "sections": [
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (guard (c ((assertion-violation? c) #t) (else #f)) (log 0) #f)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-zero-log-numerator-assertion",
+      "sections": [
+        "report 11.7.3.2",
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (for-all (lambda (base) (guard (c ((assertion-violation? c) #t) (else #f)) (log 0 base) #f)) '(2 -2 1+i))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-zero-log-base-assertion",
+      "sections": [
+        "report 11.7.3.2",
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (for-all (lambda (n) (guard (c ((assertion-violation? c) #t) (else #f)) (log n 0) #f)) '(2 -2 1+i))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "zero-base-positive-complex-exponent",
+      "sections": ["report 11.7.4.3"],
+      "program": "(import (rnrs)) (write (for-all (lambda (z) (= (expt 0 z) 0)) '(1+i 1-i 1.0+1.0i 1.0-1.0i 5+.0000312i))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "constructed-zero-base-positive-complex-exponent",
+      "sections": ["report 11.7.4.3"],
+      "program": "(import (rnrs)) (write (for-all (lambda (base) (for-all (lambda (z) (= (expt base z) 0)) '(1+i 1-i))) (list 0/7 #e0.0 0+0i (make-rectangular 0 0) (exact -0.0)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "zero-base-positive-tiny-exponent-component",
+      "sections": ["report 11.7.4.3"],
+      "program": "(import (rnrs)) (write (let ((tiny (expt 10 -400))) (for-all (lambda (z) (= (expt 0 z) 0)) (list (make-rectangular tiny 1) (make-rectangular tiny -1))))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "large-exact-base-fractional-exponent-range",
+      "sections": [
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (< (abs (- (/ (expt (* 2 (expt 10 400)) 0.5) 1e200) (sqrt 2.0))) 1e-12)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "tiny-exact-base-fractional-exponent-range",
+      "sections": [
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (< (abs (- (/ (expt (/ 2 (expt 10 400)) 0.5) 1e-200) (sqrt 2.0))) 1e-12)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "negative-large-exact-base-fractional-exponent-range",
+      "sections": [
+        "report 11.7.3.2",
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (< (magnitude (- (/ (expt (* -2 (expt 10 400)) 0.5) (* (sqrt 2.0) 1e200)) +i)) 1e-12)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "large-exact-base-quarter-exponent-range",
+      "sections": [
+        "report 11.7.3.2",
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (let ((n (expt 10 800))) (< (abs (- (/ (expt n 1/4) 1e200) 1)) 1e-12))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "tiny-exact-base-negative-quarter-exponent-range",
+      "sections": [
+        "report 11.7.3.2",
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (let ((n (expt 10 -800))) (< (abs (- (/ (expt n -1/4) 1e200) 1)) 1e-12))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "large-exact-complex-base-quarter-exponent-range",
+      "sections": [
+        "report 11.7.3.2",
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (let* ((n (expt 10 400)) (answer (/ (expt (make-rectangular n n) 1/4) 1e100)) (radius (expt 2.0 0.125)) (theta (/ (atan 1.0) 4))) (< (magnitude (- answer (make-rectangular (* radius (cos theta)) (* radius (sin theta))))) 1e-12))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "large-exact-base-complex-exponent-range",
+      "sections": [
+        "report 11.7.3.2",
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (let* ((n (expt 10 400)) (answer (/ (expt n 0.5+0.001i) 1e200)) (theta (* 0.4 (log 10.0)))) (< (magnitude (- answer (make-rectangular (cos theta) (sin theta)))) 1e-12))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "overflowed-radius-has-two-finite-components",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs)) (let* ((z (expt (- (expt 2 4097)) 1/4)) (expected (* (expt 2.0 1023.0) (expt 2.0 0.75)))) (write (and (finite? (real-part z)) (finite? (imag-part z)) (< (abs (- (/ (real-part z) expected) 1)) 1e-12) (< (abs (- (/ (imag-part z) expected) 1)) 1e-12)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "r6rs-quasiquote-multiple-unquote-expressions",
+      "sections": ["report 11.17"],
+      "program": "(import (rnrs)) (write (equal? (let ((name 'a)) `((unquote name name name))) '(a a a))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "r6rs-quasiquote-multiple-splicing-expressions",
+      "sections": ["report 11.17"],
+      "program": "(import (rnrs)) (write (equal? (let ((name '(a))) `((unquote-splicing name name name))) '(a a a))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "r6rs-bytevector-fill-export",
+      "sections": ["library 2.2"],
+      "program": "(import (rnrs)) (let ((v (make-bytevector 3))) (bytevector-fill! v -1) (write (bytevector=? v #vu8(255 255 255)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "r6rs-fixnum-subtraction-overflow-condition",
+      "sections": ["library 11.2"],
+      "program": "(import (rnrs)) (write (and (guard (c ((implementation-restriction-violation? c) #t) (else #f)) (fx- (least-fixnum)) #f) (guard (c ((implementation-restriction-violation? c) #t) (else #f)) (fx- (least-fixnum) 1) #f))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "r6rs-enormous-right-shift-has-trivial-finite-result",
+      "sections": ["library 11.4"],
+      "program": "(import (rnrs)) (write (and (= (bitwise-arithmetic-shift-right 42 (greatest-fixnum)) 0) (= (bitwise-arithmetic-shift-right -42 (+ 1 (greatest-fixnum))) -1))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "r6rs-custom-child-protocol-with-explicit-default-parent",
+      "sections": ["library 6.3"],
+      "program": "(import (rnrs)) (let* ((p (make-record-type-descriptor 'p #f #f #f #f '#((immutable x)))) (c (make-record-type-descriptor 'c p #f #f #f '#((immutable y)))) (pd (make-record-constructor-descriptor p #f #f)) (cd (make-record-constructor-descriptor c pd (lambda (k) (lambda (x y) ((k x) y))))) (new (record-constructor cd)) (value (new 1 2))) (write (and (= ((record-accessor p 0) value) 1) (= ((record-accessor c 0) value) 2)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "r6rs-utf16-mandatory-endianness-preserves-noncharacters",
+      "sections": ["library 2.6"],
+      "program": "(import (rnrs)) (write (and (= (char->integer (string-ref (utf16->string #vu8(254 255) 'little #t) 0)) #xfffe) (= (char->integer (string-ref (utf16->string #vu8(255 254) 'big #t) 0)) #xfffe))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "r6rs-nonfinite-divisors-return-flonum-values",
+      "sections": ["report 11.7.4.3"],
+      "program": "(import (rnrs)) (write (for-all (lambda (y) (and (flonum? (div 17 y)) (flonum? (mod 17 y)) (flonum? (div0 -17 y)) (flonum? (mod0 -17 y)) (call-with-values (lambda () (div-and-mod 17 y)) (lambda (q r) (and (flonum? q) (flonum? r)))))) (list +nan.0 +inf.0 -inf.0))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "r6rs-textual-position-can-be-written-and-restored",
+      "sections": ["library 8.2.6", "library 8.2.7"],
+      "program": "(import (rnrs)) (let* ((restored #f) (cookie (list 'private)) (p (make-custom-textual-input-port \"p\" (lambda args 0) (lambda () cookie) (lambda (x) (set! restored (eq? x cookie))) #f)) (position (port-position p)) (text (call-with-string-output-port (lambda (out) (write position out))))) (set-port-position! p position) (write (and (> (string-length text) 0) restored))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "r6rs-addition-preserves-negative-zero",
+      "sections": ["report 11.7.4.3"],
+      "program": "(import (rnrs)) (write (and (eqv? (+ -0.0 -0.0) -0.0) (eqv? (+ -0.0) -0.0) (eqv? (+ 0.0 -0.0) 0.0))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "r6rs-unary-minus-negates-signed-zero",
+      "sections": ["report 11.7.4.3"],
+      "program": "(import (rnrs)) (write (and (eqv? (- 0.0) -0.0) (eqv? (- -0.0) 0.0))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "quasiquote-inserted-mutable-objects-preserve-identity",
+      "sections": ["report 11.17", "libraries 17"],
+      "program": "(import (rnrs) (rnrs mutable-pairs)) (let* ((p (list 1 2)) (v (vector 3 4)) (q `(,p ,v)) (r `#(,p ,v))) (set-car! p 9) (vector-set! v 0 8) (write (list (eq? p (car q)) (eq? v (vector-ref r 1)) (car q) (vector-ref r 1)))) (newline)",
+      "stdout": "(#t #t (9 2) #(8 4))\n"
+    },
+    {
+      "id": "quasiquote-literal-folding-preserves-expression-effects",
+      "sections": ["report 11.17"],
+      "program": "(import (rnrs)) (define n 0) (define (tick) (set! n (+ n 1)) n) (define result `((a b) (unquote (tick) (tick)) (unquote-splicing (list (tick))) #(c d))) (write (and (= n 3) (equal? (car result) '(a b)) (= (apply + (list (cadr result) (caddr result) (cadddr result))) 6) (equal? (car (cddddr result)) '#(c d)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "quasiquote-literals-honor-renamed-and-shadowed-markers",
+      "sections": ["report 11.17", "report 11.18"],
+      "program": "(import (prefix (rnrs) s:)) (s:define-syntax q (s:syntax-rules () ((_ x) (s:quasiquote (#(a b) (s:unquote x) (c d)))))) (s:write (s:list (q 3) (s:let ((s:unquote #f)) (s:quasiquote ((s:unquote 1 2)))) (s:let ((s:quasiquote #f) (s:unquote #f)) (q 4)))) (s:newline)",
+      "stdout": "((#(a b) 3 (c d)) ((s:unquote 1 2)) (#(a b) 4 (c d)))\n"
+    },
+    {
+      "id": "min-checks-arguments-after-nan",
+      "sections": ["report 11.7.4.3", "report 5.4"],
+      "program": "(import (rnrs)) (write (guard (c ((assertion-violation? c) #t) (else #f)) (min +nan.0 #f) #f)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "max-checks-arguments-after-nan",
+      "sections": ["report 11.7.4.3", "report 5.4"],
+      "program": "(import (rnrs)) (write (guard (c ((assertion-violation? c) #t) (else #f)) (max 1 +nan.0 'bad) #f)) (newline)",
+      "stdout": "#t\n"
+    }
+  ]
+}

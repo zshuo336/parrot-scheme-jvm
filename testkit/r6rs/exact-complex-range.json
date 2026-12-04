@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "exact-complex-magnitude-temporary-range",
+      "sections": ["report 11.7.3"],
+      "program": "(import (rnrs)) (define scale (bitwise-arithmetic-shift 1 40000)) (write (= (magnitude (make-rectangular (* 3 scale) (* 4 scale))) (* 5 scale))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-complex-large-square-root",
+      "sections": ["report 11.7.3"],
+      "program": "(import (rnrs)) (define scale (expt 10 400)) (define z (sqrt (make-rectangular scale scale))) (write (< (magnitude (- (/ z 1e200) (sqrt 1.0+1.0i))) 1e-14)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-complex-small-square-root",
+      "sections": ["report 11.7.3"],
+      "program": "(import (rnrs)) (define scale (/ 1 (expt 10 400))) (define z (sqrt (make-rectangular scale scale))) (write (< (magnitude (- (/ z 1e-200) (sqrt 1.0+1.0i))) 1e-14)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-complex-large-logarithm",
+      "sections": ["report 11.7.3"],
+      "program": "(import (rnrs)) (define scale (expt 10 400)) (define z (log (make-rectangular scale scale))) (write (and (< (abs (- (real-part z) (+ (* 400 (log 10.0)) (/ (log 2.0) 2)))) 1e-10) (< (abs (- (imag-part z) (/ (angle -1) 4))) 1e-14))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-complex-small-logarithm",
+      "sections": ["report 11.7.3"],
+      "program": "(import (rnrs)) (define scale (/ 1 (expt 10 400))) (define z (log (make-rectangular scale (- scale)))) (write (and (< (abs (- (real-part z) (+ (* -400 (log 10.0)) (/ (log 2.0) 2)))) 1e-10) (< (abs (+ (imag-part z) (/ (angle -1) 4))) 1e-14))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-complex-large-angle",
+      "sections": ["report 11.7.3"],
+      "program": "(import (rnrs)) (define scale (expt 10 400)) (write (< (abs (- (angle (make-rectangular (* 2 scale) scale)) (atan 0.5))) 1e-14)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-complex-small-angle",
+      "sections": ["report 11.7.3"],
+      "program": "(import (rnrs)) (define scale (/ 1 (expt 10 400))) (write (< (abs (- (angle (make-rectangular (- (* 2 scale)) scale)) (atan 1.0 -2.0))) 1e-14)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-two-argument-atan-range",
+      "sections": ["report 11.7.3"],
+      "program": "(import (rnrs)) (define scale (expt 10 400)) (write (and (< (abs (- (atan scale (* 2 scale)) (atan 0.5))) 1e-14) (< (abs (- (atan (/ 1 scale) (/ -2 scale)) (atan 1.0 -2.0))) 1e-14))) (newline)",
+      "stdout": "#t\n"
+    }
+  ]
+}

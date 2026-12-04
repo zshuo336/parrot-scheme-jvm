@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "quasiquote-static-sublist-is-literal",
+      "sections": ["report 11.17", "libraries 17"],
+      "program": "(import (rnrs) (rnrs mutable-pairs)) (write (guard (c ((assertion-violation? c) #t) (else #f)) (set-car! (car `((1 2) ,3)) 9) #f)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "quasiquote-static-vector-is-literal",
+      "sections": ["report 11.17", "report 11.13"],
+      "program": "(import (rnrs)) (write (guard (c ((assertion-violation? c) #t) (else #f)) (vector-set! (car `(#(1 2) ,3)) 0 9) #f)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "quasiquote-static-suffix-is-literal",
+      "sections": ["report 11.17", "libraries 17"],
+      "program": "(import (rnrs) (rnrs mutable-pairs)) (write (guard (c ((assertion-violation? c) #t) (else #f)) (set-car! (cdr `(,1 2 3)) 9) #f)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "quasiquote-nested-static-markers-are-literal",
+      "sections": ["report 11.17", "libraries 17"],
+      "program": "(import (rnrs) (rnrs mutable-pairs)) (write (guard (c ((assertion-violation? c) #t) (else #f)) (set-car! (car `(`(a ,b) ,3)) 'changed) #f)) (newline)",
+      "stdout": "#t\n"
+    }
+  ]
+}

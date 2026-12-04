@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "wind-before-skips-uncalled-arities",
+      "sections": ["R6RS 11.15"],
+      "program": "(import (rnrs))\n(write (call/cc (lambda (escape) (dynamic-wind (lambda () (escape 'escaped)) (lambda (x) x) (lambda (x) x))))) (newline)\n",
+      "stdout": "escaped\n"
+    },
+    {
+      "id": "wind-before-raises-before-later-checks",
+      "sections": ["R6RS 11.15", "R6RS Libraries 7.1"],
+      "program": "(import (rnrs))\n(write (guard (c (else (eq? c 'before))) (dynamic-wind (lambda () (raise 'before)) (lambda (x) x) (lambda (x) x)))) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "wind-after-arity-checks-after-body",
+      "sections": ["R6RS 11.15"],
+      "program": "(import (rnrs))\n(let ((log '())) (define (push x) (set! log (cons x log))) (write (list (guard (c ((assertion-violation? c) 'caught)) (dynamic-wind (lambda () (push 'before)) (lambda () (push 'body)) (lambda (x) x))) (reverse log)))) (newline)\n",
+      "stdout": "(caught (before body))\n"
+    },
+    {
+      "id": "wind-thunk-arity-checks-inside-extent",
+      "sections": ["R6RS 11.15", "R6RS Libraries 7.1"],
+      "program": "(import (rnrs))\n(let ((log '())) (define (push x) (set! log (cons x log))) (write (list (guard (c ((assertion-violation? c) 'caught)) (dynamic-wind (lambda () (push 'before)) (lambda (x) x) (lambda () (push 'after)))) (reverse log)))) (newline)\n",
+      "stdout": "(caught (before after))\n"
+    },
+    {
+      "id": "wind-after-arity-checks-during-exit",
+      "sections": ["R6RS 11.15", "R6RS Libraries 7.1"],
+      "program": "(import (rnrs))\n(let ((log '())) (define (push x) (set! log (cons x log))) (write (list (guard (c ((assertion-violation? c) 'caught)) (call/cc (lambda (escape) (dynamic-wind (lambda () (push 'before)) (lambda () (push 'body) (escape 'wrong)) (lambda (x) x))))) (reverse log)))) (newline)\n",
+      "stdout": "(caught (before body))\n"
+    },
+    {
+      "id": "wind-hook-values-and-reentry",
+      "sections": ["R6RS 11.15"],
+      "program": "(import (rnrs))\n(let ((saved #f) (round 0) (log '())) (define (push x) (set! log (cons x log))) (let ((result (call-with-values (lambda () (dynamic-wind (lambda () (push 'before) (values 1 2)) (lambda () (call/cc (lambda (k) (set! saved k) (values 3 4)))) (lambda () (push 'after) (values)))) list))) (set! round (+ round 1)) (if (= round 1) (saved 5 6 7) (write (list result (reverse log)))))) (newline)\n",
+      "stdout": "((5 6 7) (before after before after))\n"
+    },
+    {
+      "id": "wind-official-before-escape",
+      "sections": ["R6RS 11.15"],
+      "program": "(import (rnrs))\n(write (let ((n 0)) (call/cc (lambda (k) (dynamic-wind (lambda () (set! n (+ n 1)) (k)) (lambda () (set! n (+ n 2))) (lambda () (set! n (+ n 4)))))) n)) (newline)\n",
+      "stdout": "1\n"
+    },
+    {
+      "id": "wind-official-after-replaces-transfer",
+      "sections": ["R6RS 11.15"],
+      "program": "(import (rnrs))\n(write (let ((n 0)) (call/cc (lambda (k) (dynamic-wind values (lambda () (dynamic-wind values (lambda () (set! n (+ n 1)) (k)) (lambda () (set! n (+ n 2)) (k)))) (lambda () (set! n (+ n 4)))))) n)) (newline)\n",
+      "stdout": "7\n"
+    },
+    {
+      "id": "wind-hooks-restore-installation-handler",
+      "sections": ["R6RS 11.15", "R6RS Libraries 7.1", "R6RS 5.12"],
+      "program": "(import (rnrs))\n(let ((saved #f) (round 0) (log '())) (define (push x) (set! log (cons x log))) (with-exception-handler (lambda (x) (push (list 'outer x)) 'ok) (lambda () (dynamic-wind (lambda () (raise-continuable 'before)) (lambda () (with-exception-handler (lambda (x) (push (list 'inner x)) 'ok) (lambda () (call/cc (lambda (k) (set! saved k))) (raise-continuable 'body)))) (lambda () (raise-continuable 'after))))) (set! round (+ round 1)) (if (= round 1) (saved) (write (reverse log)))) (newline)\n",
+      "stdout": "((outer before) (inner body) (outer after) (outer before) (inner body) (outer after))\n"
+    },
+    {
+      "id": "wind-zero-values-through-handler-and-guard",
+      "sections": ["R6RS 11.15", "R6RS Libraries 7.1"],
+      "program": "(import (rnrs))\n(write (call-with-values (lambda () (guard (c (else 'wrong)) (with-exception-handler (lambda (c) (values)) (lambda () (dynamic-wind (lambda () (values 1 2)) (lambda () (raise-continuable 'x)) (lambda () (values 3 4))))))) list)) (newline)\n",
+      "stdout": "()\n"
+    }
+  ]
+}

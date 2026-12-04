@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "note": "第10章建议将展开中已使用绑定被重新定义报告为语法违规。当前实现采纳该建议；冻结Chez不检测这三个标准违规例。原始差分必须保持失败，不能纳入匹配组。",
+  "cases": [
+    {
+      "id": "expansion-reject-redefinition-of-define",
+      "sections": ["10"],
+      "program": "(import (rnrs) (rnrs eval)) (write (guard (c ((syntax-violation? c) #t) (else #f)) (eval '(let () (define define 17) (list define)) (environment '(rnrs))) #f)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "expansion-reject-used-definition-macro",
+      "sections": ["10"],
+      "program": "(import (rnrs) (rnrs eval)) (write (guard (c ((syntax-violation? c) #t) (else #f)) (eval '(let-syntax ((def0 (syntax-rules () ((_ x) (define x 0))))) (let ((z 3)) (def0 z) (define def0 list) (list z))) (environment '(rnrs))) #f)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "expansion-reject-transformer-free-rebinding",
+      "sections": ["10"],
+      "program": "(import (rnrs) (rnrs eval)) (write (guard (c ((syntax-violation? c) #t) (else #f)) (eval '(let () (define-syntax foo (lambda (e) (+ 1 2))) (define + 2) (foo)) (environment '(rnrs))) #f)) (newline)",
+      "stdout": "#t\n"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "library-initializer-expression-order",
+      "program": "(library (order) (export result) (import (rnrs))\n (define entries '())\n (define (note x) (set! entries (append entries (list x))) x)\n (define a (note 'a)) (define b (note 'b))\n (define result (lambda () entries))\n (note 'body-1) (note 'body-2))\n(import (rnrs) (order)) (write (result)) (newline)\n",
+      "stdout": "(a b body-1 body-2)\n",
+      "sections": [
+        "7.1",
+        "7.2"
+      ]
+    },
+    {
+      "id": "library-runtime-diamond-identity",
+      "program": "(library (root) (export cell bump!) (import (rnrs))\n (define cell (vector 0)) (define (bump!) (vector-set! cell 0 (+ 1 (vector-ref cell 0)))))\n(library (left) (export cell left-ready) (import (rnrs) (root)) (define left-ready #t) (bump!))\n(library (right) (export cell right-ready) (import (rnrs) (root)) (define right-ready #t) (bump!))\n(library (top) (export cell left-ready right-ready) (import (rnrs) (left) (right)))\n(import (rnrs) (root) (prefix (top) t:))\n(write (list (eq? cell t:cell) (vector-ref cell 0) t:left-ready t:right-ready)) (newline)\n",
+      "stdout": "(#t 2 #t #t)\n",
+      "sections": [
+        "7.1",
+        "7.2"
+      ]
+    },
+    {
+      "id": "library-initializer-continuable-handler",
+      "program": "(library (need) (export value) (import (rnrs)) (define value (raise-continuable 'need)))\n(import (rnrs) (rnrs eval))\n(write (with-exception-handler (lambda (x) (if (eq? x 'need) 42 (raise x)))\n (lambda () (eval 'value (environment '(need)))))) (newline)\n",
+      "stdout": "42\n",
+      "sections": [
+        "7.1",
+        "7.2"
+      ]
+    },
+    {
+      "id": "library-zero-expression-dynamic-environments",
+      "program": "(library (empty) (export) (import))\n(library (value) (export x) (import (rnrs)) (define x 42))\n(import (rnrs) (rnrs eval))\n(environment '(empty)) (environment '(empty))\n(write (list (eval 'x (environment '(value))) (eval 'x (environment '(value))))) (newline)\n",
+      "stdout": "(42 42)\n",
+      "sections": [
+        "7.1",
+        "7.2"
+      ]
+    },
+    {
+      "id": "library-runtime-macro-hidden-invocation",
+      "program": "(library (hidden) (export answer) (import (rnrs))\n (define secret 42) (define-syntax answer (syntax-rules () ((_) secret))))\n(import (rnrs) (rnrs eval) (for (hidden) expand))\n(write (list (answer) (eval '(answer) (environment '(rnrs) '(for (hidden) expand)))))(newline)\n",
+      "stdout": "(42 42)\n",
+      "sections": [
+        "7.1",
+        "7.2"
+      ]
+    },
+    {
+      "id": "library-eval-aliases-reuse-instance",
+      "program": "(library (counter) (export next get) (import (rnrs))\n (define n 0) (define (next) (set! n (+ n 1)) n) (define (get) n))\n(library (relay) (export next get) (import (counter)))\n(import (rnrs) (rnrs eval))\n(define a (environment '(rnrs) '(counter)))\n(define b (environment '(rnrs) '(prefix (relay) r:)))\n(let* ((one (eval '(next) a)) (two (eval '(r:next) b)))\n (write (list one two (eval '(get) a) (eq? (eval 'next a) (eval 'r:next b))))) (newline)\n",
+      "stdout": "(1 2 2 #t)\n",
+      "sections": [
+        "7.1",
+        "7.2"
+      ]
+    },
+    {
+      "id": "library-higher-meta-helper",
+      "program": "(library (helper) (export number) (import (rnrs)) (define (number) 42))\n(import (rnrs) (for (helper) (meta 3)))\n(define-syntax outer\n (let-syntax ((middle\n  (let-syntax ((inner (lambda (stx) (with-syntax ((n (datum->syntax #'inner (number))))\n    #'(lambda (stx) #'(lambda (stx) #'n)))))) (inner)))) (middle)))\n(write (outer)) (newline)\n",
+      "stdout": "42\n",
+      "sections": [
+        "7.1",
+        "7.2"
+      ]
+    },
+    {
+      "id": "library-negative-level-reexport-helper",
+      "program": "(library (introducer) (export make) (import (except (rnrs) +) (for (only (rnrs) +) (meta -1)))\n (define (make stx) (syntax-case stx () ((_ x) #'(+ x 2)))))\n(library (relay) (export make) (import (for (introducer) (meta -1))))\n(import (rnrs) (for (relay) (meta 2)))\n(define-syntax result make)\n(write (result 40)) (newline)\n",
+      "stdout": "42\n",
+      "sections": [
+        "7.1",
+        "7.2"
+      ]
+    },
+    {
+      "id": "library-cross-phase-private-runtime-dependency",
+      "program": "(library (private) (export value) (import (rnrs)) (define value 40))\n(library (syntax maker) (export result) (import (rnrs) (private))\n (define-syntax result (lambda (stx) #'(+ value 2))))\n(import (rnrs) (rnrs eval) (for (syntax maker) expand))\n(write (list (result) (eval '(result) (environment '(rnrs) '(for (syntax maker) expand))))) (newline)\n",
+      "stdout": "(42 42)\n",
+      "sections": [
+        "7.1",
+        "7.2"
+      ]
+    },
+    {
+      "id": "library-version-constraint-shapes",
+      "program": "(library (contract versions (1 2 3)) (export value) (import (rnrs)) (define value 42))\n(import (rnrs) (rnrs eval))\n(write (list\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions ())))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions (1))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions (1 2))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions (1 2 3))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions (1 2 3 4))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions (2))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions ((>= 1) (<= 2) (not 4)))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions ((and (>= 0) (<= 1)) (or 0 2) (not (or 0 1 2))))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions (and (1) ((>= 1) (<= 2))))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions (or (2) (1 2)))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions (not (2)))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions (and))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions (or))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions (not ()))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions ((or)))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions ((and)))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions ((not (and))))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions ((not (or))))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions (not (not (1))))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions (and (1) (or)))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions ((and 1 (not 2)) 2 (<= 3)))))))\n(guard (c (else #f)) (= 42 (eval 'value (environment '(contract versions ((not 1))))))))) (newline)\n",
+      "stdout": "(#t #t #t #t #f #f #t #t #t #t #t #t #f #f #f #t #f #t #t #f #t #f)\n",
+      "sections": [
+        "7.1",
+        "library 16"
+      ]
+    },
+    {
+      "id": "library-version-unbounded-integers",
+      "program": "(library (contract huge (999999999999999999999999999999 2)) (export value) (import (rnrs)) (define value 42))\n(import (rnrs) (rnrs eval))\n(write (list\n (eval 'value (environment '(contract huge ((>= 999999999999999999999999999998) 2))))\n (guard (c (else 'absent)) (environment '(contract huge ((<= 999999999999999999999999999998)))))\n (eval 'value (environment '(contract huge ((not (<= 999999999999999999999999999998)))))))) (newline)\n",
+      "stdout": "(42 absent 42)\n",
+      "sections": [
+        "7.1"
+      ]
+    },
+    {
+      "id": "library-empty-version-equivalence",
+      "program": "(library (contract empty) (export value) (import (rnrs)) (define value (vector 42)))\n(import (rnrs) (rnrs eval))\n(define a (environment '(contract empty)))\n(define b (environment '(contract empty ())))\n(write (eq? (eval 'value a) (eval 'value b))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "7.1"
+      ]
+    }
+  ]
+}

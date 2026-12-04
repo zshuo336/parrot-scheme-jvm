@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "library-components-preserve-identity",
+      "sections": ["7.1"],
+      "program": "(library (unit\\x20;name) (export n) (import (rnrs)) (define n 11)) (library (unit name) (export n) (import (rnrs)) (define n 22)) (import (rnrs) (prefix (unit\\x20;name) one:) (prefix (unit name) two:)) (write (list one:n two:n)) (newline)",
+      "stdout": "(11 22)\n"
+    },
+    {
+      "id": "library-standard-looking-single-component",
+      "sections": ["7.1"],
+      "program": "(library (rnrs\\x20;base) (export n) (import (rnrs)) (define n 42)) (import (rnrs) (rnrs\\x20;base)) (write (list n (+ 1 2))) (newline)",
+      "stdout": "(42 3)\n"
+    },
+    {
+      "id": "library-only-repeated-source",
+      "sections": ["7.1"],
+      "program": "(import (rnrs) (prefix (only (rnrs base) + +) m:)) (write (list (m:+ 40 2) (eq? + m:+))) (newline)",
+      "stdout": "(42 #t)\n"
+    },
+    {
+      "id": "library-except-repeated-source",
+      "sections": ["7.1"],
+      "program": "(import (rnrs) (prefix (except (only (rnrs base) + -) - -) m:)) (write (m:+ 40 2)) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "library-repeated-export-same-binding",
+      "sections": ["7.1"],
+      "program": "(library (repeat) (export n n) (import (rnrs)) (define n 42)) (import (rnrs) (repeat)) (write n) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "library-export-same-binding-same-alias",
+      "sections": ["7.1"],
+      "program": "(library (repeat) (export (rename (n v) (n v))) (import (rnrs)) (define n 42)) (import (rnrs) (repeat)) (write v) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "library-import-syntax-name-wrappers",
+      "sections": ["7.1"],
+      "program": "(library (only) (export n) (import (rnrs)) (define n 1)) (library (for) (export n) (import (rnrs)) (define n 2)) (library (library) (export n) (import (rnrs)) (define n 3)) (import (rnrs) (prefix (library (only)) a:) (prefix (library (for)) b:) (prefix (library (library)) c:)) (write (list a:n b:n c:n)) (newline)",
+      "stdout": "(1 2 3)\n"
+    },
+    {
+      "id": "library-component-versions-independent",
+      "sections": ["7.1"],
+      "program": "(library (a\\x20;b (1)) (export n) (import (rnrs)) (define n 11)) (library (a b (2)) (export n) (import (rnrs)) (define n 22)) (import (rnrs) (prefix (a\\x20;b (1)) a:) (prefix (a b (2)) b:)) (write (list a:n b:n)) (newline)",
+      "stdout": "(11 22)\n"
+    },
+    {
+      "id": "library-repeated-reexports-keep-one-instance",
+      "sections": ["7.1", "7.2"],
+      "program": "(library (counter) (export next) (import (rnrs)) (define n 0) (define (next) (set! n (+ n 1)) n)) (library (relay) (export next next (rename (next again) (next again))) (import (counter))) (import (rnrs) (counter) (prefix (relay) r:)) (let* ((a (next)) (b (r:next)) (c (r:again))) (write (list a b c (eq? next r:again)))) (newline)",
+      "stdout": "(1 2 3 #t)\n"
+    },
+    {
+      "id": "library-structural-name-through-macro-and-eval",
+      "sections": ["7.1", "7.2", "17"],
+      "program": "(library (a b) (export n) (import (rnrs)) (define n 11)) (library (a\\x20;b) (export result) (import (rnrs)) (define n 42) (define-syntax result (syntax-rules () ((_) n)))) (import (rnrs) (rnrs eval)) (define e (environment '(rnrs) '(a b) '(a\\x20;b))) (write (list (eval 'n e) (eval '(result) e))) (newline)",
+      "stdout": "(11 42)\n"
+    }
+  ]
+}

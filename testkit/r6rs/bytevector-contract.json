@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "utf16-mandatory-symbol",
+      "program": "(import (rnrs))\n(write (map char->integer (string->list (utf16->string #vu8(254 255 0 65) (endianness big) 'mandatory))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "utf16-mandatory-zero",
+      "program": "(import (rnrs))\n(write (map char->integer (string->list (utf16->string #vu8(254 255 0 65) (endianness big) 0))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "utf16-mandatory-empty",
+      "program": "(import (rnrs))\n(write (map char->integer (string->list (utf16->string #vu8(254 255 0 65) (endianness big) '()))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "utf32-mandatory-symbol",
+      "program": "(import (rnrs))\n(write (map char->integer (string->list (utf32->string #vu8(0 0 254 255 0 0 0 65) (endianness big) 'mandatory))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "utf32-mandatory-zero",
+      "program": "(import (rnrs))\n(write (map char->integer (string->list (utf32->string #vu8(0 0 254 255 0 0 0 65) (endianness big) 0))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "utf32-mandatory-empty",
+      "program": "(import (rnrs))\n(write (map char->integer (string->list (utf32->string #vu8(0 0 254 255 0 0 0 65) (endianness big) '()))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf16-big-mandatory-true",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf16->string #vu8(254 255 0 65) (endianness big) #t))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf16-big-mandatory-empty-string",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf16->string #vu8(254 255 0 65) (endianness big) \"\"))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf16-big-mandatory-vector",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf16->string #vu8(254 255 0 65) (endianness big) (vector)))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf16-big-mandatory-procedure",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf16->string #vu8(254 255 0 65) (endianness big) (lambda () #f)))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf16-big-auto-bom",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf16->string #vu8(254 255 0 65) (endianness little) #f))))\n(newline)\n",
+      "stdout": "(65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf16-little-mandatory-true",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf16->string #vu8(255 254 65 0) (endianness little) #t))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf16-little-mandatory-empty-string",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf16->string #vu8(255 254 65 0) (endianness little) \"\"))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf16-little-mandatory-vector",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf16->string #vu8(255 254 65 0) (endianness little) (vector)))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf16-little-mandatory-procedure",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf16->string #vu8(255 254 65 0) (endianness little) (lambda () #f)))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf16-little-auto-bom",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf16->string #vu8(255 254 65 0) (endianness big) #f))))\n(newline)\n",
+      "stdout": "(65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf32-big-mandatory-true",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf32->string #vu8(0 0 254 255 0 0 0 65) (endianness big) #t))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf32-big-mandatory-empty-string",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf32->string #vu8(0 0 254 255 0 0 0 65) (endianness big) \"\"))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf32-big-mandatory-vector",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf32->string #vu8(0 0 254 255 0 0 0 65) (endianness big) (vector)))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf32-big-mandatory-procedure",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf32->string #vu8(0 0 254 255 0 0 0 65) (endianness big) (lambda () #f)))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf32-big-auto-bom",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf32->string #vu8(0 0 254 255 0 0 0 65) (endianness little) #f))))\n(newline)\n",
+      "stdout": "(65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf32-little-mandatory-true",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf32->string #vu8(255 254 0 0 65 0 0 0) (endianness little) #t))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf32-little-mandatory-empty-string",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf32->string #vu8(255 254 0 0 65 0 0 0) (endianness little) \"\"))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf32-little-mandatory-vector",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf32->string #vu8(255 254 0 0 65 0 0 0) (endianness little) (vector)))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf32-little-mandatory-procedure",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf32->string #vu8(255 254 0 0 65 0 0 0) (endianness little) (lambda () #f)))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-utf32-little-auto-bom",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (map char->integer (string->list (utf32->string #vu8(255 254 0 0 65 0 0 0) (endianness big) #f))))\n(newline)\n",
+      "stdout": "(65)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-overlapping-copy-both-directions",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (let ((a (u8-list->bytevector '(1 2 3 4 5))) (b (u8-list->bytevector '(1 2 3 4 5)))) (bytevector-copy! a 0 a 1 4) (bytevector-copy! b 1 b 0 4) (list (bytevector->u8-list a) (bytevector->u8-list b))))\n(newline)\n",
+      "stdout": "((1 1 2 3 4) (2 3 4 5 5))\n",
+      "sections": [
+        "2.2"
+      ]
+    },
+    {
+      "id": "bytevector-independent-mutable-results",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (let* ((a (string->utf8 \"A\")) (b (string->utf8 \"A\")) (s (utf8->string a)) (t (utf8->string a))) (bytevector-u8-set! a 0 66) (string-set! s 0 #\\B) (list (not (eq? a b)) (not (eq? s t)) (bytevector-u8-ref b 0) (char->integer (string-ref t 0)))))\n(newline)\n",
+      "stdout": "(#t #t 65 65)\n",
+      "sections": [
+        "2.2",
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-wide-twos-complement",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (let* ((n (- (expt 2 4096) 3)) (b (make-bytevector 512))) (bytevector-uint-set! b 0 n (endianness little) 512) (list (= n (bytevector-uint-ref b 0 (endianness little) 512)) (bytevector-sint-ref b 0 (endianness little) 512))))\n(newline)\n",
+      "stdout": "(#t -3)\n",
+      "sections": [
+        "2.4"
+      ]
+    },
+    {
+      "id": "bytevector-native-roundtrip",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (let ((b (make-bytevector 16))) (bytevector-s64-native-set! b 8 -9223372036854775808) (list (if (memq (native-endianness) '(big little)) #t #f) (bytevector-s64-native-ref b 8))))\n(newline)\n",
+      "stdout": "(#t -9223372036854775808)\n",
+      "sections": [
+        "2.7"
+      ]
+    },
+    {
+      "id": "bytevector-ieee-signed-zero-and-specials",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (let ((b (make-bytevector 16))) (bytevector-ieee-double-set! b 1 -0.0 (endianness big)) (bytevector-ieee-single-set! b 9 +inf.0 (endianness little)) (list (negative? (/ 1.0 (bytevector-ieee-double-ref b 1 (endianness big)))) (infinite? (bytevector-ieee-single-ref b 9 (endianness little))) (bytevector-u8-ref b 1))))\n(newline)\n",
+      "stdout": "(#t #t 128)\n",
+      "sections": [
+        "2.8"
+      ]
+    },
+    {
+      "id": "bytevector-integer-lists-and-fills",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (let ((b (make-bytevector 2 -128))) (list (bytevector->sint-list b (endianness big) 1) (bytevector->uint-list b (endianness big) 2) (bytevector->u8-list (sint-list->bytevector '(-32768 -1 32767) (endianness little) 2)))))\n(newline)\n",
+      "stdout": "((-128 -128) (32896) (0 128 255 255 255 127))\n",
+      "sections": [
+        "2.2",
+        "2.4"
+      ]
+    },
+    {
+      "id": "bytevector-encoding-scalar-endpoints",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (let ((s (string #\\x0 #\\xFEFF #\\x1F600 #\\x10FFFF))) (list (string=? s (utf8->string (string->utf8 s))) (string=? s (utf16->string (string->utf16 s (endianness little)) (endianness little))) (string=? s (utf32->string (string->utf32 s) (endianness big))))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-replacement-preserves-valid-suffix",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (list (map char->integer (string->list (utf8->string #vu8(255 65)))) (map char->integer (string->list (utf32->string #vu8(0 17 0 0 0 0 0 65) (endianness big))))))\n(newline)\n",
+      "stdout": "((65533 65) (65533 65))\n",
+      "sections": [
+        "2.9"
+      ]
+    },
+    {
+      "id": "bytevector-endianness-symbol-name",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (let ((big #f) (little 42)) (list (endianness big) (endianness little))))\n(newline)\n",
+      "stdout": "(big little)\n",
+      "sections": [
+        "2.2"
+      ]
+    },
+    {
+      "id": "bytevector-single-exact-rounding",
+      "program": "(import (rnrs))\n(define (store value order)\n  (let ((b (make-bytevector 8)))\n    (if (eq? order 'native)\n        (begin (bytevector-ieee-single-native-set! b 4 value)\n               (bytevector-u32-native-ref b 4))\n        (begin (bytevector-ieee-single-set! b 1 value order)\n               (bytevector-u32-ref b 1 order)))))\n(define (endpoint bits)\n  (let ((exp (div bits (expt 2 23))) (frac (mod bits (expt 2 23))))\n    (if (= exp 0) (* frac (expt 2 -149))\n        (* (+ (expt 2 23) frac) (expt 2 (- exp 150))))))\n(for-each\n  (lambda (bits)\n    (let* ((low (endpoint bits)) (high (endpoint (+ bits 1)))\n           (mid (/ (+ low high) 2)) (step (/ (- high low) (expt 2 70))))\n      (for-each\n        (lambda (direction)\n          (let ((x (+ mid (* direction step))))\n            (write (list bits direction\n                         (map (lambda (order) (store x order)) '(big little native))\n                         (map (lambda (order) (store (- x) order)) '(big little native))))\n            (newline)))\n        '(-1 0 1))))\n  '(0 1 #x7ffffe #x7fffff #x800000 #x3f800000 #x3f800001 #x7f7ffffe #x7f7fffff))\n",
+      "stdout": "(0 -1 (0 0 0) (2147483648 2147483648 2147483648))\n(0 0 (0 0 0) (2147483648 2147483648 2147483648))\n(0 1 (1 1 1) (2147483649 2147483649 2147483649))\n(1 -1 (1 1 1) (2147483649 2147483649 2147483649))\n(1 0 (2 2 2) (2147483650 2147483650 2147483650))\n(1 1 (2 2 2) (2147483650 2147483650 2147483650))\n(8388606 -1 (8388606 8388606 8388606) (2155872254 2155872254 2155872254))\n(8388606 0 (8388606 8388606 8388606) (2155872254 2155872254 2155872254))\n(8388606 1 (8388607 8388607 8388607) (2155872255 2155872255 2155872255))\n(8388607 -1 (8388607 8388607 8388607) (2155872255 2155872255 2155872255))\n(8388607 0 (8388608 8388608 8388608) (2155872256 2155872256 2155872256))\n(8388607 1 (8388608 8388608 8388608) (2155872256 2155872256 2155872256))\n(8388608 -1 (8388608 8388608 8388608) (2155872256 2155872256 2155872256))\n(8388608 0 (8388608 8388608 8388608) (2155872256 2155872256 2155872256))\n(8388608 1 (8388609 8388609 8388609) (2155872257 2155872257 2155872257))\n(1065353216 -1 (1065353216 1065353216 1065353216) (3212836864 3212836864 3212836864))\n(1065353216 0 (1065353216 1065353216 1065353216) (3212836864 3212836864 3212836864))\n(1065353216 1 (1065353217 1065353217 1065353217) (3212836865 3212836865 3212836865))\n(1065353217 -1 (1065353217 1065353217 1065353217) (3212836865 3212836865 3212836865))\n(1065353217 0 (1065353218 1065353218 1065353218) (3212836866 3212836866 3212836866))\n(1065353217 1 (1065353218 1065353218 1065353218) (3212836866 3212836866 3212836866))\n(2139095038 -1 (2139095038 2139095038 2139095038) (4286578686 4286578686 4286578686))\n(2139095038 0 (2139095038 2139095038 2139095038) (4286578686 4286578686 4286578686))\n(2139095038 1 (2139095039 2139095039 2139095039) (4286578687 4286578687 4286578687))\n(2139095039 -1 (2139095039 2139095039 2139095039) (4286578687 4286578687 4286578687))\n(2139095039 0 (2139095040 2139095040 2139095040) (4286578688 4286578688 4286578688))\n(2139095039 1 (2139095040 2139095040 2139095040) (4286578688 4286578688 4286578688))\n",
+      "sections": [
+        "2.8"
+      ]
+    },
+    {
+      "id": "bytevector-required-errors",
+      "program": "(import (rnrs) (rnrs eval) (rnrs mutable-strings))\n(write (list (guard (c ((assertion-violation? c) #t)) (bytevector-u16-native-ref (make-bytevector 4) 1) #f) (guard (c ((assertion-violation? c) #t)) (bytevector-u8-set! (make-bytevector 1) 0 256) #f) (guard (c ((assertion-violation? c) #t)) (bytevector->uint-list #vu8(1 2 3) (endianness big) 2) #f) (guard (c ((assertion-violation? c) #t)) (bytevector-ieee-single-ref (make-bytevector 4) 0 'wrong) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t)\n",
+      "sections": [
+        "2.2",
+        "2.4",
+        "2.8"
+      ]
+    },
+    {
+      "id": "bytevector-existing-range",
+      "program": "#!r6rs\n(import (rnrs))\n\n(define boundary (expt 2 20))\n(define data (string->utf8 (make-string 350000 #\\x20ac)))\n(define data-length (bytevector-length data))\n(define (emit thunk)\n  (write (guard (c ((assertion-violation? c) 'assertion)) (thunk)))\n  (newline))\n\n(emit (lambda () (list data-length (bytevector-u8-ref data (- boundary 1)))))\n(emit (lambda () (bytevector-u8-ref data boundary)))\n(emit (lambda ()\n        (bytevector-sint-set! data (+ boundary 1) -257 (endianness little) 3)\n        (list (bytevector-sint-ref data (+ boundary 1) (endianness little) 3)\n              (bytevector-u8-ref data (+ boundary 1)))))\n(emit (lambda ()\n        (bytevector-u32-native-set! data boundary #x12345678)\n        (bytevector-u32-native-ref data boundary)))\n(emit (lambda ()\n        (bytevector-ieee-double-set! data (+ boundary 1) -1.5 (endianness big))\n        (bytevector-ieee-double-ref data (+ boundary 1) (endianness big))))\n(emit (lambda ()\n        (bytevector-u8-set! data (- data-length 4) 1)\n        (bytevector-u8-set! data (- data-length 3) 2)\n        (bytevector-u8-set! data (- data-length 2) 3)\n        (bytevector-copy! data (- data-length 4) data (- data-length 3) 3)\n        (map (lambda (offset) (bytevector-u8-ref data (- data-length offset))) '(4 3 2 1))))\n(emit (lambda () (bytevector-copy! data data-length data data-length 0) 'end))\n(emit (lambda ()\n        (bytevector-copy! data 0 data 0 boundary)\n        'copied))\n(emit (lambda () (bytevector-u8-ref data data-length)))\n(emit (lambda () (bytevector-u32-native-ref data (+ boundary 1))))\n(emit (lambda () (bytevector-u16-ref data (- data-length 1) (endianness little))))\n(emit (lambda () (bytevector-copy! data data-length data 0 1)))\n(emit (lambda () (bytevector-u8-set! data (expt 2 64) 0)))\n(emit (lambda ()\n        (let ((s (string-append (make-string (- boundary 1) #\\a) \"b\")))\n          (list (string-length s) (substring s boundary boundary)))))\n",
+      "stdout": "(1050000 226)\n130\n(-257 255)\n305419896\n-1.5\n(1 1 2 3)\nend\ncopied\nassertion\nassertion\nassertion\nassertion\nassertion\n(1048576 \"\")\n",
+      "sections": [
+        "2.2",
+        "2.3",
+        "2.4",
+        "2.5",
+        "2.8"
+      ]
+    }
+  ]
+}

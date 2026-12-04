@@ -1,0 +1,40 @@
+"""用独立 CLI 逐个核对入门示例和综合程序的输出。"""
+from pathlib import Path
+import subprocess
+import tempfile
+
+EXAMPLES = Path(__file__).resolve().parent
+ROOT = EXAMPLES.parent
+CLI = ROOT / "bin/parrot-scheme"
+
+
+def check(name, cwd, arguments, expected):
+    result = subprocess.run([str(CLI), *map(str, arguments)], cwd=cwd,
+                            capture_output=True, text=True, timeout=30)
+    if result.returncode or result.stderr or result.stdout != expected + "\n":
+        raise SystemExit(f"{name} 未通过\n{result.stdout}{result.stderr}")
+    print(f"{name} 通过")
+
+
+def main():
+    for script, expected in (
+        ("small/closure.ss", "(12 5 13)"),
+        ("small/multiple-values.ss", "(3 9 6)"),
+        ("small/hygienic-macro.ss", "(new original)"),
+        ("medium/word-count.ss", '(("scheme" . 2) ("strasse" . 2) ("λ" . 1))'),
+        ("medium/expression.ss", "(51 unbound)"),
+    ):
+        check(script, ROOT, [EXAMPLES / script], expected)
+    ledger = EXAMPLES / "large/ledger"
+    run = ["--library", ledger / "demo/entry.sls", "--library", ledger / "demo/ledger.sls", ledger / "main.ss"]
+    summary = "((accepted 4) (balances ((cash 950) (reserve 50))) (rejected ((4 duplicate) (5 amount) (7 shape))))"
+    check("账本显式文件", ROOT, [*run, ledger / "entries.dat"], summary)
+    check("账本默认文件", ledger, run, summary)
+    with tempfile.TemporaryDirectory() as directory:
+        empty = Path(directory) / "empty.dat"
+        empty.touch()
+        check("空账本", directory, [*run, empty], "((accepted 0) (balances ()) (rejected ()))")
+
+
+if __name__ == "__main__":
+    main()

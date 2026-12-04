@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "base-numeric-tower",
+      "program": "(import (rnrs))\n\n(write (map (lambda (x) (list (number? x) (real? x) (rational? x) (integer? x) (real-valued? x) (integer-valued? x))) (list 3 1/2 3.0+0.0i 1+2i +inf.0 #f)))\n(newline)\n",
+      "stdout": "((#t #t #t #t #t #t) (#t #t #t #f #t #f) (#t #f #f #f #t #t) (#t #f #f #f #f #f) (#t #t #f #f #t #f) (#f #f #f #f #f #f))\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-exactness",
+      "program": "(import (rnrs))\n\n(write (list (exact? 1/2) (inexact? 0.5) (exact? 1+2i) (inexact? 1.0+2.0i) (exact 0.5+0.25i) (inexact 1/2+1/4i) (exact -0.0)))\n(newline)\n",
+      "stdout": "(#t #t #t #t 1/2+1/4i 0.5+0.25i 0)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-binary-conversion",
+      "program": "(import (rnrs))\n\n(write (list (exact 0.1) (= (inexact (exact 0.1)) 0.1) (= (exact (inexact (/ 1 (expt 2 1074)))) (/ 1 (expt 2 1074)))))\n(newline)\n",
+      "stdout": "(3602879701896397/36028797018963968 #t #t)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-comparisons",
+      "program": "(import (rnrs))\n\n(write (list (= 9007199254740993 9007199254740992.0) (> 9007199254740993 9007199254740992.0) (< (/ 1 (expt 10 1000)) 1e-300) (= 3 3.0+0.0i) (= 1+2i 1.0+2.0i) (= +nan.0 +nan.0) (< +nan.0 1) (>= 1 +nan.0)))\n(newline)\n",
+      "stdout": "(#f #t #t #t #t #f #f #f)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-signs",
+      "program": "(import (rnrs))\n(define h (expt 10 1000))\n(write (list (zero? 0.0-0.0i) (positive? (/ 1 h)) (negative? (/ -1 h)) (finite? h) (infinite? h) (nan? +nan.0) (odd? -3.0) (even? h) (odd? (+ h 1))))\n(newline)\n",
+      "stdout": "(#t #t #t #t #f #t #t #t #t)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-extrema",
+      "program": "(import (rnrs))\n\n(write (list (min 1/3 1/2) (max 4 3.0) (abs -3/2) (abs -inf.0) (= (max +inf.0 1) +inf.0) (= (min -inf.0 1) -inf.0)))\n(newline)\n",
+      "stdout": "(1/3 4.0 3/2 +inf.0 #t #t)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-variadic",
+      "program": "(import (rnrs))\n\n(write (list (+) (*) (+ 1/3 1/6 1/2) (* 1/3 6 1/2) (- 3) (/ 3) (- 1 2 3) (/ 1 2 3)))\n(newline)\n",
+      "stdout": "(0 1 1 1 -3 1/3 -4 1/6)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-complex-arithmetic",
+      "program": "(import (rnrs))\n\n(write (list (+ 1/2+1/3i 1/2-1/3i) (- 1+2i 3+4i) (* 1+2i 3+4i) (/ 1+2i 3+4i) (expt 1+i 4)))\n(newline)\n",
+      "stdout": "(1 -2-2i -5+10i 11/25+2/25i -4)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-ieee",
+      "program": "(import (rnrs))\n\n(write (list (infinite? (+ +inf.0 +inf.0)) (nan? (+ +inf.0 -inf.0)) (nan? (* 0.0 +inf.0)) (infinite? (/ 1.0 0.0)) (nan? (/ 0.0 0.0)) (= 0.0 -0.0) (eqv? 0.0 -0.0)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #f)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-division-rational",
+      "program": "(import (rnrs))\n\n(write (list (call-with-values (lambda () (div-and-mod 13/2 3/2)) list) (call-with-values (lambda () (div-and-mod 13/2 -3/2)) list) (div -13/2 3/2) (mod -13/2 3/2)))\n(newline)\n",
+      "stdout": "((4 1/2) (-4 1/2) -5 1)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-division-balanced",
+      "program": "(import (rnrs))\n\n(write (list (call-with-values (lambda () (div0-and-mod0 3 2)) list) (call-with-values (lambda () (div0-and-mod0 3 -2)) list) (div0 -13/2 3/2) (mod0 -13/2 3/2)))\n(newline)\n",
+      "stdout": "((2 -1) (-2 -1) -4 -1/2)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-division-mixed",
+      "program": "(import (rnrs))\n\n(write (list (call-with-values (lambda () (div-and-mod 6.5 1.5)) list) (call-with-values (lambda () (div0-and-mod0 3.0 -2)) list)))\n(newline)\n",
+      "stdout": "((4.0 0.5) (-2.0 -1.0))\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-division-conditions",
+      "program": "(import (rnrs))\n(define (assertion? f) (guard (c ((assertion-violation? c) #t) (else #f)) (call-with-values f (lambda x #f))))\n(write (map (lambda (f) (list (assertion? (lambda () (f +inf.0 3))) (assertion? (lambda () (f +nan.0 3))) (assertion? (lambda () (f 3 0))) (assertion? (lambda () (f 3 -0.0))))) (list div mod div0 mod0 div-and-mod div0-and-mod0)))\n(newline)\n",
+      "stdout": "((#t #t #t #t) (#t #t #t #t) (#t #t #t #t) (#t #t #t #t) (#t #t #t #t) (#t #t #t #t))\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-domain-after-false",
+      "program": "(import (rnrs))\n(define (assertion? f) (guard (c ((assertion-violation? c) #t) (else #f)) (call-with-values f (lambda x #f))))\n(write (list (assertion? (lambda () (< 3 2 #f))) (assertion? (lambda () (min +nan.0 #f))) (assertion? (lambda () (max +nan.0 #f))) (assertion? (lambda () (lcm 0 #f)))))\n(newline)\n",
+      "stdout": "(#t #t #t #t)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-gcd-lcm",
+      "program": "(import (rnrs))\n\n(write (list (gcd) (lcm) (gcd 32 -36) (lcm 32 -36) (gcd 32.0 -36) (lcm 4.0 9) (lcm 0 2.0)))\n(newline)\n",
+      "stdout": "(0 1 4 288 4.0 36.0 0.0)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-rational-parts",
+      "program": "(import (rnrs))\n\n(write (list (numerator 6/4) (denominator 6/4) (numerator 0.75) (denominator 0.75) (numerator 0) (denominator 0) (numerator -3/4) (denominator -3/4)))\n(newline)\n",
+      "stdout": "(3 2 3.0 4.0 0 1 -3 4)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-rounding",
+      "program": "(import (rnrs))\n\n(write (list (floor -3/2) (ceiling -3/2) (truncate -3/2) (round -3/2) (round 5/2) (round -5/2) (round 7/2) (round -7/2) (round 3.5) (infinite? (floor +inf.0)) (nan? (round +nan.0))))\n(newline)\n",
+      "stdout": "(-2 -1 -1 -2 2 -2 4 -4 4.0 #t #t)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-rationalize-finite",
+      "program": "(import (rnrs))\n\n(write (list (rationalize 3/10 1/10) (rationalize -3/10 -1/10) (rationalize 3/10 0) (rationalize 1/10 1/5) (rationalize 3141592653589793/1000000000000000 1/1000000)))\n(newline)\n",
+      "stdout": "(1/3 -1/3 3/10 0 355/113)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-rationalize-finite-huge",
+      "program": "(import (rnrs))\n(define h (expt 10 1000))\n(write (list (rationalize h +inf.0) (rationalize (- h) -inf.0)))\n(newline)\n",
+      "stdout": "(0.0 0.0)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-rationalize-infinite-huge",
+      "program": "(import (rnrs))\n(define h (expt 10 1000))\n(write (list (rationalize +inf.0 h) (rationalize -inf.0 (- h))))\n(newline)\n",
+      "stdout": "(+inf.0 -inf.0)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-rationalize-nans",
+      "program": "(import (rnrs))\n\n(write (list (nan? (rationalize +inf.0 +inf.0)) (nan? (rationalize -inf.0 -inf.0)) (nan? (rationalize +nan.0 0)) (nan? (rationalize 0 +nan.0))))\n(newline)\n",
+      "stdout": "(#t #t #t #t)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-rationalize-tiny",
+      "program": "(import (rnrs))\n(define h (expt 10 1000))\n(write (list (= (rationalize (/ 1 h) 0) (/ 1 h)) (rationalize (/ 1 h) +inf.0)))\n(newline)\n",
+      "stdout": "(#t 0.0)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-integer-sqrt",
+      "program": "(import (rnrs))\n\n(write (list (call-with-values (lambda () (exact-integer-sqrt 0)) list) (call-with-values (lambda () (exact-integer-sqrt 4)) list) (call-with-values (lambda () (exact-integer-sqrt 5)) list) (call-with-values (lambda () (exact-integer-sqrt (+ (expt 10 100) 1))) (lambda (s r) (list (= s (expt 10 50)) r)))))\n(newline)\n",
+      "stdout": "((0 0) (2 0) (2 1) (#t 1))\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-powers",
+      "program": "(import (rnrs))\n\n(write (list (expt 5 3) (expt 5 -3) (expt 5 0) (expt 0 5) (expt 0 0) (expt 0.0 0.0) (expt 0 5+i) (expt 0.0 5+i)))\n(newline)\n",
+      "stdout": "(125 1/125 1 0 1 1.0 0 0.0)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-sqrt",
+      "program": "(import (rnrs))\n\n(write (list (= (sqrt 16/81) 4/9) (= (sqrt -1) +i) (= (expt (sqrt (/ -1 (expt 10 1000))) 2) (/ -1 (expt 10 1000))) (infinite? (sqrt +inf.0))))\n(newline)\n",
+      "stdout": "(#t #t #t #t)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-elementary",
+      "program": "(import (rnrs))\n\n(write (list (= (exp 0) 1) (= (log 1) 0) (= (sin 0) 0) (= (cos 0) 1) (= (tan 0) 0) (= (asin 0) 0) (= (acos 1) 0) (= (atan 0) 0) (= (log 8 2) 3) (< 1.57 (atan 1 0) 1.58)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-branch-cuts",
+      "program": "(import (rnrs))\n\n(write (list (< 3.14 (imag-part (log -1)) 3.15) (< (imag-part (log -1.0-0.0i)) -3.14) (< (angle -1.0-0.0i) -3.14) (< (magnitude (- (expt -1 1/2) +i)) 1e-12)))\n(newline)\n",
+      "stdout": "(#t #t #t #t)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-geometry",
+      "program": "(import (rnrs))\n\n(write (list (real-part 3+4i) (imag-part 3+4i) (= (magnitude 3+4i) 5) (= (magnitude 7+24i) 25) (< (magnitude (- (make-polar 2 0) 2)) 1e-12) (infinite? (magnitude (make-rectangular +inf.0 +nan.0)))))\n(newline)\n",
+      "stdout": "(3 4 #t #t #t #t)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-text-roundtrip",
+      "program": "(import (rnrs))\n\n(write (map (lambda (r) (map (lambda (n) (= n (string->number (number->string n r) r))) (list 123456789012345678901 -4/7 1/2+3/4i 0.1 1.5+2.5i))) (list 2 8 10 16)))\n(newline)\n",
+      "stdout": "((#t #t #t #t #t) (#t #t #t #t #t) (#t #t #t #t #t) (#t #t #t #t #t))\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-text-invalid",
+      "program": "(import (rnrs))\n\n(write (list (string->number \"not-a-number\") (string->number \"1/0\") (string->number \"1 2\") (string->number \"#e+inf.0\")))\n(newline)\n",
+      "stdout": "(#f #f #f #f)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    },
+    {
+      "id": "base-numeric-text-precision",
+      "program": "(import (rnrs))\n(define (assertion? f) (guard (c ((assertion-violation? c) #t) (else #f)) (call-with-values f (lambda x #f))))\n(write (list (= 0.1 (string->number (number->string 0.1 10 53))) (= 1.5+2.5i (string->number (number->string 1.5+2.5i 10 53))) (assertion? (lambda () (number->string 1 10 53))) (assertion? (lambda () (number->string 1.0 2 53))) (assertion? (lambda () (string->number \"1\" 3)))))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t)\n",
+      "sections": [
+        "11.7.4"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "template-unused-missing-ellipsis",
+      "sections": ["R6RS Libraries 12.4", "R6RS 5.5"],
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((syntax-violation? c) #t) (else 'wrong-condition)) (eval '(let () (define-syntax m (syntax-rules () ((_ (x ...)) x))) 'not-rejected) (environment '(rnrs))) #f)) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "template-unused-uncontrolled-ellipsis",
+      "sections": ["R6RS Libraries 12.4", "R6RS 5.5"],
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((syntax-violation? c) #t) (else 'wrong-condition)) (eval '(let () (define-syntax m (syntax-rules () ((_ x) '(fixed ...)))) 'not-rejected) (environment '(rnrs))) #f)) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "template-unused-misplaced-ellipsis",
+      "sections": ["R6RS Libraries 12.4", "R6RS 5.5"],
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((syntax-violation? c) #t) (else 'wrong-condition)) (eval '(let () (define-syntax m (syntax-rules () ((_ x) ...))) 'not-rejected) (environment '(rnrs))) #f)) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "template-unused-invalid-escape",
+      "sections": ["R6RS Libraries 12.4", "R6RS 5.5"],
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((syntax-violation? c) #t) (else 'wrong-condition)) (eval '(let () (define-syntax m (syntax-rules () ((_ x) (... x x)))) 'not-rejected) (environment '(rnrs))) #f)) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "template-unselected-invalid-clause",
+      "sections": ["R6RS Libraries 12.4", "R6RS 5.5"],
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((syntax-violation? c) #t) (else 'wrong-condition)) (eval '(let () (define-syntax m (syntax-rules () ((_ (x ...)) x) ((_ x) 'ok))) (m 1)) (environment '(rnrs))) #f)) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "template-empty-input-does-not-hide-invalid-depth",
+      "sections": ["R6RS Libraries 12.4"],
+      "program": "(import (rnrs) (rnrs eval))\n(write (guard (c ((syntax-violation? c) #t) (else 'wrong-condition)) (eval '(let () (define-syntax m (syntax-rules () ((_ (x ...)) '(x ... ...)))) (m ())) (environment '(rnrs))) #f)) (newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "template-valid-broadcast-and-empty-captures",
+      "sections": ["R6RS Libraries 12.4"],
+      "program": "(import (rnrs))\n(define-syntax m (syntax-rules () ((_ fixed (x ...)) '((fixed x) ...))))\n(define-syntax flatten (syntax-rules () ((_ ((x ...) ...)) '(x ... ...))))\n(write (list (m a (1 2)) (m a ()) (flatten (() (1 2) () (3))))) (newline)\n",
+      "stdout": "(((a 1) (a 2)) () (1 2 3))\n"
+    },
+    {
+      "id": "template-valid-escaped-ellipses",
+      "sections": ["R6RS Libraries 12.4"],
+      "program": "(import (rnrs))\n(define-syntax m (syntax-rules () ((_ x) '(... (x ... ...)))))\n(write (m a)) (newline)\n",
+      "stdout": "(a ... ...)\n"
+    }
+  ]
+}

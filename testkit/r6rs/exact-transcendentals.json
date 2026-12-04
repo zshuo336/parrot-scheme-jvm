@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "exact-large-nonsquare-root",
+      "sections": ["report 11.7.3"],
+      "program": "(import (rnrs)) (define x (* 2 (expt 10 400))) (write (< (abs (- (/ (sqrt x) 1e200) (sqrt 2.0))) 1e-14)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-small-nonsquare-root",
+      "sections": ["report 11.7.3"],
+      "program": "(import (rnrs)) (define x (/ 2 (expt 10 400))) (write (< (abs (- (/ (sqrt x) 1e-200) (sqrt 2.0))) 1e-14)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-negative-nonsquare-root",
+      "sections": ["report 11.7.3"],
+      "program": "(import (rnrs)) (define big (sqrt (* -2 (expt 10 400)))) (define small (sqrt (/ -2 (expt 10 400)))) (write (and (zero? (real-part big)) (zero? (real-part small)) (< (abs (- (/ (imag-part big) 1e200) (sqrt 2.0))) 1e-14) (< (abs (- (/ (imag-part small) 1e-200) (sqrt 2.0))) 1e-14))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-logarithm-outside-double-range",
+      "sections": ["report 11.7.3"],
+      "program": "(import (rnrs)) (define big (expt 10 1000)) (define expected (* 1000 (log 10.0))) (write (and (< (abs (- (log big) expected)) 1e-10) (< (abs (+ (log (/ 1 big)) expected)) 1e-10) (< (abs (- (log big (* big big)) 0.5)) 1e-14))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "exact-negative-logarithm-principal-branch",
+      "sections": ["report 11.7.3"],
+      "program": "(import (rnrs)) (define big (expt 10 1000)) (define z (log (- big))) (define q (log (- big) big)) (write (and (< (abs (- (real-part z) (* 1000 (log 10.0)))) 1e-10) (< (abs (- (imag-part z) (angle -1))) 1e-14) (< (abs (- (real-part q) 1.0)) 1e-14) (> (imag-part q) 0.0))) (newline)",
+      "stdout": "#t\n"
+    }
+  ]
+}

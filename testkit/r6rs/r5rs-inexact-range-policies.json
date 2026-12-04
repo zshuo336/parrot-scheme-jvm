@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "r5rs-inexact-range-policy-1",
+      "program": "(import (rnrs) (rnrs r5rs) (rnrs mutable-strings))\n(write (guard (c ((implementation-restriction-violation? c) 'restricted)) (quotient (expt 10 400) 1.0) 'unexpected))\n(newline)\n",
+      "stdout": "restricted\n",
+      "sections": [
+        "19",
+        "3.4"
+      ]
+    },
+    {
+      "id": "r5rs-inexact-range-policy-2",
+      "program": "(import (rnrs) (rnrs r5rs) (rnrs mutable-strings))\n(write (guard (c ((implementation-restriction-violation? c) 'restricted)) (quotient (- (expt 10 400)) 1.0) 'unexpected))\n(newline)\n",
+      "stdout": "restricted\n",
+      "sections": [
+        "19",
+        "3.4"
+      ]
+    },
+    {
+      "id": "r5rs-inexact-range-policy-3",
+      "program": "(import (rnrs) (rnrs r5rs) (rnrs mutable-strings))\n(write (guard (c ((implementation-restriction-violation? c) 'restricted)) (modulo -1.0 (expt 10 400)) 'unexpected))\n(newline)\n",
+      "stdout": "restricted\n",
+      "sections": [
+        "19",
+        "3.4"
+      ]
+    },
+    {
+      "id": "r5rs-inexact-range-policy-4",
+      "program": "(import (rnrs) (rnrs r5rs) (rnrs mutable-strings))\n(write (guard (c ((implementation-restriction-violation? c) 'restricted)) (modulo 1.0 (- (expt 10 400))) 'unexpected))\n(newline)\n",
+      "stdout": "restricted\n",
+      "sections": [
+        "19",
+        "3.4"
+      ]
+    }
+  ]
+}

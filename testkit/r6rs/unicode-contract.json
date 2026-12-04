@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "scope": "固定Unicode15.1的简单/完整大小写、属性、标量序、正规化及可变结果。",
+  "cases": [
+    {
+      "id": "unicode-contract-simple-case",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(write (map char->integer (list (char-upcase #\\xDF) (char-titlecase #\\x1C6)\n (char-foldcase #\\x3C2) (char-foldcase #\\x130) (char-foldcase #\\x131)\n (char-upcase #\\x10428) (char-downcase #\\x10400)))) (newline)\n",
+      "stdout": "(223 453 963 304 305 66560 66600)\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.1",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2"
+      ]
+    },
+    {
+      "id": "unicode-contract-binary-properties",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(write (list (char-alphabetic? #\\x345) (char-numeric? #\\xBD) (char-numeric? #\\x56DB)\n (char-whitespace? #\\x85) (char-upper-case? #\\x2160) (char-lower-case? #\\xAA)\n (char-title-case? #\\x1C5) (map char-general-category '(#\\a #\\space #\\x10FFFF #\\x1F600 #\\xE000)))) (newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t (Ll Zs Cn So Co))\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.1",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2"
+      ]
+    },
+    {
+      "id": "unicode-contract-full-case",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(write (map (lambda (s) (map char->integer (string->list s)))\n (list (string-upcase \"Stra\\xDF;e\") (string-foldcase \"\\x130;\")\n (string-downcase \"\\x3A7;\\x391;\\x39F;\\x3A3;\\x3A3;\") (string-titlecase \"who's THERE?\")))) (newline)\n",
+      "stdout": "((83 84 82 65 83 83 69) (105 775) (967 945 959 963 962) (87 104 111 39 115 32 84 104 101 114 101 63))\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.1",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2"
+      ]
+    },
+    {
+      "id": "unicode-contract-normalization",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(write (map (lambda (f) (map char->integer (string->list (f \"A\\x30A;\\x301;\"))))\n (list string-normalize-nfd string-normalize-nfc string-normalize-nfkd string-normalize-nfkc))) (newline)\n",
+      "stdout": "((65 778 769) (506) (65 778 769) (506))\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.1",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2"
+      ]
+    },
+    {
+      "id": "unicode-contract-compatibility",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(write (map (lambda (s) (map char->integer (string->list s)))\n (list (string-normalize-nfkd \"\\xFB03;\") (string-normalize-nfkc \"\\xFF21;\")\n (string-normalize-nfc \"\\x1100;\\x1161;\\x11A8;\") (string-normalize-nfd \"\\x1F600;\")))) (newline)\n",
+      "stdout": "((102 102 105) (65) (44033) (128512))\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.1",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2"
+      ]
+    },
+    {
+      "id": "unicode-contract-comparisons",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(write (list (char->integer (char-foldcase #\\xDF))\n (map char->integer (string->list (string-foldcase \"\\xDF;\"))) (char-ci=? #\\xDF #\\s)\n (string-ci=? \"\\xDF;\" \"SS\") (string-ci=? \"\\xE9;\" \"e\\x301;\")\n (char-ci<? #\\xE000 #\\x10000) (string-ci<? \"\\xE000;\" \"\\x10000;\"))) (newline)\n",
+      "stdout": "(223 (115 115) #f #t #f #t #t)\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.1",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2"
+      ]
+    },
+    {
+      "id": "unicode-contract-mutable-results",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(write (for-all (lambda (f) (let* ((source (string #\\a #\\b)) (result (f source)))\n (string-set! result 0 #\\z) (and (string=? source \"ab\")\n (begin (string-set! source 1 #\\x) (not (char=? (string-ref result 1) #\\x))))))\n (list string-upcase string-downcase string-titlecase string-foldcase\n string-normalize-nfd string-normalize-nfkd string-normalize-nfc string-normalize-nfkc))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.1",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2"
+      ]
+    },
+    {
+      "id": "unicode-contract-type-checks",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs) (rnrs mutable-strings))\n(define (bad f) (guard (c ((assertion-violation? c) #t) (else #f)) (f) #f))\n(write (for-all bad (list (lambda () (char-upcase 1)) (lambda () (char-numeric? \"1\"))\n (lambda () (string-titlecase #f)) (lambda () (string-normalize-nfc #\\a))\n (lambda () (char-ci<? #\\z #\\a 0)) (lambda () (string-ci<? \"z\" \"a\" 0))))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.1",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.2"
+      ]
+    }
+  ]
+}

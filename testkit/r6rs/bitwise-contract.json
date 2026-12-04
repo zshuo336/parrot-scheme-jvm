@@ -1,0 +1,310 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "bitwise-not",
+      "program": "(import (rnrs))\n\n(write (bitwise-not 42))\n(newline)\n",
+      "stdout": "-43\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-and",
+      "program": "(import (rnrs))\n\n(write (bitwise-and -42 77 255))\n(newline)\n",
+      "stdout": "68\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-ior",
+      "program": "(import (rnrs))\n\n(write (bitwise-ior 42 77))\n(newline)\n",
+      "stdout": "111\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-xor",
+      "program": "(import (rnrs))\n\n(write (bitwise-xor -42 77))\n(newline)\n",
+      "stdout": "-101\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-if",
+      "program": "(import (rnrs))\n\n(write (bitwise-if 42 77 -1))\n(newline)\n",
+      "stdout": "-35\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-bit-count",
+      "program": "(import (rnrs))\n\n(write (bitwise-bit-count -42))\n(newline)\n",
+      "stdout": "-4\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-length",
+      "program": "(import (rnrs))\n\n(write (bitwise-length -42))\n(newline)\n",
+      "stdout": "6\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-first-bit-set",
+      "program": "(import (rnrs))\n\n(write (bitwise-first-bit-set -40))\n(newline)\n",
+      "stdout": "3\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-bit-set-predicate",
+      "program": "(import (rnrs))\n\n(write (bitwise-bit-set? -42 1000))\n(newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-copy-bit",
+      "program": "(import (rnrs))\n\n(write (bitwise-copy-bit 42 0 1))\n(newline)\n",
+      "stdout": "43\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-bit-field",
+      "program": "(import (rnrs))\n\n(write (bitwise-bit-field -42 1 6))\n(newline)\n",
+      "stdout": "11\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-copy-bit-field",
+      "program": "(import (rnrs))\n\n(write (bitwise-copy-bit-field -42 1 5 3))\n(newline)\n",
+      "stdout": "-58\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-arithmetic-shift",
+      "program": "(import (rnrs))\n\n(write (bitwise-arithmetic-shift -5 -1))\n(newline)\n",
+      "stdout": "-3\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-arithmetic-shift-left",
+      "program": "(import (rnrs))\n\n(write (bitwise-arithmetic-shift-left -5 4))\n(newline)\n",
+      "stdout": "-80\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-arithmetic-shift-right",
+      "program": "(import (rnrs))\n\n(write (bitwise-arithmetic-shift-right -5 4))\n(newline)\n",
+      "stdout": "-1\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-rotate-bit-field",
+      "program": "(import (rnrs))\n\n(write (bitwise-rotate-bit-field 42 1 5 1))\n(newline)\n",
+      "stdout": "52\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-reverse-bit-field",
+      "program": "(import (rnrs))\n\n(write (bitwise-reverse-bit-field 42 1 5))\n(newline)\n",
+      "stdout": "52\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-empty-identity",
+      "program": "(import (rnrs))\n\n(write (list (bitwise-and) (bitwise-ior) (bitwise-xor) (bitwise-and -7) (bitwise-ior -7) (bitwise-xor -7)))\n(newline)\n",
+      "stdout": "(-1 0 0 -7 -7 -7)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-large-bit-query",
+      "program": "(import (rnrs))\n(define huge (expt 2 100))\n(write (list (bitwise-bit-set? 42 huge) (bitwise-bit-set? -42 huge)))\n(newline)\n",
+      "stdout": "(#f #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-large-rotation-count",
+      "program": "(import (rnrs))\n(define huge (expt 2 100))\n(write (list (bitwise-rotate-bit-field 1 0 8 huge) (bitwise-rotate-bit-field 1 0 8 (+ huge 1))))\n(newline)\n",
+      "stdout": "(1 2)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-large-noop-bit-updates",
+      "program": "(import (rnrs))\n(define huge (expt 2 100))\n(write (list (bitwise-copy-bit 42 huge 0) (bitwise-copy-bit -42 huge 1)))\n(newline)\n",
+      "stdout": "(42 -42)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-not-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-not #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-not 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-not 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-not 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-and-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-and #f 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-and 1.0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-and 1/2 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-and 1+1i 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-and 0 #f 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-and 0 1.0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-and 0 1/2 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-and 0 1+1i 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-and 0 0 #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-and 0 0 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-and 0 0 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-and 0 0 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-ior-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-ior #f 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-ior 1.0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-ior 1/2 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-ior 1+1i 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-ior 0 #f 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-ior 0 1.0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-ior 0 1/2 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-ior 0 1+1i 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-ior 0 0 #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-ior 0 0 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-ior 0 0 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-ior 0 0 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-xor-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-xor #f 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-xor 1.0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-xor 1/2 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-xor 1+1i 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-xor 0 #f 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-xor 0 1.0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-xor 0 1/2 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-xor 0 1+1i 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-xor 0 0 #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-xor 0 0 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-xor 0 0 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-xor 0 0 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-if-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-if #f 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-if 1.0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-if 1/2 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-if 1+1i 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-if 0 #f 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-if 0 1.0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-if 0 1/2 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-if 0 1+1i 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-if 0 0 #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-if 0 0 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-if 0 0 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-if 0 0 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-bit-count-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-count #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-count 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-count 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-count 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-length-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-length #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-length 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-length 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-length 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-first-bit-set-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-first-bit-set #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-first-bit-set 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-first-bit-set 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-first-bit-set 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-bit-set-predicate-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-set? #f 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-set? 1.0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-set? 1/2 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-set? 1+1i 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-set? 0 #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-set? 0 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-set? 0 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-set? 0 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-copy-bit-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit #f 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit 1.0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit 1/2 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit 1+1i 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit 0 #f 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit 0 1.0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit 0 1/2 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit 0 1+1i 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit 0 0 #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit 0 0 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit 0 0 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit 0 0 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-bit-field-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-field #f 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-field 1.0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-field 1/2 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-field 1+1i 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-field 0 #f 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-field 0 1.0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-field 0 1/2 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-field 0 1+1i 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-field 0 0 #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-field 0 0 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-field 0 0 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-bit-field 0 0 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-copy-bit-field-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field #f 0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field 1.0 0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field 1/2 0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field 1+1i 0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field 0 #f 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field 0 1.0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field 0 1/2 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field 0 1+1i 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field 0 0 #f 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field 0 0 1.0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field 0 0 1/2 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field 0 0 1+1i 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field 0 0 0 #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field 0 0 0 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field 0 0 0 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-copy-bit-field 0 0 0 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t #t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-arithmetic-shift-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift #f 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift 1.0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift 1/2 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift 1+1i 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift 0 #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift 0 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift 0 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift 0 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-arithmetic-shift-left-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-left #f 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-left 1.0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-left 1/2 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-left 1+1i 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-left 0 #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-left 0 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-left 0 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-left 0 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-arithmetic-shift-right-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-right #f 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-right 1.0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-right 1/2 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-right 1+1i 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-right 0 #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-right 0 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-right 0 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-arithmetic-shift-right 0 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-rotate-bit-field-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field #f 0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field 1.0 0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field 1/2 0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field 1+1i 0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field 0 #f 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field 0 1.0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field 0 1/2 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field 0 1+1i 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field 0 0 #f 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field 0 0 1.0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field 0 0 1/2 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field 0 0 1+1i 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field 0 0 0 #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field 0 0 0 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field 0 0 0 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-rotate-bit-field 0 0 0 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t #t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    },
+    {
+      "id": "bitwise-reverse-bit-field-domains",
+      "program": "(import (rnrs))\n\n(write (list (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-reverse-bit-field #f 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-reverse-bit-field 1.0 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-reverse-bit-field 1/2 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-reverse-bit-field 1+1i 0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-reverse-bit-field 0 #f 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-reverse-bit-field 0 1.0 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-reverse-bit-field 0 1/2 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-reverse-bit-field 0 1+1i 0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-reverse-bit-field 0 0 #f) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-reverse-bit-field 0 0 1.0) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-reverse-bit-field 0 0 1/2) #f) (guard (c ((assertion-violation? c) #t) (else #f)) (bitwise-reverse-bit-field 0 0 1+1i) #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t #t #t #t #t)\n",
+      "sections": [
+        "11.4"
+      ]
+    }
+  ]
+}

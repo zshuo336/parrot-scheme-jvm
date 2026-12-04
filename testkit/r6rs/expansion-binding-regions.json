@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "expansion-deferred-lambda-shadow",
+      "sections": ["10", "11.3"],
+      "program": "(import (rnrs)) (write (let ((x 5)) (define lambda list) (lambda x x))) (newline)",
+      "stdout": "(5 5)\n"
+    },
+    {
+      "id": "expansion-shadow-before-macro-use",
+      "sections": ["10", "11.3", "11.18"],
+      "program": "(import (rnrs)) (write (let-syntax ((def0 (syntax-rules () ((_ x) (define x 0))))) (let ((z 3)) (define def0 list) (def0 z) (list z)))) (newline)",
+      "stdout": "(3)\n"
+    },
+    {
+      "id": "expansion-transformer-local-shadow",
+      "sections": ["10", "11.2.2"],
+      "program": "(import (rnrs)) (write (let () (define-syntax foo (lambda (e) (let ((+ -)) (+ 1 2)))) (define + 2) (foo))) (newline)",
+      "stdout": "-1\n"
+    },
+    {
+      "id": "expansion-deferred-template-references",
+      "sections": ["10", "11.18", "syntax-case"],
+      "program": "(import (rnrs)) (write (list (let () (define-syntax m (syntax-rules () ((_) (later)))) (define (later) 42) (m)) (let () (define-syntax m (lambda (e) #'(later))) (define (later) 43) (m)) (let () (define-syntax m (identifier-syntax (later))) (define (later) 44) m))) (newline)",
+      "stdout": "(42 43 44)\n"
+    },
+    {
+      "id": "expansion-nearest-keyword-identity",
+      "sections": ["10", "syntax-case"],
+      "program": "(import (rnrs)) (write (let-syntax ((same? (lambda (stx) (syntax-case stx () ((_ id) (if (free-identifier=? #'id #'lambda) #'#t #'#f)))))) (list (same? lambda) (let () (define-syntax lambda (syntax-rules () ((_ x) x))) (same? lambda))))) (newline)",
+      "stdout": "(#t #f)\n"
+    },
+    {
+      "id": "expansion-keyword-shadows-outer-variable",
+      "sections": ["10", "syntax-case"],
+      "program": "(import (rnrs)) (write (let ((x 1)) (let-syntax ((same? (lambda (stx) (syntax-case stx () ((_ id) (if (free-identifier=? #'id #'x) #'#t #'#f)))))) (let () (define-syntax x (syntax-rules () ((_) 42))) (same? x))))) (newline)",
+      "stdout": "#f\n"
+    },
+    {
+      "id": "expansion-hygienic-definition-name",
+      "sections": ["10", "11.18"],
+      "program": "(import (rnrs)) (write (let-syntax ((def (syntax-rules () ((_ name) (begin (define hidden 1) (define name 42)))))) (let () (def x) (define hidden 2) (list x hidden)))) (newline)",
+      "stdout": "(42 2)\n"
+    },
+    {
+      "id": "expansion-later-syntax-in-deferred-procedure",
+      "sections": ["10", "11.2.1", "11.2.2"],
+      "program": "(import (rnrs)) (write ((lambda (x) (define-syntax defun (syntax-rules () ((_ x a e) (define x (lambda a e))))) (defun even? (n) (or (= n 0) (odd? (- n 1)))) (define-syntax odd? (syntax-rules () ((_ n) (not (even? n))))) (odd? (if (odd? x) (* x x) x))) 3)) (newline)",
+      "stdout": "#t\n"
+    }
+  ]
+}

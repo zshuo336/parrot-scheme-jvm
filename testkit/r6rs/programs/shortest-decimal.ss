@@ -1,0 +1,22 @@
+#!r6rs
+(import (rnrs))
+(define (significant-digits text)
+  (let loop ((i 0) (count 0) (zeros 0))
+    (if (= i (string-length text)) (- count zeros)
+        (let ((c (string-ref text i)))
+          (cond ((memv c '(#\e #\E #\s #\S #\f #\F #\d #\D #\l #\L #\|)) (- count zeros))
+                ((and (char>=? c #\0) (char<=? c #\9))
+                 (if (and (= count 0) (char=? c #\0))
+                     (loop (+ i 1) 0 0)
+                     (loop (+ i 1) (+ count 1) (if (char=? c #\0) (+ zeros 1) 0))))
+                (else (loop (+ i 1) count zeros)))))))
+(write
+  (for-all
+    (lambda (n expected)
+      (let ((text (number->string n)))
+        (and (eqv? n (string->number text))
+             (memv #\. (string->list text))
+             (= expected (significant-digits text)))))
+    '(1e23 -1e23 4.9e-324 -4.9e-324 9.9e-324 1.7976931348623157e308 2.2250738585072014e-308)
+    '(1 1 1 1 1 17 17)))
+(newline)

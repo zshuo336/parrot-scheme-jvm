@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "transcoder-utf16-custom-double-bom-big",
+      "program": "(import (rnrs))\n(write (let ((raw (open-bytevector-input-port #vu8(254 255 254 255 0 65)))) (let ((p (transcoded-port (make-custom-binary-input-port \"chunked\" (lambda (buffer start count) (let ((n (get-bytevector-n! raw buffer start (min 1 count)))) (if (eof-object? n) 0 n))) #f #f #f) (make-transcoder (utf-16-codec) (eol-style none))))) (map char->integer (string->list (get-string-all p))))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-utf16-custom-double-bom-little",
+      "program": "(import (rnrs))\n(write (let ((raw (open-bytevector-input-port #vu8(255 254 255 254 65 0)))) (let ((p (transcoded-port (make-custom-binary-input-port \"chunked\" (lambda (buffer start count) (let ((n (get-bytevector-n! raw buffer start (min 1 count)))) (if (eof-object? n) 0 n))) #f #f #f) (make-transcoder (utf-16-codec) (eol-style none))))) (map char->integer (string->list (get-string-all p))))))\n(newline)\n",
+      "stdout": "(65279 65)\n",
+      "sections": [
+        "8.2.4"
+      ]
+    },
+    {
+      "id": "transcoder-decoding-errors",
+      "program": "(import (rnrs) (rnrs eval))\n(write (list (map char->integer (string->list (bytevector->string #vu8(65 255 66) (native-transcoder)))) (bytevector->string #vu8(65 255 66) (make-transcoder (utf-8-codec) (eol-style none) (error-handling-mode ignore))) (let* ((p (open-bytevector-input-port #vu8(65 255 66) (make-transcoder (utf-8-codec) (eol-style none) (error-handling-mode raise)))) (a (get-char p)) (b (guard (c ((i/o-decoding-error? c) (eq? p (i/o-error-port c)))) (get-char p))) (d (get-char p))) (list (char->integer a) b (char->integer d)))))\n(newline)\n",
+      "stdout": "((65 65533 66) \"AB\" (65 #t 66))\n",
+      "sections": [
+        "8.2.4"
+      ]
+    }
+  ]
+}

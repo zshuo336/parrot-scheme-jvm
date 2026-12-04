@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "hashtable-constructor-metadata",
+      "program": "(import (rnrs) (rnrs mutable-pairs))\n\n(define h (make-hashtable symbol-hash eq? 0))\n(write (list (hashtable? h) (hashtable-size h) (hashtable-mutable? h)\n  (hashtable-mutable? (hashtable-copy h)) (hashtable-mutable? (hashtable-copy h #f))\n  (hashtable-mutable? (hashtable-copy h 'true))\n  (eq? eq? (hashtable-equivalence-function (make-eq-hashtable 0)))\n  (eq? eqv? (hashtable-equivalence-function (make-eqv-hashtable 17)))\n  (hashtable-hash-function (make-eq-hashtable))\n  (hashtable-hash-function (make-eqv-hashtable))\n  (eq? symbol-hash (hashtable-hash-function (hashtable-copy h)))))\n(newline)\n",
+      "stdout": "(#t 0 #t #f #f #t #t #t #f #f #t)\n",
+      "sections": [
+        "13.1",
+        "13.2",
+        "13.3"
+      ]
+    },
+    {
+      "id": "hashtable-immutable-all-mutations",
+      "program": "(import (rnrs) (rnrs mutable-pairs))\n(define h (make-eq-hashtable))\n(hashtable-set! h 'key 42)\n(define c (hashtable-copy h))\n(write (list (guard (x ((assertion-violation? x) #t)) (hashtable-set! c 'new 1) #f) (guard (x ((assertion-violation? x) #t)) (hashtable-set! c 'key 1) #f) (guard (x ((assertion-violation? x) #t)) (hashtable-delete! c 'missing) #f) (guard (x ((assertion-violation? x) #t)) (hashtable-delete! c 'key) #f) (guard (x ((assertion-violation? x) #t)) (hashtable-clear! c) #f) (guard (x ((assertion-violation? x) #t)) (hashtable-clear! c 0) #f) (guard (x ((assertion-violation? x) #t)) (hashtable-update! c 'key (lambda (x) 1) 0) #f) (guard (x ((assertion-violation? x) #t)) (hashtable-update! c 'missing (lambda (x) 1) 0) #f) (hashtable-size c) (hashtable-ref c 'key #f) (hashtable-size h) (hashtable-ref h 'key #f)))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t #t #t 1 42 1 42)\n",
+      "sections": [
+        "13.2",
+        "5.10"
+      ]
+    },
+    {
+      "id": "hashtable-huge-hash-and-false-values",
+      "program": "(import (rnrs) (rnrs mutable-pairs))\n\n(define hash (lambda (x) 999999999999999999999999999999999999))\n(define same (lambda (a b) (if (eq? a b) 'yes #f)))\n(define h (make-hashtable hash same))\n(define default (lambda () (raise 'called)))\n(hashtable-set! h 'false #f) (hashtable-set! h 'other 40)\n(hashtable-update! h 'other (lambda (x) (+ x 2)) default)\n(write (list (hashtable-size h) (hashtable-contains? h 'false) (hashtable-ref h 'false default)\n  (eq? default (hashtable-ref h 'missing default)) (hashtable-ref h 'other 0)))\n(newline)\n",
+      "stdout": "(2 #t #f #t 42)\n",
+      "sections": [
+        "13.1",
+        "13.2"
+      ]
+    },
+    {
+      "id": "hashtable-snapshots-and-shallow-copy",
+      "program": "(import (rnrs) (rnrs mutable-pairs))\n\n(define h (make-eqv-hashtable)) (define shared (vector 42))\n(hashtable-set! h 1 shared) (hashtable-set! h 2 20) (hashtable-set! h 3 30)\n(define copy (hashtable-copy h #t)) (define keys (hashtable-keys h))\n(let-values (((ks vs) (hashtable-entries h)))\n  (let ((ok (for-all (lambda (k v) (eqv? v (hashtable-ref h k #f)))\n                    (vector->list ks) (vector->list vs))))\n    (vector-set! ks 0 'changed) (vector-set! vs 0 #f) (vector-set! keys 0 'changed)\n    (hashtable-clear! h) (vector-set! shared 0 99)\n    (write (list ok (hashtable-contains? copy 1) (eq? shared (hashtable-ref copy 1 #f))\n      (hashtable-size copy) (hashtable-size h) (vector-ref (hashtable-ref copy 1 #f) 0)))))\n(newline)\n",
+      "stdout": "(#t #t #t 3 0 99)\n",
+      "sections": [
+        "13.2"
+      ]
+    },
+    {
+      "id": "hashtable-unicode-hash-consistency",
+      "program": "(import (rnrs) (rnrs mutable-pairs))\n\n(write\n  (for-all (lambda (s)\n    (let ((t (string-copy s)))\n      (and (= (string-hash s) (string-hash t))\n           (= (string-ci-hash s) (string-ci-hash (string-foldcase s)))\n           (= (symbol-hash (string->symbol s)) (symbol-hash (string->symbol t))))))\n    ' (\"\" \"abc\" \"A\\xDF;\\x3A3;\" \"\\x1F600;\\x10400;\")))\n(newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "13.4",
+        "1"
+      ]
+    },
+    {
+      "id": "hashtable-cyclic-equal-hash",
+      "program": "(import (rnrs) (rnrs mutable-pairs))\n\n(define a (cons (vector 1 \"x\") '()))\n(define b (list (vector 1 (string #\\x)) (vector 1 (string #\\x))))\n(set-cdr! a a) (set-cdr! (cdr b) b)\n(define h (make-hashtable equal-hash equal?))\n(hashtable-set! h a 42)\n(write (list (equal? a b) (= (equal-hash a) (equal-hash b)) (hashtable-ref h b #f)))\n(newline)\n",
+      "stdout": "(#t #t 42)\n",
+      "sections": [
+        "13.4",
+        "11.5"
+      ]
+    },
+    {
+      "id": "hashtable-continuable-callbacks",
+      "program": "(import (rnrs) (rnrs mutable-pairs))\n\n(define h (make-hashtable (lambda (x) (raise-continuable 'hash))\n                          (lambda (a b) (raise-continuable 'equal))))\n(write (with-exception-handler\n  (lambda (c) (case c ((hash) 0) ((equal) 'yes) ((update) 42) (else (raise c))))\n  (lambda ()\n    (hashtable-set! h 'a 1)\n    (hashtable-update! h 'b (lambda (n) (raise-continuable 'update)) 0)\n    (list (hashtable-ref h 'a #f) (hashtable-ref h 'b #f) (hashtable-size h)))))\n(newline)\n",
+      "stdout": "(42 42 1)\n",
+      "sections": [
+        "13.1",
+        "13.2",
+        "7.1"
+      ]
+    },
+    {
+      "id": "hashtable-collision-association-model",
+      "program": "(import (rnrs) (rnrs mutable-pairs))\n(define h (make-hashtable (lambda (x) 0) =))\n(hashtable-delete! h 0)\n(hashtable-update! h 7 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 14 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 4 3)\n(hashtable-set! h 11 4)\n(hashtable-delete! h 1)\n(hashtable-update! h 8 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 15 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 5 8)\n(hashtable-set! h 12 9)\n(hashtable-delete! h 2)\n(hashtable-update! h 10 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 0 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 7 13)\n(hashtable-set! h 14 14)\n(hashtable-delete! h 4)\n(hashtable-update! h 11 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 1 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 8 18)\n(hashtable-set! h 15 19)\n(hashtable-delete! h 5)\n(hashtable-update! h 12 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 3 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 10 23)\n(hashtable-set! h 0 24)\n(hashtable-delete! h 7)\n(hashtable-update! h 14 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 4 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 11 28)\n(hashtable-set! h 1 29)\n(hashtable-delete! h 8)\n(hashtable-update! h 15 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 5 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 13 33)\n(hashtable-set! h 3 34)\n(hashtable-delete! h 10)\n(hashtable-update! h 0 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 7 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 14 38)\n(hashtable-set! h 4 39)\n(hashtable-delete! h 11)\n(hashtable-update! h 1 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 8 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 15 43)\n(hashtable-set! h 6 44)\n(hashtable-delete! h 13)\n(hashtable-update! h 3 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 10 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 0 48)\n(hashtable-set! h 7 49)\n(hashtable-delete! h 14)\n(hashtable-update! h 4 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 11 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 1 53)\n(hashtable-set! h 8 54)\n(hashtable-delete! h 16)\n(hashtable-update! h 6 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 13 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 3 58)\n(hashtable-set! h 10 59)\n(hashtable-delete! h 0)\n(hashtable-update! h 7 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 14 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 4 63)\n(hashtable-set! h 11 64)\n(hashtable-delete! h 1)\n(hashtable-update! h 9 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 16 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 6 68)\n(hashtable-set! h 13 69)\n(hashtable-delete! h 3)\n(hashtable-update! h 10 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 0 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 7 73)\n(hashtable-set! h 14 74)\n(hashtable-delete! h 4)\n(hashtable-update! h 11 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 2 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 9 78)\n(hashtable-set! h 16 79)\n(hashtable-delete! h 6)\n(hashtable-update! h 13 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 3 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 10 83)\n(hashtable-set! h 0 84)\n(hashtable-delete! h 7)\n(hashtable-update! h 14 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 4 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 12 88)\n(hashtable-set! h 2 89)\n(hashtable-delete! h 9)\n(hashtable-update! h 16 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 6 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 13 93)\n(hashtable-set! h 3 94)\n(hashtable-delete! h 10)\n(hashtable-update! h 0 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 7 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 14 98)\n(hashtable-set! h 5 99)\n(hashtable-delete! h 12)\n(hashtable-update! h 2 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 9 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 16 103)\n(hashtable-set! h 6 104)\n(hashtable-delete! h 13)\n(hashtable-update! h 3 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 10 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 0 108)\n(hashtable-set! h 7 109)\n(hashtable-delete! h 15)\n(hashtable-update! h 5 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 12 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 2 113)\n(hashtable-set! h 9 114)\n(hashtable-delete! h 16)\n(hashtable-update! h 6 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 13 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 3 118)\n(hashtable-set! h 10 119)\n(hashtable-delete! h 0)\n(hashtable-update! h 8 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 15 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 5 123)\n(hashtable-set! h 12 124)\n(hashtable-delete! h 2)\n(hashtable-update! h 9 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 16 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 6 128)\n(hashtable-set! h 13 129)\n(hashtable-delete! h 3)\n(hashtable-update! h 10 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 1 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 8 133)\n(hashtable-set! h 15 134)\n(hashtable-delete! h 5)\n(hashtable-update! h 12 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 2 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 9 138)\n(hashtable-set! h 16 139)\n(hashtable-delete! h 6)\n(hashtable-update! h 13 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 3 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 11 143)\n(hashtable-set! h 1 144)\n(hashtable-delete! h 8)\n(hashtable-update! h 15 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 5 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 12 148)\n(hashtable-set! h 2 149)\n(hashtable-delete! h 9)\n(hashtable-update! h 16 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 6 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 13 153)\n(hashtable-set! h 4 154)\n(hashtable-delete! h 11)\n(hashtable-update! h 1 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 8 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 15 158)\n(hashtable-set! h 5 159)\n(hashtable-delete! h 12)\n(hashtable-update! h 2 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 9 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 16 163)\n(hashtable-set! h 6 164)\n(hashtable-delete! h 14)\n(hashtable-update! h 4 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 11 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 1 168)\n(hashtable-set! h 8 169)\n(hashtable-delete! h 15)\n(hashtable-update! h 5 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 12 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 2 173)\n(hashtable-set! h 9 174)\n(hashtable-delete! h 16)\n(hashtable-update! h 7 (lambda (n) (+ n 3)) -9)\n(hashtable-update! h 14 (lambda (n) (+ n 3)) -9)\n(hashtable-set! h 4 178)\n(hashtable-set! h 11 179)\n(write (list (hashtable-size h) (map (lambda (k) (hashtable-ref h k 'missing)) '(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16)) (map (lambda (k) (hashtable-contains? h k)) '(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16))))\n(newline)\n",
+      "stdout": "(14 (missing 168 173 -6 178 162 164 112 169 174 122 179 -6 153 -6 missing missing) (#f #t #t #t #t #t #t #t #t #t #t #t #t #t #t #f #f))\n",
+      "sections": [
+        "13.2"
+      ]
+    }
+  ]
+}

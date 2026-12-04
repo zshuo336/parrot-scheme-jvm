@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "identifier-original-input-across-applications",
+      "sections": ["libraries 12.1", "libraries 12.5"],
+      "program": "(import (rnrs)) (define-syntax same (let ((saved #f)) (lambda (s) (syntax-case s () ((_ x) (let ((result (and saved (bound-identifier=? saved #'x)))) (set! saved #'x) (datum->syntax #'x result))))))) (write (list (same x) (same x))) (newline)",
+      "stdout": "(#f #t)\n"
+    },
+    {
+      "id": "identifier-introduction-across-applications",
+      "sections": ["libraries 12.1", "libraries 12.5"],
+      "program": "(import (rnrs)) (define-syntax same (let ((saved #f)) (lambda (s) (syntax-case s () ((_ x) (let ((result (and saved (bound-identifier=? saved #'x)))) (set! saved #'x) (datum->syntax #'x result))))))) (define-syntax introduce (syntax-rules () ((_ ) (same x)))) (write (list (introduce) (introduce))) (newline)",
+      "stdout": "(#f #f)\n"
+    }
+  ]
+}

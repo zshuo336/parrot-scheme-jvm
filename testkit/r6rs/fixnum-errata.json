@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "fixnum-errata-high-bit-copy-and-full-rotation",
+      "sections": [
+        "library 11.2",
+        "R6RS Errata 11.2"
+      ],
+      "program": "#!r6rs\n(import (rnrs))\n(define (checked thunk)\n  (guard (c ((assertion-violation? c) 'assertion)) (thunk)))\n(define w (fixnum-width))\n(for-each\n (lambda (thunk) (write (checked thunk)) (newline))\n (list (lambda () (fxbit-set? -3 (greatest-fixnum)))\n       (lambda () (fxbit-set? 3 w))\n       (lambda () (fxcopy-bit 0 (- w 1) 1))\n       (lambda () (fxrotate-bit-field -42 2 7 5))\n       (lambda () (fxrotate-bit-field 42 3 3 0))))\n",
+      "stdout": "#t\n#f\nassertion\n-42\n42\n"
+    }
+  ]
+}

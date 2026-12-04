@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "reader-diagnostic-checks-condition-instead-of-vendor-text",
+      "sections": ["library 8.2.9", "library 7.3"],
+      "program": "(import (rnrs)) (write (guard (c ((and (lexical-violation? c) (violation? c) (message-condition? c)) (and (string? (condition-message c)) (> (string-length (condition-message c)) 0))) (else #f)) (read (open-string-input-port \"\\\\xDDDD;\")) #f)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "textual-output-position-roundtrip-does-not-require-integer-cookie",
+      "sections": ["library 8.2.6", "library 8.2.10"],
+      "program": "(import (rnrs)) (let* ((accum '()) (p (make-custom-textual-output-port \"out\" (lambda (s start count) (set! accum (append accum (string->list (substring s start (+ start count))))) count) (lambda () (length accum)) (lambda (position) (set! accum (reverse (list-tail (reverse accum) (- (length accum) position))))) #f))) (put-string p \"ab\") (let ((saved (port-position p))) (put-string p \"c\") (flush-output-port p) (set-port-position! p saved) (put-string p \"xyzw\" 2 1) (flush-output-port p) (write (equal? accum '(#\\a #\\b #\\z))))) (newline)",
+      "stdout": "#t\n"
+    }
+  ]
+}

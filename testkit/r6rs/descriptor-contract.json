@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "scope": "条件/记录/eval公共接口专项；不代表完整符合性，元数据可变性政策另记。",
+  "cases": [
+    {
+      "id": "descriptor-contract-predicate-domain",
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define predicates (list condition? message-condition? warning? serious-condition? error?\n violation? assertion-violation? irritants-condition? who-condition? non-continuable-violation?\n implementation-restriction-violation? lexical-violation? syntax-violation? undefined-violation?\n no-infinities-violation? no-nans-violation? i/o-error? i/o-read-error? i/o-write-error?\n i/o-invalid-position-error? i/o-filename-error? i/o-file-protection-error? i/o-file-is-read-only-error?\n i/o-file-already-exists-error? i/o-file-does-not-exist-error? i/o-port-error? i/o-decoding-error? i/o-encoding-error?))\n(define (bad thunk) (guard (c ((assertion-violation? c) #t) (else #f)) (thunk) #f))\n(write (for-all (lambda (p) (and\n (for-all (lambda (v) (not (p v))) (list #f 1 '() \"x\" '#() values (current-output-port)))\n (bad (lambda () (p))) (bad (lambda () (p #f #f))))) predicates)) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.3",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.1"
+      ]
+    },
+    {
+      "id": "descriptor-contract-field-selection",
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define payload (vector 'form)) (define text (string #\\a)) (define irritants (list payload))\n(define p (current-output-port))\n(define c (condition (make-warning) (make-message-condition text) (make-message-condition \"later\")\n (make-irritants-condition irritants) (make-who-condition 'source) (make-syntax-violation payload #f)\n (make-i/o-file-is-read-only-error text) (make-i/o-encoding-error p #\\x)))\n(write (and (eq? (condition-message c) text) (eq? (condition-irritants c) irritants)\n (eq? (condition-who c) 'source) (eq? (syntax-violation-form c) payload)\n (not (syntax-violation-subform c)) (eq? (i/o-error-filename c) text)\n (eq? (i/o-error-port c) p) (char=? (i/o-encoding-error-char c) #\\x))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.3",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.1"
+      ]
+    },
+    {
+      "id": "descriptor-contract-field-errors",
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define accessors (list condition-message condition-irritants condition-who syntax-violation-form\n syntax-violation-subform i/o-error-position i/o-error-filename i/o-error-port i/o-encoding-error-char))\n(define (bad thunk) (guard (c ((assertion-violation? c) #t) (else #f)) (thunk) #f))\n(write (for-all (lambda (p) (and (bad (lambda () (p))) (bad (lambda () (p #f #f)))\n (bad (lambda () (p #f))) (bad (lambda () (p (condition))))\n (bad (lambda () (p (make-warning)))))) accessors)) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.3",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.1"
+      ]
+    },
+    {
+      "id": "descriptor-contract-compound",
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define a (make-message-condition \"first\")) (define b (make-error))\n(define c (condition a (condition b a))) (define parts (simple-conditions c))\n(define pred (condition-predicate (record-type-descriptor &condition)))\n(write (and (condition? (condition)) (not (pred (condition))) (pred c) (not (pred #f))\n (eq? a (car parts)) (eq? b (cadr parts)) (eq? a (caddr parts))\n (string=? ((condition-accessor (record-type-descriptor &message) condition-message) c) \"first\"))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.2.1"
+      ]
+    },
+    {
+      "id": "descriptor-contract-record-metadata",
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define base (make-record-type-descriptor 'base #f 'base-id #f #t '#((mutable x) (immutable y))))\n(define leaf (make-record-type-descriptor 'leaf base 'leaf-id #t #f '#((immutable x))))\n(define empty (make-record-type-descriptor 'empty #f #f #f #f '#()))\n(write (list (record-type-name leaf) (eq? (record-type-parent leaf) base) (record-type-parent base)\n (record-type-uid leaf) (record-type-generative? empty) (record-type-generative? leaf)\n (record-type-sealed? leaf) (record-type-opaque? leaf) (record-type-field-names base)\n (record-type-field-names leaf) (record-type-field-names empty)\n (record-field-mutable? base 0) (record-field-mutable? base 1) (record-field-mutable? leaf 0))) (newline)\n",
+      "stdout": "(leaf #t #f leaf-id #t #f #t #t #(x y) #(x) #() #t #f #f)\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.4"
+      ]
+    },
+    {
+      "id": "descriptor-contract-generated-record-domain",
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define t (make-record-type-descriptor 't #f #f #f #t '#((mutable x))))\n(define cd (make-record-constructor-descriptor t #f #f)) (define new (record-constructor cd))\n(define get (record-accessor t 0)) (define put (record-mutator t 0)) (define pred (record-predicate t))\n(define r (new 1)) (put r 42)\n(define (bad f) (guard (c ((assertion-violation? c) #t) (else #f)) (f) #f))\n(write (and (= (get r) 42) (pred r) (not (record? r)) (record-type-descriptor? t)\n (not (record-type-descriptor? cd)) (not (record-type-descriptor? r))\n (for-all (lambda (v) (not (pred v))) (list t cd #f 1 values))\n (for-all bad (list (lambda () (new)) (lambda () (new 1 2)) (lambda () (get))\n  (lambda () (get #f)) (lambda () (get r r)) (lambda () (put r)) (lambda () (put #f 1))\n  (lambda () (put r 1 2)) (lambda () (pred)) (lambda () (pred r r))\n  (lambda () (record-rtd r)) (lambda () (record-constructor t)))))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.3",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.4"
+      ]
+    },
+    {
+      "id": "descriptor-contract-eval-domain",
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define (bad f) (guard (c ((assertion-violation? c) #t) (else #f)) (f) #f))\n(write (and (= (eval 42 (environment)) 42)\n (= ((eval '(lambda (x) x) (environment '(only (rnrs) lambda))) 7) 7)\n (for-all bad (list (lambda () (eval)) (lambda () (eval 1))\n  (lambda () (eval 1 (environment) #f)) (lambda () (eval 1 #f))\n  (lambda () (eval 1 (current-output-port))))))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-17.html"
+      ]
+    },
+    {
+      "id": "descriptor-contract-public-arities",
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define (bad f) (guard (c ((assertion-violation? c) #t) (else #f)) (f) #f))\n(write (and (for-all (lambda (p) (and (bad (lambda () (p))) (bad (lambda () (p #f)))\n (bad (lambda () (p #f #f #f))))) (list with-exception-handler list-sort vector-sort vector-sort!))\n (for-all (lambda (p) (and (bad (lambda () (p))) (bad (lambda () (p #f #f))))) (list raise raise-continuable))\n (for-all (lambda (p) (and (bad (lambda () (p))) (bad (lambda () (p #f))))) (list error assertion-violation)))) (newline)\n",
+      "stdout": "#t\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.14",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.1",
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html"
+      ]
+    }
+  ]
+}

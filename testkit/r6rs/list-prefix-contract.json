@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "list-prefix-official-for-all-dotted",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (for-all even? '(3 1 4 1 5 9 . 2)))) (newline)",
+      "stdout": "#f\n"
+    },
+    {
+      "id": "list-prefix-exists-dotted",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (exists (lambda (n) (and (even? n) n)) '(1 2 . bad)))) (newline)",
+      "stdout": "2\n"
+    },
+    {
+      "id": "list-prefix-find-dotted",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (find even? '(1 4 . bad)))) (newline)",
+      "stdout": "4\n"
+    },
+    {
+      "id": "list-prefix-memp-dotted",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (memp even? '(1 4 . bad)))) (newline)",
+      "stdout": "(4 . bad)\n"
+    },
+    {
+      "id": "list-prefix-assp-dotted",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (assp even? '((1 . a) (2 . b) . bad)))) (newline)",
+      "stdout": "(2 . b)\n"
+    },
+    {
+      "id": "list-prefix-find-cycle",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (let ((xs (list 2))) (set-cdr! xs xs) (find even? xs)))) (newline)",
+      "stdout": "2\n"
+    },
+    {
+      "id": "list-prefix-memp-cycle",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (let ((xs (list 2))) (set-cdr! xs xs) (eq? xs (memp even? xs))))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "list-prefix-assp-cycle",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (let ((xs (list (cons 2 42)))) (set-cdr! xs xs) (assp even? xs)))) (newline)",
+      "stdout": "(2 . 42)\n"
+    },
+    {
+      "id": "list-prefix-for-all-cycle",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (let ((xs (list 3))) (set-cdr! xs xs) (for-all even? xs)))) (newline)",
+      "stdout": "#f\n"
+    },
+    {
+      "id": "list-prefix-exists-cycle",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (let ((xs (list 2))) (set-cdr! xs xs) (exists even? xs)))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "list-prefix-for-all-unvisited-mismatch",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (for-all (lambda (x y) #f) '(1) '(2 3 . bad)))) (newline)",
+      "stdout": "#f\n"
+    },
+    {
+      "id": "list-prefix-exists-unvisited-mismatch",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (exists (lambda (x y) 42) '(1 2 . bad) '(3)))) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "list-prefix-find-missing-improper",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (find even? '(1 3 . bad)))) (newline)",
+      "stdout": "assertion\n"
+    },
+    {
+      "id": "list-prefix-memp-missing-improper",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (memp even? '(1 3 . bad)))) (newline)",
+      "stdout": "assertion\n"
+    },
+    {
+      "id": "list-prefix-assp-missing-improper",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (assp even? '((1 . a) (3 . b) . bad)))) (newline)",
+      "stdout": "assertion\n"
+    },
+    {
+      "id": "list-prefix-for-all-required-improper",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (for-all even? '(2 4 . bad)))) (newline)",
+      "stdout": "assertion\n"
+    },
+    {
+      "id": "list-prefix-exists-required-improper",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (exists even? '(1 3 . bad)))) (newline)",
+      "stdout": "assertion\n"
+    },
+    {
+      "id": "list-prefix-for-all-complete-mismatch",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (for-all (lambda (x y) #t) '(1) '(2 3)))) (newline)",
+      "stdout": "assertion\n"
+    },
+    {
+      "id": "list-prefix-exists-complete-mismatch",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (exists (lambda (x y) #f) '(1 2) '(3)))) (newline)",
+      "stdout": "assertion\n"
+    },
+    {
+      "id": "list-prefix-empty",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (list (for-all values '() '()) (exists values '() '()) (find values '()) (memp values '()) (assp values '())))) (newline)",
+      "stdout": "(#t #f #f #f #f)\n"
+    },
+    {
+      "id": "list-prefix-multiple-lists",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (list (for-all (lambda (x y) (+ x y)) '(1 2) '(3 4)) (exists (lambda (x y) (and (> x y) x)) '(1 5) '(2 3))))) (newline)",
+      "stdout": "(6 5)\n"
+    },
+    {
+      "id": "list-prefix-dynamic-environment",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (guard (c ((eq? c 'sentinel) 42)) (find (lambda (x) (raise 'sentinel)) '(1 . bad))))) (newline)",
+      "stdout": "42\n"
+    },
+    {
+      "id": "list-prefix-exported-alias-eval",
+      "sections": [
+        "3"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-pairs) (rnrs eval)) (write (guard (c ((assertion-violation? c) 'assertion)) (eval '(choose even? '(1 4 . bad)) (environment '(rename (rnrs) (find choose)))))) (newline)",
+      "stdout": "4\n"
+    }
+  ]
+}

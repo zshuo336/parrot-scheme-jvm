@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "large-exact-base-fractional-exponent-range",
+      "sections": [
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (< (abs (- (/ (expt (* 2 (expt 10 400)) 0.5) 1e200) (sqrt 2.0))) 1e-12)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "tiny-exact-base-fractional-exponent-range",
+      "sections": [
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (< (abs (- (/ (expt (/ 2 (expt 10 400)) 0.5) 1e-200) (sqrt 2.0))) 1e-12)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "negative-large-exact-base-fractional-exponent-range",
+      "sections": [
+        "report 11.7.3.2",
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (< (magnitude (- (/ (expt (* -2 (expt 10 400)) 0.5) (* (sqrt 2.0) 1e200)) +i)) 1e-12)) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "large-exact-base-quarter-exponent-range",
+      "sections": [
+        "report 11.7.3.2",
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (let ((n (expt 10 800))) (< (abs (- (/ (expt n 1/4) 1e200) 1)) 1e-12))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "tiny-exact-base-negative-quarter-exponent-range",
+      "sections": [
+        "report 11.7.3.2",
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (let ((n (expt 10 -800))) (< (abs (- (/ (expt n -1/4) 1e200) 1)) 1e-12))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "large-exact-complex-base-quarter-exponent-range",
+      "sections": [
+        "report 11.7.3.2",
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (let* ((n (expt 10 400)) (answer (/ (expt (make-rectangular n n) 1/4) 1e100)) (radius (expt 2.0 0.125)) (theta (/ (atan 1.0) 4))) (< (magnitude (- answer (make-rectangular (* radius (cos theta)) (* radius (sin theta))))) 1e-12))) (newline)",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "large-exact-base-complex-exponent-range",
+      "sections": [
+        "report 11.7.3.2",
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs)) (write (let* ((n (expt 10 400)) (answer (/ (expt n 0.5+0.001i) 1e200)) (theta (* 0.4 (log 10.0)))) (< (magnitude (- answer (make-rectangular (cos theta) (sin theta)))) 1e-12))) (newline)",
+      "stdout": "#t\n"
+    }
+  ]
+}
