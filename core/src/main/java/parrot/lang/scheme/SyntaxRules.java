@@ -21,11 +21,6 @@ final class SyntaxRules implements Transformer {
         final Map<List<Integer>, Datum> values = new HashMap<>();
         final Map<List<Integer>, Integer> counts = new HashMap<>();
         Capture(int depth) { ResourceBudget.allocate(160); this.depth = depth; }
-        Capture(Capture original) {
-            this(original.depth); ResourceBudget.array(original.values.size()+original.counts.size(),64);
-            RuntimeChecks.work(original.values.size()+original.counts.size());
-            values.putAll(original.values); counts.putAll(original.counts);
-        }
     }
     private static final class Rule {
         final Datum pattern, template;
@@ -73,7 +68,9 @@ final class SyntaxRules implements Transformer {
     @Override public Datum expand(Datum input, Compiler.Code use) {
         work = 0;
         for (Rule rule : rules) {
-            Map<Object, Capture> captures = copy(rule.variables);
+            ResourceBudget.array(rule.variables.size(), 64);
+            Map<Object, Capture> captures = new LinkedHashMap<>();
+            rule.variables.forEach((key, variable) -> captures.put(key, new Capture(variable.depth)));
             if (match(rule.pattern, input, List.of(), captures, use))
                 return template(rule.template, List.of(), captures, new Introductions());
         }
@@ -141,21 +138,14 @@ final class SyntaxRules implements Transformer {
         int suffix = pattern.size() - repeat - 2;
         if (input.size() < repeat + suffix) return false;
         for (int i = 0; i < repeat; i++) if (!match(pattern.get(i), input.get(i), path, captures, use)) return false;
-        int maximum = input.size() - repeat - suffix;
-        for (int count = maximum; count >= 0; count--) {
-            Map<Object, Capture> trial = copy(captures);
-            setCounts(pattern.get(repeat), path, count, trial);
-            boolean matches = true;
-            for (int i = 0; i < count && matches; i++)
-                matches = match(pattern.get(repeat), input.get(repeat + i), extend(path, i), trial, use);
-            for (int i = 0; i < suffix && matches; i++)
-                matches = match(pattern.get(repeat + 2 + i), input.get(repeat + count + i), path, trial, use);
-            Datum rest = remainder(input, repeat + count + suffix, inputTail, location.span);
-            if (matches && (tail == null ? isEmpty(rest) : match(tail, rest, path, trial, use))) {
-                captures.clear(); captures.putAll(trial); return true;
-            }
-        }
-        return false;
+        int count = input.size() - repeat - suffix;
+        setCounts(pattern.get(repeat), path, count, captures);
+        for (int i = 0; i < count; i++)
+            if (!match(pattern.get(repeat), input.get(repeat + i), extend(path, i), captures, use)) return false;
+        for (int i = 0; i < suffix; i++)
+            if (!match(pattern.get(repeat + 2 + i), input.get(repeat + count + i), path, captures, use)) return false;
+        return tail == null ? inputTail == null
+            : match(tail, remainder(input, input.size(), inputTail, location.span), path, captures, use);
     }
     private void setCounts(Datum pattern, List<Integer> path, int count, Map<Object, Capture> captures) {
         tick(pattern);
@@ -233,10 +223,6 @@ final class SyntaxRules implements Transformer {
                 count = repetitionCount(((Datum.Form) datum.value).tail, path, captures, count);
         }
         return count;
-    }
-    private static Map<Object, Capture> copy(Map<Object, Capture> captures) {
-        ResourceBudget.array(captures.size(),64); RuntimeChecks.work(captures.size());
-        Map<Object, Capture> copy = new LinkedHashMap<>(); captures.forEach((key,value) -> copy.put(key, new Capture(value))); return copy;
     }
     private static List<Integer> extend(List<Integer> path, int index) {
         ResourceBudget.array(path.size()+1,16); RuntimeChecks.work(path.size()+1);

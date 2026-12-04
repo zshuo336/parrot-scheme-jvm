@@ -68,11 +68,6 @@ final class SyntaxPattern {
         final Map<List<Integer>,Value> values=new HashMap<>();
         final Map<List<Integer>,Integer> counts=new HashMap<>();
         Capture(int depth) { ResourceBudget.allocate(160); this.depth=depth; }
-        Capture(Capture source) {
-            this(source.depth); ResourceBudget.array(source.values.size()+source.counts.size(),64);
-            RuntimeChecks.work(source.values.size()+source.counts.size());
-            values.putAll(source.values); counts.putAll(source.counts);
-        }
     }
     private final class State {
         final Source.Span span;
@@ -123,20 +118,15 @@ final class SyntaxPattern {
             int suffix=patterns.size()-repeated-2;
             if(input.values.size()<repeated+suffix)return false;
             for(int i=0;i<repeated;i++)if(!match(patterns.get(i),input.values.get(i),path,captures))return false;
-            for(int count=input.values.size()-repeated-suffix;count>=0;count--) {
-                ResourceBudget.array(captures.size(),64);
-                tick(); Map<Object,Capture> trial=new LinkedHashMap<>();
-                captures.forEach((key,capture)->trial.put(key,new Capture(capture)));
-                counts(patterns.get(repeated),path,count,trial);
-                boolean matches=true;
-                for(int i=0;i<count&&matches;i++)matches=match(patterns.get(repeated),input.values.get(repeated+i),extend(path,i),trial);
-                for(int i=0;i<suffix&&matches;i++)matches=match(patterns.get(repeated+2+i),input.values.get(repeated+count+i),path,trial);
-                int end=repeated+count+suffix;
-                if(matches&&(tail==null?input.emptyAfter(end):match(tail,input.rest(end),path,trial))) {
-                    captures.clear(); captures.putAll(trial); return true;
-                }
-            }
-            return false;
+            // The dotted tail must match the final cdr (R6RS Libraries 12.4).
+            int count = input.values.size() - repeated - suffix;
+            counts(patterns.get(repeated), path, count, captures);
+            for (int i = 0; i < count; i++)
+                if (!match(patterns.get(repeated), input.values.get(repeated + i), extend(path, i), captures)) return false;
+            for (int i = 0; i < suffix; i++)
+                if (!match(patterns.get(repeated + 2 + i), input.values.get(repeated + count + i), path, captures)) return false;
+            int end = input.values.size();
+            return tail == null ? input.emptyAfter(end) : match(tail, input.rest(end), path, captures);
         }
         void counts(Datum p,List<Integer> path,int count,Map<Object,Capture> captures) {
             tick();

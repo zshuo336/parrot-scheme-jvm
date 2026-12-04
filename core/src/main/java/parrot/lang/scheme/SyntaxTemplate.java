@@ -1,6 +1,7 @@
 package parrot.lang.scheme;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,6 +75,7 @@ final class SyntaxTemplate {
     private final class Render {
         final List<Value> captures;
         final Source.Span span;
+        final Map<Value,List<Value>> dimensions = new IdentityHashMap<>();
         int work;
         Render(List<Value> captures,Source.Span span) { this.captures=captures; this.span=span; }
         void tick() {
@@ -83,11 +85,25 @@ final class SyntaxTemplate {
         Value at(Node node,List<Integer> path,int depth) {
             Value value=captures.get(node.slot);
             for(int i=0;i<depth;i++) {
-                int index=path.get(i);
-                for(int j=0;j<index;j++) { tick(); value=((Value.Pair)value).cdr(); }
-                tick(); value=((Value.Pair)value).car();
+                tick();
+                value = dimension(value).get(path.get(i));
             }
             return value;
+        }
+        // The matcher creates an immutable list for each repetition dimension.
+        // Index only those lists visited by this render, never the captured syntax itself.
+        List<Value> dimension(Value list) {
+            List<Value> indexed = dimensions.get(list);
+            if (indexed != null) return indexed;
+            ResourceBudget.allocate(96);
+            indexed = new ArrayList<>();
+            for (Value rest = list; rest instanceof Value.Pair; rest = ((Value.Pair) rest).cdr()) {
+                tick();
+                ResourceBudget.allocate(16);
+                indexed.add(((Value.Pair) rest).car());
+            }
+            dimensions.put(list, indexed);
+            return indexed;
         }
         Value node(Node node,List<Integer> path) {
             tick();
@@ -122,8 +138,7 @@ final class SyntaxTemplate {
         int count(Node node,List<Integer> path,int count) {
             tick();
             if(node.slot>=0&&node.depth>path.size()) {
-                Value values=at(node,path,path.size()); int length=0;
-                while(values instanceof Value.Pair) { tick(); length++; values=((Value.Pair)values).cdr(); }
+                int length = dimension(at(node,path,path.size())).size();
                 if(count>=0&&count!=length)fail("Inconsistent syntax repetition lengths",node.datum);
                 return length;
             }

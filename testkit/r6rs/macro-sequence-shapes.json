@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "macro-final-cdr-with-literal-suffix",
+      "program": "#!r6rs\n(import (rnrs))\n\n(define-syntax by-rule\n  (syntax-rules (mark)\n    [(_ (x ... mark . tail)) '(ok (x ...) tail)]\n    [(_ other) 'miss]))\n(define (by-case stx)\n  (syntax-case stx (mark)\n    [(x ... mark . tail) (syntax->datum #'(ok (x ...) tail))]\n    [_ 'miss]))\n\n(write (list (by-rule (1 mark 2)) (by-rule (1 mark . 2))\n             (by-rule (mark)) (by-rule (1 mark 2 . 3)) (by-rule (1 mark 2 mark))\n             (by-rule (1 . (2 mark))) (by-rule (1 . (mark 2)))))\n(newline)\n(write (map by-case (list #'(1 mark 2) #'(1 mark . 2) #'(mark)\n                          #'(1 mark 2 . 3) #'(1 mark 2 mark)\n                          #'(1 . (2 mark)) #'(1 . (mark 2)))))\n(newline)\n",
+      "stdout": "(miss (ok (1) 2) (ok () ()) miss (ok (1 mark 2) ()) (ok (1 2) ()) miss)\n(miss (ok (1) 2) (ok () ()) miss (ok (1 mark 2) ()) (ok (1 2) ()) miss)\n",
+      "sections": [
+        "R6RS 11.19",
+        "R6RS libraries 12.4"
+      ]
+    },
+    {
+      "id": "macro-final-cdr-nested-vector-and-empty",
+      "program": "#!r6rs\n(import (rnrs))\n(define-syntax inspect\n  (syntax-rules (mark)\n    [(_ #((head x ... mark end . tail) ...))\n     '(rows (head (x ...) end tail) ...)]\n    [(_ #(x ... mark end)) '(vector (x ...) end)]\n    [(_ (x ... mark end)) '(list (x ...) end)]\n    [(_ (head x ... . tail)) '(rest (head x ...) tail)]\n    [(_ _) 'miss]))\n(define (inspect-case stx)\n  (syntax-case stx (mark)\n    [#((head x ... mark end . tail) ...) (syntax->datum #'(rows (head (x ...) end tail) ...))]\n    [#(x ... mark end) (syntax->datum #'(vector (x ...) end))]\n    [(x ... mark end) (syntax->datum #'(list (x ...) end))]\n    [(head x ... . tail) (syntax->datum #'(rest (head x ...) tail))]\n    [_ 'miss]))\n(define-syntax check\n  (syntax-rules ()\n    [(_ x ...) (list (inspect x) ... (inspect-case #'x) ...)]))\n(write (check #(a mark 3) #(mark 3) #(a mark 3 4) #()\n              #((1 mark 2) (3 4 mark 5 . 6))\n              #((1 mark 2) (3 mark 5 6 . 7))\n              () (mark) (mark 2) (1 mark 2 . 3)\n              (1 . (2 mark 3)) 13))\n(newline)\n(write (guard (c (else 'unequal-lengths))\n         (syntax-case '((1) (2 3)) ()\n           [((x ...) (y ...)) (syntax->datum #'((x y) ...))])))\n(newline)\n",
+      "stdout": "((vector (a) 3) (vector () 3) miss (rows) (rows (1 () 2 ()) (3 (4) 5 6)) miss miss (rest (mark) ()) (list () 2) (rest (1 mark 2) 3) (list (1 2) 3) miss (vector (a) 3) (vector () 3) miss (rows) (rows (1 () 2 ()) (3 (4) 5 6)) miss miss (rest (mark) ()) (list () 2) (rest (1 mark 2) 3) (list (1 2) 3) miss)\nunequal-lengths\n",
+      "sections": [
+        "R6RS 11.19",
+        "R6RS libraries 12.4"
+      ]
+    },
+    {
+      "id": "macro-large-template-dimensions",
+      "program": "#!r6rs\n(import (rnrs))\n(define (range n)\n  (do ((i n (- i 1)) (xs '() (cons i xs))) ((zero? i) xs)))\n(define (copy xs)\n  (syntax-case xs ()\n    [(x ...) (syntax->datum #'(x ...))]))\n(define (copy-nested groups)\n  (syntax-case groups ()\n    [((x ...) ...) (syntax->datum #'((x ...) ...))]))\n(define items (range 600))\n(define groups (list '() (range 180) '() items (range 1)))\n(write (list (equal? items (copy items)) (equal? groups (copy-nested groups))))\n(newline)\n",
+      "stdout": "(#t #t)\n",
+      "sections": [
+        "R6RS 11.19",
+        "R6RS libraries 12.4"
+      ]
+    }
+  ]
+}

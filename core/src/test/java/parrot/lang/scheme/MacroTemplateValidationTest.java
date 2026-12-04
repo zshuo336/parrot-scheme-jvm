@@ -56,6 +56,18 @@ class MacroTemplateValidationTest {
             + "(define-syntax nested (syntax-rules () ((_ ((x ...) ...)) '((x ...) ...)))) "
             + "(list (flatten ()) (flatten (() (1 2) () (3))) (list (nested ((1) (2 3))) (nested ())))"));
     }
+    @Test void dottedRepetitionCannotMoveTheSuffixBeforeTheFinalCdr() {
+        assertEquals("(miss 2 miss 2)", eval("(define-syntax m (syntax-rules (mark) "
+            + "((_ (x ... mark . tail)) 'tail) ((_ other) 'miss))) "
+            + "(define (match stx) (syntax-case stx (mark) "
+            + "((x ... mark . tail) (syntax->datum #'tail)) (_ 'miss))) "
+            + "(list (m (1 mark 2)) (m (1 mark . 2)) (match #'(1 mark 2)) (match #'(1 mark . 2)))"));
+    }
+    @Test void proceduralTemplatesCanRenderHundredsOfCapturesPerDimension() {
+        assertEquals("#t", eval("(define xs (do ((i 600 (- i 1)) (s '() (cons i s))) ((zero? i) s))) "
+            + "(define groups (list xs '() (reverse xs))) "
+            + "(syntax-case groups () (((x ...) ...) (equal? groups (syntax->datum #'((x ...) ...)))))"));
+    }
     @Test void lowerRankVariablesCanBroadcastUnderControllingEllipses() {
         assertEquals("(((a 1) (a 2)) ())", eval("(define-syntax m "
             + "(syntax-rules () ((_ fixed (x ...)) '((fixed x) ...)))) (list (m a (1 2)) (m a ()))"));
