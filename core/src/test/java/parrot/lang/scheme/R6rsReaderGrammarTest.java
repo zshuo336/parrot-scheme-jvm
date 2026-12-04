@@ -115,6 +115,23 @@ class R6rsReaderGrammarTest {
             assertEquals(0xd8000, ((Value.Chr) read("#\\x000D8000", custom)).scalar);
         }
     }
+    @Test void malformedStringEscapesLeaveTheFollowingCharacterAvailable() {
+        for (String prefix : List.of("\"😀\\q", "\"x\\  q", "\"x\\\u00a0q", "\"x\\\t\u2029")) {
+            String text = quoted(prefix + "!other\"Z");
+            String program = "(import (rnrs) (rnrs mutable-strings)) "
+                + "(define source (open-string-input-port " + text + ")) "
+                + "(define p (make-custom-textual-input-port \"one\" (lambda (s i n) "
+                + "(let ((c (get-char source))) (if (eof-object? c) 0 "
+                + "(begin (string-set! s i c) 1)))) #f #f #f)) "
+                + "(define (recover p) (guard (c ((and (lexical-violation? c) (i/o-read-error? c) "
+                + "(eq? p (i/o-error-port c))) (char->integer (get-char p)))) (get-datum p))) "
+                + "(list (recover (open-string-input-port " + text + ")) (recover p))";
+            try (Engine engine = new Engine()) {
+                assertEquals("(33 33)", Engine.write(engine.evaluate("escape-recovery.ss", program).value), prefix);
+            }
+        }
+    }
+
     @Test void malformedInlineScalarsDoNotRequestAnotherCharacterFromThePort() {
         for (String prefix : List.of("\"\\x", "\\x")) {
             for (String suffix : List.of("４", "G", "110000", ";", "D800;")) {

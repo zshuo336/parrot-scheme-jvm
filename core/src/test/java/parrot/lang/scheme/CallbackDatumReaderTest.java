@@ -50,6 +50,18 @@ class CallbackDatumReaderTest {
         assertEquals(text.getBytes(StandardCharsets.UTF_8).length,failure.span.endByte);
         assertEquals(3,failure.span.line); assertTrue(failure.span.source.isEmpty());
     }
+    @Test void unknownStringEscapeReportsTheSameLocationInSourceAndBothPortReaders() {
+        String text = "\"头\r\n😀\\q!tail\"";
+        Source.Error file = assertThrows(Source.Error.class, () -> new Reader("bad.ss", text).readAll());
+        Source.Error custom = assertThrows(Source.Error.class, () -> evaluate(text, "(read p)"));
+        Source.Error memory = assertThrows(Source.Error.class, () -> evaluate(text, "(read source)"));
+        for (Source.Error error : java.util.List.of(file, custom, memory)) {
+            assertEquals("reader", error.code);
+            assertEquals(12, error.span.endByte);
+            assertEquals(2, error.span.line);
+            assertEquals(4, error.span.column);
+        }
+    }
     @Test void largeListsAndTokensHaveLinearInstructionGrowthAndBoundedFrames() {
         Engine.Result small=evaluate("a".repeat(2000),"(string-length (symbol->string (read p)))");
         Engine.Result large=evaluate("a".repeat(4000),"(string-length (symbol->string (read p)))");

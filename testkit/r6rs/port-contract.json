@@ -3,6 +3,15 @@
   "standard": "R6RS",
   "cases": [
     {
+      "id": "port-invalid-string-escape-recovery",
+      "sections": [
+        "4.2.7",
+        "library 8.2.9"
+      ],
+      "program": "(import (rnrs) (rnrs mutable-strings))\n\n(define (one-at-a-time text fail-at-end?)\n  (let ((i 0))\n    (make-custom-textual-input-port \"single character\"\n      (lambda (buffer start count)\n        (cond ((= i (string-length text))\n               (if fail-at-end? (error 'source \"read beyond invalid escape\") 0))\n              (else (string-set! buffer start (string-ref text i))\n                    (set! i (+ i 1))\n                    1)))\n      #f #f #f)))\n\n(define (classify p)\n  (guard (c ((and (lexical-violation? c) (i/o-read-error? c)) 'lexical)\n            (else 'another-condition))\n    (get-datum p)\n    'accepted))\n\n(define (recover p)\n  (let* ((kind (classify p)) (next (get-char p)))\n    (list kind (if (eof-object? next) 'eof (char->integer next)))))\n\n(for-each\n  (lambda (prefix)\n    (let ((text (string-append prefix \"!other\\\"Z\")))\n      (write (list (recover (open-string-input-port text))\n                   (recover (one-at-a-time text #f))\n                   (classify (one-at-a-time prefix #t))))\n      (newline)))\n  (list \"\\\"😀\\\\q\" \"\\\"a\\\\  x\" \"\\\"a\\\\\\x00a0;x\"))\n",
+      "stdout": "((lexical 33) (lexical 33) lexical)\n((lexical 33) (lexical 33) lexical)\n((lexical 33) (lexical 33) lexical)\n"
+    },
+    {
       "id": "port-range-octet",
       "sections": [
         "library 8.2.8",

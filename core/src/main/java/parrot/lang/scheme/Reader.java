@@ -213,13 +213,8 @@ public final class Reader {
                     if(cp=='\r'&&!end()&&(peek()=='\n'||peek()==0x85))take();
                     while(!end()&&intraline(peek()))take();continue;
                 }
-                switch(cp){
-                    case 'a':cp=7;break;case 'b':cp=8;break;case 't':cp=9;break;case 'n':cp=10;break;
-                    case 'v':cp=11;break;case 'f':cp=12;break;case 'r':cp=13;break;
-                    case '"':case '\\':break;
-                    case 'x':cp=readInlineScalar(null);break;
-                    default:throw error("reader","Unknown string escape");
-                }
+                cp = cp == 'x' ? readInlineScalar(null) : simpleStringEscape(cp);
+                if (cp < 0) throw error("reader","Unknown string escape");
             } else if(lineEnding(cp)){
                 if(cp=='\r'&&!end()&&(peek()=='\n'||peek()==0x85))take();cp='\n';
             }
@@ -290,7 +285,20 @@ public final class Reader {
             }return;
         }
     }
-    private static boolean intraline(int cp){return cp=='\t'||UCharacter.getType(cp)==UCharacterCategory.SPACE_SEPARATOR;}
+    static int simpleStringEscape(int cp) {
+        switch (cp) {
+            case 'a': return 7;
+            case 'b': return 8;
+            case 't': return 9;
+            case 'n': return 10;
+            case 'v': return 11;
+            case 'f': return 12;
+            case 'r': return 13;
+            case '"': case '\\': return cp;
+            default: return -1;
+        }
+    }
+    static boolean intraline(int cp){return cp=='\t'||UCharacter.getType(cp)==UCharacterCategory.SPACE_SEPARATOR;}
     static boolean lineEnding(int cp){return cp=='\n'||cp=='\r'||cp==0x85||cp==0x2028;}
     static boolean space(int cp){return UCharacter.hasBinaryProperty(cp,UProperty.WHITE_SPACE);}
     static boolean delimiter(int cp){return space(cp)||"()[]\";#".indexOf(cp)>=0;}

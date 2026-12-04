@@ -162,12 +162,27 @@ final class CallbackDatumReader {
     }
     private Step string(StringBuilder text,boolean escaped) {
         return take().then(value-> {
-            int cp=unit(value); if(cp<0)throw failure("Unclosed string");
+            int cp=unit(value); if(cp<0)throw failure(escaped ? "Unclosed string escape" : "Unclosed string");
             text.appendCodePoint(cp);
             if(cp=='"'&&!escaped)return done(atom(text));
-            if (escaped && cp=='x')
-                return hexEscape(text, new Reader.HexScalar(), false).then(ignored->defer(()->string(text,false)));
+            if (escaped) {
+                if (cp == 'x')
+                    return hexEscape(text, new Reader.HexScalar(), false).then(ignored->defer(()->string(text,false)));
+                if (Reader.intraline(cp)) return defer(()->stringContinuation(text));
+                if (!Reader.lineEnding(cp) && Reader.simpleStringEscape(cp) < 0)
+                    throw failure("Unknown string escape");
+            }
             return defer(()->string(text,cp=='\\'&&!escaped));
+        });
+    }
+    private Step stringContinuation(StringBuilder text) {
+        return take().then(value -> {
+            int cp = unit(value);
+            if (cp < 0) throw failure("Expected continuation line ending");
+            text.appendCodePoint(cp);
+            if (Reader.intraline(cp)) return defer(() -> stringContinuation(text));
+            if (!Reader.lineEnding(cp)) throw failure("Expected continuation line ending");
+            return defer(() -> string(text, false));
         });
     }
     private Step token(StringBuilder text,boolean numericPrefix,boolean escapes,boolean escape) {
