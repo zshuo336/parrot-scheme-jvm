@@ -87,6 +87,10 @@ ASCII 普通首字符为字母及 `! $ % & * / : < = > ? ^ _ ~`，后续还允�
 
 ### 3.3 布尔、字符和字符串
 
+R6RS 第 4 章把数据的外部表示称为数据语法（datum syntax）。词法产生式中使用的具名码位有 U+0009、U+000A、U+000D、U+000B、U+000C、U+0020、U+0085、U+2028 和 U+2029。每个码位是否可以出现在标识符、空白或换行处，分别由相应产生式决定。
+
+字符字面量保留大小写。十六进制字符以小写 `#\x` 引入，其后的十六进制数字允许大写和小写，例如 `#\xAf` 与 `#\xaF` 表示同一个字符。
+
 布尔：`#t #T #f #F`。只有假对象为假；0、空字符串和空列表都是真值。
 
 字符写作 `#\a`、`#\中`、`#\x1F600`。字符是 Unicode 标量值，不是 UTF-16 的一个 char；范围 0—U+10FFFF，排除代理区 D800—DFFF。标准命名字符完整列表：`nul`、`alarm`、`backspace`、`tab`、`linefeed`、`newline`、`vtab`、`page`、`return`、`esc`、`space`、`delete`。名称区分大小写；`newline` 保留兼容但推荐 `linefeed`。
@@ -94,6 +98,8 @@ ASCII 普通首字符为字母及 `! $ % & * / : < = > ? ^ _ ~`，后续还允�
 字符串：`"你好"`、`"第一行\n第二行"`、`"\x1F600;"`。完整转义为 `\a \b \t \n \v \f \r \" \\`、`\x标量值;` 以及反斜线加行内空白、换行、行内空白的续行。续行不产生字符；非转义换行规范成 LF。未知转义是词法错误，不能默默保留。
 
 ### 3.4 数值字面量完整类别
+
+十进制小数点后可以有零个数字，也可以接指数。`12.` 表示 12.0，`12.e1` 表示 120.0，这两种拼写使用同一条小数产生式。
 
 ```scheme
 42 -17 +3                  ; 默认精确整数
@@ -190,6 +196,10 @@ datum 包括布尔、数值、字符、字符串、符号、列表/点对、向�
 本章主要来自 `(rnrs base (6))`；`when/unless/do/case-lambda` 来自 `(rnrs control (6))`，组合库已包含这些。
 
 ### 5.1 变量、常量与 quote
+
+从变量、点对或向量取回过程时，取回的过程应保持存入时的行为。`(eq? car car)` 的结果由实现决定，程序应允许两个布尔结果。数值的 `eqv?` 规则中，用算术组合区分非精确数的判据只适用于计算过程未涉及 NaN 的情形。R6RS 允许不同源位置上的字面常量共享存储；程序可以依照标准中各对象的等价规则判断取回的值。
+
+例如，`(list-ref '(a b c) 1)` 取得元素 `b`，`(list-tail '(a b c) 1)` 取得尾部 `(b c)`。示范 `case` 的素数与合数分支时，1 应单独归为两者之外。`for-all` 的列表参数应是正规列表，对带点尾的输入，求值可以在短路前报告参数错误。[取值、列表与 case 示例](../testkit/r6rs/errata-language-forms.json)
 
 ```scheme
 x                               ; 读取变量
@@ -513,6 +523,10 @@ run 为层级 0，expand 为层级 1，`(meta n)` 指明确层级。transformer 
 - 整数与有理数：`gcd lcm numerator denominator`。
 - 舍入：`floor ceiling truncate round`；round 的正中间情形采用偶数舍入。
 - 逼近：`(rationalize x tolerance)`。
+
+数值比较按相邻实参检查整条序列。`=`、`<`、`<=`、`>`、`>=` 分别要求全相等、严格递增、非递减、严格递减和非递增。浮点比较使用 `fl=?`、`fl<?`、`fl<=?`、`fl>?`、`fl>=?`。`(< -inf.0 0 +inf.0)` 和 `(> +inf.0 0 -inf.0)` 都返回 `#t`。
+
+一元 `-` 取相反数，一元 `/` 取倒数。两个或更多实参时从左至右累计，例如 `(- 10 2 3 1)` 得到 `4`，`(/ 120 2 3 4)` 得到 `5`。`rationalize` 返回允许区间中最简单的有理数，例如 `(rationalize 3/10 1/10)` 得到 `1/3`。[运行示例](../testkit/r6rs/errata-numeric-encoding.json)
 - 超越函数：`exp log sin cos tan asin acos atan sqrt expt`；log 可带底数，atan 可采用单参或 y/x 双参形式。
 - 精确开方：`(exact-integer-sqrt k)` 返回整数根及余数两个值。
 - 复数：`make-rectangular make-polar real-part imag-part magnitude angle`。
@@ -658,6 +672,8 @@ BOM 消耗或切换端序；例如 `#vu8(254 255)` 按 little 解码为 U+FFFE�
 第三参数也接受所有其他 Scheme 真值，如 `'mandatory`、`0`、`'()`、空字符串、
 向量和过程；不能把这个参数限制为布尔类型。UTF-32 使用相同真值规则。
 本实现对未配对代理项和末尾单字节使用 U+FFFD，并保留其后有效字符。
+
+可选参数的规范名称为 `endianness-mandatory?`。省略或传 `#f` 时先检查 BOM；有 BOM 就以其选择端序并消耗标记，无 BOM 就使用指定端序。传真值时，指定端序始终生效，按该端序读出的起始 U+FEFF 会进入结果字符串。这解释了无 BOM 时回退到小端和强制小端两种行为。[UTF-16 与 UTF-32 双端序示例](../testkit/r6rs/errata-numeric-encoding.json)
 完整调用规则、可运行示例、实现上限及证据见[字节向量](../testkit/r6rs/bytevector-contract.json)。
 
 引用的 k 是字节偏移，不是第几个整数；native 固定宽度访问有对齐要求，显式端序形式的约束另查标准。copy! 必须正确处理重叠，范围越界或不适配数值不能截断成任意字节。
@@ -916,6 +932,8 @@ fixnum 宽度由实现报告，不可假定一定是 Java int。`fixnum-width`�
 `fx+`、`fx-`（包括一元）、`fx*` 的结果越出 fixnum 范围抛出
 `&implementation-restriction`；实参不是 fixnum 则为 `&assertion`。
 
+`(fxcopy-bit-field target start end from)` 从 `from` 的第 0 位起取 `end - start` 位，覆盖 `target` 的半开区间 `[start, end)`。例如 `(fxcopy-bit-field 0 3 6 9)` 得到 `8`。`fxrotate-bit-field` 只旋转所选区间，其余位保持原值。`fxbit-count` 的形参是 fixnum，负数的计数等于按位取反后数出的 1 的个数再按位取反，例如 `(fxbit-count -16)` 得到 `-5`。
+
 ### 13.2 `(rnrs arithmetic flonums (6))`
 
 分类/转换：`flonum? real->flonum fixnum->flonum`。
@@ -925,6 +943,8 @@ fixnum 宽度由实现报告，不可假定一定是 Java int。`fixnum-width`�
 条件：`&no-infinities make-no-infinities-violation no-infinities-violation?`，`&no-nans make-no-nans-violation no-nans-violation?`。不支持相关结果表示时按标准产生相应条件，而非随便截断。
 
 ### 13.3 `(rnrs arithmetic bitwise (6))`
+
+`(bitwise-copy-bit n i bit)` 将 `i` 处写为实参 `bit`，其值须为 0 或 1。`bitwise-copy-bit-field` 也从来源的低位开始复制，返回精确整数，可以超出 fixnum 范围。[任意精度及负数示例](../testkit/r6rs/errata-numeric-encoding.json)
 
 作用于任意精确整数，完整接口：`bitwise-not bitwise-and bitwise-ior bitwise-xor bitwise-if bitwise-bit-count bitwise-length bitwise-first-bit-set bitwise-bit-set? bitwise-copy-bit bitwise-bit-field bitwise-copy-bit-field bitwise-arithmetic-shift bitwise-arithmetic-shift-left bitwise-arithmetic-shift-right bitwise-rotate-bit-field bitwise-reverse-bit-field`。
 
