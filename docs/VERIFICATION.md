@@ -43,6 +43,13 @@ python3 -B tools/verify_r6rs_obligations.py \
 
 ## Chez 与外部套件
 
+已通过公开 CLI 程序的发布版本，可以复用该批 JVM 原始记录，与冻结 Chez 逐项比对。参数须指向同一发布 JAR、对应的公开程序报告和新的输出目录。每项记录包含源码摘要、章节、双方输出及参考进程退出状态。存在任何差异时命令返回非零。输出差异还需区分规范要求、实现允许的取值、诊断与参考进程运行失败。
+
+```sh
+python3 -B tools/compare_public_chez.py --public-report target/public-r6rs/report.json \
+  --jar "$JAR" --chez-runtime "$CHEZ_RUNTIME" --output target/public-chez
+```
+
 用 `tools/freeze_chez_runtime.py` 的 `--executable`、`--petite`、`--scheme` 和 `--source-root` 指定同一份 Chez 构建及其 Git 源码，`--output` 指向空的新目录。将生成的目录赋给 `CHEZ_RUNTIME`。外部 Racket R6RS 套件、上游许可证和输入摘要随源码交付。
 
 ```sh
