@@ -4,6 +4,14 @@
   "scope": "基础语法/33尾上下文/多值/宏接口及文件程序契约，不代表全部符合性。",
   "cases": [
     {
+      "id": "case-body-is-expression-sequence",
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define env (environment '(rnrs)))\n(define (evaluate form)\n  (guard (c ((syntax-violation? c) 'invalid-syntax))\n    (eval form env)))\n(write\n (list\n  (evaluate '(case 'a ((a) => (lambda (value) 'receiver))))\n  (evaluate '(case 'a ((b) => (lambda (value) 'receiver)) (else 'ok)))\n  (evaluate '(let ((=> 40)) (case 'a ((a) => (+ => 2)))))\n  (evaluate '(cond ('a => (lambda (value) (list 'receiver value)))))))\n(newline)\n",
+      "stdout": "(invalid-syntax invalid-syntax 42 (receiver a))\n",
+      "sections": [
+        "R6RS 11.4.5"
+      ]
+    },
+    {
       "id": "core-control-tail-01",
       "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs eval))\n(define (loop n) (if (= n 0) 42 (loop (- n 1))))\n(write (and (equal? (call-with-values (lambda () (values 7 8 9)) list) '(7 8 9))\n (null? (call-with-values (lambda () (values)) list)) (= (loop 1000) 42))) (newline)\n",
       "stdout": "#t\n",

@@ -3,6 +3,14 @@
   "standard": "R6RS",
   "cases": [
     {
+      "id": "guard-condition-shadows-final-else",
+      "program": "(import (rnrs) (rename (only (rnrs) else) (else otherwise)))\n\n(define (escape raised)\n  (guard (outside (otherwise (list 'outer outside)))\n    (guard (else (else 'matched)) (raise raised))))\n(define (resume raised)\n  (with-exception-handler\n    (lambda (condition) (values 'resumed condition))\n    (lambda ()\n      (guard (else (else 'matched))\n        (call-with-values (lambda () (raise-continuable raised)) list)))))\n\n(write (list (escape #f) (escape 12) (resume #f) (resume 12)\n             (guard (else (else 'wrong) (otherwise 'fallback)) (raise #f))))\n(newline)\n",
+      "stdout": "((outer #f) matched (resumed #f) matched fallback)\n",
+      "sections": [
+        "R6RS libraries 7.1"
+      ]
+    },
+    {
       "id": "mutable-record-captured-field",
       "program": "(import (rnrs) (rnrs eval))\n\n(define-syntax build (syntax-rules () ((_ field) (let ()\n  (define-record-type t (fields (mutable field)))\n  (define r (make-t 1)) (t-x-set! r 42) (write (t-x r)) (newline)))))\n(let ((t-x-set! 0)) (build x))\n",
       "stdout": "42\n",

@@ -32,6 +32,17 @@ class ExceptionTest {
         assertEquals("9", eval("(guard (outer (else outer)) (guard (inner ((pair? inner) 0)) (raise 9)))"));
         assertEquals("(#t \"bad\" test (1 2))", eval("(guard (c (else (list (error? c) (condition-message c) (condition-who c) (condition-irritants c)))) (error 'test \"bad\" 1 2))"));
     }
+    @Test void guardClassifiesTheLastClauseInsideTheConditionBinding() {
+        String program = "(import (rnrs) (rename (only (rnrs) else) (else otherwise))) "
+            + "(define (attempt v) (guard (outer (otherwise (list 'outer outer))) "
+            + "  (guard (else (else 'matched)) (raise v)))) "
+            + "(define (resume v) (with-exception-handler (lambda (c) (values 'resumed c)) "
+            + "  (lambda () (guard (else (else 'matched)) "
+            + "    (call-with-values (lambda () (raise-continuable v)) list))))) "
+            + "(list (attempt #f) (attempt 12) (resume #f) (resume 12) "
+            + "  (guard (else (else 'wrong) (otherwise 'fallback)) (raise #f)))";
+        assertEquals("((outer #f) matched (resumed #f) matched fallback)", eval(program));
+    }
     @Test void guardNormalReturnPreservesMultipleValuesAndInternalDefinitions() {
         assertEquals(2, new Engine().evaluate("guard", "(guard (c (else 0)) (define x 1) (values x 2))").values.size());
         assertEquals("#t", eval("(guard (c ((assertion-violation? c) #t)) (car 1))"));

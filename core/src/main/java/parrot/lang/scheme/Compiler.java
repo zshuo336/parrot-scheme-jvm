@@ -536,6 +536,11 @@ final class Compiler {
         datum = expand(datum, code);
         Object value = datum.value;
         Source.Span span = datum.span;
+        if (value instanceof GuardDispatch) {
+            GuardDispatch dispatch = (GuardDispatch) value;
+            conditional(code, dispatch.clauses, dispatch.unmatched, tail, span);
+            return;
+        }
         if(value instanceof Datum.PatternScope) {
             Datum.PatternScope scope=(Datum.PatternScope)value; List<Object> keys=new ArrayList<>();
             for(Datum name:scope.names)keys.add(((Datum.Symbol)name.value).key);
@@ -645,7 +650,7 @@ final class Compiler {
             case "let-values": case "let*-values":
                 expression(code, valueBindings(keyword, xs, span), tail); return;
             case "and": case "or": logical(code, keyword, xs.subList(1, xs.size()), tail, span); return;
-            case "cond": conditional(code, xs.subList(1, xs.size()), tail, span); return;
+            case "cond": conditional(code, xs.subList(1, xs.size()), null, tail, span); return;
             case "case": expression(code, caseForm(code, xs, span), tail); return;
             case "when": case "unless":
                 if (xs.size() < 3) throw error("Expected test and a nonempty body", span);
@@ -661,7 +666,7 @@ final class Compiler {
                     lambda(List.of(),List.of(xs.get(1)),span)),span),tail); return;
             case "unquote": case "unquote-splicing": throw error("Unquote outside quasiquote", span);
             case "do": expression(code, doForm(xs, span), tail); return;
-            case "guard": expression(code, guardForm(code, xs, span), tail); return;
+            case "guard": expression(code, guardForm(xs, span), tail); return;
             case "assert":
                 arity(xs, 2, span);
                 logical(code, "or", List.of(xs.get(1),
@@ -1080,7 +1085,7 @@ final class Compiler {
         expression(code, operands.get(operands.size() - 1), tail);
         for (int exit : exits) code.instructions.get(exit).arg = code.instructions.size();
     }
-    private void conditional(Code code, List<Datum> clauses, boolean tail, Source.Span span) {
+    private void conditional(Code code, List<Datum> clauses, Datum unmatched, boolean tail, Source.Span span) {
         List<Integer> exits = new ArrayList<>(); boolean otherwise = false;
         for (int i = 0; i < clauses.size(); i++) {
             List<Datum> clause = proper(clauses.get(i));
@@ -1101,7 +1106,10 @@ final class Compiler {
             exits.add(emit(code, Op.JUMP, 0, span));
             code.instructions.get(branch).arg = code.instructions.size(); emit(code, Op.POP, null, span);
         }
-        if (!otherwise) emit(code, Op.CONST, Value.UNSPECIFIED, span);
+        if (!otherwise) {
+            if (unmatched == null) emit(code, Op.CONST, Value.UNSPECIFIED, span);
+            else expression(code, unmatched, tail);
+        }
         for (int exit : exits) code.instructions.get(exit).arg = code.instructions.size();
     }
     private Datum caseForm(Code code, List<Datum> xs, Source.Span span) {
@@ -1118,7 +1126,9 @@ final class Compiler {
                 lowered.add(callIntrinsic("memv", List.of(key, datums), span));
             }
             if (clause.size() < 2) throw error("case clause needs a body", xs.get(i).span);
-            lowered.addAll(clause.subList(1, clause.size())); clauses.add(application(lowered, span));
+            // A case body is a sequence of expressions. Only cond has receiver clauses.
+            lowered.add(begin(clause.subList(1, clause.size()), xs.get(i).span));
+            clauses.add(application(lowered, span));
         }
         return application(List.of(lambda(List.of(key), List.of(application(clauses, span)), span), xs.get(1)), span);
     }
@@ -1174,7 +1184,16 @@ final class Compiler {
         Datum recursive = new Datum(new Datum.Recursive(List.of(loop), List.of(procedure), List.of(loop)), span);
         List<Datum> call = new ArrayList<>(); call.add(recursive); call.addAll(initial); return application(call, span);
     }
-    private Datum guardForm(Code code, List<Datum> xs, Source.Span span) {
+    // Classify the clauses inside the binding of the raised object, like an ordinary cond.
+    private static final class GuardDispatch {
+        final List<Datum> clauses;
+        final Datum unmatched;
+        GuardDispatch(List<Datum> clauses, Datum unmatched) {
+            this.clauses = List.copyOf(clauses);
+            this.unmatched = unmatched;
+        }
+    }
+    private Datum guardForm(List<Datum> xs, Source.Span span) {
         if (xs.size() < 3) throw error("guard requires a condition binding and body", span);
         List<Datum> specification = proper(xs.get(1));
         if (specification.isEmpty()) throw error("guard requires a condition variable", span);
@@ -1182,12 +1201,8 @@ final class Compiler {
         Datum escape = fresh(span), resume = fresh(span), condition = fresh(span), results = fresh(span);
         Datum reraise = application(List.of(control(Engine.Control.RAISE_CONTINUABLE, span), condition), span);
         Datum fallback = application(List.of(resume, lambda(List.of(), List.of(reraise), span)), span);
-        List<Datum> clauses = new ArrayList<>(specification.subList(1, specification.size()));
-        boolean hasElse = !clauses.isEmpty() && !proper(clauses.get(clauses.size() - 1)).isEmpty()
-            && coreHead(code, proper(clauses.get(clauses.size() - 1)).get(0)).equals("else");
-        if (!hasElse) clauses.add(application(List.of(identifier("else", span), fallback), span));
-        List<Datum> cond = new ArrayList<>(); cond.add(identifier("cond", span)); cond.addAll(clauses);
-        Datum dispatch = application(List.of(lambda(List.of(variable), List.of(application(cond, span)), span), condition), span);
+        Datum clauses = new Datum(new GuardDispatch(specification.subList(1, specification.size()), fallback), span);
+        Datum dispatch = application(List.of(lambda(List.of(variable), List.of(clauses), span), condition), span);
         Datum dispatchThunk = lambda(List.of(), List.of(dispatch), span);
         Datum jump = application(List.of(escape, dispatchThunk), span);
         Datum handlerResult = application(List.of(control(Engine.Control.CALL_CC, span), lambda(List.of(resume), List.of(jump), span)), span);
