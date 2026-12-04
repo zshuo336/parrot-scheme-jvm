@@ -82,11 +82,14 @@ final class CustomPorts extends Ports.Port {
         Value buffer=textual ? new Value.Str("\u0000",true) : new Value.Bytes(new byte[1],true);
         return request(read,List.of(buffer,new Value.Int(0),new Value.Int(1)),values-> {
             open(span);
-            if(count(values,1,span)==0) {
+            int n=count(values,1,span);
+            // A seekable duplex port can outgrow EOF. Seek back to the source
+            // cookie for the lookahead instead of replaying an old EOF on seek.
+            if(position!=null)state.textPositions.addLast(position);
+            if(n==0) {
                 state.eof=true;
                 return NativeSteps.done(new Value.Int(-1));
             }
-            if(position!=null)state.textPositions.addLast(position);
             state.ahead.add(textual ? ((Value.Str)buffer).ref(0) : ((Value.Bytes)buffer).ref(0));
             return NativeSteps.defer(()->peekStep(offset,span));
         },span);
@@ -98,7 +101,11 @@ final class CustomPorts extends Ports.Port {
             return NativeSteps.done(value);
         });
     }
-    @Override void consumePeekedEof() { state.eof=false; changed(); }
+    @Override void consumePeekedEof() {
+        if(state.eof && !state.textPositions.isEmpty())state.textPositions.removeFirst();
+        state.eof=false;
+        changed();
+    }
     NativeSteps.Step putStep(int unit,Source.Span span) {
         open(span);
         if(needsRewind())return rewindForWrite(span).then(ignored->putStep(unit,span));
@@ -147,7 +154,9 @@ final class CustomPorts extends Ports.Port {
     boolean positioned() { return getPosition!=null; }
     boolean callbacks() { return true; }
     boolean setPositioned() { return setPosition!=null; }
-    private boolean needsRewind() { return state.remaining()>0&&getPosition!=null&&setPosition!=null; }
+    private boolean needsRewind() {
+        return getPosition!=null && setPosition!=null && (state.remaining()>0 || !state.textPositions.isEmpty());
+    }
     private NativeSteps.Step rewindForWrite(Source.Span span) {
         return positionStep(span).then(position->positionStep(position,span));
     }

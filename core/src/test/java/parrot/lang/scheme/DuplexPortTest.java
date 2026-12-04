@@ -64,4 +64,26 @@ class DuplexPortTest {
             +"(set-port-position! p mark) (list data (get-string-n p 3)))";
         assertEquals("(\"XYc\" \"XYc\")",evaluate(script));
     }
+
+    @Test void seekingToTheFormerEndReadsTheTextAppendedSinceLookahead() throws Exception {
+        Path file = Files.createFile(directory.resolve("growing"));
+        String path = new Value.Str(file.toString(), false).toString();
+        String program = "(define raw (open-file-input/output-port " + path
+            + " (file-options no-truncate no-create) 'none #f)) "
+            + "(define p (make-custom-textual-input/output-port \"ascii\" "
+            + "(lambda (buf s n) (let ((c (get-u8 raw))) (if (eof-object? c) 0 "
+            + "(begin (string-set! buf s (integer->char c)) 1)))) "
+            + "(lambda (buf s n) (put-u8 raw (char->integer (string-ref buf s))) 1) "
+            + "(lambda () (vector (port-position raw))) "
+            + "(lambda (mark) (set-port-position! raw (vector-ref mark 0))) "
+            + "(lambda () (close-port raw)))) "
+            + "(let* ((empty? (port-eof? p)) (mark (port-position p))) "
+            + "(put-char p #\\A) (put-string p \"BC\") (flush-output-port p) "
+            + "(set-port-position! p mark) "
+            + "(let* ((first (get-char p)) (tail (get-string-all p))) "
+            + "(set-port-position! p mark) "
+            + "(let ((whole (get-string-all p))) (close-port p) (list empty? first tail whole))))";
+        assertEquals("(#t #\\x41 \"BC\" \"ABC\")", evaluate(program));
+        assertArrayEquals(new byte[]{65, 66, 67}, Files.readAllBytes(file));
+    }
 }
