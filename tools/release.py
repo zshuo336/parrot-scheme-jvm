@@ -1,5 +1,7 @@
 """从当前 Git 提交构建独立的 Maven 仓库、源码归档和 Java SDK。"""
 import argparse
+from contextlib import contextmanager
+import errno
 import hashlib
 import json
 import os
@@ -9,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
@@ -59,6 +62,26 @@ def consumer(source, output, version, pin):
     pom.write(example / "pom.xml", encoding="utf-8")
 
 
+def remove_workspace(path):
+    for attempt in range(3):
+        try:
+            shutil.rmtree(path)
+            return
+        except OSError as error:
+            if error.errno != errno.ENOTEMPTY or attempt == 2:
+                raise
+            time.sleep(0.1 * (attempt + 1))
+
+
+@contextmanager
+def workspace(parent):
+    path = Path(tempfile.mkdtemp(dir=parent, prefix=".scheme-release-"))
+    try:
+        yield path
+    finally:
+        remove_workspace(path)
+
+
 def release(destination, seed):
     dest = destination.absolute()
     if os.path.lexists(dest):
@@ -67,8 +90,7 @@ def release(destination, seed):
     if seed and dest.parent.resolve().is_relative_to(seed):
         raise ValueError("发布目录应位于 Maven 缓存之外")
     commit = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD^{commit}"], cwd=ROOT, text=True).strip()
-    with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".scheme-release-") as directory:
-        scratch = Path(directory)
+    with workspace(dest.parent) as scratch:
         output = scratch / "release"
         output.mkdir()
         archive = output / f"{ARTIFACT}-source.tar.gz"
