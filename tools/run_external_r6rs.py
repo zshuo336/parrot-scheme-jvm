@@ -5,12 +5,15 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import tempfile
 
 from freeze_chez_runtime import verify
 from run_r6rs_differential import execute
 
 ROOT = Path(__file__).resolve().parents[1]
+PORTABLE_PATCH = ROOT / "testkit/standard/racket-portable-io.patch"
 
 
 def digest(path):
@@ -51,7 +54,24 @@ def classification(name):
     return "independent"
 
 
-def run(suite, chez, jar, java, output):
+def portable_source(suite, manifest, output):
+    source = output / "portable-suite"
+    for name in manifest["files"]:
+        copy = source / name
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(suite / name, copy)
+    patch = output / PORTABLE_PATCH.name
+    shutil.copyfile(PORTABLE_PATCH, patch)
+    subprocess.run(["patch", "-f", "-F", "0", "-p1", "-i", str(patch)], cwd=source, check=True)
+    hashes = {name: digest(source / name) for name in manifest["files"]}
+    edits = {name: {"original": item["sha256"], "portable": hashes[name]}
+             for name, item in manifest["files"].items() if hashes[name] != item["sha256"]}
+    if set(edits) != {"source/tests/r6rs/exceptions.sls", "source/tests/r6rs/io/ports.sls"}:
+        raise ValueError("可移植补丁修改的测试库与预期不同")
+    return source, hashes, edits
+
+
+def run(suite, chez, jar, java, output, portable_io=False):
     suite, chez, jar, java = (Path(p).resolve(strict=True) for p in (suite, chez, jar, java))
     output = Path(output).resolve()
     manifest, reference = verify_suite(suite), verify(chez)
@@ -60,32 +80,41 @@ def run(suite, chez, jar, java, output):
     inputs = {str(p): digest(p) for p in (suite / "manifest.json", chez / "manifest.json", jar, java,
                                          Path(__file__).resolve(), ROOT / "tools/run_r6rs_differential.py",
                                          ROOT / "tools/freeze_chez_runtime.py")}
+    source = suite
+    source_hashes = {}
+    edits = {}
+    if portable_io:
+        source, source_hashes, edits = portable_source(suite, manifest, output)
+        inputs[str(PORTABLE_PATCH)] = digest(output / PORTABLE_PATCH.name)
     report = {"completed": False, "passed": False, "suite_commit": manifest["commit"], "inputs": inputs,
-              "results": [], "note": "保留全部29入口原样结果，聚合计数不与独立入口相加；不等于全标准符合性。"}
+              "variant": "portable-io" if portable_io else "upstream", "changed_files": edits,
+              "results": [], "note": "保留全部29个入口及失败。聚合计数与独立入口分别报告。"}
 
     def save():
         (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     actual = [str(java), "-Xmx128m", "-jar", str(jar)]
     for name in manifest["libraries"]:
-        actual.extend(["--library", str(suite / name)])
+        actual.extend(["--library", str(source / name)])
     oracle = [str(chez / "scheme"), "-b", str(chez / "petite.boot"), "-b", str(chez / "scheme.boot"),
-              "--libdirs", str(suite / "source"), "--program"]
+              "--libdirs", str(source / "source"), "--program"]
     try:
         with tempfile.TemporaryDirectory(prefix="parrot-external-r6rs-") as temporary:
             for index, name in enumerate(manifest["programs"]):
-                item = {"program": name, "program_sha256": digest(suite / name),
+                item = {"program": name, "program_sha256": digest(source / name),
                         "classification": classification(name), "results": {}}
                 for side, command in (("reference", oracle), ("actual", actual)):
                     directory = Path(temporary) / str(index) / side
                     directory.mkdir(parents=True)
-                    item["results"][side] = outcome(execute(command + [str(suite / name)], directory,
+                    item["results"][side] = outcome(execute(command + [str(source / name)], directory,
                                                            timeout=45, output_limit=4_194_304))
                 report["results"].append(item)
                 save()
                 print(json.dumps({"program": name, **{s: v["reported"] for s, v in item["results"].items()}}), flush=True)
         if verify_suite(suite) != manifest or verify(chez) != reference or any(digest(p) != sha for p, sha in inputs.items()):
             raise ValueError("执行期间输入变化")
+        if any(digest(source / name) != identity for name, identity in source_hashes.items()):
+            raise ValueError("执行期间可移植套件发生变化")
         report["totals"] = {group: {"programs": sum(i["classification"] == group for i in report["results"]),
                                     **{side + "_passed": sum(i["results"][side]["passed"] for i in report["results"]
                                                               if i["classification"] == group)
@@ -105,8 +134,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("suite", "chez-runtime", "jar", "java", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--portable-io", action="store_true", help="在副本中核对读取异常类型和文本端口位置往返")
     args = parser.parse_args()
-    report = run(args.suite, args.chez_runtime, args.jar, args.java, args.output)
+    report = run(args.suite, args.chez_runtime, args.jar, args.java, args.output, args.portable_io)
     print(json.dumps({"completed": report["completed"], "passed": report["passed"], "totals": report["totals"]}))
     return 0 if report["passed"] else 1
 

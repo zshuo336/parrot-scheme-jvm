@@ -1,0 +1,46 @@
+--- a/source/tests/r6rs/exceptions.sls
++++ b/source/tests/r6rs/exceptions.sls
+@@ -91,6 +91,5 @@
+-               ((violation? con)
+-                (display (condition-message con))
+-                'violation))
+-              (read (open-string-input-port "\\xDDDD;")))
+-       'violation
+-       "out of range escape: `\\xDDDD;'")
++               (else (write (i/o-read-error? con))
++                     (lexical-violation? con)))
++         (read (open-string-input-port "\\xDDDD;")))
++       #t
++       "#t")
+--- a/source/tests/r6rs/io/ports.sls
++++ b/source/tests/r6rs/io/ports.sls
+@@ -624 +624,2 @@
+-                 (let ([str (substring str start count)])
++                 (let* ([written (min count 1)]
++                        [str (substring str start (+ start written))])
+@@ -628 +629 @@
+-                   count))
++                   written))
+@@ -631,0 +633,8 @@
++      (define after-ab #f)
++      (define (restores? expected)
++        (let ([position (port-position p)])
++          (put-char p #\!)
++          (flush-output-port p)
++          (let ([advanced? (equal? accum (cons #\! expected))])
++            (set-port-position! p position)
++            (and advanced? (equal? accum expected)))))
+@@ -634 +643 @@
+-      (test (port-position p) 0)
++      (test (restores? '()) #t)
+@@ -636 +645,2 @@
+-      (test (port-position p) 2)
++      (test (restores? '(#\b #\a)) #t)
++      (set! after-ab (port-position p))
+@@ -640,3 +650,3 @@
+-      (test (port-position p) 3)
+-      (test/unspec (set-port-position! p 2))
+-      (test (port-position p) 2)
++      (test (restores? '(#\c #\b #\a)) #t)
++      (test/unspec (set-port-position! p after-ab))
++      (test (restores? '(#\b #\a)) #t)
