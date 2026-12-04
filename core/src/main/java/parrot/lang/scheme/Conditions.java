@@ -7,6 +7,8 @@ import java.util.Map;
 
 final class Conditions {
     private static final Map<String, Records.Type> TYPES = types();
+    static final Map<String, Records.Type> TYPES_BY_UID = TYPES.values().stream()
+        .collect(java.util.stream.Collectors.toUnmodifiableMap(type -> ((Value.Sym)type.uid).name, type -> type));
     private Conditions() {}
     static Records.Type builtin(String name) { return TYPES.get(name); }
     private static Map<String, Records.Type> types() {

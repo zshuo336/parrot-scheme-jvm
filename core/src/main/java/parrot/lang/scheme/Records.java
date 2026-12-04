@@ -59,7 +59,11 @@ final class Records {
                 if (!mode.equals("mutable") && !mode.equals("immutable")) throw assertion("Invalid record field mode",s);
                 names.add(symbol(field.get(1),s)); mutable.add(mode.equals("mutable"));
             }
-            Type previous = uid == Value.FALSE ? null : identities.get(((Value.Sym) uid).name);
+            Type previous = null;
+            if (uid != Value.FALSE) {
+                String key = ((Value.Sym)uid).name;
+                previous = identities.getOrDefault(key, Conditions.TYPES_BY_UID.get(key));
+            }
             if (previous != null) {
                 if (previous.parent != parent || previous.sealed != sealed || previous.declaredOpaque != opaque
                         || !previous.mutable.equals(mutable) || previous.names.size() != names.size())
