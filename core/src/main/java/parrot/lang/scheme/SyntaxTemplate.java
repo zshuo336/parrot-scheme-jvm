@@ -20,7 +20,11 @@ final class SyntaxTemplate {
     }
     private static final class Node {
         final Datum datum;
-        int slot=-1,depth;
+        int slot=-1, depth;
+        int firstDimension;
+        boolean controlsDimension(int dimension) {
+            return slot >= 0 && dimension >= firstDimension && dimension < firstDimension + depth;
+        }
         boolean variables;
         List<Item> items;
         Node tail;
@@ -42,6 +46,9 @@ final class SyntaxTemplate {
                 Integer slot=slots.get(binding);
                 if(slot==null) { ResourceBudget.allocate(96); slot=bindings.size(); slots.put(binding,slot); bindings.add(binding); }
                 node.slot=slot; node.depth=binding.depth; node.variables=true;
+                // The innermost template ellipses consume the capture's dimensions.
+                // Extra outer ellipses repeat the entire capture.
+                node.firstDimension = level - binding.depth;
             } else if(ellipses&&auxiliary(datum,"..."))fail("Misplaced syntax template ellipsis",datum);
             return node;
         }
@@ -67,7 +74,7 @@ final class SyntaxTemplate {
     }
     private boolean controls(Node node,int level) {
         Compiler.checkCancelled(context,node.datum.span);
-        if(node.slot>=0)return node.depth>level;
+        if(node.slot>=0)return node.controlsDimension(level);
         if(node.items!=null)for(Item item:node.items)if(controls(item.node,level))return true;
         return node.tail!=null&&controls(node.tail,level);
     }
@@ -82,9 +89,9 @@ final class SyntaxTemplate {
             Compiler.checkCancelled(context,span);
             if(++work>100_000)throw new Source.Error("restriction","Syntax template work limit exceeded",span);
         }
-        Value at(Node node,List<Integer> path,int depth) {
+        Value at(Node node,List<Integer> path) {
             Value value=captures.get(node.slot);
-            for(int i=0;i<depth;i++) {
+            for(int i=node.firstDimension;i<path.size();i++) {
                 tick();
                 value = dimension(value).get(path.get(i));
             }
@@ -107,7 +114,7 @@ final class SyntaxTemplate {
         }
         Value node(Node node,List<Integer> path) {
             tick();
-            if(node.slot>=0)return at(node,path,node.depth);
+            if(node.slot>=0)return at(node,path);
             if(!node.variables)return new SyntaxObjects.Wrapped(literal(node),context);
             List<Value> parts=new ArrayList<>();
             ResourceBudget.allocate(32);
@@ -137,8 +144,8 @@ final class SyntaxTemplate {
         }
         int count(Node node,List<Integer> path,int count) {
             tick();
-            if(node.slot>=0&&node.depth>path.size()) {
-                int length = dimension(at(node,path,path.size())).size();
+            if(node.controlsDimension(path.size())) {
+                int length = dimension(at(node,path)).size();
                 if(count>=0&&count!=length)fail("Inconsistent syntax repetition lengths",node.datum);
                 return length;
             }

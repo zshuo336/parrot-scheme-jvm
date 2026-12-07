@@ -40,8 +40,13 @@ class SyntaxRulesTest {
             + "((_ ((x ...) ...)) (list x ... ...)))) (flatten ((1 2) () (3) (4 5)))"));
         assertEquals("()", eval("(define-syntax flatten (syntax-rules () "
             + "((_ ((x ...) ...)) (list x ... ...)))) (flatten ())"));
+        String zip = "(define-syntax flatten (syntax-rules () "
+            + "((_ ((y x ...) ...)) (list (list x 'y) ... ...)))) ";
+        assertEquals("((1 a) (2 b) (3 a) (4 b))", eval(zip + "(flatten ((a 1 2) (b 3 4)))"));
+        error("syntax", zip + "(flatten ((a 1 2) (b 3)))");
         assertEquals("((1 a) (2 a) (3 b))", eval("(define-syntax flatten (syntax-rules () "
-            + "((_ ((y x ...) ...)) (list (list x 'y) ... ...)))) (flatten ((a 1 2) (b 3)))"));
+            + "((_ ((y x ...) ...)) (append (let ((tag 'y)) (list (list x tag) ...)) ...)))) "
+            + "(flatten ((a 1 2) (b 3)))"));
         error("syntax", "(define-syntax bad (syntax-rules () ((_ x ...) (list x ... ...)))) (bad 1 2)");
     }
     @Test void escapedEllipsesGenerateOtherTransformers() {

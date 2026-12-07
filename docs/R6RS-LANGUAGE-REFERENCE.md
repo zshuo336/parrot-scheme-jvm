@@ -394,6 +394,10 @@ syntax-rules 的完整形状是 `(syntax-rules (literal ...) (pattern template) 
 
 let-syntax 中各 transformer 的关键字作用范围不包含同组 transformer 表达式；letrec-syntax 则允许相互可见。展开期计算不应获得 UI、网络或进程权限。
 
+若列名匹配 `(col ...)`，每一行数据匹配 `((value ...) ...)`，模板
+`(((col value) ...) ...)` 会让每一行都从第一个列名开始。列名 `(a b)` 和两行
+`((1 2) (3 4))` 展开为 `(((a 1) (b 2)) ((a 3) (b 4)))`。这里外层省略号由数据行数决定，内层同时消耗列名和本行的值，每行的长度必须与列数相同。[运行示例](../testkit/r6rs/macro-sequence-shapes.json)
+
 ### 6.2 syntax-case 完整接口
 
 导入 `(rnrs syntax-case (6))`。核心形式：

@@ -172,7 +172,7 @@ final class SyntaxRules implements Transformer {
             Datum.Symbol symbol = (Datum.Symbol) datum.value; Capture capture = captures.get(symbol.boundKey);
             if (capture != null) {
                 if (path.size() < capture.depth) fail("Pattern variable requires more ellipses", datum);
-                Datum value = capture.values.get(path.subList(0, capture.depth));
+                Datum value = capture.values.get(path.subList(path.size() - capture.depth, path.size()));
                 if (value == null) fail("Missing pattern capture", datum);
                 return value;
             }
@@ -186,8 +186,7 @@ final class SyntaxRules implements Transformer {
                 return template(parts.get(1), path, captures, introduced, false);
             }
             for (int i = 0; i < parts.size(); i++) {
-                int repeats = 0;
-                while (ellipses && i + repeats + 1 < parts.size() && auxiliary(parts.get(i + repeats + 1), "...")) repeats++;
+                int repeats = followingEllipses(parts, i, ellipses);
                 if (repeats > 0) repeatTemplate(parts.get(i), repeats, path, captures, introduced, result);
                 else result.add(template(parts.get(i), path, captures, introduced, ellipses));
                 i += repeats;
@@ -198,29 +197,44 @@ final class SyntaxRules implements Transformer {
         }
         return datum;
     }
+    private int followingEllipses(List<Datum> parts, int index, boolean enabled) {
+        int next = index + 1;
+        while (enabled && next < parts.size() && auxiliary(parts.get(next), "...")) next++;
+        return next - index - 1;
+    }
     private void repeatTemplate(Datum datum, int dimensions, List<Integer> path, Map<Object, Capture> captures,
             Introductions introduced, List<Datum> output) {
         tick(datum);
         if (path.size() > 128) fail("Template nesting limit exceeded", datum);
         if (dimensions == 0) { output.add(template(datum, path, captures, introduced)); return; }
-        int count = repetitionCount(datum, path, captures, -1);
+        int count = repetitionCount(datum, path, path.size() + dimensions, true, captures, -1);
         if (count < 0) fail("Template ellipsis has no controlling variable", datum);
         for (int j = 0; j < count; j++) repeatTemplate(datum, dimensions - 1, extend(path, j), captures, introduced, output);
     }
-    private int repetitionCount(Datum datum, List<Integer> path, Map<Object, Capture> captures, int count) {
+    private int repetitionCount(Datum datum, List<Integer> path, int level, boolean ellipses,
+            Map<Object, Capture> captures, int count) {
         tick(datum);
         if (datum.value instanceof Datum.Symbol) {
             Capture capture = captures.get(((Datum.Symbol) datum.value).boundKey);
-            if (capture != null && capture.depth > path.size()) {
-                Integer length = capture.counts.get(path);
+            if (capture == null) return count;
+            int firstDimension = level - capture.depth;
+            if (firstDimension >= 0 && firstDimension <= path.size() && path.size() < level) {
+                Integer length = capture.counts.get(path.subList(firstDimension, path.size()));
                 if (length == null) fail("Missing repetition dimension", datum);
                 if (count >= 0 && count != length) fail("Inconsistent template repetition lengths", datum);
                 return length;
             }
         } else if (datum.value instanceof Datum.Form || datum.value instanceof Datum.Vector) {
-            for (Datum element : elements(datum)) count = repetitionCount(element, path, captures, count);
+            List<Datum> parts = elements(datum);
+            if (ellipses && datum.value instanceof Datum.Form && !parts.isEmpty() && auxiliary(parts.get(0), "..."))
+                return repetitionCount(parts.get(1), path, level, false, captures, count);
+            for (int i = 0; i < parts.size(); i++) {
+                int repeats = followingEllipses(parts, i, ellipses);
+                count = repetitionCount(parts.get(i), path, level + repeats, ellipses, captures, count);
+                i += repeats;
+            }
             if (datum.value instanceof Datum.Form && ((Datum.Form) datum.value).tail != null)
-                count = repetitionCount(((Datum.Form) datum.value).tail, path, captures, count);
+                count = repetitionCount(((Datum.Form) datum.value).tail, path, level, ellipses, captures, count);
         }
         return count;
     }

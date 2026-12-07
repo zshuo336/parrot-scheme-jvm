@@ -28,6 +28,36 @@
         "R6RS 11.19",
         "R6RS libraries 12.4"
       ]
+    },
+    {
+      "id": "macro-inner-ellipsis-pairs-columns",
+      "program": "#!r6rs\n(import (rnrs))\n(define-syntax rows\n  (syntax-rules ()\n    [(_ (col ...) ((value ...) ...)) '#(#((col . value) ...) ...)]))\n(define-syntax indirect\n  (let ()\n    (syntax-rules ()\n      [(_ (col ...) ((value ...) ...)) '#(#((col . value) ...) ...)])))\n(write (rows (a b) ((1 2) (3 4) (5 6))))\n(newline)\n(write (indirect (a b) ((1 2) (3 4) (5 6))))\n(newline)\n(write (syntax-case #'((a b) ((1 2) (3 4) (5 6))) ()\n         [((col ...) ((value ...) ...))\n          (syntax->datum #'((col . value) ... ...))]))\n(newline)\n",
+      "stdout": "#(#((a . 1) (b . 2)) #((a . 3) (b . 4)) #((a . 5) (b . 6)))\n#(#((a . 1) (b . 2)) #((a . 3) (b . 4)) #((a . 5) (b . 6)))\n((a . 1) (b . 2) (a . 3) (b . 4) (a . 5) (b . 6))\n",
+      "sections": [
+        "R6RS 11.19",
+        "R6RS libraries 12.4",
+        "R6RS libraries 12.8"
+      ]
+    },
+    {
+      "id": "macro-independent-inner-ellipsis",
+      "program": "#!r6rs\n(import (rnrs))\n(define-syntax product\n  (syntax-rules ()\n    [(_ (row ...) (col ...)) '((row (col ...)) ...)]))\n(write (list (product (a b) (1 2 3)) (product () (1 2)) (product (a b) ())))\n(newline)\n(write (syntax-case #'((p q) (1 2 3) (a b)) ()\n         [((row ...) (number ...) (col ...))\n          (syntax->datum #'((row ((number (col ...)) ...)) ...))]))\n(newline)\n",
+      "stdout": "(((a (1 2 3)) (b (1 2 3))) () ((a ()) (b ())))\n((p ((1 (a b)) (2 (a b)) (3 (a b)))) (q ((1 (a b)) (2 (a b)) (3 (a b)))))\n",
+      "sections": [
+        "R6RS 11.19",
+        "R6RS libraries 12.4",
+        "R6RS libraries 12.8"
+      ]
+    },
+    {
+      "id": "quasisyntax-splice-in-repeated-rows",
+      "program": "#!r6rs\n(import (rnrs))\n(define calls 0)\n(define cells\n  (syntax-case #'(a b) ()\n    [(row ...)\n     (syntax->datum #`#(#(row #,@(begin (set! calls (+ calls 1)) (list #'x #'y))) ...))]))\n(write (list cells calls))\n(newline)\n",
+      "stdout": "(#(#(a x y) #(b x y)) 1)\n",
+      "sections": [
+        "R6RS 11.19",
+        "R6RS libraries 12.4",
+        "R6RS libraries 12.8"
+      ]
     }
   ]
 }

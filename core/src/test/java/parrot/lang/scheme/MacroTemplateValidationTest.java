@@ -74,6 +74,23 @@ class MacroTemplateValidationTest {
         assertEquals("((a 1 9) (a 2 9))", eval("(define-syntax m (syntax-rules () "
             + "((_ fixed ((x ...) ...) tail) '((fixed x tail) ... ...)))) (m a ((1) () (2)) 9)"));
     }
+    @Test void lowerRankRepetitionsConsumeInnerCoordinates() {
+        String pattern = "((_ (x ...) ((y ...) ...)) '(((x y) ...) ...))";
+        for (String format : new String[]{"%s", "(let () %s)"}) {
+            String transformer = String.format(format, "(syntax-rules () " + pattern + ")");
+            String definition = "(define-syntax zip " + transformer + ") ";
+            assertEquals("(((a 1) (b 2)) ((a 3) (b 4)))",
+                eval(definition + "(zip (a b) ((1 2) (3 4)))"));
+            assertEquals("syntax", assertThrows(Source.Error.class,
+                () -> eval(definition + "(zip (a b) ((1 2) (3)))")).code);
+        }
+    }
+    @Test void innerSplicesAndEmptySequencesCanRepeatInEachOuterRow() {
+        assertEquals("((a 1 2) (b 1 2))", eval(
+            "(syntax-case #'(a b) () ((x ...) (syntax->datum #`((x #,@(list 1 2)) ...))))"));
+        assertEquals("((a ()) (b ()))", eval(
+            "(syntax-case #'((a b) ()) () (((x ...) (y ...)) (syntax->datum #'((x (y ...)) ...))))"));
+    }
     @Test void ellipsisEscapesAndShadowedAuxiliariesRemainLegal() {
         assertEquals("(a ... ...)", eval("(define-syntax m (syntax-rules () "
             + "((_ x) '(... (x ... ...))))) (m a)"));
