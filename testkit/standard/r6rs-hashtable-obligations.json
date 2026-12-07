@@ -88,6 +88,16 @@
       "path": "core/src/test/java/parrot/lang/scheme/HashtableTest.java",
       "class": "parrot.lang.scheme.HashtableTest",
       "method": "eqvTablesHandleNumbersAndInexactSignedZero"
+    },
+    "wide": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableContractTest.java",
+      "class": "parrot.lang.scheme.HashtableContractTest",
+      "method": "wideEqualKeysCanBeInsertedUpdatedAndRetrievedUsingSeparateAllocations"
+    },
+    "cycles": {
+      "path": "core/src/test/java/parrot/lang/scheme/HashtableContractTest.java",
+      "class": "parrot.lang.scheme.HashtableContractTest",
+      "method": "sharingAndCycleLengthDoNotAffectKeysWhoseUnfoldingExceedsTheHashBudget"
     }
   },
   "obligations": [
@@ -347,9 +357,11 @@
         "hash"
       ],
       "tests": [
-        "hashes"
+        "hashes",
+        "wide",
+        "cycles"
       ],
-      "positive": "相应方法使用独立集合模型、身份/等价/Unicode/循环或元数据断言。",
+      "positive": "相同内容的宽向量和字节向量可以交叉更新或查找，按不同周期展开后相等的循环向量也可查回同一键。",
       "negative": "域/arity/不可变表检查及回调错误；纯函数与变异key由调用方保证，不附加必需输出。",
       "rationale": "按13章各调用形状及叙述核对；不固定迭代序、callback次数、hash数值、容量实现或未指定值。"
     },
@@ -635,7 +647,9 @@
       "id": "declaration-dd4cb102fcd7f7fec432",
       "signature": "(equal-hash obj) procedure",
       "positive": [
-        "hashes"
+        "hashes",
+        "wide",
+        "cycles"
       ],
       "negative": [
         "arity",

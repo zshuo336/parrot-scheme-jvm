@@ -73,6 +73,15 @@
       "sections": [
         "13.2"
       ]
+    },
+    {
+      "id": "hashtable-wide-structural-keys",
+      "program": "#!r6rs\n(import (rnrs))\n(define (key-lookup a b)\n  (guard (c ((implementation-restriction-violation? c) 'restriction))\n    (let ((table (make-hashtable equal-hash equal?)))\n      (hashtable-set! table a 'found)\n      (list (= (equal-hash a) (equal-hash b)) (hashtable-ref table b 'missing)))))\n(write (list (key-lookup (make-bytevector 262144 37) (make-bytevector 262144 37))\n             (key-lookup (make-vector 262144 #t) (make-vector 262144 #t))))\n(newline)\n",
+      "stdout": "((#t found) (#t found))\n",
+      "sections": [
+        "13.2",
+        "13.4"
+      ]
     }
   ]
 }

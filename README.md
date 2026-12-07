@@ -47,11 +47,11 @@ mvn install
 bin/parrot-scheme examples/tail-sum-display.ss
 ```
 
-示例先输出 `Hello World`，再输出 `5000050000`。也可以将 `cli/target/parrot-scheme-jvm-cli-0.2.3.jar` 复制到其它目录，用 `java -jar` 启动。交互终端运行 `bin/parrot-scheme --repl`。已缓存构建依赖时，`mvn -o install` 可离线运行。
+示例先输出 `Hello World`，再输出 `5000050000`。也可以将 `cli/target/parrot-scheme-jvm-cli-0.2.4-rc.1.jar` 复制到其它目录，用 `java -jar` 启动。交互终端运行 `bin/parrot-scheme --repl`。已缓存构建依赖时，`mvn -o install` 可离线运行。
 
 ## 嵌入 Java
 
-从本版源码执行 `mvn install` 时，Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.3`。应用创建 `parrot.lang.scheme.Engine`，调用 `evaluate`，读取返回的 `Result.value`，最后关闭引擎。第三方库由 Maven 传递解析。
+从本版源码执行 `mvn install` 时，Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.4-rc.1`。应用创建 `parrot.lang.scheme.Engine`，调用 `evaluate`，读取返回的 `Result.value`，最后关闭引擎。第三方库由 Maven 传递解析。
 
 ```java
 try (Engine engine = new Engine(System.out::print)) {
@@ -68,7 +68,9 @@ mvn compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
 java -cp "target/classes:$(cat target/classpath.txt)" EmbeddingExample
 ```
 
-示例输出 `(42 "strasse" #t)`。业务接入使用固定 Maven 坐标。本发行的 923 个公开 R6RS 程序全部通过。其中 835 个与 Chez 的输出严格一致，88 个差异保留逐项裁定。新增的复数除法用例还使用高精度十进制公式核对，覆盖两个分量指数相差超过一千位的除数。第三方套件的 25 个有效独立入口中，原样运行通过 23 个，采用可移植断言后通过 25 个。复验命令见[独立验证](docs/VERIFICATION.md)。
+示例输出 `(42 "strasse" #t)`。当前源码构建的候选版本为 `0.2.4-rc.1`。当哈希表使用 `equal-hash` 与 `equal?` 时，用 262,144 字节的字节向量或含 262,144 个元素的向量作为键，均可用独立分配的等价键查回值。语言改动在 JDK 11、21 各通过 1,409 项测试。924 个公开程序通过，836 个与冻结 Chez 的输出严格一致。[复验命令](docs/VERIFICATION.md)
+
+固定版 0.2.3 的 923 个公开程序全部通过，835 个与 Chez 严格一致，88 个差异已逐项记录。该版本在第三方套件的 25 个有效独立入口中原样通过 23 个，采用可移植断言后通过 25 个。
 
 ## 生成独立发布包
 
