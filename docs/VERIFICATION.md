@@ -93,6 +93,16 @@ python3 -B tools/verify_r6rs_obligations.py \
 
 ## Chez 与外部套件
 
+可先单独检查 26 个自带的 R6RS 标准库。每个库有一个程序分别在运行期、宏展开期和 `eval` 环境使用其代表绑定，另一个程序检查显式请求本发行未提供的版本 7 时的异常。共 52 个完整程序。运行以下命令时将 `JAR` 指向待测 CLI，将 `CHEZ_RUNTIME` 指向本机冻结的 Chez 运行时目录。
+
+```sh
+python3 -B tools/run_r6rs_differential.py --cases testkit/r6rs/standard-library-phases.json \
+  --java "$JAVA_HOME/bin/java" --jar "$JAR" --chez-runtime "$CHEZ_RUNTIME" \
+  --output target/library-phases
+```
+
+逐案报告记录两个解释器的输出、诊断和退出码。全量公开用例入口也会自动读取该清单。
+
 已通过公开 CLI 程序的发布版本，可以复用该批 JVM 原始记录，与冻结 Chez 逐项比对。参数须指向同一发布 JAR、对应的公开程序报告和新的输出目录。每项记录包含源码摘要、章节、双方输出及参考进程退出状态。存在任何差异时命令返回非零。输出差异还需区分规范要求、实现允许的取值、诊断与参考进程运行失败。
 
 ```sh
