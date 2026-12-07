@@ -89,4 +89,35 @@ class MixedArithmeticContractTest {
         Source.Error error=assertThrows(Source.Error.class,()->evaluate("(* (make-rectangular (expt 2 40000) 1) (expt 2 40000))"));
         assertEquals("restriction",error.code);
     }
+
+    @Test void finiteComplexProductsRoundAfterCombiningRangeLimitedTerms() {
+        // BigDecimal(double) gives the full binary64 value as an exact decimal.
+        for (int[] powers : new int[][]{{800,800}, {512,512}, {-537,-538}, {-538,-538}, {-511,-513}}) {
+            double a = Math.scalb(1.0, powers[0]), c = Math.scalb(1.0, powers[1]);
+            for (double b : new double[]{a,-a}) for (double d : new double[]{c,-c,Math.nextUp(c)}) {
+                BigDecimal ac = new BigDecimal(a).multiply(new BigDecimal(c));
+                BigDecimal bd = new BigDecimal(b).multiply(new BigDecimal(d));
+                BigDecimal ad = new BigDecimal(a).multiply(new BigDecimal(d));
+                BigDecimal bc = new BigDecimal(b).multiply(new BigDecimal(c));
+                Value z = Value.rectangular(new Value.Real(a),new Value.Real(b));
+                Value w = Value.rectangular(new Value.Real(c),new Value.Real(d));
+                for (Value left : List.of(z, ComplexNumbers.convert(z,true,HERE))) {
+                    for (Value result : List.of(Primitives.calculate(left,w,'*',HERE),
+                                                Primitives.calculate(w,left,'*',HERE))) {
+                        assertTrue(result instanceof Value.Cpx);
+                        same(ac.subtract(bd).doubleValue(), Primitives.real(ComplexNumbers.realPart(result)));
+                        same(ad.add(bc).doubleValue(), Primitives.real(ComplexNumbers.imaginaryPart(result)));
+                    }
+                }
+            }
+        }
+    }
+
+    @Test void complexProductsPreserveSignedZerosAndNonfiniteInputBehavior() {
+        assertEquals("(#t #t #t #t)", evaluate("(define h (inexact (expt 2 800))) "
+            + "(define z (* (make-rectangular h -0.0) (make-rectangular h -0.0))) "
+            + "(define w (* (make-rectangular +inf.0 0.0) (make-rectangular 1.0 0.0))) "
+            + "(list (= (real-part z) +inf.0) (eqv? (imag-part z) -0.0) "
+            + "(= (real-part w) +inf.0) (nan? (imag-part w)))"));
+    }
 }

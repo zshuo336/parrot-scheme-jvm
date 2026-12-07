@@ -94,6 +94,24 @@
       "sections": [
         "11.7.4.3"
       ]
+    },
+    {
+      "id": "complex-product-overflow-cancellation",
+      "program": "(import (rnrs))\n(define h (expt 2 800))\n(define z (make-rectangular h h))\n(define f (inexact z))\n(define a (* z f))\n(define b (* f (make-rectangular (inexact h) (- (inexact h)))))\n(write (list (eqv? (real-part a) 0.0) (= (imag-part a) +inf.0)\n             (= (real-part b) +inf.0) (eqv? (imag-part b) 0.0)))\n(newline)\n",
+      "stdout": "(#t #t #t #t)\n",
+      "sections": [
+        "11.7.1",
+        "11.7.4.3"
+      ]
+    },
+    {
+      "id": "complex-product-subnormal-sum",
+      "program": "(import (rnrs))\n(define small (expt 2 -538))\n(define z (make-rectangular small small))\n(define f (inexact (make-rectangular (* 2 small) (* 2 small))))\n(define unit (inexact (expt 2 -1074)))\n(write (list (= (imag-part (* z f)) unit) (= (imag-part (* f (inexact z))) unit)\n             (eqv? (real-part (* z f)) 0.0) (eqv? (imag-part (* z (inexact z))) 0.0)))\n(newline)\n",
+      "stdout": "(#t #t #t #t)\n",
+      "sections": [
+        "11.7.1",
+        "11.7.4.3"
+      ]
     }
   ]
 }

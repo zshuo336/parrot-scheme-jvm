@@ -173,14 +173,42 @@ final class ComplexNumbers {
     }
     static Value calculate(Value x,Value y,char op,Source.Span s) {
         require(x,s); require(y,s);
-        if ((op=='*' || op=='/') && exact(x)!=exact(y) && finiteComponents(x) && finiteComponents(y)
-                && losesExactComponent(exact(x)?x:y) && (op=='*' || !(zero(realPart(y)) && zero(imaginaryPart(y)))))
+        if (op=='*' && (!exact(x) || !exact(y))) return inexactProduct(x,y,s);
+        if (op=='/' && exact(x)!=exact(y) && finiteComponents(x) && finiteComponents(y)
+                && losesExactComponent(exact(x)?x:y) && !(zero(realPart(y)) && zero(imaginaryPart(y))))
             return convert(exactCartesian(convert(x,true,s),convert(y,true,s),op),false,s);
         if (op=='/' && (!exact(x) || !exact(y))) return value(approximate(x).divide(approximate(y)));
-        if (op=='*' && (!exact(x) || !exact(y))) return value(approximate(x).multiply(approximate(y)));
         Value a = realPart(x), b = imaginaryPart(x), c = realPart(y), d = imaginaryPart(y);
         if (op=='+' || op=='-') return Value.rectangular(Primitives.calculate(a,c,op,s),Primitives.calculate(b,d,op,s));
         return Primitives.bounded(exactCartesian(x,y,op),s);
+    }
+    private static Value inexactProduct(Value x, Value y, Source.Span span) {
+        Complex left = approximate(x), right = approximate(y);
+        double a = left.getReal(), b = left.getImaginary(), c = right.getReal(), d = right.getImaginary();
+        boolean atBoundary = productAtRangeLimit(a,c) || productAtRangeLimit(b,d)
+                          || productAtRangeLimit(a,d) || productAtRangeLimit(b,c);
+        boolean mixed = exact(x) != exact(y);
+        if ((atBoundary || mixed) && finiteComponents(x) && finiteComponents(y)
+                && (atBoundary || losesExactComponent(exact(x) ? x : y))) {
+            Value result = exactCartesian(convert(x,true,span), convert(y,true,span), '*');
+            // Exact cancellation gives +0. Two signed zero terms can also give -0.
+            double realZero = productZero(a,c) - productZero(b,d);
+            double imagZero = productZero(a,d) + productZero(b,c);
+            return Value.rectangular(roundComponent(realPart(result), realZero),
+                                     roundComponent(imaginaryPart(result), imagZero));
+        }
+        return value(left.multiply(right));
+    }
+    private static boolean productAtRangeLimit(double x, double y) {
+        if (x == 0.0 || y == 0.0) return false;
+        double magnitude = Math.abs(x * y);
+        return magnitude <= Double.MIN_NORMAL || magnitude >= Double.MAX_VALUE;
+    }
+    private static double productZero(double x, double y) {
+        return Math.copySign(0.0, x) * Math.copySign(1.0, y);
+    }
+    private static Value roundComponent(Value exact, double signedZero) {
+        return new Value.Real(zero(exact) ? signedZero : Primitives.real(exact));
     }
     private static boolean finiteComponents(Value v) {
         for(Value part:List.of(realPart(v),imaginaryPart(v)))
