@@ -112,6 +112,11 @@
       "path": "core/src/test/java/parrot/lang/scheme/ListUtilityContractTest.java",
       "class": "parrot.lang.scheme.ListUtilityContractTest",
       "method": "capturedCallbacksDoNotMutatePreviouslyReturnedMapFilterPartitionOrRemovalResults"
+    },
+    "BaseObjectContractTest.cyclicListIndexesUseTheExactIntegerAndReturnTheOriginalPair": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "class": "parrot.lang.scheme.BaseObjectContractTest",
+      "method": "cyclicListIndexesUseTheExactIntegerAndReturnTheOriginalPair"
     }
   },
   "obligations": [
@@ -264,9 +269,10 @@
         "primitives"
       ],
       "tests": [
-        "BaseObjectContractTest.listIndexesInspectOnlyTheNecessaryPrefix"
+        "BaseObjectContractTest.listIndexesInspectOnlyTheNecessaryPrefix",
+        "BaseObjectContractTest.cyclicListIndexesUseTheExactIntegerAndReturnTheOriginalPair"
       ],
-      "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
+      "positive": "带前缀的环支持跨越 32 位及 64 位范围的精确下标。返回项的值和原链位置均核对，修改环后重新求值。",
       "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
       "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
     },

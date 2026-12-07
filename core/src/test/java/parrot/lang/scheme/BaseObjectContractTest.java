@@ -106,6 +106,17 @@ class BaseObjectContractTest {
         }
         rejected("(list-ref '(1 . 2) 1)");rejected("(list-tail '(1 . 2) 2)");
     }
+    @Test void cyclicListIndexesUseTheExactIntegerAndReturnTheOriginalPair() {
+        yes("(define xs (list 'x 'y 'a 'b 'c)) (define ring (cddr xs)) "
+            + "(set-cdr! (cddr ring) ring) "
+            + "(define (matches? k) (let ((expected (list-tail ring (mod (- k 2) 3)))) "
+            + "(and (eq? (list-tail xs k) expected) (eq? (list-ref xs k) (car expected))))) "
+            + "(and (for-all matches? (list 2 3 4 31 2147483647 2147483648 "
+            + "(- (expt 2 63) 1) (expt 2 63) (+ (expt 2 256) 1))) "
+            + "(begin (set-cdr! ring ring) (eq? ring (list-tail xs (expt 2 256)))) "
+            + "(begin (set-cdr! ring 'end) (guard (c ((assertion-violation? c) #t)) "
+            + "(list-ref xs (expt 2 256)) #f)))");
+    }
     @Test void symbolNamesAreCaseSensitiveUnnormalizedAndDetachedFromMutableInput() {
         yes("(let* ((s (string #\\A #\\x1F600)) (a (string->symbol s)) (name (symbol->string a))) "
             +"(string-set! s 0 #\\B) (and (eq? a (string->symbol \"A\\x1F600;\")) "

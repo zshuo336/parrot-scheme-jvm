@@ -82,6 +82,39 @@ final class Primitives {
         }
         return fast == Value.NIL ? length : -1;
     }
+    private static Value listTail(Value cursor, Value index, Source.Span span) {
+        BigInteger count = integer(index, span);
+        if (count.signum() < 0) throw new Source.Error("range", "Expected nonnegative list index", span);
+        // A JVM chain must end or repeat before it can contain Long.MAX_VALUE distinct pairs.
+        boolean fitsLong = count.bitLength() < Long.SIZE;
+        long limit = fitsLong ? count.longValue() : Long.MAX_VALUE;
+        long steps = 0;
+        long anchorAt = 0;
+        Value anchor = cursor;
+        while (steps < limit) {
+            cursor = pair(cursor, span).cdr();
+            steps++;
+            if (cursor == anchor) {
+                // A complete period leads back to this same pair. Only the remainder matters.
+                long period = steps - anchorAt;
+                long rest;
+                if (fitsLong) {
+                    rest = (limit - steps) % period;
+                } else {
+                    RuntimeCosts.integers(count);
+                    rest = count.subtract(BigInteger.valueOf(steps)).mod(BigInteger.valueOf(period)).longValue();
+                }
+                for (long i = 0; i < rest; i++) cursor = pair(cursor, span).cdr();
+                return cursor;
+            }
+            // Moving the anchor at powers of two eventually brackets any cycle.
+            if (Long.bitCount(steps) == 1) {
+                anchor = cursor;
+                anchorAt = steps;
+            }
+        }
+        return cursor;
+    }
     private static Value.Str string(Value value, Source.Span span) {
         if (!(value instanceof Value.Str)) throw type("Expected string", span);
         return (Value.Str) value;
@@ -419,9 +452,8 @@ final class Primitives {
             if(a.isEmpty()) return Value.NIL; Value tail=a.get(a.size()-1);
             for(int i=a.size()-2;i>=0;i--) { List<Value> xs=list(a.get(i),s); for(int j=xs.size()-1;j>=0;j--) tail=new Value.Pair(xs.get(j),tail,true); } return tail;
         });
-        for(String name:List.of("list-ref","list-tail")) fixed(name,2,(a,s) -> {
-            Value v=a.get(0); int n=index(a.get(1),s); for(int i=0;i<n;i++) v=pair(v,s).cdr();return name.equals("list-ref")?pair(v,s).car():v;
-        });
+        fixed("list-tail", 2, (a,s) -> listTail(a.get(0), a.get(1), s));
+        fixed("list-ref", 2, (a,s) -> pair(listTail(a.get(0), a.get(1), s), s).car());
         for (String name : List.of("memq", "memv", "member", "assq", "assv", "assoc")) fixed(name, 2, (a,s) -> {
             boolean association = name.startsWith("ass");
             Value cursor = a.get(1);

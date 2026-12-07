@@ -103,6 +103,14 @@
       "sections": [
         "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.9"
       ]
+    },
+    {
+      "id": "cyclic-list-exact-index",
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs))\n(define cycle (list 'a 'b 'c))\n(define chain (cons 'x (cons 'y cycle)))\n(set-cdr! (cddr cycle) cycle)\n(define (observe k)\n  (guard (c ((assertion-violation? c) 'assertion))\n    (list (list-ref chain k)\n          (eq? (list-tail chain k) (list-tail cycle (mod (- k 2) 3))))))\n(write (list (observe 7) (observe 2147483648) (observe (+ (expt 2 256) 1))))\n(newline)\n",
+      "stdout": "((c #t) (a #t) (a #t))\n",
+      "sections": [
+        "11.9"
+      ]
     }
   ]
 }
