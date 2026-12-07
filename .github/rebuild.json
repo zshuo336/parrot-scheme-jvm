@@ -4,5 +4,6 @@
   "tests": 1404,
   "build_jdk": 21,
   "core_sha256": "5db6d7faf7aeed34d88a17477268ed566741353e4e195d06f34cf2ec593a2f1f",
-  "cli_sha256": "5607aa7602b866b00c203badfc4cda426dadc6c39afc518a8a6c46d3630aea8f"
+  "cli_sha256": "5607aa7602b866b00c203badfc4cda426dadc6c39afc518a8a6c46d3630aea8f",
+  "prerelease_check": true
 }

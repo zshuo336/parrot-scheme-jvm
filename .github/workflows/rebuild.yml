@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: 检出发行标签并核对源码提交
+      - name: 检出待验提交或核对正式标签
         shell: bash
         env:
           JAVA_MAJOR: ${{ matrix.jdk }}
@@ -35,7 +35,11 @@ jobs:
           echo "JAVA_HOME=${!jdk_var}" >> "$GITHUB_ENV"
           echo "${!jdk_var}/bin" >> "$GITHUB_PATH"
           echo "VERSION=$version" >> "$GITHUB_ENV"
-          git fetch --no-tags --depth=1 origin "refs/tags/v$version"
+          ref="refs/tags/v$version"
+          if jq -e '.prerelease_check == true' .github/rebuild.json > /dev/null; then
+            ref="$commit"
+          fi
+          git fetch --no-tags --depth=1 origin "$ref"
           test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$commit"
           git worktree add --detach source "$commit"
       - name: 从空 Maven 缓存构建并运行测试
