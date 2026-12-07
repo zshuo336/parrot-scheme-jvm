@@ -27,16 +27,16 @@ Linux 与 macOS 使用上述类路径。Windows 的最后一条使用 `java -cp 
 
 ## 从 GitHub 构建固定版本
 
-以下命令检出已验证的业务候选 RC14，构建本机 Maven 依赖并实际运行一个 Scheme 脚本。首次构建需要 JDK、Maven 和可用的依赖仓库。
+以下命令检出已验证的业务候选 RC15，构建本机 Maven 依赖并实际运行一个 Scheme 脚本。首次构建需要 JDK、Maven 和可用的依赖仓库。
 
 ```sh
-git clone --branch v0.2.0-rc.14 --depth 1 https://github.com/zshuo336/parrot-scheme-jvm.git
+git clone --branch v0.2.0-rc.15 --depth 1 https://github.com/zshuo336/parrot-scheme-jvm.git
 cd parrot-scheme-jvm
 mvn install
 bin/parrot-scheme examples/tail-sum-display.ss
 ```
 
-完成后，其它 Java 项目可从本机 Maven 仓库引用 `parrot.lang.scheme:parrot-scheme-jvm:0.2.0-rc.14`。
+完成后，其它 Java 项目可从本机 Maven 仓库引用 `parrot.lang.scheme:parrot-scheme-jvm:0.2.0-rc.15`。
 
 ## 构建与运行
 
@@ -45,11 +45,11 @@ mvn install
 bin/parrot-scheme examples/tail-sum-display.ss
 ```
 
-示例先输出 `Hello World`，再输出 `5000050000`。也可以将 `cli/target/parrot-scheme-jvm-cli-0.2.0-SNAPSHOT.jar` 复制到其它目录，用 `java -jar` 启动。交互终端运行 `bin/parrot-scheme --repl`。已缓存构建依赖时，`mvn -o install` 可离线运行。
+示例先输出 `Hello World`，再输出 `5000050000`。也可以将 `cli/target/parrot-scheme-jvm-cli-0.2.0-rc.15.jar` 复制到其它目录，用 `java -jar` 启动。交互终端运行 `bin/parrot-scheme --repl`。已缓存构建依赖时，`mvn -o install` 可离线运行。
 
 ## 嵌入 Java
 
-从开发源码执行 `mvn install` 时，Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.0-SNAPSHOT`。应用创建 `parrot.lang.scheme.Engine`，调用 `evaluate`，读取返回的 `Result.value`，最后关闭引擎。第三方库由 Maven 传递解析。
+从开发源码执行 `mvn install` 时，Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.0-rc.15`。应用创建 `parrot.lang.scheme.Engine`，调用 `evaluate`，读取返回的 `Result.value`，最后关闭引擎。第三方库由 Maven 传递解析。
 
 ```java
 try (Engine engine = new Engine(System.out::print)) {
@@ -66,7 +66,7 @@ mvn compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
 java -cp "target/classes:$(cat target/classpath.txt)" EmbeddingExample
 ```
 
-示例输出 `(42 "strasse" #t)`。当前拆分制品使用开发版本号，完整 R6RS 符合性仍在验收。
+示例输出 `(42 "strasse" #t)`。本标签固定核心库和 CLI 版本。
 
 ## 生成独立发布包
 
