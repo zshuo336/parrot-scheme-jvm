@@ -63,6 +63,11 @@
       "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
       "class": "parrot.lang.scheme.cli.PackagedCliIT",
       "method": "unusedMacroTemplateErrorsSurvivePackagingAndPreventSideEffects"
+    },
+    "empty-dotted-prefix": {
+      "path": "core/src/test/java/parrot/lang/scheme/MacroTemplateValidationTest.java",
+      "class": "parrot.lang.scheme.MacroTemplateValidationTest",
+      "method": "emptyRepeatedPrefixReturnsTheOriginalDottedTemplateTail"
     }
   },
   "obligations": [
@@ -107,10 +112,12 @@
         "unused",
         "unselected",
         "nested",
-        "broadcast"
+        "broadcast",
+        "empty-dotted-prefix"
       ],
       "positive": [
-        "嵌套展开、空列表及固定变量广播均合法"
+        "嵌套展开、空列表及固定变量广播均合法",
+        "省略号产生零个前缀元素时，点尾变量仍可直接用作表达式，保留原绑定"
       ],
       "negative": [
         "模式x...在模板中直接写x必须拒绝，即使宏不使用"

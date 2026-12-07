@@ -191,9 +191,13 @@ final class SyntaxRules implements Transformer {
                 else result.add(template(parts.get(i), path, captures, introduced, ellipses));
                 i += repeats;
             }
-            Datum tail = datum.value instanceof Datum.Form ? ((Datum.Form) datum.value).tail : null;
-            return new Datum(datum.value instanceof Datum.Vector ? new Datum.Vector(result)
-                : new Datum.Form(result, tail == null ? null : template(tail, path, captures, introduced, ellipses)), datum.span);
+            if (datum.value instanceof Datum.Vector) return new Datum(new Datum.Vector(result), datum.span);
+            Datum tail = ((Datum.Form) datum.value).tail;
+            if (tail != null) {
+                tail = template(tail, path, captures, introduced, ellipses);
+                if (result.isEmpty()) return tail;
+            }
+            return new Datum(new Datum.Form(result, tail), datum.span);
         }
         return datum;
     }

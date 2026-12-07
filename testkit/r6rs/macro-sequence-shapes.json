@@ -58,6 +58,15 @@
         "R6RS libraries 12.4",
         "R6RS libraries 12.8"
       ]
+    },
+    {
+      "id": "zero-repetition-preserves-dotted-template-tail",
+      "program": "#!r6rs\n(import (rnrs))\n(define-syntax emit (syntax-rules () ((_ (x ...) tail) (x ... . tail))))\n(define-syntax group (syntax-rules () ((_ ((x ...) ...) tail) (x ... ... . tail))))\n(define-syntax inspect (syntax-rules () ((_ (head . tail)) 'pair) ((_ rest) 'atom)))\n(define-syntax outer (syntax-rules () ((_ (x ...) tail) (inspect (x ... . tail)))))\n(define-syntax build (syntax-rules () ((_ (x ...) tail) '(x ... . tail))))\n(define-syntax literal (syntax-rules () ((_ (x ...)) (x ... . +))))\n(write (list ((literal ()) 40 2)\n             (let ((+ list)) ((literal ()) 41 2))\n             (let ((v 'kept)) (emit () v))\n             (emit () (+ 2 3))\n             (group (() ()) 42) (group ((+) (40)) (2))\n             (outer () y) (outer (a) b)\n             (build () ()) (build () #(a b)) (build (a b) c)))\n(newline)\n",
+      "stdout": "(42 43 kept 5 42 42 atom pair () #(a b) (a b . c))\n",
+      "sections": [
+        "R6RS 11.19",
+        "R6RS libraries 12.4"
+      ]
     }
   ]
 }

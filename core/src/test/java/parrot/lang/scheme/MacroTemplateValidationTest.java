@@ -63,6 +63,14 @@ class MacroTemplateValidationTest {
             + "((x ... mark . tail) (syntax->datum #'tail)) (_ 'miss))) "
             + "(list (m (1 mark 2)) (m (1 mark . 2)) (match #'(1 mark 2)) (match #'(1 mark . 2)))"));
     }
+    @Test void emptyRepeatedPrefixReturnsTheOriginalDottedTemplateTail() {
+        for (String wrapper : new String[]{"%s", "(let () %s)"}) {
+            String transformer = String.format(wrapper, "(syntax-rules () ((_ (x ...) tail) (x ... . tail)))");
+            String program = "(define-syntax emit " + transformer + ") "
+                + "(let ((v 42)) (list (emit () v) (emit () 7) (emit (+ 40) (2)) (emit () (+ 3 5))))";
+            assertEquals("(42 7 42 8)", eval(program));
+        }
+    }
     @Test void proceduralTemplatesCanRenderHundredsOfCapturesPerDimension() {
         assertEquals("#t", eval("(define xs (do ((i 600 (- i 1)) (s '() (cons i s))) ((zero? i) s))) "
             + "(define groups (list xs '() (reverse xs))) "
