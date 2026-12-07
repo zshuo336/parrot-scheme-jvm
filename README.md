@@ -66,7 +66,7 @@ mvn compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
 java -cp "target/classes:$(cat target/classpath.txt)" EmbeddingExample
 ```
 
-示例输出 `(42 "strasse" #t)`。当前拆分制品使用开发版本号，完整 R6RS 符合性仍在验收。
+示例输出 `(42 "strasse" #t)`。业务接入使用固定 Maven 坐标。公开 R6RS 程序 869/869 通过，Chez 严格对照 782/869。第三方套件的 25 个有效独立入口中，原样运行通过 23 个，采用可移植断言后通过 25 个。复验命令见[独立验证](docs/VERIFICATION.md)。
 
 ## 生成独立发布包
 
