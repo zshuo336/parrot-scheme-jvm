@@ -13,6 +13,7 @@ cd maven-example
 mvn -B -C compile org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath -Dmdep.outputFile=target/classpath.txt
 java -cp "target/classes:$(cat target/classpath.txt)" EmbeddingExample
 java -cp "target/classes:$(cat target/classpath.txt)" EmbeddingContracts
+java -cp "target/classes:$(cat target/classpath.txt)" NativeCatalogExample
 ```
 
-两个程序分别输出 `(42 "strasse" #t)` 和 `嵌入验证通过`。离线项目可直接使用 SDK 内的 `lib/`。本版的 Git 提交和运行库坐标见 `release.json`。
+三个程序分别输出 `(42 "strasse" #t)`、`嵌入验证通过` 和 `(250 240 unknown invalid-sku)`。离线项目可直接使用 SDK 内的 `lib/`。本版的 Git 提交和运行库坐标见 `release.json`。

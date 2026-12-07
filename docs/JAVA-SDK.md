@@ -15,6 +15,7 @@ mkdir -p classes
 javac --release 11 -encoding UTF-8 -cp 'lib/*' -d classes examples/*.java
 java -cp 'classes:lib/*' EmbeddingExample
 java -cp 'classes:lib/*' EmbeddingContracts
+java -cp 'classes:lib/*' NativeCatalogExample
 java -jar cli.jar examples/tail-sum-display.ss
 ```
 
@@ -23,6 +24,12 @@ SDK 含小型语法示例、中型用法示例和大型多库程序。解压后�
 包内 `THIRD-PARTY.json` 列出运行依赖的 Maven 坐标、原始 JAR 的 SHA-256、使用范围和许可文件位置。Java 嵌入依赖 ICU4J 和 Commons Numbers Complex；CLI 还使用 Gson。SDK 的 `licenses/` 目录集中附上这些依赖的许可及 Commons 的 NOTICE，单独分发的 CLI 也带有对应原文。
 
 Windows 的 Java 类路径分隔符为分号。第一个 Java 示例输出 `(42 "strasse" #t)`。第二个示例展示应用提供库源码、接收输出、读取多值、捕获带源码位置的 Scheme 条件以及出错后重新求值。CLI 脚本输出 `Hello World` 和 `5000050000`。
+
+## Scheme 调用 Java 业务函数
+
+`NativeCatalogExample.java` 把 Java 商品目录作为带版本的 Scheme 库注册到一个引擎。库名参数 `"shop catalog"`、版本 `List.of(BigInteger.ONE)` 对应脚本中的 `(import (shop catalog (1)))`。脚本随后可以像调用普通 Scheme 过程一样调用 `(unit-price "tea")`。
+
+每个导出项由 `NativeLibrary.Function` 声明最少和最多参数个数。示例回调接收一个 `Value.Str`，返回一个只含单价的 `List<Value>`，用 `Value.FALSE` 表示找不到商品。传入非字符串时，回调使用调用点的 `Source.Span` 抛出 `Source.Error("assertion", ..., source)`，Scheme 用 `guard` 处理它。完整程序输出 `(250 240 unknown invalid-sku)`。同步回调在引擎求值线程执行，完成业务计算后应直接返回给引擎。
 
 ## 生命周期
 
