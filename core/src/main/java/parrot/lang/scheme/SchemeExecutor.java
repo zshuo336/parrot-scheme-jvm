@@ -267,22 +267,17 @@ public final class SchemeExecutor implements AutoCloseable {
                 long wait=Long.MAX_VALUE/4;
                 for(Execution execution:List.copyOf(active)) {
                     Engine.Fiber fiber=execution.fiber;
-                    long quantum=slice;
                     synchronized(monitor) {
                         if(closing)break;
-                        if(execution.pause!=null && !execution.cancelled.get()) {
-                            if(!fiber.hasPendingOperation()) {
-                                if(!execution.pause.acknowledged) {
-                                    execution.pause.acknowledged=true;
-                                    monitor.notifyAll();
-                                }
-                                continue;
+                        if(execution.pause!=null && !execution.cancelled.get() && !fiber.hasPendingOperation()) {
+                            if(!execution.pause.acknowledged) {
+                                execution.pause.acknowledged=true;
+                                monitor.notifyAll();
                             }
-                            // Deliver or expire the outstanding operation and retire it on the owner.
-                            quantum=1;
+                            continue;
                         }
                     }
-                    fiber.runSlice(quantum);
+                    fiber.runSlice(slice, true);
                     if(fiber.isTerminal()) {
                         Engine.Result result=null; Throwable error=null;
                         try { result=fiber.result(); } catch(RuntimeException problem) { error=problem; }

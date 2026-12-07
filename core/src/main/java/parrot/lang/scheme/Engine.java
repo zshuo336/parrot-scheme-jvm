@@ -973,10 +973,15 @@ public final class Engine implements AutoCloseable {
         }
 
         public FiberState runSlice(long maximumInstructions) {
-            NativeLibrary.checkEntry(); checkOwner();
-            try(ResourceBudget.Scope ignored=ResourceBudget.enter(resources,()->span)) { return runSliceMetered(maximumInstructions); }
+            return runSlice(maximumInstructions, false);
         }
-        private FiberState runSliceMetered(long maximumInstructions) {
+        FiberState runSlice(long maximumInstructions, boolean yieldAfterHostCompletion) {
+            NativeLibrary.checkEntry(); checkOwner();
+            try(ResourceBudget.Scope ignored=ResourceBudget.enter(resources,()->span)) {
+                return runSliceMetered(maximumInstructions, yieldAfterHostCompletion);
+            }
+        }
+        private FiberState runSliceMetered(long maximumInstructions, boolean yieldAfterHostCompletion) {
         NativeLibrary.checkEntry(); checkOwner();
         if(maximumInstructions<=0)throw new IllegalArgumentException("Slice instruction count must be positive");
         if(dispatching||state==FiberState.RUNNING)throw new IllegalStateException("Recursive Fiber dispatch is forbidden");
@@ -997,6 +1002,9 @@ public final class Engine implements AutoCloseable {
                 resources.consumeWork(1);
                 try {
                 if(pending!=null) {
+                    // A callback can publish its result before its native invocation returns.
+                    // Give the executor a safe point before Scheme can start another operation.
+                    if (yieldAfterHostCompletion) maximumInstructions = sliceSteps;
                     PendingToken completed=pending; pending=null;
                     PendingToken.Completion completion=completed.completion();
                     Throwable cleanup=retire(completed,PendingToken.State.ABANDONED);

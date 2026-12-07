@@ -25,13 +25,18 @@ class SchemeExecutorTest {
     private final AtomicReference<Thread> calling=new AtomicReference<>(),closing=new AtomicReference<>();
 
     private NativeLibrary library(Duration timeout) {
+        return library(timeout, new CountDownLatch(0));
+    }
+    private NativeLibrary library(Duration timeout, CountDownLatch allowReturn) {
         return new NativeLibrary("parrot wait",List.of(BigInteger.ONE),Map.of("await",
             NativeLibrary.Function.asynchronous(0,0,(context,args)-> {
                 calling.set(Thread.currentThread());
                 PendingToken token=context.pending(timeout,cancels::incrementAndGet,()-> {
                     closing.set(Thread.currentThread()); closes.incrementAndGet();
                 });
-                pending.add(token); return HostOutcome.pending(token);
+                pending.add(token);
+                if (!allowReturn.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Host return stalled");
+                return HostOutcome.pending(token);
             })));
     }
     private SchemeExecutor executor(int capacity,int parallelism) {
@@ -75,13 +80,16 @@ class SchemeExecutorTest {
     }
 
     @Test void pendingPauseWaitsForRetirementAndResumeContinuesTheSameComputation() throws Exception {
-        SchemeExecutor executor=executor(4,2);
+        CountDownLatch allowReturn = new CountDownLatch(1);
+        SchemeExecutor executor = new SchemeExecutor(text -> {}, Map.of(), List.of(library(TIMEOUT, allowReturn)), 4, 2, 4096);
         try {
             var execution=executor.submit("sum.ss",IMPORT+"(+ (await) (await))");
             var first=token();
             var receipt=execution.requestPause();
             assertFalse(receipt.awaitPaused(Duration.ZERO));
             assertTrue(first.succeed(List.of(new Value.Int(17))));
+            // The callback returns an already-completed token after the pause request.
+            allowReturn.countDown();
             assertTrue(receipt.awaitPaused(TIMEOUT));
             assertEquals(1,closes.get());
             assertSame(calling.get(),closing.get());
@@ -91,7 +99,7 @@ class SchemeExecutorTest {
             assertTrue(token().succeed(List.of(new Value.Int(25))));
             assertEquals("42",result(execution));
             assertEquals(2,closes.get());
-        } finally { stop(executor); }
+        } finally { allowReturn.countDown(); stop(executor); }
     }
 
     @Test void pauseDuringSetupAndCancellationRetireTheAcquiredScopeWithoutRunningTheProgram() throws Exception {
