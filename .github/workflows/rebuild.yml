@@ -1,7 +1,7 @@
 name: 固定版异机复建
 on:
   push:
-    branches: [main]
+    branches: [codex/verify-0.2.1]
     paths:
       - .github/rebuild.json
       - .github/workflows/rebuild.yml
@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: 检出发行标签并核对源码提交
+      - name: 检出待发行的固定源码提交
         shell: bash
         env:
           JAVA_MAJOR: ${{ matrix.jdk }}
@@ -35,7 +35,7 @@ jobs:
           echo "JAVA_HOME=${!jdk_var}" >> "$GITHUB_ENV"
           echo "${!jdk_var}/bin" >> "$GITHUB_PATH"
           echo "VERSION=$version" >> "$GITHUB_ENV"
-          git fetch --no-tags --depth=1 origin "refs/tags/v$version"
+          git fetch --no-tags --depth=1 origin "$commit"
           test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$commit"
           git worktree add --detach source "$commit"
       - name: 从空 Maven 缓存构建并运行测试
