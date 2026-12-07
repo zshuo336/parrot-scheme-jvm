@@ -56,7 +56,8 @@ final class NumberSyntax {
         Value result;
         if (token.matches("[+-](inf|nan)\\.0")) {
             if (Boolean.TRUE.equals(exact)) throw error("Infinity and NaN cannot be exact",span);
-            return new Value.Real(token.contains("nan") ? Double.NaN : token.charAt(0)=='-' ? Double.NEGATIVE_INFINITY : Double.POSITIVE_INFINITY);
+            double magnitude = token.contains("nan") ? Double.NaN : Double.POSITIVE_INFINITY;
+            return new Value.Real(Math.copySign(magnitude, token.charAt(0) == '-' ? -1.0 : 1.0));
         }
         int slash = token.indexOf('/');
         if (slash>=0) {
@@ -151,7 +152,7 @@ final class NumberSyntax {
     }
     static String formatReal(double number) { return formatReal(number,null); }
     private static String formatReal(double number,Integer precision) {
-        if (Double.isNaN(number)) return "+nan.0";
+        if (Double.isNaN(number)) return Double.doubleToRawLongBits(number) < 0 ? "-nan.0" : "+nan.0";
         if (number==Double.POSITIVE_INFINITY) return "+inf.0";
         if (number==Double.NEGATIVE_INFINITY) return "-inf.0";
         long bits = Double.doubleToRawLongBits(number);

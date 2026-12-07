@@ -546,7 +546,13 @@ run 为层级 0，expand 为层级 1，`(meta n)` 指明确层级。transformer 
 
 十进制非精确表示在可保持值时必须含小数点，并使用最少有效数字，指数、尾零及
 `|p`不计。显式精度允许较宽的二进制舍入区间，所以输出不一定是原值的精确十进制
-展开：`(number->string 128.0 10 1)`可输出`"100.0|1"`，读取后仍是128.0。
+例如，`(number->string 128.0 10 1)` 可输出 `"100.0|1"`，读回值仍为 128.0。
+
+通过字节向量读取 IEEE 754 数据时，NaN 可能带有额外的有效载荷位。本 VM 的
+`eqv?` 区分这些位。两种标准拼写 `+nan.0` 和 `-nan.0` 分别保留规范静默
+NaN 的正负号。对其它载荷调用 `number->string` 会产生
+`&implementation-restriction`，复数的实部或虚部也遵循此规则。需要保留原始
+位模式时，可用字节向量接口存取。[R6RS 主报告 §11.7](https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_idx_578)
 本实现普通输出1e23为`"1.0E23"`、最小正binary64为`"5.0E-324"`，不依赖
 JDK自身的双精度格式化版本。规则、可运行示例和证据见[最短十进制](../testkit/r6rs/programs/decimal-exponent-roundtrip.ss)。
 

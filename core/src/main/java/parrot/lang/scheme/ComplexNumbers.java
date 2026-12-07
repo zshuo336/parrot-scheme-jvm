@@ -280,6 +280,13 @@ final class ComplexNumbers {
         return Value.rectangular(Primitives.exactCalculation(Primitives.exactCalculation(ac,bd,'+'),denominator,'/'),
             Primitives.exactCalculation(Primitives.exactCalculation(bc,ad,'-'),denominator,'/'));
     }
+    private static boolean hasUnrepresentableNaN(Value component) {
+        if (!(component instanceof Value.Real)) return false;
+        double value = ((Value.Real) component).value;
+        // The two NaN literals preserve sign. eqv? also observes every payload bit.
+        return Double.isNaN(value) && (Double.doubleToRawLongBits(value) & Long.MAX_VALUE)
+                != Double.doubleToRawLongBits(Double.NaN);
+    }
     static void install(Map<String,Value.Procedure> b) {
         put(b,"make-rectangular",2,(a,s) -> Value.rectangular(a.get(0),a.get(1)));
         put(b,"make-polar",2,(a,s) -> polar(a.get(0),a.get(1),s));
@@ -307,13 +314,16 @@ final class ComplexNumbers {
         }));
         b.put("number->string",new Primitives.Native(1,3,(a,s) -> {
             Value number = require(a.get(0),s); int radix = a.size()>=2 ? radix(a.get(1),s) : 10;
+            Integer precision = null;
             if (a.size()==3) {
                 if (exact(number) || radix!=10) throw new Source.Error("assertion","Precision requires an inexact number and radix 10",s);
-                int precision = Primitives.boundedLength(a.get(2),s);
+                precision = Primitives.boundedLength(a.get(2),s);
                 if (precision==0) throw new Source.Error("assertion","Precision must be positive",s);
-                return new Value.Str(NumberSyntax.format(number,radix,precision),true);
             }
-            return new Value.Str(NumberSyntax.format(number,radix),true);
+            if (hasUnrepresentableNaN(realPart(number)) || hasUnrepresentableNaN(imaginaryPart(number)))
+                throw new Source.Error("restriction", "NaN payload has no external number representation", s);
+            return new Value.Str(precision == null ? NumberSyntax.format(number,radix)
+                                                   : NumberSyntax.format(number,radix,precision),true);
         }));
         Primitives.Native oldZero = (Primitives.Native)b.get("zero?");
         put(b,"zero?",1,(a,s) -> {

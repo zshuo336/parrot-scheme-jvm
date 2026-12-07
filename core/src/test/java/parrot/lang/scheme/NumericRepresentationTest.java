@@ -43,6 +43,21 @@ class NumericRepresentationTest {
             + "(and (same (real-part n) (real-part back)) (same (imag-part n) (imag-part back))))) "
             + "'(+inf.0 -inf.0 +nan.0 1.5+inf.0i +inf.0-0.0i -0.0+nan.0i))) '(2 8 10 16))"));
     }
+    @Test void numberToStringPreservesNanSignAndReportsUnrepresentablePayloads() {
+        String setup = "(define (from-bits bits) (let ((bytes (make-bytevector 8))) "
+            + "(bytevector-u64-set! bytes 0 bits (endianness big)) "
+            + "(bytevector-ieee-double-ref bytes 0 (endianness big)))) "
+            + "(define (check bits expected) (let ((n (from-bits bits))) "
+            + "(for-all (lambda (value) (for-all (lambda (args) "
+            + "(eq? expected (guard (c ((implementation-restriction-violation? c) 'restriction)) "
+            + "(eqv? value (string->number (apply number->string value args) (if (null? args) 10 (car args))))))) "
+            + "'(() (2) (8) (10) (16) (10 9)))) "
+            + "(list n (make-rectangular n -2.5) (make-rectangular 1.5 n))))) ";
+        assertSame(Value.TRUE, evaluate(setup
+            + "(and (check #x7ff8000000000000 #t) (check #xfff8000000000000 #t) "
+            + "(check #x7ff8000000000001 'restriction) (check #xfff8000000000007 'restriction) "
+            + "(check #x7ff0000000000001 'restriction))"));
+    }
     @Test void requestedPrecisionPreservesValuesAtBothDoubleExponentBoundaries() {
         assertSame(Value.TRUE, evaluate("(for-all (lambda (p) (for-all (lambda (n) "
             + "(eqv? n (string->number (number->string n 10 p)))) "
