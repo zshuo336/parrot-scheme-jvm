@@ -906,7 +906,7 @@ custom 构造器接收标识及读/写回调、位置读写回调和关闭回调
 
 ### 12.3 I/O 条件完整清单
 
-以下名称从 `(rnrs io ports (6))` 导出，类型、构造器、谓词和字段访问器共同构成接口：
+库报告 §8.1 定义的以下 10 种条件由 `(rnrs io ports (6))`、`(rnrs io simple (6))`、`(rnrs files (6))` 共同导出。同一绑定可以从任一库导入。
 
 - `&i/o`：`make-i/o-error i/o-error?`。
 - `&i/o-read`：`make-i/o-read-error i/o-read-error?`。
@@ -918,8 +918,19 @@ custom 构造器接收标识及读/写回调、位置读写回调和关闭回调
 - `&i/o-file-already-exists`：`make-i/o-file-already-exists-error i/o-file-already-exists-error?`。
 - `&i/o-file-does-not-exist`：`make-i/o-file-does-not-exist-error i/o-file-does-not-exist-error?`。
 - `&i/o-port`：`make-i/o-port-error i/o-port-error? i/o-error-port`。
+
+库报告 §8.2 的两种转码条件由 `(rnrs io ports (6))` 导出。
+
 - `&i/o-decoding`：`make-i/o-decoding-error i/o-decoding-error?`。
 - `&i/o-encoding`：`make-i/o-encoding-error i/o-encoding-error? i/o-encoding-error-char`。
+
+以下示例从文件库构造条件，再从简单 I/O 库取出文件名。
+
+```scheme
+(import (only (rnrs files (6)) make-i/o-filename-error)
+        (only (rnrs io simple (6)) i/o-error-filename display))
+(display (i/o-error-filename (make-i/o-filename-error "settings.scm")))
+```
 
 ### 12.4 `(rnrs files (6))` 与 `(rnrs programs (6))`
 

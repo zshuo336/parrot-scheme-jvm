@@ -11,6 +11,23 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class StandardExportTest {
+    @Test void ioLibrariesShareSectionEightConditionBindings() {
+        Map<String, Binding> ports = StandardLibraries.find("rnrs io ports");
+        for (String library : Set.of("rnrs io simple", "rnrs files")) {
+            Map<String, Binding> exports = StandardLibraries.find(library);
+            for (String name : ports.keySet()) {
+                if (!(name.startsWith("&i/o") || name.startsWith("i/o-") || name.startsWith("make-i/o-"))) {
+                    continue;
+                }
+                if (name.contains("encoding") || name.contains("decoding")) {
+                    assertFalse(exports.containsKey(name), library + " " + name);
+                } else {
+                    assertSame(ports.get(name), exports.get(name), library + " " + name);
+                }
+            }
+        }
+    }
+
     @Test void everyStandardValueExportResolvesOrAppearsInTheExplicitMissingSet() throws Exception {
         Properties properties=new Properties();
         try(InputStreamReader input=new InputStreamReader(StandardLibraries.class.getResourceAsStream("libraries.properties"),StandardCharsets.UTF_8)) {

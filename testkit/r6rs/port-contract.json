@@ -252,6 +252,15 @@
       ],
       "program": "(import (rnrs) (rnrs mutable-strings))\n\n(write (let-values (((p extract) (open-string-output-port))) (put-datum p '(a 1)) (put-char p #\\space) (write '#(2 3) p) (newline p) (string=? (extract) \"(a 1) #(2 3)\\n\")))\n(newline)\n",
       "stdout": "#t\n"
+    },
+    {
+      "id": "io-condition-bindings-across-standard-libraries",
+      "sections": [
+        "library 8.1",
+        "library 9"
+      ],
+      "program": "(import (rnrs base) (rnrs eval)\n        (only (rnrs files) make-i/o-filename-error)\n        (rename (only (rnrs io simple) i/o-error-filename write newline)\n                (i/o-error-filename filename))\n        (prefix (rnrs io ports) ports:))\n(define problem (make-i/o-filename-error \"settings.scm\"))\n(write (list (ports:i/o-filename-error? problem) (filename problem)\n             (eval '(i/o-error-position (make-i/o-invalid-position-error 42))\n                   (environment '(only (rnrs files) i/o-error-position)\n                                '(only (rnrs io simple) make-i/o-invalid-position-error)))))\n(newline)\n",
+      "stdout": "(#t \"settings.scm\" 42)\n"
     }
   ]
 }
