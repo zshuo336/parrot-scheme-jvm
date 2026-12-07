@@ -12,6 +12,8 @@
 
 ## 业务项目使用发行包
 
+需要在断网的业务项目执行 `mvn clean package` 时，可以用同版 SDK 和离线复建包生成带独立依赖缓存的 Java 工程。[离线 Maven 接入步骤](docs/JAVA-SDK.md#用-maven-构建仓外-java-项目)
+
 Java 11 及以上的项目可以直接消费发行目录。使用 Maven 时，读取该目录的 `MAVEN.md`，复制其中示例 POM 的仓库配置和固定版本依赖。坐标的 groupId 为 `parrot.lang.scheme`，artifactId 为 `parrot-scheme-jvm`。发行目录的 `release.json` 可用于确认所选版本的源码提交。
 
 使用二进制 SDK 时，解压 `parrot-scheme-jvm-sdk.zip`，在解压目录运行以下命令。第一条直接运行 Scheme，后三条编译并运行一个独立 Java 调用方。
@@ -27,16 +29,16 @@ Linux 与 macOS 使用上述类路径。Windows 的最后一条使用 `java -cp 
 
 ## 从 GitHub 构建固定版本
 
-以下命令检出固定版本 0.2.2，构建本机 Maven 依赖并实际运行一个 Scheme 脚本。首次构建需要 JDK、Maven 和可用的依赖仓库。
+以下命令检出固定版本 0.2.3，构建本机 Maven 依赖并实际运行一个 Scheme 脚本。首次构建需要 JDK、Maven 和可用的依赖仓库。
 
 ```sh
-git clone --branch v0.2.2 --depth 1 https://github.com/zshuo336/parrot-scheme-jvm.git
+git clone --branch v0.2.3 --depth 1 https://github.com/zshuo336/parrot-scheme-jvm.git
 cd parrot-scheme-jvm
 mvn install
 bin/parrot-scheme examples/tail-sum-display.ss
 ```
 
-完成后，其它 Java 项目可从本机 Maven 仓库引用 `parrot.lang.scheme:parrot-scheme-jvm:0.2.2`。
+完成后，其它 Java 项目可从本机 Maven 仓库引用 `parrot.lang.scheme:parrot-scheme-jvm:0.2.3`。
 
 ## 构建与运行
 
@@ -66,7 +68,7 @@ mvn compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
 java -cp "target/classes:$(cat target/classpath.txt)" EmbeddingExample
 ```
 
-示例输出 `(42 "strasse" #t)`。业务接入使用固定 Maven 坐标。公开 R6RS 程序 870/870 通过，Chez 严格对照 782/870。新增的复数除法用例还使用高精度十进制公式核对，覆盖两个分量指数相差超过一千位的除数。第三方套件的 25 个有效独立入口中，原样运行通过 23 个，采用可移植断言后通过 25 个。复验命令见[独立验证](docs/VERIFICATION.md)。
+示例输出 `(42 "strasse" #t)`。业务接入使用固定 Maven 坐标。本发行的 923 个公开 R6RS 程序全部通过。其中 835 个与 Chez 的输出严格一致，88 个差异保留逐项裁定。新增的复数除法用例还使用高精度十进制公式核对，覆盖两个分量指数相差超过一千位的除数。第三方套件的 25 个有效独立入口中，原样运行通过 23 个，采用可移植断言后通过 25 个。复验命令见[独立验证](docs/VERIFICATION.md)。
 
 ## 生成独立发布包
 
