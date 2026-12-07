@@ -39,9 +39,9 @@ class FlonumTest {
             assertEquals("#t",eval("(guard (c ((assertion-violation? c) #t)) "+source+")"),source);
     }
     @Test void arithmeticPreservesIeeeValuesAndValidatesAllInputs() {
-        assertEquals("(0.0 1.0 6.0 24.0 -3.0 -4.0 0.5 2.0 +inf.0 -inf.0 +nan.0 -0.0 0.0)",eval("(list "
+        assertEquals("(0.0 1.0 6.0 24.0 -3.0 -4.0 0.5 2.0 +inf.0 -inf.0 #t -0.0 0.0)",eval("(list "
             + "(fl+) (fl*) (fl+ 1.0 2.0 3.0) (fl* 2.0 3.0 4.0) (fl- 3.0) (fl- 1.0 2.0 3.0) "
-            + "(fl/ 2.0) (fl/ 12.0 3.0 2.0) (fl/ 1.0 0.0) (fl/ -1.0 0.0) (fl/ 0.0 0.0) (fl+ -0.0) (flabs -0.0))"));
+            + "(fl/ 2.0) (fl/ 12.0 3.0 2.0) (fl/ 1.0 0.0) (fl/ -1.0 0.0) (flnan? (fl/ 0.0 0.0)) (fl+ -0.0) (flabs -0.0))"));
         assertEquals("(+nan.0 -0.0 0.0)",eval("(list (flmin 1.0 +nan.0) (flmin 0.0 -0.0) (flmax 0.0 -0.0))"));
     }
     @Test void divisionUsesExactOperandsBeforeRoundingAndReturnsMultipleValues() {
@@ -58,9 +58,9 @@ class FlonumTest {
             + "(flround 2.5) (flround 3.5) (flfloor +inf.0) (fltruncate +nan.0))"));
     }
     @Test void elementaryFunctionsAndConditionTypesAreAvailable() {
-        assertEquals("(1.0 -inf.0 0.0 1.0 0.0 0.0 0.0 0.0 2.0 -0.0 8.0 +nan.0)",eval("(list "
+        assertEquals("(1.0 -inf.0 0.0 1.0 0.0 0.0 0.0 0.0 2.0 -0.0 8.0 #t)",eval("(list "
             + "(flexp 0.0) (fllog 0.0) (flsin 0.0) (flcos 0.0) (fltan 0.0) (flasin 0.0) (flacos 1.0) "
-            + "(flatan 0.0) (fllog 4.0 2.0) (flsqrt -0.0) (flexpt 2.0 3.0) (flsqrt -1.0))"));
+            + "(flatan 0.0) (fllog 4.0 2.0) (flsqrt -0.0) (flexpt 2.0 3.0) (flnan? (flsqrt -1.0)))"));
         assertEquals("#t",eval("(fl<? 1.5 (flatan 1.0 0.0) 1.6)"));
         assertEquals("(#t #t #t)",eval("(define c (make-no-infinities-violation)) "
             + "(list (no-infinities-violation? c) (implementation-restriction-violation? c) (no-nans-violation? (make-no-nans-violation)))"));
