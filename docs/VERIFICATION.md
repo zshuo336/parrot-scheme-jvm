@@ -116,3 +116,7 @@ python3 -B tools/run_r6rs_differential.py --jar "$JAR" --java "$JAVA_HOME/bin/ja
 给上面的 `run_external_r6rs.py` 命令增加 `--portable-io`，并使用新的输出目录，可在完整套件中复核相同的读写行为。此模式需要系统的 `patch` 命令。驱动向结果目录复制冻结清单中的文件，应用随源码提供的 `testkit/standard/racket-portable-io.patch`。报告中的 `variant` 标明运行模式，`changed_files` 给出两个测试库在改动前后的 SHA-256。
 
 读取测试分别检查 `&lexical` 和 `&i/o-read`。文本输出测试每次最多消费一个字符，保存位置、写入额外字符，再恢复原位置并检查两次可见内容。全部 29 个入口均运行，包括上游缺少库或过程的两个入口。汇总的 `passed` 会因这些失败为假，脚本返回 1。核对 `completed`、每个入口的 `reported` 和 `totals` 下两个实现各自的结果；直接聚合、eval 聚合和独立运行分别计数。
+
+## 固定版异机复建
+
+维护者将发行版本、提交、测试数和发行 JAR 的 SHA-256 写入 `.github/rebuild.json` 后，GitHub Actions 会在 Ubuntu x86-64 的 JDK 11 和 21 上检出指定标签。每个任务从空 Maven 缓存构建，执行标准库测试、独立 CLI 示例及仓外 Java 调用方。使用发行 JDK 的任务还逐字节核对核心库和 CLI 的 SHA-256。任务附件包含环境、输出、制品摘要及 JUnit XML。可在仓库的 Actions 页面重新运行“固定版异机复建”。

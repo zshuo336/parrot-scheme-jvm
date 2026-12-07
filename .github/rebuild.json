@@ -1,0 +1,8 @@
+{
+  "version": "0.2.0-rc.14",
+  "commit": "a8944e289d1da006610a9fd3838e120a2ec00554",
+  "tests": 1401,
+  "build_jdk": 21,
+  "core_sha256": "a02271d4ae58110e5eff9dbad247a787e6370458eb5dff41c42080c5c6b5c218",
+  "cli_sha256": "214dd25081a96bb19363a264bed6cae74d5f1d4c2f1213433ae7b7eddb38c55d"
+}

@@ -1,0 +1,96 @@
+name: 固定版异机复建
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/rebuild.json
+      - .github/workflows/rebuild.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-24.04
+    name: Linux x86-64 JDK ${{ matrix.jdk }}
+    strategy:
+      fail-fast: false
+      matrix:
+        jdk: [11, 21]
+    steps:
+      - name: 读取固定版本和预期摘要
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: 检出发行标签并核对源码提交
+        shell: bash
+        env:
+          JAVA_MAJOR: ${{ matrix.jdk }}
+        run: |
+          set -eu
+          version=$(jq -er .version .github/rebuild.json)
+          commit=$(jq -er .commit .github/rebuild.json)
+          jdk_var="JAVA_HOME_${JAVA_MAJOR}_X64"
+          echo "JAVA_HOME=${!jdk_var}" >> "$GITHUB_ENV"
+          echo "${!jdk_var}/bin" >> "$GITHUB_PATH"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          git fetch --no-tags --depth=1 origin "refs/tags/v$version"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$commit"
+          git worktree add --detach source "$commit"
+      - name: 从空 Maven 缓存构建并运行测试
+        working-directory: source
+        shell: bash
+        run: |
+          set -eu
+          mkdir ../evidence
+          mvn -version | tee ../evidence/maven.txt
+          uname -sm | tee ../evidence/system.txt
+          java -version 2> ../evidence/java.txt
+          git rev-parse HEAD > ../evidence/commit.txt
+          test ! -e "$RUNNER_TEMP/repository"
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/repository" clean install
+          python3 -B tools/verify_r6rs_obligations.py --reports core/target/surefire-reports cli/target/surefire-reports cli/target/failsafe-reports --output ../evidence/obligations.json
+          jq -e --argjson expected "$(jq -r .tests ../.github/rebuild.json)" '.passed and .tests == $expected' ../evidence/obligations.json
+      - name: 运行独立 CLI 和仓外 Java 调用方
+        working-directory: source
+        shell: bash
+        run: |
+          set -eu
+          python3 -B examples/check.py > ../evidence/examples.txt
+          bin/parrot-scheme examples/tail-sum-display.ss > ../evidence/tail-sum.txt
+          diff -u <(printf 'Hello World\n5000050000\n') ../evidence/tail-sum.txt
+          cp -R examples/embedding "$RUNNER_TEMP/business"
+          cd "$RUNNER_TEMP/business"
+          mvn -B -ntp -Dmaven.repo.local="$RUNNER_TEMP/repository" compile org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath -Dmdep.outputFile=classpath.txt
+          cp="target/classes:$(cat classpath.txt)"
+          java -cp "$cp" EmbeddingContracts | tee "$GITHUB_WORKSPACE/evidence/embedding.txt"
+          grep -Fx '嵌入验证通过' "$GITHUB_WORKSPACE/evidence/embedding.txt"
+          java -cp "$cp" NativeCatalogExample | tee "$GITHUB_WORKSPACE/evidence/catalog.txt"
+          grep -Fx '(250 240 unknown invalid-sku)' "$GITHUB_WORKSPACE/evidence/catalog.txt"
+      - name: 比对发布制品
+        working-directory: source
+        shell: bash
+        env:
+          JAVA_MAJOR: ${{ matrix.jdk }}
+        run: |
+          set -eu
+          core="core/target/parrot-scheme-jvm-$VERSION.jar"
+          cli="cli/target/parrot-scheme-jvm-cli-$VERSION.jar"
+          sha256sum "$core" "$cli" | tee ../evidence/jars.sha256
+          if [[ "$JAVA_MAJOR" == "$(jq -r .build_jdk ../.github/rebuild.json)" ]]; then
+            {
+              echo "$(jq -r .core_sha256 ../.github/rebuild.json)  $core"
+              echo "$(jq -r .cli_sha256 ../.github/rebuild.json)  $cli"
+            } | sha256sum -c - | tee ../evidence/comparison.txt
+          fi
+      - name: 保存构建和测试原件
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-rebuild-jdk-${{ matrix.jdk }}
+          path: |
+            evidence/
+            source/core/target/surefire-reports/TEST-*.xml
+            source/cli/target/surefire-reports/TEST-*.xml
+            source/cli/target/failsafe-reports/TEST-*.xml
