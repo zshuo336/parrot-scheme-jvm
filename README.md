@@ -25,6 +25,19 @@ java -cp 'classes:lib/*' EmbeddingExample
 
 Linux 与 macOS 使用上述类路径。Windows 的最后一条使用 `java -cp "classes;lib/*" EmbeddingExample`。Java 程序的预期输出是 `(42 "strasse" #t)`。
 
+## 从 GitHub 构建固定版本
+
+以下命令检出已验证的业务候选 RC13，构建本机 Maven 依赖并实际运行一个 Scheme 脚本。首次构建需要 JDK、Maven 和可用的依赖仓库。
+
+```sh
+git clone --branch v0.2.0-rc.13 --depth 1 https://github.com/zshuo336/parrot-scheme-jvm.git
+cd parrot-scheme-jvm
+mvn install
+bin/parrot-scheme examples/tail-sum-display.ss
+```
+
+完成后，其它 Java 项目可从本机 Maven 仓库引用 `parrot.lang.scheme:parrot-scheme-jvm:0.2.0-rc.13`。
+
 ## 构建与运行
 
 ```sh
