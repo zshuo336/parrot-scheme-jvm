@@ -151,11 +151,13 @@ final class Primitives {
         if (bits < 0) n = n.negate();
         return shift >= 0 ? new Value.Int(n.shiftLeft(shift)) : Value.rational(n, BigInteger.ONE.shiftLeft(-shift));
     }
+    static final int MAX_EXACT_BITS = 65536;
+
     static Value bounded(Value value, Source.Span span) {
         if (value instanceof Value.Cpx) {
             bounded(((Value.Cpx)value).real,span); bounded(((Value.Cpx)value).imaginary,span); return value;
         }
-        if (exact(value) && (numerator(value).bitLength() > 65536 || denominator(value).bitLength() > 65536))
+        if (exact(value) && (numerator(value).bitLength() > MAX_EXACT_BITS || denominator(value).bitLength() > MAX_EXACT_BITS))
             throw new Source.Error("restriction", "Exact number size limit exceeded", span);
         return value;
     }

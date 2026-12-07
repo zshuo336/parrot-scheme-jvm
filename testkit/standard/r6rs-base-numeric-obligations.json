@@ -187,6 +187,11 @@
       "path": "core/src/test/java/parrot/lang/scheme/MixedArithmeticContractTest.java",
       "class": "parrot.lang.scheme.MixedArithmeticContractTest",
       "method": "exactComplexDivisionBoundsThePublicResultAfterIntermediateCancellation"
+    },
+    "conversion-limits": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "numericStringConversionReturnsFalseForUnrepresentableInputs"
     }
   },
   "obligations": [
@@ -540,7 +545,7 @@
       "id": "BN-19",
       "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.4",
       "quote": "Radix must be an exact integer object",
-      "requirement": "数值文本支持四进制、可选precision域及非数文本#f。",
+      "requirement": "数值文本支持 2、8、10、16 四种基数。有效类型及基数的 string->number 返回数值或 #f。",
       "strength": "要求",
       "status": "已映射",
       "implementation": [
@@ -551,11 +556,13 @@
         "text",
         "text-special",
         "text-domain",
-        "domains"
+        "domains",
+        "conversion-limits"
       ],
       "positive": "实际数值/类型/值数与独立数学模型、可移植程序或已有大数/文本专项。",
       "negative": "调用表检查arity与每个位置的非数参数；必需除模条件另验。任意精度、非有限转换及浮点自由度遵循记录政策。",
-      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。"
+      "rationale": "冻结正文作为依据；不以Chez等同标准，不强制本规范允许近似或未指定的最后位/身份/合法结果选择。",
+      "erratum": "https://www.r6rs.org/r6rs-errata.html"
     },
     {
       "id": "BN-20",
@@ -1430,7 +1437,8 @@
       ],
       "negative": [
         "domains",
-        "text-domain"
+        "text-domain",
+        "conversion-limits"
       ]
     },
     {
@@ -1442,7 +1450,8 @@
       ],
       "negative": [
         "domains",
-        "text-domain"
+        "text-domain",
+        "conversion-limits"
       ]
     }
   ]

@@ -28,8 +28,18 @@ class IntrinsicLimitTest {
     }
     @Test void exactMagnitudeExponentAndConversionLimitsAreCatchable() {
         restricted("(expt 2 65537)", "(expt 2 65536)", "(expt 1+i 65537)",
-            "(string->number \"#e1e19001\")", "(string->number \"1.1|1048576\")",
             "(bitwise-copy-bit 0 (expt 2 100) 1)");
+    }
+    @Test void numericStringConversionReturnsFalseForUnrepresentableInputs() {
+        try (Engine engine = new Engine()) {
+            for (String text : List.of("#e1e30000", "#e1e-30000", "#e1.1|1048576", "0/0"))
+                assertEquals("#f", evaluate(engine, "(string->number \"" + text + "\")"), text);
+            assertEquals("#f", evaluate(engine, "(string->number (make-string 65537 #\\1) 16)"));
+            assertEquals("#t", evaluate(engine, "(= (string->number \"#e1e19001\") (expt 10 19001))"));
+            assertEquals("#t", evaluate(engine, "(= (string->number \"#e1e-19001\") (/ (expt 10 19001)))"));
+            assertEquals("0", evaluate(engine, "(string->number \"#e-0.000e-999999999999\")"));
+            assertEquals("1.1", evaluate(engine, "(string->number \"1.1|1048576\")"));
+        }
     }
     @Test void stringAndUnicodeExpansionLimitsAreCatchable() {
         restricted("(string-upcase (make-string 400000 #\\xFB03))",

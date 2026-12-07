@@ -224,7 +224,10 @@ final class ComplexNumbers {
             int radix = a.size()==2 ? radix(a.get(1),s) : 10;
             try {
                 Value parsed = NumberSyntax.parse(((Value.Str)a.get(0)).text(),radix,s); return parsed==null ? Value.FALSE : parsed;
-            } catch (Source.Error error) { if (!error.code.equals("reader")) throw error; return Value.FALSE; }
+            } catch (Source.Error error) {
+                if (error.code.equals("reader") || error.code.equals("restriction")) return Value.FALSE;
+                throw error;
+            }
         }));
         b.put("number->string",new Primitives.Native(1,3,(a,s) -> {
             Value number = require(a.get(0),s); int radix = a.size()>=2 ? radix(a.get(1),s) : 10;

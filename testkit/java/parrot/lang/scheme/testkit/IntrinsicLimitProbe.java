@@ -26,7 +26,7 @@ public final class IntrinsicLimitProbe {
             restricted(engine, "(expt 2 65537)");
             restricted(engine, "(expt 2 65536)");
             restricted(engine, "(expt 1+i 65537)");
-            restricted(engine, "(string->number \"#e1e19001\")");
+            require("#f".equals(evaluate(engine, "(string->number \"#e1e30000\")")), "string->number");
             restricted(engine, "(get-datum (open-string-input-port "
                 + "(string-append (make-string 150 #\\() \"0\" (make-string 150 #\\)))))");
             restricted(engine, "(string-upcase (make-string 400000 #\\xFB03))");

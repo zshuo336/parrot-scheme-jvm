@@ -536,7 +536,7 @@ run 为层级 0，expand 为层级 1，`(meta n)` 指明确层级。transformer 
 - 超越函数：`exp log sin cos tan asin acos atan sqrt expt`；log 可带底数，atan 可采用单参或 y/x 双参形式。
 - 精确开方：`(exact-integer-sqrt k)` 返回整数根及余数两个值。
 - 复数：`make-rectangular make-polar real-part imag-part magnitude angle`。
-- 读写：`number->string`支持可选基数；第三个精度参数只用于非精确数、基数10，必须为精确正整数。有限分量带能保持值且不低于请求精度的最小`|p`后缀。`string->number`支持可选默认基数，显式前缀可覆盖默认值；不可解析或零分母字符串返回#f，不等于所有语法坏输入都应抛错。
+- 读写：`number->string`支持可选基数；第三个精度参数只用于非精确数、基数10，必须为精确正整数。有限分量带能保持值且不低于请求精度的最小`|p`后缀。`string->number`支持可选默认基数，显式前缀可覆盖默认值；合法基数下，解析失败、分母为零或数值超过 VM 表示范围时返回 `#f`。例如 `(string->number "#e1e30000")` 返回 `#f`。参数类型或基数非法时产生 `&assertion`。[R6RS 官方勘误](https://www.r6rs.org/r6rs-errata.html)
 
 十进制非精确表示在可保持值时必须含小数点，并使用最少有效数字，指数、尾零及
 `|p`不计。显式精度允许较宽的二进制舍入区间，所以输出不一定是原值的精确十进制

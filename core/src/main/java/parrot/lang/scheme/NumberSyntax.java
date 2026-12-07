@@ -73,8 +73,9 @@ final class NumberSyntax {
                 if (precision>=0) {
                     RuntimeCosts.integerBits(4L * (token.length() - precision - 1));
                     BigInteger requested = new BigInteger(token.substring(precision+1));
-                    if (requested.bitLength()>20) throw new Source.Error("restriction","Mantissa width limit exceeded",span);
-                    width = requested.intValue();
+                    if (Boolean.TRUE.equals(exact) && requested.bitLength() > 20)
+                        throw new Source.Error("restriction","Mantissa width limit exceeded",span);
+                    width = requested.bitLength() > 20 ? 53 : requested.intValue();
                 }
                 result = decimal(normalized,width,Boolean.TRUE.equals(exact),span);
             }
@@ -87,9 +88,21 @@ final class NumberSyntax {
         double nearest = Double.parseDouble(text);
         if (width==0) return exact ? new Value.Int(0) : new Value.Real(Math.copySign(0.0,nearest));
         if (!exact && (width<0 || width>=53 || !Double.isFinite(nearest) || nearest==0.0)) return new Value.Real(nearest);
+        if (exact && nearest == 0.0) {
+            // A zero significand is exact even if its exponent exceeds BigDecimal's scale.
+            boolean zero = true;
+            for (int i = 0; i < text.length() && text.charAt(i) != 'e'; i++) {
+                if (text.charAt(i) >= '1' && text.charAt(i) <= '9') { zero = false; break; }
+            }
+            if (zero) return new Value.Int(0);
+        }
         RuntimeCosts.integerBits(4L * text.length());
         BigDecimal number = new BigDecimal(text); int scale = number.scale();
-        if (exact && Math.abs((long)scale)>19000) throw new Source.Error("restriction","Decimal exponent exceeds resource limit",span);
+        // 10^n > 2^(3n). Reject far-out magnitudes before allocating a power of ten.
+        // Account for all coefficient digits so equivalent decimal spellings share the same range.
+        long decimalOrder = (long) number.precision() - 1 - scale;
+        if (exact && Math.abs(decimalOrder) > Primitives.MAX_EXACT_BITS / 3 + 2)
+            throw new Source.Error("restriction", "Decimal magnitude exceeds exact number limit", span);
         RuntimeCosts.integerBits(4L * (text.length() + Math.abs((long)scale)));
         Value rational = scale>=0 ? Value.rational(number.unscaledValue(),BigInteger.TEN.pow(scale))
             : new Value.Int(number.unscaledValue().multiply(BigInteger.TEN.pow(-scale)));
