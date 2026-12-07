@@ -81,6 +81,11 @@ def package(out, repository, offline):
         files.update({"cli.jar": cli, "README.md": ROOT / "docs/JAVA-SDK.md",
                       "examples/README.md": ROOT / "examples/README.md",
                       "examples/check.py": ROOT / "examples/check.py"})
+        files["docs/R6RS-LANGUAGE-REFERENCE.md"] = ROOT / "docs/R6RS-LANGUAGE-REFERENCE.md"
+        for pattern in ("docs/reference/*.md", "docs/reference/*.json", "docs/examples/**/*.sps",
+                        "docs/examples/**/*.sls", "testkit/r6rs/**/*.ss", "testkit/r6rs/**/*.json"):
+            for path in ROOT.glob(pattern):
+                files[path.relative_to(ROOT).as_posix()] = path
         for pattern in ("*", "libraries/**/*", "small/**/*", "medium/**/*", "large/**/*"):
             for path in (ROOT / "examples").glob(pattern):
                 if path.suffix in {".ss", ".sps", ".sls", ".scm", ".dat"} and path.is_file():

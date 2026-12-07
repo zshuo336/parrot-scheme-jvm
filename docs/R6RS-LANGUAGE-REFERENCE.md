@@ -483,10 +483,10 @@ let-syntax 中各 transformer 的关键字作用范围不包含同组 transforme
 
 同一个程序可分别通过静态 `import` 和 `(environment '(demo counter (2)))` 访问同一版本。示例依次从静态绑定、动态 `eval` 和原静态绑定调用库的计数过程，得到 `(1 2 3)`。静态请求不存在的版本会在执行程序正文前报告库错误。动态请求可用 `guard` 捕获断言条件。[主程序](examples/library-versions/main.sps) · [库 1.2](examples/library-versions/v12.sls) · [库 2.0](examples/library-versions/v20.sls)
 
-在解压后的运行包根目录执行以下命令。三行结果依次为 `((2 0) (2 0))`、`(1 2 3)`、`rejected`。
+在解压后的 SDK 根目录执行以下命令。源码构建可将 `java -jar cli.jar` 换为 `./bin/parrot-scheme`。三行结果依次为 `((2 0) (2 0))`、`(1 2 3)`、`rejected`。
 
 ```sh
-./bin/parrot-scheme --library docs/examples/library-versions/v12.sls --library docs/examples/library-versions/v20.sls docs/examples/library-versions/main.sps
+java -jar cli.jar --library docs/examples/library-versions/v12.sls --library docs/examples/library-versions/v20.sls docs/examples/library-versions/main.sps
 ```
 
 ### 7.3 run、expand、meta 和初始化
