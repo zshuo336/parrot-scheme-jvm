@@ -86,6 +86,13 @@ class BaseNumericContractTest {
             }
         }
     }
+    @Test void absoluteValueClearsTheBinary64SignAndPreservesExactNumbers() {
+        assertEquals("(+inf.0 +inf.0 #t #t #t #t #t #t)",evaluate(
+            "(define tiny (inexact (/ 1 (expt 2 1074)))) "
+            +"(list (/ 1.0 (abs -0.0)) (/ 1.0 (abs 0.0)) (eqv? (abs (- tiny)) tiny) "
+            +"(eqv? (abs -inf.0) +inf.0) (nan? (abs +nan.0)) (eqv? (abs -3/5) 3/5) "
+            +"(eqv? (abs (- (expt 2 200))) (expt 2 200)) (eqv? (abs 0) 0))"));
+    }
     @Test void numericTowerPredicatesDistinguishRealObjectsFromZeroImaginaryValues() {
         assertEquals("((#t #t #t #t #t #t #t #t #t #f) (#t #t #t #t #f #t #t #f #t #f) "
             +"(#t #t #t #t #t #t #t #t #f #t) (#t #t #t #f #f #t #f #f #f #t) "

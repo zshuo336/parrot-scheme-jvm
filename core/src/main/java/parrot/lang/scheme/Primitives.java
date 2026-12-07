@@ -351,7 +351,11 @@ final class Primitives {
                 : name.equals("negative?") ? exact(v) ? numerator(v).signum() < 0 : x < 0 : name.equals("finite?") ? exact(v) || Double.isFinite(x)
                 : name.equals("infinite?") ? !exact(v) && Double.isInfinite(x) : !exact(v) && Double.isNaN(x));
         });
-        fixed("abs",1,(a,s) -> { Value v=number(a.get(0),s); return compare(v,new Value.Int(0)) < 0 ? calculate(new Value.Int(0),v,'-',s) : v; });
+        fixed("abs",1,(a,s) -> {
+            Value value = number(a.get(0),s);
+            if (value instanceof Value.Real) return new Value.Real(Math.abs(((Value.Real)value).value));
+            return numerator(value).signum() < 0 ? negate(value,s) : value;
+        });
         for (String name : List.of("odd?","even?")) fixed(name,1,(a,s) -> {
             Value n = number(a.get(0), s);
             if (n instanceof Value.Real) n = exactReal(real(n));

@@ -249,6 +249,14 @@
       "sections": [
         "11.7.4"
       ]
+    },
+    {
+      "id": "base-numeric-absolute-signed-zero",
+      "program": "(import (rnrs))\n(write (list (/ 1.0 (abs -0.0)) (/ 1.0 (abs 0.0)) (nan? (abs +nan.0)) (eqv? (abs -3/5) 3/5)))\n(newline)\n",
+      "stdout": "(+inf.0 +inf.0 #t #t)\n",
+      "sections": [
+        "11.7.4"
+      ]
     }
   ]
 }

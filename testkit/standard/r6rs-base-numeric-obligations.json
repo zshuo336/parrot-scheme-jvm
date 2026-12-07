@@ -192,6 +192,11 @@
       "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
       "class": "parrot.lang.scheme.IntrinsicLimitTest",
       "method": "numericStringConversionReturnsFalseForUnrepresentableInputs"
+    },
+    "absolute-value": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "class": "parrot.lang.scheme.BaseNumericContractTest",
+      "method": "absoluteValueClearsTheBinary64SignAndPreservesExactNumbers"
     }
   },
   "obligations": [
@@ -1044,7 +1049,8 @@
       "id": "declaration-30f3c007815c56c2af8a",
       "signature": "(abs x) procedure",
       "positive": [
-        "signs"
+        "signs",
+        "absolute-value"
       ],
       "negative": [
         "domains"
