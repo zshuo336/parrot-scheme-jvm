@@ -55,6 +55,14 @@ def package(release, output, mirror):
                 if rel.parts[:3] == ("parrot", "lang", "scheme"):
                     raise ValueError("复建缓存意外包含本项目制品：" + str(rel))
                 inputs["repository/" + rel.as_posix()] = path
+        forge_pom = "repository/org/sonatype/forge/forge-parent/5/forge-parent-5.pom"
+        if forge_pom in inputs:
+            notices = TOOLS.parent / "licenses/build/forge-parent-5"
+            source_pom = (notices / "source.pom").read_bytes()
+            if source_pom[source_pom.index(b"<project"):] != inputs[forge_pom].read_bytes():
+                raise ValueError("forge-parent:5 随包 POM 与上游授权文件的正文不同")
+            for name in ("source.pom", "LICENSE.txt", "README.md"):
+                inputs["build-notices/forge-parent-5/" + name] = notices / name
         payload = work / "bundle.zip"
         with ZipFile(payload, "w") as archive:
             hashes = []

@@ -10,6 +10,8 @@ bash rebuild.sh ../scheme-build
 
 `byte-comparison.txt` 分别记录核心 JAR 和 CLI JAR 与发布版的 SHA-256 比对结果。不同版本的编译器可能生成不同字节。要求逐字节一致的发行复核，还需在输出目录的 `parrot-scheme-jvm` 子目录用 `sha256sum -c /解压目录/published-jars.sha256` 检查退出码；macOS 可用 `shasum -a 256 -c`。完整标准验收另有公开程序、外部套件和差分报告。
 
+部分老版本的 Maven POM 在发布时移除了原文件头。复建包引用 `org.sonatype.forge:forge-parent:5` 时，可在 `build-notices/forge-parent-5/` 查看 Sonatype 的授权原件、许可全文与逐字节核对依据。RC9 和 RC10 在发行目录提供相同的伴随文件。[来源说明](../licenses/build/forge-parent-5/README.md)
+
 在独立源码主仓中可用下列命令生成配套复建包。工具使用一个空 Maven 缓存执行验收，只打包该次解析到的第三方 POM 和 JAR。使用只读文件镜像时可追加 `--mirror /镜像绝对路径`。
 
 复建包的 `BUILD-DEPENDENCIES.json` 列出每个构建用 JAR 的 SHA-256、对应 POM 和内含的 LICENSE、NOTICE、COPYING 文件位置与摘要。POM 条目保留自身声明、父链以及有声明的来源文件。路径相对于解压后的 `repository/`。空的声明或文件列表表示需要查阅该依赖的其他来源。RC9 的清单单独放在发行目录中；可用当前源码的 `python3 -B tools/build_dependency_inventory.py /解压目录/repository /新文件.json` 从实际随包依赖重新生成。
