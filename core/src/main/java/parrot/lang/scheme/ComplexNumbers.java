@@ -174,10 +174,7 @@ final class ComplexNumbers {
     static Value calculate(Value x,Value y,char op,Source.Span s) {
         require(x,s); require(y,s);
         if (op=='*' && (!exact(x) || !exact(y))) return inexactProduct(x,y,s);
-        if (op=='/' && exact(x)!=exact(y) && finiteComponents(x) && finiteComponents(y)
-                && losesExactComponent(exact(x)?x:y) && !(zero(realPart(y)) && zero(imaginaryPart(y))))
-            return convert(exactCartesian(convert(x,true,s),convert(y,true,s),op),false,s);
-        if (op=='/' && (!exact(x) || !exact(y))) return value(approximate(x).divide(approximate(y)));
+        if (op=='/' && (!exact(x) || !exact(y))) return inexactQuotient(x,y,s);
         Value a = realPart(x), b = imaginaryPart(x), c = realPart(y), d = imaginaryPart(y);
         if (op=='+' || op=='-') return Value.rectangular(Primitives.calculate(a,c,op,s),Primitives.calculate(b,d,op,s));
         return Primitives.bounded(exactCartesian(x,y,op),s);
@@ -203,6 +200,26 @@ final class ComplexNumbers {
         if (x == 0.0 || y == 0.0) return false;
         double magnitude = Math.abs(x * y);
         return magnitude <= Double.MIN_NORMAL || magnitude >= Double.MAX_VALUE;
+    }
+    private static Value inexactQuotient(Value x, Value y, Source.Span span) {
+        Complex left = approximate(x), right = approximate(y);
+        double a = left.getReal(), b = left.getImaginary(), c = right.getReal(), d = right.getImaginary();
+        boolean wide = wideDivisionComponent(a) || wideDivisionComponent(b)
+                    || wideDivisionComponent(c) || wideDivisionComponent(d);
+        if ((wide || exact(x) != exact(y)) && finiteComponents(x) && finiteComponents(y)
+                && !(zero(realPart(y)) && zero(imaginaryPart(y)))
+                && (wide || losesExactComponent(exact(x) ? x : y))) {
+            Value result = exactCartesian(convert(x,true,span), convert(y,true,span), '/');
+            return Value.rectangular(roundComponent(realPart(result), productZero(a,c) + productZero(b,d)),
+                                     roundComponent(imaginaryPart(result), productZero(b,c) - productZero(a,d)));
+        }
+        return value(left.divide(right));
+    }
+    private static boolean wideDivisionComponent(double component) {
+        // The floating path rescales the two divisor components together. Outside
+        // this central range a dot-product term can underflow before the final scale.
+        // Reserving a quarter of the exponent range per factor also covers squares.
+        return component != 0 && Math.abs(Math.getExponent(component)) > Double.MAX_EXPONENT / 4;
     }
     private static double productZero(double x, double y) {
         return Math.copySign(0.0, x) * Math.copySign(1.0, y);

@@ -112,6 +112,15 @@
         "11.7.1",
         "11.7.4.3"
       ]
+    },
+    {
+      "id": "complex-quotient-asymmetric-components",
+      "program": "(import (rnrs))\n(define big (expt 2 1023))\n(define c (expt 2 500))\n(define d (expt 2 -600))\n(define (valid? numerator denominator)\n  (let ((reference (/ (exact numerator) (exact denominator)))\n        (actual (/ numerator denominator)))\n    (and (= (real-part actual) (inexact (real-part reference)))\n         (= (imag-part actual) (inexact (imag-part reference))))))\n(write (list (valid? (inexact big) (make-rectangular (inexact c) (inexact d)))\n             (valid? (make-rectangular 0 big) (make-rectangular (inexact d) (inexact c)))\n             (valid? (inexact big) (make-rectangular c (- d)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n",
+      "sections": [
+        "11.7.1",
+        "11.7.4.3"
+      ]
     }
   ]
 }

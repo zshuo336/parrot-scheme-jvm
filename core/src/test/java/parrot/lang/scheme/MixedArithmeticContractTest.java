@@ -113,6 +113,38 @@ class MixedArithmeticContractTest {
         }
     }
 
+    @Test void finiteComplexQuotientsRetainSmallComponentsAcrossScales() {
+        double huge = Math.scalb(1.0,1023);
+        double high = Math.scalb(1.0,500);
+        double low = Math.scalb(1.0,-600);
+        MathContext precision = new MathContext(1800, RoundingMode.HALF_EVEN);
+        for (double[] pair : new double[][]{{high,low},{low,high},{high,-low},{-low,high}}) {
+            BigDecimal c = new BigDecimal(pair[0]), d = new BigDecimal(pair[1]);
+            BigDecimal norm = c.multiply(c).add(d.multiply(d));
+            Value denominator = Value.rectangular(new Value.Real(pair[0]),new Value.Real(pair[1]));
+            for (double[] parts : new double[][]{{huge,0},{0,-huge},{huge,Double.MIN_VALUE}}) {
+                BigDecimal a = new BigDecimal(parts[0]), b = new BigDecimal(parts[1]);
+                double re = a.multiply(c).add(b.multiply(d)).divide(norm,precision).doubleValue();
+                double im = b.multiply(c).subtract(a.multiply(d)).divide(norm,precision).doubleValue();
+                Value numerator = Value.rectangular(new Value.Real(parts[0]),new Value.Real(parts[1]));
+                for (Value result : List.of(Primitives.calculate(numerator,denominator,'/',HERE),
+                        Primitives.calculate(ComplexNumbers.convert(numerator,true,HERE),denominator,'/',HERE),
+                        Primitives.calculate(numerator,ComplexNumbers.convert(denominator,true,HERE),'/',HERE))) {
+                    same(re, Primitives.real(ComplexNumbers.realPart(result)));
+                    same(im, Primitives.real(ComplexNumbers.imaginaryPart(result)));
+                }
+            }
+        }
+    }
+
+    @Test void complexQuotientsPreserveSignedZerosAndNonfiniteInputs() {
+        assertEquals("(#t #t #t #t)", evaluate("(define h (inexact (expt 2 1023))) "
+            + "(define z (/ (make-rectangular h -0.0) (make-rectangular h 0.0))) "
+            + "(list (= (real-part z) 1.0) (eqv? (imag-part z) -0.0) "
+            + "(nan? (real-part (/ (make-rectangular h 0.0) +nan.0))) "
+            + "(infinite? (real-part (/ (make-rectangular h h) 0.0))))"));
+    }
+
     @Test void complexProductsPreserveSignedZerosAndNonfiniteInputBehavior() {
         assertEquals("(#t #t #t #t)", evaluate("(define h (inexact (expt 2 800))) "
             + "(define z (* (make-rectangular h -0.0) (make-rectangular h -0.0))) "
