@@ -655,6 +655,8 @@ append 除最后参数外须为正规列表，最后参数可作为任意尾部�
 
 字符串大小写转换可能改变长度；字符转换只能返回一个字符，两者不能互相替代。Unicode 基线与版本兼容按标准及实现政策说明，具体 Unicode 数据版本由 ICU4J 依赖固定。
 
+`char-foldcase` 采用 Unicode 15.1 的默认简单折叠，`char-ci<?` 等过程按折叠后的字符码点比较。R6RS 库报告 1.1 也用先执行 `char-upcase`、再执行 `char-downcase` 描述字符折叠，并单列了两个土耳其语字符。按 Unicode 15.1 数据计算，排除这两个特例后仍有 175 个标量使两种描述给出不同结果。例如切罗基小写字母 U+AB70 经 `char-foldcase` 得到 U+13A0，先大写再小写则得到 U+AB70。`(char-ci<? #\xAB70 #\x3000)` 的结果为 `#t`。[R6RS 字符过程](https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.1) · [Unicode 15.1 折叠数据](https://www.unicode.org/Public/15.1.0/ucd/CaseFolding.txt)
+
 当前固定Unicode15.1，标题转换使用语言独立的UAX29默认词边界，选择每个词中
 首个具有Cased属性的字符。`(string-titlecase "a:A")`得到`"A:a"`，
 `(string-titlecase "a::A")`得到`"A::A"`。U+0345组合字符本身也有Cased属性，
