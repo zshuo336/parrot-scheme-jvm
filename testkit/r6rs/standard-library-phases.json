@@ -1,0 +1,526 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "standard-library-rnrs",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (test:let ((x 40)) (= (+ x 2) 42)))))\n(write (list (test:let ((x 40)) (= (+ x 2) 42)) (check-expand)\n             (eval '(test:let ((x 40)) (= (+ x 2) 42)) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-base",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs base (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (= (test:+ 40 2) 42))))\n(write (list (= (test:+ 40 2) 42) (check-expand)\n             (eval '(= (test:+ 40 2) 42) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs base (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-base-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs base (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-unicode",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs unicode (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (string=? (test:string-foldcase \"Straße\") \"strasse\"))))\n(write (list (string=? (test:string-foldcase \"Straße\") \"strasse\") (check-expand)\n             (eval '(string=? (test:string-foldcase \"Straße\") \"strasse\") (environment '(rnrs) '(rnrs eval) '(prefix (rnrs unicode (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-unicode-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs unicode (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-bytevectors",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs bytevectors (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (= (test:bytevector-u8-ref #vu8(41 42) 1) 42))))\n(write (list (= (test:bytevector-u8-ref #vu8(41 42) 1) 42) (check-expand)\n             (eval '(= (test:bytevector-u8-ref #vu8(41 42) 1) 42) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs bytevectors (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-bytevectors-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs bytevectors (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-lists",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs lists (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (= (test:fold-left + 40 '(1 1)) 42))))\n(write (list (= (test:fold-left + 40 '(1 1)) 42) (check-expand)\n             (eval '(= (test:fold-left + 40 '(1 1)) 42) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs lists (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-lists-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs lists (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-sorting",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs sorting (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (equal? (test:list-sort < '(3 1 2)) '(1 2 3)))))\n(write (list (equal? (test:list-sort < '(3 1 2)) '(1 2 3)) (check-expand)\n             (eval '(equal? (test:list-sort < '(3 1 2)) '(1 2 3)) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs sorting (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-sorting-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs sorting (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-control",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs control (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (= ((test:case-lambda (() 0) ((x) x)) 42) 42))))\n(write (list (= ((test:case-lambda (() 0) ((x) x)) 42) 42) (check-expand)\n             (eval '(= ((test:case-lambda (() 0) ((x) x)) 42) 42) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs control (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-control-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs control (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-records-syntactic",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs records syntactic (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (let () (test:define-record-type checkpoint (fields value)) (= (checkpoint-value (make-checkpoint 42)) 42)))))\n(write (list (let () (test:define-record-type checkpoint (fields value)) (= (checkpoint-value (make-checkpoint 42)) 42)) (check-expand)\n             (eval '(let () (test:define-record-type checkpoint (fields value)) (= (checkpoint-value (make-checkpoint 42)) 42)) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs records syntactic (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-records-syntactic-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs records syntactic (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-records-procedural",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs records procedural (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (let ((r (test:make-record-type-descriptor 'r #f #f #f #f '#()))) (record-type-descriptor? r)))))\n(write (list (let ((r (test:make-record-type-descriptor 'r #f #f #f #f '#()))) (record-type-descriptor? r)) (check-expand)\n             (eval '(let ((r (test:make-record-type-descriptor 'r #f #f #f #f '#()))) (record-type-descriptor? r)) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs records procedural (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-records-procedural-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs records procedural (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-records-inspection",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs records inspection (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (eq? (test:record-type-name (make-record-type-descriptor 'q #f #f #f #f '#())) 'q))))\n(write (list (eq? (test:record-type-name (make-record-type-descriptor 'q #f #f #f #f '#())) 'q) (check-expand)\n             (eval '(eq? (test:record-type-name (make-record-type-descriptor 'q #f #f #f #f '#())) 'q) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs records inspection (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-records-inspection-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs records inspection (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-exceptions",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs exceptions (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (test:guard (c (else (= c 42))) (raise 42)))))\n(write (list (test:guard (c (else (= c 42))) (raise 42)) (check-expand)\n             (eval '(test:guard (c (else (= c 42))) (raise 42)) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs exceptions (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-exceptions-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs exceptions (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-conditions",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs conditions (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (test:message-condition? (make-message-condition \"ok\")))))\n(write (list (test:message-condition? (make-message-condition \"ok\")) (check-expand)\n             (eval '(test:message-condition? (make-message-condition \"ok\")) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs conditions (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-conditions-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs conditions (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-io-ports",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs io ports (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (= (test:get-u8 (open-bytevector-input-port #vu8(42))) 42))))\n(write (list (= (test:get-u8 (open-bytevector-input-port #vu8(42))) 42) (check-expand)\n             (eval '(= (test:get-u8 (open-bytevector-input-port #vu8(42))) 42) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs io ports (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-io-ports-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs io ports (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-io-simple",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs io simple (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (char=? (test:read-char (open-string-input-port \"X\")) #\\X))))\n(write (list (char=? (test:read-char (open-string-input-port \"X\")) #\\X) (check-expand)\n             (eval '(char=? (test:read-char (open-string-input-port \"X\")) #\\X) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs io simple (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-io-simple-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs io simple (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-files",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs files (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (not (test:file-exists? \"absent-library-probe-file\")))))\n(write (list (not (test:file-exists? \"absent-library-probe-file\")) (check-expand)\n             (eval '(not (test:file-exists? \"absent-library-probe-file\")) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs files (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-files-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs files (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-programs",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs programs (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (list? (test:command-line)))))\n(write (list (list? (test:command-line)) (check-expand)\n             (eval '(list? (test:command-line)) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs programs (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-programs-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs programs (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-arithmetic-fixnums",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs arithmetic fixnums (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (= (test:fx+ 40 2) 42))))\n(write (list (= (test:fx+ 40 2) 42) (check-expand)\n             (eval '(= (test:fx+ 40 2) 42) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs arithmetic fixnums (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-arithmetic-fixnums-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs arithmetic fixnums (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-arithmetic-flonums",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs arithmetic flonums (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (= (test:fl+ 40.0 2.0) 42.0))))\n(write (list (= (test:fl+ 40.0 2.0) 42.0) (check-expand)\n             (eval '(= (test:fl+ 40.0 2.0) 42.0) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs arithmetic flonums (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-arithmetic-flonums-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs arithmetic flonums (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-arithmetic-bitwise",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs arithmetic bitwise (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (= (test:bitwise-ior 40 2) 42))))\n(write (list (= (test:bitwise-ior 40 2) 42) (check-expand)\n             (eval '(= (test:bitwise-ior 40 2) 42) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs arithmetic bitwise (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-arithmetic-bitwise-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs arithmetic bitwise (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-syntax-case",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs syntax-case (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (test:syntax-case #'(42) () ((x) (= (syntax->datum #'x) 42))))))\n(write (list (test:syntax-case #'(42) () ((x) (= (syntax->datum #'x) 42))) (check-expand)\n             (eval '(test:syntax-case #'(42) () ((x) (= (syntax->datum #'x) 42))) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs syntax-case (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-syntax-case-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs syntax-case (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-hashtables",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs hashtables (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (= (hashtable-size (test:make-eq-hashtable)) 0))))\n(write (list (= (hashtable-size (test:make-eq-hashtable)) 0) (check-expand)\n             (eval '(= (hashtable-size (test:make-eq-hashtable)) 0) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs hashtables (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-hashtables-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs hashtables (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-enums",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs enums (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (equal? (enum-set->list (test:make-enumeration '(a b))) '(a b)))))\n(write (list (equal? (enum-set->list (test:make-enumeration '(a b))) '(a b)) (check-expand)\n             (eval '(equal? (enum-set->list (test:make-enumeration '(a b))) '(a b)) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs enums (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-enums-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs enums (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-eval",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs eval (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (= (test:eval '(+ 40 2) (environment '(rnrs))) 42))))\n(write (list (= (test:eval '(+ 40 2) (environment '(rnrs))) 42) (check-expand)\n             (eval '(= (test:eval '(+ 40 2) (environment '(rnrs))) 42) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs eval (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-eval-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs eval (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-mutable-pairs",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs mutable-pairs (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (let ((p (cons 1 2))) (test:set-car! p 42) (= (car p) 42)))))\n(write (list (let ((p (cons 1 2))) (test:set-car! p 42) (= (car p) 42)) (check-expand)\n             (eval '(let ((p (cons 1 2))) (test:set-car! p 42) (= (car p) 42)) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs mutable-pairs (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-mutable-pairs-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs mutable-pairs (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-mutable-strings",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs mutable-strings (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (let ((s (string-copy \"a\"))) (test:string-set! s 0 #\\z) (string=? s \"z\")))))\n(write (list (let ((s (string-copy \"a\"))) (test:string-set! s 0 #\\z) (string=? s \"z\")) (check-expand)\n             (eval '(let ((s (string-copy \"a\"))) (test:string-set! s 0 #\\z) (string=? s \"z\")) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs mutable-strings (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-mutable-strings-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs mutable-strings (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    },
+    {
+      "id": "standard-library-rnrs-r5rs",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (for (rnrs) expand) (for (rnrs eval) run expand) (for (prefix (rnrs r5rs (6)) test:) run expand))\n(define-syntax check-expand\n  (lambda (stx) (datum->syntax #'check-expand (= (test:force (test:delay (+ 40 2))) 42))))\n(write (list (= (test:force (test:delay (+ 40 2))) 42) (check-expand)\n             (eval '(= (test:force (test:delay (+ 40 2))) 42) (environment '(rnrs) '(rnrs eval) '(prefix (rnrs r5rs (6)) test:)))))\n(newline)\n",
+      "stdout": "(#t #t #t)\n"
+    },
+    {
+      "id": "standard-library-rnrs-r5rs-missing",
+      "sections": [
+        "7.1",
+        "7.2",
+        "Libraries 16"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (guard (c ((assertion-violation? c) 'rejected))\n         (environment '(rnrs r5rs (7))) 'accepted))\n(newline)\n",
+      "stdout": "rejected\n"
+    }
+  ]
+}
