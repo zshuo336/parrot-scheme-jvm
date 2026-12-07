@@ -1,6 +1,6 @@
 {
   "version": "0.2.3",
-  "commit": "6daa367ac82d394477e7eb512ae7a0c4bb498778",
+  "commit": "6af8591ed5678c20b2b1a0445362b3958f1a0add",
   "prerelease_check": true,
   "tests": 1407,
   "build_jdk": 21,
