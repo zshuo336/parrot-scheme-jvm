@@ -252,19 +252,16 @@ final class ComplexNumbers {
                     return exact(base) && exact(exponent) ? ZERO : new Value.Real(0);
                 throw new Source.Error("unsupported","Zero base requires a zero exponent or a positive real exponent component",s);
             }
-            if (base instanceof Value.Cpx && exact(base) && exponent instanceof Value.Int) {
-                BigInteger power = ((Value.Int)exponent).value;
-                if (power.abs().compareTo(BigInteger.valueOf(65536))>0) throw new Source.Error("restriction","Exponent limit exceeded",s);
-                Value result = new Value.Int(1), factor = base; int count = power.abs().intValue();
-                while (count>0) {
-                    RuntimeChecks.check();
-                    if ((count&1)!=0) result = Primitives.calculate(result,factor,'*',s);
-                    count >>>= 1; if (count!=0) factor = Primitives.calculate(factor,factor,'*',s);
-                }
-                return power.signum()<0 ? Primitives.calculate(new Value.Int(1),result,'/',s) : result;
-            }
+            if (base instanceof Value.Cpx && exact(base) && exponent instanceof Value.Int)
+                return NumericLibrary.exactIntegerPower(base, ((Value.Int) exponent).value, s);
             if (!exact(base) && exact(exponent) && finiteComponents(base)) {
                 double re = Primitives.real(realPart(base)), im = Primitives.real(imaginaryPart(base));
+                if (base instanceof Value.Cpx && re > 0 && im == 0.0 && exponent instanceof Value.Int) {
+                    Value magnitude = oldExpt.call(List.of(realPart(base), exponent), s);
+                    int sign = ((Value.Int) exponent).value.signum();
+                    double imaginary = sign == 0 ? 0.0 : sign < 0 ? -im : im;
+                    return Value.rectangular(magnitude, new Value.Real(imaginary));
+                }
                 // Preserve the exact multiple of pi, including the side of the negative real axis.
                 if (re == 0.0) {
                     Value phase = Value.rational(BigInteger.valueOf(im < 0 ? -1 : 1), BigInteger.TWO);

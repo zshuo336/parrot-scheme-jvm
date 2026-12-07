@@ -17,6 +17,16 @@ class ExactAxisExponentiationTest {
     private void components(double re,double im,Value value) {
         closeTo(re,ComplexNumbers.realPart(value));closeTo(im,ComplexNumbers.imaginaryPart(value));
     }
+    @Test void largeIntegerPowersPreserveExactCyclesAndSignedAxisZeros() {
+        String setup = "(define h (expt 2 1100)) ";
+        assertEquals("(1 -1 0-1i 0+1i)", evaluate(setup
+            + "(map (lambda (z) (expt z (- (+ h 1)))) '(1 -1 +i -i))").toString());
+        assertEquals("(1.0+0.0i 1.0-0.0i 1.0-0.0i 1.0+0.0i)", evaluate(setup
+            + "(list (expt 1.0+0.0i h) (expt 1.0-0.0i h)"
+            + " (expt 1.0+0.0i (- h)) (expt 1.0-0.0i (- h)))").toString());
+        assertEquals("restriction", assertThrows(Source.Error.class,
+            () -> evaluate(setup + "(expt 3/5+4/5i h)")).code);
+    }
     @Test void hugeRationalPhasesRetainTheirPeriodOnBothImaginaryAxes() {
         for (int sign:new int[]{-1,1}) for (int power:new int[]{-1,1})
             components(-.5,sign*power*StrictMath.sqrt(3)/2,
@@ -97,7 +107,7 @@ class ExactAxisExponentiationTest {
     }
     @Test void exactIntegerBudgetsAndInexactBranchCutsKeepTheirContracts() {
         assertEquals("(0+1i 0-1i -1)",evaluate("(list (expt +i 1) (expt +i -1) (expt +i 2))").toString());
-        assertEquals("restriction",assertThrows(Source.Error.class,()->evaluate("(expt +i 65537)")).code);
+        assertEquals("0+1i", evaluate("(expt +i 65537)").toString());
         assertEquals("#t",evaluate("(and (< (imag-part (expt -4.0-0.0i 0.5)) 0) "
             +"(> (imag-part (expt -4.0+0.0i 0.5)) 0))").toString());
     }

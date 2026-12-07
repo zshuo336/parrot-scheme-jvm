@@ -62,6 +62,22 @@
       ],
       "program": "(import (rnrs)) (write (let* ((n (expt 10 400)) (answer (/ (expt n 0.5+0.001i) 1e200)) (theta (* 0.4 (log 10.0)))) (< (magnitude (- answer (make-rectangular (cos theta) (sin theta)))) 1e-12))) (newline)",
       "stdout": "#t\n"
+    },
+    {
+      "id": "exact-integer-power-fourth-roots",
+      "sections": [
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs))\n(define h (expt 2 1100))\n(define (check b n)\n  (let ((v (expt b n)) (k (mod n 4)))\n    (and (exact? v) (= v (vector-ref (vector 1 b (* b b) (* b b b)) k)))))\n(write (for-all (lambda (offset)\n                  (let ((n (+ h offset)))\n                    (for-all (lambda (b) (and (check b n) (check b (- n)))) '(1 -1 +i -i))))\n                '(0 1 2 3)))\n(newline)\n",
+      "stdout": "#t\n"
+    },
+    {
+      "id": "positive-real-complex-large-integer-power",
+      "sections": [
+        "report 11.7.4.3"
+      ],
+      "program": "(import (rnrs))\n(define h (expt 2 1100))\n(define (check base n expect-re expect-im)\n  (let ((v (expt base n)))\n    (and (eqv? (real-part v) expect-re) (eqv? (imag-part v) expect-im))))\n(write (and (check 1.0+0.0i h 1.0 0.0) (check 1.0-0.0i (- h) 1.0 0.0)\n            (check 1.0-0.0i (+ h 1) 1.0 -0.0) (check 1.0+0.0i (- h) 1.0 -0.0)))\n(newline)\n",
+      "stdout": "#t\n"
     }
   ]
 }

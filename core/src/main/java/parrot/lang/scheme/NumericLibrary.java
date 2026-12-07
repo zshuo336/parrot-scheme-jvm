@@ -98,18 +98,8 @@ final class NumericLibrary {
         }));
         bindings.put("expt", new Primitives.Native(2, 2, (a,s) -> {
             Value base = real(a.get(0), s), power = real(a.get(1), s);
-            if (Primitives.exact(base) && power instanceof Value.Int) {
-                BigInteger n = ((Value.Int) power).value;
-                if (n.abs().compareTo(BigInteger.valueOf(65536)) > 0) throw new Source.Error("restriction", "Exponent limit exceeded", s);
-                Value result = new Value.Int(1); Value factor = base; int exponent = n.abs().intValue();
-                while (exponent > 0) {
-                    RuntimeChecks.check();
-                    if ((exponent & 1) != 0) result = Primitives.calculate(result, factor, '*', s);
-                    exponent >>>= 1;
-                    if (exponent != 0) factor = Primitives.calculate(factor, factor, '*', s);
-                }
-                return n.signum() < 0 ? Primitives.calculate(new Value.Int(1), result, '/', s) : result;
-            }
+            if (Primitives.exact(base) && power instanceof Value.Int)
+                return exactIntegerPower(base, ((Value.Int) power).value, s);
             if (base instanceof Value.Real && power instanceof Value.Int) {
                 double x = ((Value.Real)base).value;
                 double magnitude = Math.abs(x);
@@ -156,6 +146,27 @@ final class NumericLibrary {
             }));
         bitwise(bindings);
     }
+    static Value exactIntegerPower(Value base, BigInteger power, Source.Span span) {
+        BigInteger magnitude = power.abs();
+        if (magnitude.compareTo(BigInteger.valueOf(65536)) > 0) {
+            // Only the four rational Cartesian fourth roots of unity repeat after four powers.
+            Value axis = base;
+            if (base instanceof Value.Cpx && ComplexNumbers.zero(ComplexNumbers.realPart(base)))
+                axis = ComplexNumbers.imaginaryPart(base);
+            if (!(axis instanceof Value.Int) || !((Value.Int) axis).value.abs().equals(BigInteger.ONE))
+                throw new Source.Error("restriction", "Exponent limit exceeded", span);
+            magnitude = magnitude.and(BigInteger.valueOf(3));
+        }
+        Value result = new Value.Int(1);
+        Value factor = base;
+        for (int remaining = magnitude.intValue(); remaining > 0; remaining >>>= 1) {
+            RuntimeChecks.check();
+            if ((remaining & 1) != 0) result = Primitives.calculate(result, factor, '*', span);
+            if (remaining > 1) factor = Primitives.calculate(factor, factor, '*', span);
+        }
+        return power.signum() < 0 ? Primitives.calculate(new Value.Int(1), result, '/', span) : result;
+    }
+
     private static double scaledSqrt(Value positive) {
         int shift = (Primitives.numerator(positive).bitLength() - Primitives.denominator(positive).bitLength()) & ~1;
         double scaled = Primitives.real(scaleExact(positive, -shift));

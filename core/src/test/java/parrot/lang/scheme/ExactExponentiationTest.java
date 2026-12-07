@@ -78,7 +78,7 @@ class ExactExponentiationTest {
         assertEquals("restriction",assertThrows(Source.Error.class,()->evaluate("(expt 2 65537)")).code);
         assertEquals("restriction",assertThrows(Source.Error.class,()->evaluate("(expt 1+i 65537)")).code);
         assertEquals("restriction",assertThrows(Source.Error.class,()->evaluate("(expt 2 65536)")).code);
-        assertEquals("restriction",assertThrows(Source.Error.class,()->evaluate("(expt -1 (/ (expt 10 400) 2))")).code);
+        assertEquals("1", evaluate("(expt -1 (/ (expt 10 400) 2))").toString());
     }
     @Test void inexactBranchCutsAndTrueNonfiniteArgumentsKeepTheirPath() {
         assertEquals("#t",evaluate("(and (< (imag-part (expt -4.0-0.0i 0.5)) -1.99) "
