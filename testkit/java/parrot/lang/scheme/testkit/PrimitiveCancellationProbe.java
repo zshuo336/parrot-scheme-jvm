@@ -14,7 +14,7 @@ import parrot.lang.scheme.NativeLibrary;
 import parrot.lang.scheme.Source;
 import parrot.lang.scheme.Value;
 
-/** Deterministic public API contracts shared by the packaged CLI, ART and AutoX. */
+/** 验证原语执行期间的取消行为。 */
 public final class PrimitiveCancellationProbe {
     private static final class Bits extends BigInteger {
         final AtomicBoolean cancellation;

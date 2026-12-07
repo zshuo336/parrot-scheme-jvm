@@ -20,7 +20,7 @@ import parrot.lang.scheme.SchemeExecutor;
 import parrot.lang.scheme.Source;
 import parrot.lang.scheme.Value;
 
-/** Public resource contracts run unchanged in a small JVM, ART and the AutoX application UID. */
+/** 通过嵌入 API 验证资源配额。 */
 public final class ResourceBudgetProbe {
     private static final String ALLOCATE="(import (rnrs)) (let loop ((i 0) (kept '())) (if (= i 10000) i "
         +"(loop (+ i 1) (cons (make-bytevector 262144) kept))))";

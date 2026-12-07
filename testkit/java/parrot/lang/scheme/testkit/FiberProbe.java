@@ -15,7 +15,7 @@ import parrot.lang.scheme.PendingToken;
 import parrot.lang.scheme.Source;
 import parrot.lang.scheme.Value;
 
-/** Same public embedding contract runs against the packaged JVM jar and on Android ART. */
+/** 通过公开嵌入接口验证执行切片、回调恢复、超时与取消。 */
 public final class FiberProbe {
     private static final String IMPORT="(import (rnrs) (parrot probe)) ";
     private FiberProbe() {}

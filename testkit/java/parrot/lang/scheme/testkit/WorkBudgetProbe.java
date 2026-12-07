@@ -12,7 +12,7 @@ import parrot.lang.scheme.SchemeExecutor;
 import parrot.lang.scheme.Source;
 import parrot.lang.scheme.Value;
 
-/** Public work contracts execute unchanged on the JVM, ART and the AutoX application UID. */
+/** 检查工作量配额与超额后的引擎复用。 */
 public final class WorkBudgetProbe {
     private static void require(boolean condition) { if (!condition) throw new AssertionError("Work budget probe failed"); }
     private static ResourceLimits limits(long work) { return new ResourceLimits(32L << 20, 1L << 20, 1L << 20, work); }

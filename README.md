@@ -10,6 +10,21 @@
 
 运行完整 Maven 测试、公开 R6RS 程序、Chez 差分及外部原样套件的命令见[独立验证](docs/VERIFICATION.md)。
 
+## 业务项目使用发行包
+
+Java 11 及以上的项目可以直接消费发行目录。使用 Maven 时，读取该目录的 `MAVEN.md`，复制其中示例 POM 的仓库配置和固定版本依赖。坐标的 groupId 为 `parrot.lang.scheme`，artifactId 为 `parrot-scheme-jvm`。发行目录的 `release.json` 可用于确认所选版本的源码提交。
+
+使用二进制 SDK 时，解压 `parrot-scheme-jvm-sdk.zip`，在解压目录运行以下命令。第一条直接运行 Scheme，后三条编译并运行一个独立 Java 调用方。
+
+```sh
+java -jar cli.jar examples/tail-sum-display.ss
+mkdir -p classes
+javac --release 11 -cp 'lib/*' -d classes examples/EmbeddingExample.java
+java -cp 'classes:lib/*' EmbeddingExample
+```
+
+Linux 与 macOS 使用上述类路径。Windows 的最后一条使用 `java -cp "classes;lib/*" EmbeddingExample`。Java 程序的预期输出是 `(42 "strasse" #t)`。
+
 ## 构建与运行
 
 ```sh
@@ -21,7 +36,7 @@ bin/parrot-scheme examples/tail-sum-display.ss
 
 ## 嵌入 Java
 
-Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.0-SNAPSHOT`。应用创建 `parrot.lang.scheme.Engine`，调用 `evaluate`，读取返回的 `Result.value`，最后关闭引擎。第三方库由 Maven 传递解析。
+从开发源码执行 `mvn install` 时，Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.0-SNAPSHOT`。应用创建 `parrot.lang.scheme.Engine`，调用 `evaluate`，读取返回的 `Result.value`，最后关闭引擎。第三方库由 Maven 传递解析。
 
 ```java
 try (Engine engine = new Engine(System.out::print)) {

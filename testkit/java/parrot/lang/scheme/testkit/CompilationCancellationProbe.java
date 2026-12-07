@@ -16,7 +16,7 @@ import parrot.lang.scheme.Reader;
 import parrot.lang.scheme.SchemeExecutor;
 import parrot.lang.scheme.Source;
 
-/** Public-API probe shared by packaged JVM, ART and the AutoX application UID. */
+/** 通过公开 API 检查编译取消及取消后的引擎复用。 */
 public final class CompilationCancellationProbe {
     private static final Duration WAIT = Duration.ofSeconds(5);
     private static final String IMPORT = "(import (for (rnrs) run expand)) ";

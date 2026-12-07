@@ -37,7 +37,7 @@ public abstract class Value {
             this.value = Objects.requireNonNull(value); ResourceBudget.allocate(16L+((long)value.bitLength()+7)/8);
         }
         public Int(long value) { this(BigInteger.valueOf(value)); }
-        /** Extract a signed 32-bit integer, including on Android versions before API 31. */
+        /** 提取有符号 32 位整数，超出范围时抛出 ArithmeticException。 */
         public int intValueExact() { return intValueExact(value); }
         static int intValueExact(BigInteger value) {
             if (value.bitLength() > 31) throw new ArithmeticException("BigInteger out of int range");

@@ -13,7 +13,7 @@ import java.util.function.IntPredicate;
 import java.util.function.IntUnaryOperator;
 import java.util.function.UnaryOperator;
 
-/** Pinned ICU data makes Unicode behavior independent of the JDK and Android OS. */
+/** 使用固定版本的 ICU 数据决定字符属性和大小写映射。 */
 final class UnicodeLibrary {
     static final String VERSION = "15.1.0.0";
     private static final BreakIterator WORDS = defaultWords();
