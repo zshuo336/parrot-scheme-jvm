@@ -104,8 +104,10 @@ def release(destination, seed):
         repo = output / "maven-repository"
         cache = scratch / "build-cache"
         seed_cache(seed, cache)
+        # Maven 从源码目录启动。相对仓库名避免文件传输器重复解码发行目录。
+        deployment = Path(os.path.relpath(repo, source)).as_posix()
         subprocess.run(["mvn", "-B", "-ntp", f"-Dmaven.repo.local={cache}", "-DdeployAtEnd=true",
-                        f"-DaltDeploymentRepository=local-delivery::{repo.as_uri()}", "clean", "deploy"], cwd=source, check=True)
+                        f"-DaltDeploymentRepository=local-delivery::file:{deployment}", "clean", "deploy"], cwd=source, check=True)
         sdk = output / f"{ARTIFACT}-sdk.zip"
         subprocess.run([sys.executable, "-B", source / "tools/package_sdk.py", sdk, "--repository", cache], cwd=source, check=True)
         artifact_path = repo / GROUP_PATH / ARTIFACT / version

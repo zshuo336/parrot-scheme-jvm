@@ -1,0 +1,33 @@
+name: 验证独立发行与仓外接入
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/release.py'
+      - '.github/workflows/release-path.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: 在中文及空格目录创建发行包并运行独立业务
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          release_dir="$RUNNER_TEMP/业务 项目/发行文件"
+          python3 -B tools/release.py "$release_dir"
+          cd "$release_dir"
+          sha256sum -c SHA256SUMS
+          sha256sum -c maven-files.sha256
+          cd maven-example
+          mvn -B -ntp "-Dmaven.repo.local=$RUNNER_TEMP/consumer-cache" compile \
+            org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath -Dmdep.outputFile=target/classpath.txt
+          java -cp "target/classes:$(cat target/classpath.txt)" EmbeddingContracts | tee result.txt
+          grep -Fx '嵌入验证通过' result.txt
