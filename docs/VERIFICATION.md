@@ -13,6 +13,22 @@ python3 -B tools/run_public_r6rs_cases.py --jar "$JAR" --java "$JAVA_HOME/bin/ja
 
 公开清单 `testkit/r6rs/report-derived-forms.json` 包含 15 个由 R6RS 示例构成的完整程序。附录 B 的八个派生形式覆盖命名循环、递归初始化、同时和顺序多值绑定、辅助关键字及卫生宏。库报告 §12.6 至 §12.8 的七个程序覆盖受控捕获、生成临时变量、过程宏及跨库展开；`identifier-syntax` 使用官方勘误中的修订定义。报告用 `<undefined>` 表示实现内部的未初始化位置；这些示例仅在初始化结束后读取，测试中将占位符绑定为 `#f`。可使用下文的 Chez 差分工具单独运行该清单。[附录 B](https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-16.html) · [库报告第 12 章](https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html) · [官方勘误](https://www.r6rs.org/r6rs-errata.html)
 
+## 在断网环境重建 R6RS 原文索引
+
+独立源码仓随附 38 页用于提取声明的主报告与标准库正文、正文引用的 42 幅插图，以及两份含复制授权的页面。每个文件的官方 URL 和 SHA-256 记录在[原文清单](../testkit/standard/official/sources.json)。两份报告均允许免费复制全文或节选，并允许实现者据此修改文档。[主报告授权原文](../testkit/standard/official/r6rs-Z-H-1.html) · [标准库报告授权原文](../testkit/standard/official/r6rs-lib.html)
+
+在源码根目录用 Python 3 执行以下命令。前两份索引从冻结的 HTML 重新提取。追踪工具再按原文章节解析，核对声明位置、插图、授权页和逐文件摘要。
+
+```sh
+out=$(mktemp -d)
+python3 -B tools/build_r6rs_reference.py --output "$out" &&
+cmp "$out/R6RS-DECLARATIONS.md" docs/reference/R6RS-DECLARATIONS.md &&
+cmp "$out/r6rs-declarations.json" docs/reference/r6rs-declarations.json &&
+python3 -B tools/build_r6rs_traceability.py --reference "$out/r6rs-declarations.json" --output testkit/standard/index.json --check
+```
+
+预期为 38 页、223 节、748 个声明形式。各项语义的实现情况见相应语言用例和验收记录。
+
 ## 精确角度约化
 
 实数三角函数与极坐标对精确整数或有理数先约化角度。JDK 运行时从核心 JAR 读取定点 π/2，生成器以两个反正切级数的整数上下界确定其全部位，不需要额外的运行时库。从源码根目录可重新生成并比对该数据。

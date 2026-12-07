@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from xml.etree import ElementTree as ET
+from build_dependency_inventory import encoded_inventory
 
 TOOLS = Path(__file__).resolve().parent
 SOURCE = "parrot-scheme-jvm-source.tar.gz"
@@ -66,6 +67,7 @@ def package(release, output, mirror):
 
             for name, path in sorted(inputs.items()):
                 add(name, path.read_bytes())
+            add("BUILD-DEPENDENCIES.json", encoded_inventory(cache))
             add("settings.xml", b"<settings/>\n")
             add("published-jars.sha256", published.encode("ascii"))
             add("SHA256SUMS", "".join(hashes).encode("utf-8"))

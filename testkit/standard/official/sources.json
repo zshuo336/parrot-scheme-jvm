@@ -1,0 +1,330 @@
+{
+  "condition-hierarchy-pdf-screenshot.png": {
+    "sha256": "3db50fc76453687e40d8c6cb41391027aa860e86fce7ad8c2bb23e6caaa556d6",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/condition-hierarchy-pdf-screenshot.png"
+  },
+  "r6rs-Z-G-1.gif": {
+    "sha256": "db656614b90df6db6db160ec60922c39d84ab5bb2665611d624b77086e32443e",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-1.gif"
+  },
+  "r6rs-Z-G-10.gif": {
+    "sha256": "8df318a1d688c1d8e00e665e4927c12aaee94a6ed40c06283f5090a050810c7f",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-10.gif"
+  },
+  "r6rs-Z-G-11.gif": {
+    "sha256": "51bb4d2e9dcc2b2db550e7bd882e949ac1312bfc9d5da66aeff7c5b2481e095d",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-11.gif"
+  },
+  "r6rs-Z-G-12.gif": {
+    "sha256": "8e9fd0679b860124278d7cd44206ea66277e8282592066daf9d32eef16c89d1c",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-12.gif"
+  },
+  "r6rs-Z-G-13.gif": {
+    "sha256": "cb12728343af798754b68a274bcdc39c79c1246cc01508a837e8bf704a340b84",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-13.gif"
+  },
+  "r6rs-Z-G-14.gif": {
+    "sha256": "651268aaf9dd5786079a27a3b97ba4543ab293fcbe3ca67a92d7ff0cbfd9d39d",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-14.gif"
+  },
+  "r6rs-Z-G-15.gif": {
+    "sha256": "336435294fb09a3f7b2c6beac4db83b0593984d9dbe78f953e7b3077fe2338b4",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-15.gif"
+  },
+  "r6rs-Z-G-16.gif": {
+    "sha256": "118eebde4e50b4846ffc235fa9ea56d8c3e72d75771530371cef6973e39a65a3",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-16.gif"
+  },
+  "r6rs-Z-G-17.gif": {
+    "sha256": "0bafc301d8b6b933ca70d01dd4b3c784fa4c36e3a763211d65df153041f01675",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-17.gif"
+  },
+  "r6rs-Z-G-18.gif": {
+    "sha256": "971716b5ef6aa967446390089595ca38e71a5fc7795bd377e5086fa502dca2fc",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-18.gif"
+  },
+  "r6rs-Z-G-19.gif": {
+    "sha256": "d988e5b7811402978601edf7d5fd8ef119b87bdf56bc75a8abf61810dd3f8257",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-19.gif"
+  },
+  "r6rs-Z-G-2.gif": {
+    "sha256": "4b79b568778059cac08738873937d44453b8f82915ab8ce62c5c926237bf092b",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-2.gif"
+  },
+  "r6rs-Z-G-20.gif": {
+    "sha256": "dea4bf8963493c7d9c13a7696a9bc10a023927a259c3f305c45fee1c4b090f84",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-20.gif"
+  },
+  "r6rs-Z-G-21.gif": {
+    "sha256": "b2b82798b8abe441b06181b93ef0ae73ac910efed2792325a090026cf189db4b",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-21.gif"
+  },
+  "r6rs-Z-G-22.gif": {
+    "sha256": "2dd2a80aa56c69cf2470f5bad0952669a830356987f6978af7dd5a52d24d1eac",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-22.gif"
+  },
+  "r6rs-Z-G-23.gif": {
+    "sha256": "9033a7bf7359fb8664f12e7717067716039fba6897b06db6ea2740ad5e73031a",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-23.gif"
+  },
+  "r6rs-Z-G-24.gif": {
+    "sha256": "d4f94dddf5de8cbb17b1f54516197ef5da769d920e8feaebd42089cf0a2d1b92",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-24.gif"
+  },
+  "r6rs-Z-G-25.gif": {
+    "sha256": "a76ff626daf7c7264ac8901f95634971517cdd1b83b5ce23823a7bd406e2aa6c",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-25.gif"
+  },
+  "r6rs-Z-G-26.gif": {
+    "sha256": "5a674c91ca11433d536bfc0fffd4a450b61034eebd24acd78b73cde0f606d6e1",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-26.gif"
+  },
+  "r6rs-Z-G-27.gif": {
+    "sha256": "8b6a90e810d6080c8f8c75e10cc283a37c9670069a8c338bec723913654052db",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-27.gif"
+  },
+  "r6rs-Z-G-3.gif": {
+    "sha256": "6f2fd66bb9ae9784d642bed02ba6324add133ed5708fb857fee7bb18b0ca1945",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-3.gif"
+  },
+  "r6rs-Z-G-4.gif": {
+    "sha256": "1af646aa2360038d7fd1595dbebc2365dd38fc1e0b72e46ee2ccac30534ca97c",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-4.gif"
+  },
+  "r6rs-Z-G-5.gif": {
+    "sha256": "ece75c4482b09bac68acd63ba22d6d96a9310d5632d6a094e12c49e29f3654d6",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-5.gif"
+  },
+  "r6rs-Z-G-6.gif": {
+    "sha256": "c4a61c6f84d9bf061e36d21109c80079f1e8251cbcacfdc5013230f245842e5a",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-6.gif"
+  },
+  "r6rs-Z-G-7.gif": {
+    "sha256": "72771bdfac60a2327ca2cbe85f024ce06f2e072f334dcff86ac2308a6f11753c",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-7.gif"
+  },
+  "r6rs-Z-G-8.gif": {
+    "sha256": "8b145007718c60786fb2bfc977c62e1464e026eb00f082a0fc19790807356236",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-8.gif"
+  },
+  "r6rs-Z-G-9.gif": {
+    "sha256": "2335b22c41d1844f65c1bd4c87bd8af5961b5a8c42cf458ea4070052b72c7fab",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-9.gif"
+  },
+  "r6rs-Z-G-D-1.gif": {
+    "sha256": "89e7b2f006c0ed51a3a64278f9d89f222588485751e2fe4c8986e6b50fc22ab6",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-D-1.gif"
+  },
+  "r6rs-Z-G-D-10.gif": {
+    "sha256": "e9fbdb4d0f4fba70681cc28d257b362a214f9e37d5b3c4fde6849739f9820aa9",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-D-10.gif"
+  },
+  "r6rs-Z-G-D-11.gif": {
+    "sha256": "a31672f1d99c5cf178258c579742b3ba4fbe2ed3af54b9b4520ac411e12b8fe2",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-D-11.gif"
+  },
+  "r6rs-Z-G-D-12.gif": {
+    "sha256": "63d127a65243758683d4bf6ddb931fd3e7a700156dd37418fa400cc26d4b0a23",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-D-12.gif"
+  },
+  "r6rs-Z-G-D-14.gif": {
+    "sha256": "f1e07bd66163dad1ae24668ef0fa8dbc7e9851317527b1c5f8c9ca9af8166a1d",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-D-14.gif"
+  },
+  "r6rs-Z-G-D-15.gif": {
+    "sha256": "b7a6c2a48887ae563547ff1303840de80c12a1a81863c6ba849d40c0bc3e51d6",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-D-15.gif"
+  },
+  "r6rs-Z-G-D-16.gif": {
+    "sha256": "1a6e8209be3278d5c722dfbc9131564f13edfb0dd740b43f1960d8d51e17a8d8",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-D-16.gif"
+  },
+  "r6rs-Z-G-D-17.gif": {
+    "sha256": "e3b206aaa3c28bfd2f64f78337a11d7baedf4703ee9014b07949c27169d73192",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-D-17.gif"
+  },
+  "r6rs-Z-G-D-18.gif": {
+    "sha256": "e477c726dcfac09c3bb43d87e1e8a139e814fe1f956641db22421b9b384e2d16",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-D-18.gif"
+  },
+  "r6rs-Z-G-D-19.gif": {
+    "sha256": "75ef6a8c62962e00a452747e210b5d5e379b1871699ec47e574ba774344fd371",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-D-19.gif"
+  },
+  "r6rs-Z-G-D-3.gif": {
+    "sha256": "073122f7fe9eddf6dc810b959cfeb648d9799c175269750ce94995b2b7bf35da",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-G-D-3.gif"
+  },
+  "r6rs-Z-H-1.html": {
+    "sha256": "470d515780c0e4e544d958ff3f8b6baa2fd00ceb81eb0403147c5bbfadcd1650",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-1.html"
+  },
+  "r6rs-Z-H-10.html": {
+    "sha256": "5277dd78df8292cb09a84caddd266714c24b1c4d46f36f2b0a7724bb45776d89",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html"
+  },
+  "r6rs-Z-H-11.html": {
+    "sha256": "923057e5e5466694408fbdc4cb80d765043e10dcfe766d2abbf10d96c1911935",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-11.html"
+  },
+  "r6rs-Z-H-12.html": {
+    "sha256": "6ad648ec31cbe743c41f330320466a319c445a02751bd800c1554809ceb11bce",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-12.html"
+  },
+  "r6rs-Z-H-13.html": {
+    "sha256": "667a888972ef89386b7e5b3137c7b2df7162664dc82d3c41d3a185f05b883a59",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-13.html"
+  },
+  "r6rs-Z-H-14.html": {
+    "sha256": "a201c032d14319c9c7ac1abe9f6d1ca4dedcd0ee746f1aadeb083928a2e545c7",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html"
+  },
+  "r6rs-Z-H-15.html": {
+    "sha256": "1e96211cd19965fef1ce1969d76256c1aa5c7a934e927cd0f4ff020a2bdaabc6",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-15.html"
+  },
+  "r6rs-Z-H-16.html": {
+    "sha256": "61b909a7a9d5e0403a3816180a33841fa6f3736a90e406b75feb4c554f286380",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-16.html"
+  },
+  "r6rs-Z-H-17.html": {
+    "sha256": "f0031b787d75a707d012399b7c0bfbae499a9700b6b9e29db8c661141144099b",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-17.html"
+  },
+  "r6rs-Z-H-18.html": {
+    "sha256": "93c282a4d0e03c839da4a7828046d25626aa71baa8779410f79d6613412d0ef4",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-18.html"
+  },
+  "r6rs-Z-H-19.html": {
+    "sha256": "a920a216abd982590e91f71968ad0a1f5b2181f1be90b5482cabfe73c9131e2a",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-19.html"
+  },
+  "r6rs-Z-H-20.html": {
+    "sha256": "d75a7779a0e6801ab49617331890654525bd7e00fb16e0a5b5cb1cbed343483d",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-20.html"
+  },
+  "r6rs-Z-H-21.html": {
+    "sha256": "93dbca1a48a0180460fe5120c4ddb6c6f53143d6d57d479558be4e3709c4a025",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-21.html"
+  },
+  "r6rs-Z-H-3.html": {
+    "sha256": "3269eeadfa60fc03e242bc3e647452fc962578754207479c27aaa1497768c9d7",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-3.html"
+  },
+  "r6rs-Z-H-4.html": {
+    "sha256": "d6a7e26b8aecf4656d3146b4aac63e48664d9702a796c4aa2030b594332d66d0",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html"
+  },
+  "r6rs-Z-H-5.html": {
+    "sha256": "a6abd37e6bf9d8c98a31622db77a3dbe70971dd947cd4b0d1530f99bf4c3ea25",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-5.html"
+  },
+  "r6rs-Z-H-6.html": {
+    "sha256": "b4693e516af15e5bf4889039e21ed9995724dd0148d4939cb6f376acaf7c2cf0",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-6.html"
+  },
+  "r6rs-Z-H-7.html": {
+    "sha256": "b0d47fc08b73076d7a00985317649ba5b2f9a03ab46835a1b9d19be108cdff05",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html"
+  },
+  "r6rs-Z-H-8.html": {
+    "sha256": "cd0aa59f99673c182d2f8a8ef797eb82eaa431727cd65fa54299581ca400ef71",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html"
+  },
+  "r6rs-Z-H-9.html": {
+    "sha256": "46a542cd7fc19b5fac74032d397788cae2b7b827aef6367705a2f04f5fb7a806",
+    "url": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-9.html"
+  },
+  "r6rs-lib-Z-G-1.gif": {
+    "sha256": "9329a0ef075dd3afa5de4330c1194ec01baaf52f7df83ee137e83545a07bcc75",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-G-1.gif"
+  },
+  "r6rs-lib-Z-G-2.gif": {
+    "sha256": "06469edbbf488c8b837ce06d7282a9da20e3dc98339e84c262838b3923d86d85",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-G-2.gif"
+  },
+  "r6rs-lib-Z-G-4.gif": {
+    "sha256": "bb33f9ebf575e15b9560d76bb81022a283ff50d5430d794753b1c88ca12f8c8c",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-G-4.gif"
+  },
+  "r6rs-lib-Z-H-10.html": {
+    "sha256": "2ba1b5eb0ee8938380f85546d4950262bbd49daee5190b7e8a87073d5dca1f99",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-10.html"
+  },
+  "r6rs-lib-Z-H-11.html": {
+    "sha256": "fa3de1b1fd348d311b8cc68d06eb19f519259ec8f262809ff8f6bf81ec11bd98",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-11.html"
+  },
+  "r6rs-lib-Z-H-12.html": {
+    "sha256": "adf80848303e2a37a33829d823b385b06dd2d608e7d37526d3e46c92ee7c75dc",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html"
+  },
+  "r6rs-lib-Z-H-13.html": {
+    "sha256": "5c74b4fda7341d916c9cbf09b80cf8dcee1c521d9064bf3563149be73f0ba923",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html"
+  },
+  "r6rs-lib-Z-H-14.html": {
+    "sha256": "80d374083351cfae150667ec14b757d1bdb8da30cb69958516be209a0fcc6f3d",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-14.html"
+  },
+  "r6rs-lib-Z-H-15.html": {
+    "sha256": "5490208876302b20da6a3f11e67a5d4717aaca66cba822ff0fe47bcdbb2e4a39",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-15.html"
+  },
+  "r6rs-lib-Z-H-16.html": {
+    "sha256": "4b90f38f76f9be5513abe130c894d2dfa56c421238aa3f8a6af6bd3ee27c7109",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-16.html"
+  },
+  "r6rs-lib-Z-H-17.html": {
+    "sha256": "13f9f757de3fa0bbc1a59c0b3c61ea0bd4972c6865233bdbef5c95c2b6efd3f6",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-17.html"
+  },
+  "r6rs-lib-Z-H-18.html": {
+    "sha256": "04d556a659eadb93cc759f801cc6f5cf5b58a1b60e727f8fa44c495bc5eec324",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-18.html"
+  },
+  "r6rs-lib-Z-H-19.html": {
+    "sha256": "f8628d71a31c4380eb8f3e8fd3ea3aae7a381d8b81c22bac3c10174bf8a9f507",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-19.html"
+  },
+  "r6rs-lib-Z-H-2.html": {
+    "sha256": "0803ac9b96cff960bc2884fe387ced42257eaf070924c8cd102b9c4eee17d423",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html"
+  },
+  "r6rs-lib-Z-H-20.html": {
+    "sha256": "5c8bee059ce6d0ef4b37b95667bd6f9593c67bc423956082e73e979d584679a3",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-20.html"
+  },
+  "r6rs-lib-Z-H-3.html": {
+    "sha256": "6f807361a096fb2dbb0366dc83be584d7f4c24147723459f18123e849e652fb6",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html"
+  },
+  "r6rs-lib-Z-H-4.html": {
+    "sha256": "f47e2f3d0e558ea2896f45a21f7c83533098ceae1478da67f632f1afbfd5aae5",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html"
+  },
+  "r6rs-lib-Z-H-5.html": {
+    "sha256": "c9943ddf56171d24f0904d18d036832b5ecbc12231f472bba1ae461849512d30",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-5.html"
+  },
+  "r6rs-lib-Z-H-6.html": {
+    "sha256": "ea73df2cdf5c9e7fe8826136384ca5bfc640a797217f20f43424da875b6d150a",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-6.html"
+  },
+  "r6rs-lib-Z-H-7.html": {
+    "sha256": "5d79e97c9fd3ac608a50d7408a320916493fcaf618bb4ff4cf9448c95d6b8da1",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html"
+  },
+  "r6rs-lib-Z-H-8.html": {
+    "sha256": "e41a47f314a3e6e3942fdd9378901e2c58024396edaadd6e4d7f3f38c74306df",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html"
+  },
+  "r6rs-lib-Z-H-9.html": {
+    "sha256": "e6405dd0f88fa72f35802e5992a24aaeee735452adb751093e9df96cf90ad5b6",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html"
+  },
+  "r6rs-lib.html": {
+    "sha256": "838e4c265be1553cd159ff32ad88eb80ce982c5810f62fabd90db28c00d7abae",
+    "url": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib.html"
+  }
+}

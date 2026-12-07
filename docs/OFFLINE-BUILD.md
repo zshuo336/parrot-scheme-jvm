@@ -12,6 +12,8 @@ bash rebuild.sh ../scheme-build
 
 在独立源码主仓中可用下列命令生成配套复建包。工具使用一个空 Maven 缓存执行验收，只打包该次解析到的第三方 POM 和 JAR。使用只读文件镜像时可追加 `--mirror /镜像绝对路径`。
 
+复建包的 `BUILD-DEPENDENCIES.json` 列出每个构建用 JAR 的 SHA-256、对应 POM 和内含的 LICENSE、NOTICE、COPYING 文件位置与摘要。POM 条目保留自身声明、父链以及有声明的来源文件。路径相对于解压后的 `repository/`。空的声明或文件列表表示需要查阅该依赖的其他来源。RC9 的清单单独放在发行目录中；可用当前源码的 `python3 -B tools/build_dependency_inventory.py /解压目录/repository /新文件.json` 从实际随包依赖重新生成。
+
 ```sh
 python3 -B tools/package_offline_build.py /发布目录 /输出目录/parrot-scheme-jvm-offline-build.zip
 ```
