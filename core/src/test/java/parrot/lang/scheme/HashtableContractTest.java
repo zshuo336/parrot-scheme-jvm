@@ -157,6 +157,25 @@ class HashtableContractTest {
             + "(list (equal? a b) (= (equal-hash a) (equal-hash b)) "
             + "(let ((n (equal-hash a))) (and (integer? n) (exact? n) (>= n 0))))"));
     }
+    @Test void wideEqualKeysCanBeInsertedUpdatedAndRetrievedUsingSeparateAllocations() {
+        assertEquals("((#t 2 17 23) (#t 2 17 23))", eval(
+            "(define (exercise make change) "
+            + "(let ((a (make)) (b (make)) (other (make)) (h (make-hashtable equal-hash equal?))) "
+            + "(change other) (hashtable-set! h a 16) (hashtable-update! h b (lambda (n) (+ n 1)) 0) "
+            + "(hashtable-set! h other 23) (list (= (equal-hash a) (equal-hash b)) "
+            + "(hashtable-size h) (hashtable-ref h b #f) (hashtable-ref h other #f)))) "
+            + "(list (exercise (lambda () (make-bytevector 262144 37)) (lambda (v) (bytevector-u8-set! v 1 42))) "
+            + "(exercise (lambda () (make-vector 262144 #t)) (lambda (v) (vector-set! v 1 #f))))"));
+    }
+    @Test void sharingAndCycleLengthDoNotAffectKeysWhoseUnfoldingExceedsTheHashBudget() {
+        assertEquals("(#t #t found)", eval(
+            "(define (cycle n) (let ((v (make-vector 16 #f))) "
+            + "(let loop ((i n) (x v)) (let ((next (if (= i 1) v (make-vector 16 #f)))) "
+            + "(vector-fill! x next) (unless (= i 1) (loop (- i 1) next)))) v)) "
+            + "(define a (cycle 1)) (define b (cycle 3)) (define h (make-hashtable equal-hash equal?)) "
+            + "(hashtable-set! h a 'found) (list (equal? a b) (= (equal-hash a) (equal-hash b)) "
+            + "(hashtable-ref h b 'missing))"));
+    }
     @Test void hashEquivalenceAndUpdateCallbacksResumeThroughContinuableExceptions() {
         assertEquals("(42 42 1)", eval("(define h (make-hashtable "
             + "(lambda (x) (raise-continuable 'hash)) (lambda (a b) (raise-continuable 'equal)))) "

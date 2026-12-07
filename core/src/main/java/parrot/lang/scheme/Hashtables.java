@@ -2,7 +2,6 @@ package parrot.lang.scheme;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -100,7 +99,7 @@ final class Hashtables {
             }
             return Value.UNSPECIFIED;
         });
-        put(b,"equal-hash",1,(a,s) -> unsigned(new StructuralHash(s).hash(a.get(0),32)));
+        put(b,"equal-hash",1,(a,s) -> unsigned(new StructuralHash().hash(a.get(0),32)));
         put(b,"string-hash",1,(a,s) -> {
             if (!(a.get(0) instanceof Value.Str)) throw assertion("Expected string",s); return unsigned(((Value.Str)a.get(0)).text().hashCode());
         });
@@ -123,28 +122,62 @@ final class Hashtables {
         return System.identityHashCode(value);
     }
     private static final class StructuralHash {
-        final Source.Span span;
-        final IdentityHashMap<Value,Map<Integer,Integer>> memo = new IdentityHashMap<>();
-        int work;
-        StructuralHash(Source.Span span) { this.span = span; }
-        int hash(Value value,int depth) {
+        // The prefix of the unfolded value is determined only by its contents. Counting
+        // object identities here would distinguish a shared subgraph from an equal copy.
+        private int remaining = 4096;
+
+        int hash(Value value, int depth) {
             RuntimeChecks.check();
-            if (++work > 262144) throw new Source.Error("restriction","Structural hash work limit exceeded",span);
+            if (remaining == 0) return 1;
+            remaining--;
             if (depth == 0) return 1;
-            Map<Integer,Integer> cache = memo.computeIfAbsent(value,unused -> new java.util.HashMap<>());
-            Integer previous = cache.get(depth); if (previous != null) return previous;
-            int result;
             if (value instanceof Value.Pair) {
-                Value.Pair pair = (Value.Pair)value; result = 31*hash(pair.car(),depth-1)+hash(pair.cdr(),depth-1)+7;
-            } else if (value instanceof Value.Vec) {
-                Value.Vec vector = (Value.Vec)value; result = vector.length();
-                for (int i=0;i<vector.length();i++) result = 31*result+hash(vector.ref(i),depth-1);
-            } else if (value instanceof Value.Str) result = ((Value.Str)value).text().hashCode();
-            else if (value instanceof Value.Bytes) {
-                Value.Bytes bytes = (Value.Bytes)value; result = bytes.length();
-                for (int i=0;i<bytes.length();i++) { if (++work>262144) throw new Source.Error("restriction","Structural hash work limit exceeded",span); result = 31*result+bytes.ref(i); }
-            } else result = identityHash(value,true);
-            cache.put(depth,result); return result;
+                Value.Pair pair = (Value.Pair) value;
+                return 31 * hash(pair.car(), depth - 1) + hash(pair.cdr(), depth - 1) + 7;
+            }
+            if (value instanceof Value.Vec) {
+                Value.Vec vector = (Value.Vec) value;
+                int count = Math.min(vector.length(), remaining);
+                int result = vector.length();
+                for (int i = 0; i < count && remaining > 0; i++) {
+                    int index = sampleIndex(i, count, vector.length());
+                    result = 31 * result + hash(vector.ref(index), depth - 1);
+                }
+                return result;
+            }
+            if (value instanceof Value.Bytes) {
+                Value.Bytes bytes = (Value.Bytes) value;
+                int count = Math.min(bytes.length(), remaining);
+                remaining -= count;
+                int result = bytes.length();
+                for (int i = 0; i < count; i++) {
+                    result = 31 * result + bytes.ref(sampleIndex(i, count, bytes.length()));
+                }
+                return result;
+            }
+            if (value instanceof Value.Str) {
+                Value.Str string = (Value.Str) value;
+                int count = Math.min(string.length(), remaining);
+                remaining -= count;
+                int result = 0;
+                for (int i = 0; i < count; i++) {
+                    int cp = string.ref(sampleIndex(i, count, string.length()));
+                    if (Character.isSupplementaryCodePoint(cp)) {
+                        result = 31 * result + Character.highSurrogate(cp);
+                        result = 31 * result + Character.lowSurrogate(cp);
+                    } else {
+                        result = 31 * result + cp;
+                    }
+                }
+                return result;
+            }
+            return identityHash(value, true);
+        }
+
+        // For a wide leaf or vector, distribute the visits from the first element to the last.
+        private static int sampleIndex(int position, int count, int length) {
+            if (count == length || count <= 1) return position;
+            return (int) ((long) position * (length - 1) / (count - 1));
         }
     }
     private static Value.Int unsigned(int hash) { return new Value.Int(Integer.toUnsignedLong(hash)); }

@@ -63,7 +63,7 @@
     "collections": {
       "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
       "class": "parrot.lang.scheme.IntrinsicLimitTest",
-      "method": "structuralHashCompoundConditionAndRecordDepthLimitsAreCatchable"
+      "method": "compoundConditionAndRecordDepthLimitsAreCatchable"
     },
     "ports": {
       "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",

@@ -97,9 +97,8 @@ class IntrinsicLimitTest {
                 + "(expt 2 65537) #'0))) (answer)").value));
         }
     }
-    @Test void structuralHashCompoundConditionAndRecordDepthLimitsAreCatchable() {
-        restricted("(equal-hash (make-bytevector 262145))",
-            "(apply condition (vector->list (make-vector 65537 (make-warning))))",
+    @Test void compoundConditionAndRecordDepthLimitsAreCatchable() {
+        restricted("(apply condition (vector->list (make-vector 65537 (make-warning))))",
             "(let loop ((n 130) (parent #f)) (if (zero? n) parent "
             + "(loop (- n 1) (make-record-type-descriptor 'node parent #f #f #f '#()))))");
     }

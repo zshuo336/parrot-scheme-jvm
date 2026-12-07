@@ -1016,6 +1016,8 @@ fixnum 宽度由实现报告，不可假定一定是 Java int。`fixnum-width`�
 
 完整 hash 函数：`equal-hash string-hash string-ci-hash symbol-hash`。
 
+`(make-hashtable equal-hash equal?)` 可用向量、字节向量和循环结构作键。内容相等的两个独立副本可以查回同一项。键留在表中期间应保持其内容稳定。实现从宽集合中选取有限数量的元素计算哈希，查找时仍用 `equal?` 区分发生哈希碰撞的键。具体哈希整数可能随版本改变。
+
 ```scheme
 (define h (make-hashtable string-hash string=?))
 (hashtable-set! h "name" "小明")
