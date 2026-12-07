@@ -12,6 +12,8 @@
 
 ## 业务项目使用发行包
 
+需要在断网的业务项目执行 `mvn clean package` 时，可以用同版 SDK 和离线复建包生成带独立依赖缓存的 Java 工程。[离线 Maven 接入步骤](docs/JAVA-SDK.md#用-maven-构建仓外-java-项目)
+
 Java 11 及以上的项目可以直接消费发行目录。使用 Maven 时，读取该目录的 `MAVEN.md`，复制其中示例 POM 的仓库配置和固定版本依赖。坐标的 groupId 为 `parrot.lang.scheme`，artifactId 为 `parrot-scheme-jvm`。发行目录的 `release.json` 可用于确认所选版本的源码提交。
 
 使用二进制 SDK 时，解压 `parrot-scheme-jvm-sdk.zip`，在解压目录运行以下命令。第一条直接运行 Scheme，后三条编译并运行一个独立 Java 调用方。
