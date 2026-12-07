@@ -83,19 +83,50 @@ final class ComplexNumbers {
         double imaginary = NumericLibrary.logProduct(ratio, NumericLibrary.scaleExact(one, -2));
         return value(Complex.ofCartesian(real, Math.copySign(imaginary, sign)));
     }
+    // Inputs have nonzero imaginary part. Keep the exponent of each approximate
+    // root component until the caller has used it, even outside binary64 range.
+    private static final class RootMagnitudes {
+        final Value real, imaginary;
+
+        RootMagnitudes(Value x, Value absY) {
+            int shift = Math.max(NumericLibrary.scaleExponent(x), NumericLibrary.scaleExponent(absY)) & ~1;
+            Complex scaled = Complex.ofCartesian(Primitives.real(NumericLibrary.scaleExact(x, -shift)),
+                Primitives.real(NumericLibrary.scaleExact(absY, -shift))).sqrt();
+            boolean right = Primitives.numerator(x).signum() >= 0;
+            double main = right ? scaled.getReal() : scaled.getImaginary();
+            Value large = NumericLibrary.scaleExact(Primitives.exactReal(main), shift / 2);
+            Value small = Primitives.exactCalculation(absY, NumericLibrary.scaleExact(large, 1), '/');
+            real = right ? large : small;
+            imaginary = right ? small : large;
+        }
+    }
+
     private static Value squareRoot(Value v) {
-        Value re=realPart(v),im=imaginaryPart(v);
-        int shift=Math.max(NumericLibrary.scaleExponent(re),NumericLibrary.scaleExponent(im)) & ~1;
-        Complex scaled=Complex.ofCartesian(Primitives.real(NumericLibrary.scaleExact(re,-shift)),
-            Primitives.real(NumericLibrary.scaleExact(im,-shift))).sqrt();
-        boolean positive=Primitives.numerator(re).signum()>=0;
-        double main=positive ? scaled.getReal() : Math.abs(scaled.getImaginary());
-        Value denominator=NumericLibrary.scaleExact(Primitives.exactReal(2*main),shift/2);
-        // Recover the small component from the original input, even when common scaling rounded it to zero.
-        double minor=Primitives.real(Value.rational(Primitives.numerator(im).abs().multiply(Primitives.denominator(denominator)),
-            Primitives.denominator(im).multiply(Primitives.numerator(denominator))));
-        double large=Math.scalb(main,shift/2),sign=Primitives.numerator(im).signum();
-        return value(Complex.ofCartesian(positive ? large : minor,Math.copySign(positive ? minor : large,sign)));
+        Value y = imaginaryPart(v);
+        Value absY = Value.rational(Primitives.numerator(y).abs(), Primitives.denominator(y));
+        RootMagnitudes root = new RootMagnitudes(realPart(v), absY);
+        return value(Complex.ofCartesian(Primitives.real(root.real),
+            Math.copySign(Primitives.real(root.imaginary), Primitives.numerator(y).signum())));
+    }
+
+    private static Value exactInverseCircular(Value.Cpx z, boolean cosine) {
+        Value one = new Value.Int(1);
+        int sign = Primitives.numerator(z.imaginary).signum();
+        Value absY = Value.rational(Primitives.numerator(z.imaginary).abs(), Primitives.denominator(z.imaginary));
+        RootMagnitudes p = new RootMagnitudes(Primitives.exactCalculation(one, z.real, '+'), absY);
+        RootMagnitudes q = new RootMagnitudes(Primitives.exactCalculation(one, z.real, '-'), absY);
+        // For asin(x+i|y|) = a+ib, Re(sqrt(1+z)*sqrt(1-z)) = cos(a)cosh(b).
+        // Im(sqrt(1+z)*conj(sqrt(1-z))) = sinh(b). Both sums have positive terms.
+        Value horizontal = Primitives.exactCalculation(NumericLibrary.multiplyExact(p.real, q.real),
+            NumericLibrary.multiplyExact(p.imaginary, q.imaginary), '+');
+        Value sinh = Primitives.exactCalculation(NumericLibrary.multiplyExact(p.real, q.imaginary),
+            NumericLibrary.multiplyExact(p.imaginary, q.real), '+');
+        double angle = cosine ? NumericLibrary.atan2Product(horizontal, z.real, one)
+                              : NumericLibrary.atan2Product(z.real, horizontal, one);
+        double t = Primitives.real(sinh);
+        double height = t >= 0x1p28 ? NumericLibrary.logPositive(sinh) + StrictMath.log(2)
+            : StrictMath.log1p(t + t * t / (1 + StrictMath.hypot(1, t)));
+        return value(Complex.ofCartesian(angle, Math.copySign(height, cosine ? -sign : sign)));
     }
     private static Value value(Complex v) { return Value.rectangular(new Value.Real(v.getReal()),new Value.Real(v.getImaginary())); }
     private static Value exactFinite(Value v) { return Primitives.exact(v) ? v : Primitives.exactReal(Primitives.real(v)); }
@@ -349,6 +380,9 @@ final class ComplexNumbers {
                 }
                 if (a.size()==2 && op.equals("atan")) return original.call(a,s);
                 if (op.equals("atan") && input instanceof Value.Cpx && exact(input)) return exactArcTangent(input);
+                if ((op.equals("asin") || op.equals("acos")) && input instanceof Value.Cpx
+                        && exact(input) && losesExactComponent(input))
+                    return exactInverseCircular((Value.Cpx) input, op.equals("acos"));
                 if (input instanceof Value.Cpx && exact(input)
                         && (op.equals("exp") || op.equals("sin") || op.equals("cos") || op.equals("tan")))
                     return ExactComplexTrig.evaluate(op, (Value.Cpx) input, s);

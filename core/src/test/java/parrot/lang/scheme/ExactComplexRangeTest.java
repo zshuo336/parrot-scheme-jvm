@@ -88,6 +88,28 @@ class ExactComplexRangeTest {
             }
         }
     }
+    @Test void exactComplexInverseCircularFunctionsKeepTheQuadrantAndFiniteHeight() {
+        double height = 400 * StrictMath.log(10) + 1.5 * StrictMath.log(2);
+        for (int x : new int[]{-1, 1}) for (int y : new int[]{-1, 1}) {
+            String z = "(let ((u (expt 10 400))) (make-rectangular (* " + x + " u) (* " + y + " u)))";
+            Value sine = evaluate("(asin " + z + ")"), cosine = evaluate("(acos " + z + ")");
+            closeTo(x * Math.PI / 4, ComplexNumbers.realPart(sine));
+            closeTo(y * height, ComplexNumbers.imaginaryPart(sine));
+            closeTo((2 - x) * Math.PI / 4, ComplexNumbers.realPart(cosine));
+            closeTo(-y * height, ComplexNumbers.imaginaryPart(cosine));
+        }
+    }
+    @Test void exactComplexInverseCircularFunctionsRetainBranchPointDisplacements() {
+        for (int power : new int[]{-1200, -2148}) for (int y : new int[]{-1, 1}) {
+            String z = "(make-rectangular 1 (* " + y + " (expt 2 " + power + ")))";
+            double component = Math.scalb(1.0, power / 2);
+            Value sine = evaluate("(asin " + z + ")"), cosine = evaluate("(acos " + z + ")");
+            double tolerance = component == Double.MIN_VALUE ? 0.0 : 2 * Math.ulp(component);
+            assertEquals(y * component, Primitives.real(ComplexNumbers.imaginaryPart(sine)), tolerance);
+            assertEquals(component, Primitives.real(ComplexNumbers.realPart(cosine)), tolerance);
+            assertEquals(-y * component, Primitives.real(ComplexNumbers.imaginaryPart(cosine)), tolerance);
+        }
+    }
     @Test void realInverseCircularCutsAndExplicitImaginaryZeroKeepTheirOwnSides() {
         assertEquals("#t", evaluate("(and (for-all (lambda (x) (and (< (imag-part (asin x)) 0) "
             + "(> (imag-part (acos x)) 0) (> (imag-part (asin (- x))) 0) (< (imag-part (acos (- x))) 0))) "
