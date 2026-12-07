@@ -109,6 +109,11 @@
       "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
       "class": "parrot.lang.scheme.cli.PackagedCliIT",
       "method": "intrinsicRestrictionsAndHostPoliciesSurvivePackaging"
+    },
+    "decimal-exponent": {
+      "path": "core/src/test/java/parrot/lang/scheme/IntrinsicLimitTest.java",
+      "class": "parrot.lang.scheme.IntrinsicLimitTest",
+      "method": "decimalExponentOutsideBigDecimalRangeIsAReaderRestriction"
     }
   },
   "obligations": [
@@ -127,7 +132,8 @@
         "text",
         "reader",
         "collections",
-        "packaged"
+        "packaged",
+        "decimal-exponent"
       ],
       "positive": "对应方法核对结果、状态及动态环境；具体验收见原始XML。",
       "negative": "对应方法包含错误分类/非法调用/退出路径；仅背景说明条款的负例由相关具体章节补充。",

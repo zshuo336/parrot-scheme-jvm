@@ -97,7 +97,15 @@ final class NumberSyntax {
             if (zero) return new Value.Int(0);
         }
         RuntimeCosts.integerBits(4L * text.length());
-        BigDecimal number = new BigDecimal(text); int scale = number.scale();
+        BigDecimal number;
+        try {
+            number = new BigDecimal(text);
+        } catch (NumberFormatException outOfRange) {
+            // The caller has checked the decimal grammar. BigDecimal limits the exponent
+            // and scale to int even when the Scheme input has a valid wider exponent.
+            throw new Source.Error("restriction", "Decimal exponent exceeds representable range", span);
+        }
+        int scale = number.scale();
         // 10^n > 2^(3n). Reject far-out magnitudes before allocating a power of ten.
         // Account for all coefficient digits so equivalent decimal spellings share the same range.
         long decimalOrder = (long) number.precision() - 1 - scale;

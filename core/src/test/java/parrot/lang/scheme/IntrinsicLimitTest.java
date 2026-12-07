@@ -41,6 +41,17 @@ class IntrinsicLimitTest {
             assertEquals("1.1", evaluate(engine, "(string->number \"1.1|1048576\")"));
         }
     }
+    @Test void decimalExponentOutsideBigDecimalRangeIsAReaderRestriction() {
+        restricted("(read (open-string-input-port \"#e1e-2147483648\"))",
+            "(get-datum (open-string-input-port \"#e1e2147483649\"))");
+        try (Engine engine = new Engine()) {
+            assertEquals("(#f 0 lexical)", evaluate(engine,
+                "(list (string->number \"#e1e-2147483648\") "
+                + "(read (open-string-input-port \"#e-0e2147483649\")) "
+                + "(guard (c ((lexical-violation? c) 'lexical)) "
+                + "(get-datum (open-string-input-port \"#e1e+\"))))"));
+        }
+    }
     @Test void stringAndUnicodeExpansionLimitsAreCatchable() {
         restricted("(string-upcase (make-string 400000 #\\xFB03))",
             "(string-append (make-string 600000 #\\a) (make-string 600000 #\\b))");
