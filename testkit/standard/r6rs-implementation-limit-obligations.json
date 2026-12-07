@@ -15,7 +15,7 @@
     },
     "precision": {
       "path": "core/src/main/java/parrot/lang/scheme/ComplexNumbers.java",
-      "symbol": "int precision = Primitives.boundedLength("
+      "symbol": "precision = Primitives.boundedLength(a.get(2),s);"
     },
     "condition": {
       "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
