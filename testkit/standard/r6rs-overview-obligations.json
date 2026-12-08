@@ -2,7 +2,7 @@
   "schema_version": 1,
   "standard": "R6RS",
   "complete_conformance": false,
-  "scope": "主报告 §1.1 八种基本类型的构造、辨识和使用",
+  "scope": "主报告第一章基本类型、表达式、绑定、派生形式、续体及程序入口",
   "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
   "implementations": {
     "Bool": {
@@ -36,6 +36,54 @@
     "Procedure": {
       "path": "core/src/main/java/parrot/lang/scheme/Value.java",
       "symbol": "class Procedure extends Value"
+    },
+    "Compiler.EXPRESSION": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private void expression("
+    },
+    "Compiler.BINDING": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "static Address resolveSymbol("
+    },
+    "Compiler.DEFINITION": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "case \"define\":"
+    },
+    "Compiler.FORM": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private static Object resolveBindingIdentity("
+    },
+    "Compiler.PROCEDURE": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "case \"lambda\":"
+    },
+    "Compiler.SYNTAX-CALL": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private void expression("
+    },
+    "Compiler.ASSIGNMENT": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "case \"set!\":"
+    },
+    "SyntaxRules.DERIVED": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxRules.java",
+      "symbol": "final class SyntaxRules implements Transformer"
+    },
+    "Compiler.DATUM": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "case \"quote\":"
+    },
+    "Engine.CONTINUATION": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "private static final class Continuation"
+    },
+    "Libraries.LIBRARY": {
+      "path": "core/src/main/java/parrot/lang/scheme/Libraries.java",
+      "symbol": "private Exports importSet("
+    },
+    "Engine.PROGRAM": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "public Result evaluate("
     }
   },
   "tests": {
@@ -98,6 +146,101 @@
       "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
       "method": "basePredicatesIdentifyDisjointTypesAndPermitOtherKindsOfObject",
       "class": "parrot.lang.scheme.BaseObjectContractTest"
+    },
+    "PrimitiveSyntaxTest.allFiveLiteralKindsEvaluateWithoutAnImportedBinding": {
+      "path": "core/src/test/java/parrot/lang/scheme/PrimitiveSyntaxTest.java",
+      "method": "allFiveLiteralKindsEvaluateWithoutAnImportedBinding",
+      "class": "parrot.lang.scheme.PrimitiveSyntaxTest"
+    },
+    "PrimitiveSyntaxTest.operatorAndOperandsRunOnceInASequentialOrder": {
+      "path": "core/src/test/java/parrot/lang/scheme/PrimitiveSyntaxTest.java",
+      "method": "operatorAndOperandsRunOnceInASequentialOrder",
+      "class": "parrot.lang.scheme.PrimitiveSyntaxTest"
+    },
+    "EngineTest.bindingFormsRespectInitializerScopeAndOrder": {
+      "path": "core/src/test/java/parrot/lang/scheme/EngineTest.java",
+      "method": "bindingFormsRespectInitializerScopeAndOrder",
+      "class": "parrot.lang.scheme.EngineTest"
+    },
+    "DerivedSyntaxTest.namedLetDoesNotExposeLoopNameToInitializers": {
+      "path": "core/src/test/java/parrot/lang/scheme/DerivedSyntaxTest.java",
+      "method": "namedLetDoesNotExposeLoopNameToInitializers",
+      "class": "parrot.lang.scheme.DerivedSyntaxTest"
+    },
+    "TopLevelProgramTest.variableDefinitionsAndExpressionsMayBeInterleavedInSourceOrder": {
+      "path": "core/src/test/java/parrot/lang/scheme/TopLevelProgramTest.java",
+      "method": "variableDefinitionsAndExpressionsMayBeInterleavedInSourceOrder",
+      "class": "parrot.lang.scheme.TopLevelProgramTest"
+    },
+    "TopLevelProgramTest.libraryAndInternalBodiesStillRequireDefinitionsBeforeExpressions": {
+      "path": "core/src/test/java/parrot/lang/scheme/TopLevelProgramTest.java",
+      "method": "libraryAndInternalBodiesStillRequireDefinitionsBeforeExpressions",
+      "class": "parrot.lang.scheme.TopLevelProgramTest"
+    },
+    "PrimitiveSyntaxTest.primitiveReferencesCallsAndKeywordsHaveDistinctContexts": {
+      "path": "core/src/test/java/parrot/lang/scheme/PrimitiveSyntaxTest.java",
+      "method": "primitiveReferencesCallsAndKeywordsHaveDistinctContexts",
+      "class": "parrot.lang.scheme.PrimitiveSyntaxTest"
+    },
+    "DerivedSyntaxTest.lexicalKeywordsCanBeUsedAsProcedureNames": {
+      "path": "core/src/test/java/parrot/lang/scheme/DerivedSyntaxTest.java",
+      "method": "lexicalKeywordsCanBeUsedAsProcedureNames",
+      "class": "parrot.lang.scheme.DerivedSyntaxTest"
+    },
+    "EngineTest.lexicalClosuresPreserveMutableCells": {
+      "path": "core/src/test/java/parrot/lang/scheme/EngineTest.java",
+      "method": "lexicalClosuresPreserveMutableCells",
+      "class": "parrot.lang.scheme.EngineTest"
+    },
+    "LanguageFoundationTest.fixedRestAndDottedProcedureDefinitions": {
+      "path": "core/src/test/java/parrot/lang/scheme/LanguageFoundationTest.java",
+      "method": "fixedRestAndDottedProcedureDefinitions",
+      "class": "parrot.lang.scheme.LanguageFoundationTest"
+    },
+    "BodyBindingRegionTest.assigningAnInternalBindingDoesNotModifyACapturedFormal": {
+      "path": "core/src/test/java/parrot/lang/scheme/BodyBindingRegionTest.java",
+      "method": "assigningAnInternalBindingDoesNotModifyACapturedFormal",
+      "class": "parrot.lang.scheme.BodyBindingRegionTest"
+    },
+    "SyntaxRulesTest.introducedFreeReferencesUseTheirDefiningBindings": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxRulesTest.java",
+      "method": "introducedFreeReferencesUseTheirDefiningBindings",
+      "class": "parrot.lang.scheme.SyntaxRulesTest"
+    },
+    "BaseObjectContractTest.quotePreservesNestedDataAndProtectsEachMutableStorageKind": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "method": "quotePreservesNestedDataAndProtectsEachMutableStorageKind",
+      "class": "parrot.lang.scheme.BaseObjectContractTest"
+    },
+    "LanguageFoundationTest.dottedDatumsAndR6rsBytevectorsRoundTrip": {
+      "path": "core/src/test/java/parrot/lang/scheme/LanguageFoundationTest.java",
+      "method": "dottedDatumsAndR6rsBytevectorsRoundTrip",
+      "class": "parrot.lang.scheme.LanguageFoundationTest"
+    },
+    "LanguageFoundationTest.continuationsEscapeAndRestorePendingOperandStacks": {
+      "path": "core/src/test/java/parrot/lang/scheme/LanguageFoundationTest.java",
+      "method": "continuationsEscapeAndRestorePendingOperandStacks",
+      "class": "parrot.lang.scheme.LanguageFoundationTest"
+    },
+    "LanguageFoundationTest.continuationsAreMultiShotAndPreserveSharedCells": {
+      "path": "core/src/test/java/parrot/lang/scheme/LanguageFoundationTest.java",
+      "method": "continuationsAreMultiShotAndPreserveSharedCells",
+      "class": "parrot.lang.scheme.LanguageFoundationTest"
+    },
+    "LibraryTest.importTransformationsComposeAndPreserveIdentity": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryTest.java",
+      "method": "importTransformationsComposeAndPreserveIdentity",
+      "class": "parrot.lang.scheme.LibraryTest"
+    },
+    "LibraryTest.standardLibrariesHaveRealExportBoundaries": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryTest.java",
+      "method": "standardLibrariesHaveRealExportBoundaries",
+      "class": "parrot.lang.scheme.LibraryTest"
+    },
+    "LibraryTest.dependencyInitializersRunOnceInDependencyOrderAndSkipUnimportedLibraries": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryTest.java",
+      "method": "dependencyInitializersRunOnceInDependencyOrderAndSkipUnimportedLibraries",
+      "class": "parrot.lang.scheme.LibraryTest"
     }
   },
   "obligations": [
@@ -241,6 +384,223 @@
       "positive": "将谓词存入列表，再以 map 的过程参数逐一调用。",
       "negative": "将过程与普通数据、其它标准对象区分。",
       "rationale": "结合本节原文及对应构造、谓词和访问过程的可观察行为核对。"
+    },
+    {
+      "id": "OV-EXPRESSION",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_1.2",
+      "quote": "The most fundamental expressions are literal expressions",
+      "requirement": "字面量产生相应的值。复合调用求值运算符和操作数。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Compiler.EXPRESSION"
+      ],
+      "tests": [
+        "PrimitiveSyntaxTest.allFiveLiteralKindsEvaluateWithoutAnImportedBinding",
+        "PrimitiveSyntaxTest.operatorAndOperandsRunOnceInASequentialOrder"
+      ],
+      "positive": "直接求值五类字面量和通过计算取得的运算符。",
+      "negative": "通过观察求值事件排除漏求值或重复求值。",
+      "rationale": "第一章给出使用语义，所列方法验证具体的求值结果或违反上下文时的条件。"
+    },
+    {
+      "id": "OV-BINDING",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_1.3",
+      "quote": "These bindings are available in the body of the let expression, (+ x y), and only there.",
+      "requirement": "let 的绑定区域是其主体。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Compiler.BINDING"
+      ],
+      "tests": [
+        "EngineTest.bindingFormsRespectInitializerScopeAndOrder",
+        "DerivedSyntaxTest.namedLetDoesNotExposeLoopNameToInitializers"
+      ],
+      "positive": "let 的主体可引用新变量。",
+      "negative": "初始化表达式仍在各绑定规定的外层环境中求值。",
+      "rationale": "第一章给出使用语义，所列方法验证具体的求值结果或违反上下文时的条件。"
+    },
+    {
+      "id": "OV-DEFINITION",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_1.4",
+      "quote": "Definitions are not expressions, and cannot appear in all places where an expression can occur.",
+      "requirement": "定义建立作用域内的绑定，定义的位置受上下文约束。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Compiler.DEFINITION"
+      ],
+      "tests": [
+        "TopLevelProgramTest.variableDefinitionsAndExpressionsMayBeInterleavedInSourceOrder",
+        "TopLevelProgramTest.libraryAndInternalBodiesStillRequireDefinitionsBeforeExpressions"
+      ],
+      "positive": "顶层按源码顺序初始化并使用变量。",
+      "negative": "库和内部主体拒绝表达式之后的非法定义。",
+      "rationale": "第一章给出使用语义，所列方法验证具体的求值结果或违反上下文时的条件。"
+    },
+    {
+      "id": "OV-FORM",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_1.5",
+      "quote": "this distinction depends on the bindings for define and *.",
+      "requirement": "复合形式应根据标识符的绑定解释。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Compiler.FORM"
+      ],
+      "tests": [
+        "PrimitiveSyntaxTest.primitiveReferencesCallsAndKeywordsHaveDistinctContexts",
+        "DerivedSyntaxTest.lexicalKeywordsCanBeUsedAsProcedureNames"
+      ],
+      "positive": "局部过程可使用外层关键字的拼写。",
+      "negative": "语法绑定出现在非法的值位置时触发语法条件。",
+      "rationale": "第一章给出使用语义，所列方法验证具体的求值结果或违反上下文时的条件。"
+    },
+    {
+      "id": "OV-PROCEDURE",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_1.6",
+      "quote": "As procedures are objects, they can be passed to other procedures",
+      "requirement": "过程是值，可作为操作数、返回值和调用目标。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Compiler.PROCEDURE"
+      ],
+      "tests": [
+        "PrimitiveSyntaxTest.operatorAndOperandsRunOnceInASequentialOrder",
+        "EngineTest.lexicalClosuresPreserveMutableCells",
+        "LanguageFoundationTest.fixedRestAndDottedProcedureDefinitions"
+      ],
+      "positive": "计算出的过程可以调用，返回的闭包仍能访问捕获变量。",
+      "negative": "过程的固定形参与额外实参按形参规则检查。",
+      "rationale": "第一章给出使用语义，所列方法验证具体的求值结果或违反上下文时的条件。"
+    },
+    {
+      "id": "OV-SYNTAX-CALL",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_1.7",
+      "quote": "A form that has a syntactic keyword as its first subexpression obeys special rules determined by the keyword.",
+      "requirement": "过程调用与语法形式按运算符绑定区分。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Compiler.SYNTAX-CALL"
+      ],
+      "tests": [
+        "PrimitiveSyntaxTest.primitiveReferencesCallsAndKeywordsHaveDistinctContexts",
+        "DerivedSyntaxTest.lexicalKeywordsCanBeUsedAsProcedureNames"
+      ],
+      "positive": "从分支选取过程再调用，允许局部遮蔽语法名。",
+      "negative": "将仅有语法绑定的关键字用作变量时检查其上下文。",
+      "rationale": "第一章给出使用语义，所列方法验证具体的求值结果或违反上下文时的条件。"
+    },
+    {
+      "id": "OV-ASSIGNMENT",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_1.8",
+      "quote": "The contents of these locations can subsequently be modified destructively via assignment",
+      "requirement": "set! 更新绑定指向的位置。共享该位置的闭包能读到新值。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Compiler.ASSIGNMENT"
+      ],
+      "tests": [
+        "EngineTest.lexicalClosuresPreserveMutableCells",
+        "BodyBindingRegionTest.assigningAnInternalBindingDoesNotModifyACapturedFormal"
+      ],
+      "positive": "同一个计数闭包两次递增并读回。",
+      "negative": "修改被遮蔽的局部绑定时，外层位置保留原值。",
+      "rationale": "第一章给出使用语义，所列方法验证具体的求值结果或违反上下文时的条件。"
+    },
+    {
+      "id": "OV-DERIVED",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_1.9",
+      "quote": "Many of the special forms specified in this report can be translated into more basic special forms.",
+      "requirement": "派生形式可由语法变换实现，标识符保留绑定。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "SyntaxRules.DERIVED"
+      ],
+      "tests": [
+        "EngineTest.bindingFormsRespectInitializerScopeAndOrder",
+        "SyntaxRulesTest.introducedFreeReferencesUseTheirDefiningBindings"
+      ],
+      "positive": "let 的初始化和主体按其绑定规则运行，宏引入的自由名使用定义点绑定。",
+      "negative": "使用点同名绑定不会误捕获引入的自由引用。",
+      "rationale": "第一章给出使用语义，所列方法验证具体的求值结果或违反上下文时的条件。"
+    },
+    {
+      "id": "OV-DATUM",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_1.10",
+      "quote": "Each datum value may be represented in textual form as a syntactic datum",
+      "requirement": "quote 将数据表示转为对应的 Scheme 值。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Compiler.DATUM"
+      ],
+      "tests": [
+        "BaseObjectContractTest.quotePreservesNestedDataAndProtectsEachMutableStorageKind",
+        "LanguageFoundationTest.dottedDatumsAndR6rsBytevectorsRoundTrip"
+      ],
+      "positive": "嵌套数据、点对及字节向量按值读回。",
+      "negative": "quote 内部数据不会被当作过程调用。",
+      "rationale": "第一章给出使用语义，所列方法验证具体的求值结果或违反上下文时的条件。"
+    },
+    {
+      "id": "OV-CONTINUATION",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_1.11",
+      "quote": "creating a procedure that reinstates the current continuation",
+      "requirement": "调用导出的逃逸过程能恢复捕获时的后续计算。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Engine.CONTINUATION"
+      ],
+      "tests": [
+        "LanguageFoundationTest.continuationsEscapeAndRestorePendingOperandStacks",
+        "LanguageFoundationTest.continuationsAreMultiShotAndPreserveSharedCells"
+      ],
+      "positive": "逃逸时恢复等待操作数的求值栈，允许多次进入。",
+      "negative": "被丢弃的后续计算不再执行。",
+      "rationale": "第一章给出使用语义，所列方法验证具体的求值结果或违反上下文时的条件。"
+    },
+    {
+      "id": "OV-LIBRARY",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_1.12",
+      "quote": "It can import definitions from other libraries and export definitions to other libraries.",
+      "requirement": "库通过导入和导出交换绑定。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Libraries.LIBRARY"
+      ],
+      "tests": [
+        "LibraryTest.importTransformationsComposeAndPreserveIdentity",
+        "LibraryTest.standardLibrariesHaveRealExportBoundaries"
+      ],
+      "positive": "重命名、前缀和导入集合仍引用同一绑定。",
+      "negative": "通过标准子库导入其未导出的绑定会被拒绝。",
+      "rationale": "第一章给出使用语义，所列方法验证具体的求值结果或违反上下文时的条件。"
+    },
+    {
+      "id": "OV-PROGRAM",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_1.13",
+      "quote": "Thus a top-level program defines, via the transitive closure of the libraries it imports, a Scheme program.",
+      "requirement": "顶层程序通过导入得到直接和间接库，按依赖执行初始化。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Engine.PROGRAM"
+      ],
+      "tests": [
+        "LibraryTest.dependencyInitializersRunOnceInDependencyOrderAndSkipUnimportedLibraries",
+        "TopLevelProgramTest.variableDefinitionsAndExpressionsMayBeInterleavedInSourceOrder"
+      ],
+      "positive": "依赖库先初始化一次，顶层表达式按顺序执行。",
+      "negative": "没有进入依赖闭包的库不会运行其初始化表达式。",
+      "rationale": "第一章给出使用语义，所列方法验证具体的求值结果或违反上下文时的条件。"
     }
   ]
 }
