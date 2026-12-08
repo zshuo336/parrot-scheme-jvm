@@ -116,6 +116,39 @@ def condition_result(expr):
                 (list 'returned {expr}))"""
 
 
+def read_exceptions(source, chez, output):
+    section_start = source.index("(define exn-tests")
+    section = source[section_start:list_end(source, section_start)]
+    helper = Path(__file__).with_name("reference_r6rs_exceptions.ss")
+    reader = [helper.read_text(encoding="utf-8")]
+    kinds = {"": "store", "/v": "value", "/e": "error"}
+    inputs = []
+    for match in re.finditer(r"\(make-r6test(/v|/e|)\s", section):
+        line = source.count("\n", 0, section_start + match.start()) + 1
+        kind = kinds[match[1]]
+        form_end = list_end(section, match.start())
+        inputs.append((line, kind, section[match.start():form_end]))
+        reader.append(f"(emit-{kind} {line} " + section[match.end():form_end])
+    if Counter(kind for _, kind, _ in inputs) != {"value": 21, "error": 6, "store": 13}:
+        raise ValueError("异常处理用例与固定归档不符")
+    rows = iter(run_reader(reader, chez, output))
+    cases = []
+    for line, kind, form in inputs:
+        if next(rows, None) != str(line):
+            raise ValueError("异常处理用例行号不符")
+        body = next(rows)
+        answers = [next(rows) for _ in range(int(next(rows)))]
+        tested = f"""(guard (e (else (list 'raised
+                                 (cond ((non-continuable-violation? e) 'non-continuable)
+                                       ((assertion-violation? e) 'assertion)
+                                       ((integer? e) e) (else 'unexpected)))))
+                      (call-with-values (lambda () {body}) (lambda vs (cons 'returned vs))))"""
+        cases.append((line, kind, tested, form, answers))
+    if next(rows, None) is not None:
+        raise ValueError("异常处理清单有多余行")
+    return cases
+
+
 def read_letrec(source, chez, output):
     """按模型接受多个合法终态，保留每个程序的原始返回值或条件类型。"""
     section = source.index("(define letrec-tests")
@@ -177,9 +210,10 @@ def observation(line, kind, expr, expected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    readers = {"values": read_values, "dynamic-wind": read_wind, "letrec": read_letrec}
+    readers = {"values": read_values, "dynamic-wind": read_wind, "letrec": read_letrec,
+               "exceptions": read_exceptions}
     parser.add_argument("--suite", choices=readers, default="values",
-                        help="核对直接值与异常、动态环境或递归绑定的可观察结果")
+                        help="选择值与异常、动态环境、递归绑定或异常处理模型")
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--chez-runtime", type=Path, required=True)
     parser.add_argument("--jar", type=Path, required=True)
