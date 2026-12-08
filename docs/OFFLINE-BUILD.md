@@ -21,3 +21,5 @@ bash rebuild.sh ../scheme-build
 ```sh
 python3 -B tools/package_offline_build.py /发布目录 /输出目录/parrot-scheme-jvm-offline-build.zip
 ```
+
+工具同时生成同名的 `.zip.sha256` 文件。接收方取得两个文件后，在其所在目录运行 `sha256sum -c parrot-scheme-jvm-offline-build.zip.sha256`，校验通过后再解压。

@@ -22,7 +22,7 @@ def digest(data):
 
 
 def package(release, output, mirror):
-    if output.exists():
+    if os.path.lexists(output):
         raise FileExistsError(output)
     expected = dict(line.split(maxsplit=1)[::-1] for line in (release / "SHA256SUMS").read_text().splitlines())
     for name in (SOURCE, SDK):
@@ -87,6 +87,17 @@ def package(release, output, mirror):
             add("published-jars.sha256", published.encode("ascii"))
             add("published-sdk.sha256", f"{expected[SDK]}  {SDK}\n".encode("ascii"))
             add("SHA256SUMS", "".join(hashes).encode("utf-8"))
+        # 先准备整包摘要。仅当相邻清单已就绪才让最终 ZIP 可见。
+        manifest = output.with_name(output.name + ".sha256")
+        filename = output.name.replace("\\", "\\\\").replace("\n", "\\n")
+        prefix = "\\" if filename != output.name else ""
+        checksum_file = work / "bundle.sha256"
+        checksum_file.write_text(f"{prefix}{digest(payload.read_bytes())}  {filename}\n", encoding="utf-8")
+        try:
+            os.link(checksum_file, manifest)
+        except FileExistsError:
+            if manifest.is_symlink() or not manifest.is_file() or manifest.read_bytes() != checksum_file.read_bytes():
+                raise
         os.link(payload, output)
 
 
