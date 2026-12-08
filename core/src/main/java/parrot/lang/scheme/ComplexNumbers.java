@@ -270,7 +270,8 @@ final class ComplexNumbers {
         }
         return false;
     }
-    private static Value exactCartesian(Value x,Value y,char op) {
+    static Value exactCartesian(Value x,Value y,char op) {
+        if (!(x instanceof Value.Cpx || y instanceof Value.Cpx)) return Primitives.exactCalculation(x,y,op);
         // Intermediate products are not public results and can exceed the public exact-size limit.
         Value a=realPart(x),b=imaginaryPart(x),c=realPart(y),d=imaginaryPart(y);
         Value ac=Primitives.exactCalculation(a,c,'*'),bd=Primitives.exactCalculation(b,d,'*');

@@ -25,7 +25,9 @@ public final class IntrinsicLimitProbe {
         try (Engine engine = new Engine()) {
             restricted(engine, "(expt 2 65537)");
             restricted(engine, "(expt 2 65536)");
-            restricted(engine, "(expt 1+i 65537)");
+            restricted(engine, "(expt 1+i 131072)");
+            require("#t".equals(evaluate(engine, "(let ((n (expt 2 32768))) "
+                + "(= (expt 1+i 65537) (make-rectangular n n)))")), "representable exact complex power");
             require("#f".equals(evaluate(engine, "(string->number \"#e1e30000\")")), "string->number");
             restricted(engine, "(get-datum (open-string-input-port "
                 + "(string-append (make-string 150 #\\() \"0\" (make-string 150 #\\)))))");

@@ -148,23 +148,34 @@ final class NumericLibrary {
     }
     static Value exactIntegerPower(Value base, BigInteger power, Source.Span span) {
         BigInteger magnitude = power.abs();
-        if (magnitude.compareTo(BigInteger.valueOf(65536)) > 0) {
-            // Only the four rational Cartesian fourth roots of unity repeat after four powers.
+        // For a reduced Gaussian fraction A/B let H=max(norm(A),norm(B)).
+        // H(z^k)=H(z)^|k|, including reciprocals. Two rational coordinates
+        // of at most b bits yield H <= 2^(4b+1) by clearing their denominators.
+        // Each reduced coordinate of an intermediate power has numerator and
+        // denominator at most H: multiply A by conjugate(B) over norm(B).
+        int resultBits = Primitives.MAX_EXACT_BITS;
+        int exponentLimit = base instanceof Value.Cpx ? 4 * resultBits + 1 : resultBits;
+        if (magnitude.compareTo(BigInteger.valueOf(exponentLimit)) > 0) {
             Value axis = base;
             if (base instanceof Value.Cpx && ComplexNumbers.zero(ComplexNumbers.realPart(base)))
                 axis = ComplexNumbers.imaginaryPart(base);
             if (!(axis instanceof Value.Int) || !((Value.Int) axis).value.abs().equals(BigInteger.ONE))
-                throw new Source.Error("restriction", "Exponent limit exceeded", span);
+                throw new Source.Error("restriction", "Exact power exceeds the supported result size", span);
             magnitude = magnitude.and(BigInteger.valueOf(3));
         }
-        Value result = new Value.Int(1);
-        Value factor = base;
-        for (int remaining = magnitude.intValue(); remaining > 0; remaining >>>= 1) {
+        Value one = new Value.Int(1);
+        if (magnitude.signum() == 0) return one;
+        Value result = one;
+        Value factor = power.signum() < 0 ? ComplexNumbers.exactCartesian(one, base, '/') : base;
+        for (int bit = 0; bit < magnitude.bitLength(); bit++) {
             RuntimeChecks.check();
-            if ((remaining & 1) != 0) result = Primitives.calculate(result, factor, '*', span);
-            if (remaining > 1) factor = Primitives.calculate(factor, factor, '*', span);
+            if (magnitude.testBit(bit))
+                result = result == one ? factor
+                    : Primitives.bounded(ComplexNumbers.exactCartesian(result, factor, '*'), span, exponentLimit + 1);
+            if (bit + 1 < magnitude.bitLength())
+                factor = Primitives.bounded(ComplexNumbers.exactCartesian(factor, factor, '*'), span, exponentLimit + 1);
         }
-        return power.signum() < 0 ? Primitives.calculate(new Value.Int(1), result, '/', span) : result;
+        return Primitives.bounded(result, span);
     }
 
     private static double scaledSqrt(Value positive) {

@@ -27,7 +27,7 @@ class IntrinsicLimitTest {
         }
     }
     @Test void exactMagnitudeExponentAndConversionLimitsAreCatchable() {
-        restricted("(expt 2 65537)", "(expt 2 65536)", "(expt 1+i 65537)",
+        restricted("(expt 2 65537)", "(expt 2 65536)", "(expt 1+i 131072)",
             "(bitwise-copy-bit 0 (expt 2 100) 1)");
     }
     @Test void numericStringConversionReturnsFalseForUnrepresentableInputs() {

@@ -266,6 +266,14 @@
         "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.8",
         "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.4"
       ]
+    },
+    {
+      "id": "exact-complex-large-integer-power",
+      "program": "#!r6rs\n(import (rnrs))\n(define (check z exponent expected)\n  (let ((actual (expt z exponent)))\n    (and (exact? actual) (= actual expected))))\n(define n (bitwise-arithmetic-shift-left 1 32768))\n(define q (/ 1 (* 2 n)))\n(write (list (check 1+i 65537 (make-rectangular n n))\n             (check 1+i -65537 (make-rectangular q (- q)))\n             (check 1/2+1/2i -65537 (make-rectangular n (- n)))))\n(newline)\n(define large (bitwise-arithmetic-shift-left 1 65535))\n(write (check 1/2+1/2i -131071 (make-rectangular large large)))\n(newline)\n",
+      "stdout": "(#t #t #t)\n#t\n",
+      "sections": [
+        "11.7.4.3"
+      ]
     }
   ]
 }

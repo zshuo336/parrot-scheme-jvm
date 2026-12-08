@@ -187,10 +187,13 @@ final class Primitives {
     static final int MAX_EXACT_BITS = 65536;
 
     static Value bounded(Value value, Source.Span span) {
+        return bounded(value, span, MAX_EXACT_BITS);
+    }
+    static Value bounded(Value value, Source.Span span, int bits) {
         if (value instanceof Value.Cpx) {
-            bounded(((Value.Cpx)value).real,span); bounded(((Value.Cpx)value).imaginary,span); return value;
+            bounded(((Value.Cpx)value).real,span,bits); bounded(((Value.Cpx)value).imaginary,span,bits); return value;
         }
-        if (exact(value) && (numerator(value).bitLength() > MAX_EXACT_BITS || denominator(value).bitLength() > MAX_EXACT_BITS))
+        if (exact(value) && (numerator(value).bitLength() > bits || denominator(value).bitLength() > bits))
             throw new Source.Error("restriction", "Exact number size limit exceeded", span);
         return value;
     }

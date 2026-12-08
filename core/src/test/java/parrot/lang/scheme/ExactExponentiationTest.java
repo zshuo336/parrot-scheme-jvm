@@ -76,9 +76,18 @@ class ExactExponentiationTest {
     @Test void exactIntegerFastPathsAndPublicBudgetsRemainChecked() {
         assertEquals("(125 1/125 1 0+2i)",evaluate("(list (expt 5 3) (expt 5 -3) (expt 5 0) (expt 1+i 2))").toString());
         assertEquals("restriction",assertThrows(Source.Error.class,()->evaluate("(expt 2 65537)")).code);
-        assertEquals("restriction",assertThrows(Source.Error.class,()->evaluate("(expt 1+i 65537)")).code);
+        assertEquals("restriction",assertThrows(Source.Error.class,()->evaluate("(expt 1+i 131072)")).code);
         assertEquals("restriction",assertThrows(Source.Error.class,()->evaluate("(expt 2 65536)")).code);
         assertEquals("1", evaluate("(expt -1 (/ (expt 10 400) 2))").toString());
+    }
+    @Test void exactComplexIntegerPowersUseTheRepresentableComponents() {
+        String scale = "(expt 2 32768)";
+        assertEquals("#t", evaluate("(let ((n " + scale + ")) "
+            + "(= (expt 1+i 65537) (make-rectangular n n)))").toString());
+        assertEquals("#t", evaluate("(let ((n (/ 1 (* 2 " + scale + ")))) "
+            + "(= (expt 1+i -65537) (make-rectangular n (- n))))").toString());
+        assertEquals("#t", evaluate("(let ((n " + scale + ")) "
+            + "(= (expt 1/2+1/2i -65537) (make-rectangular n (- n))))").toString());
     }
     @Test void inexactBranchCutsAndTrueNonfiniteArgumentsKeepTheirPath() {
         assertEquals("#t",evaluate("(and (< (imag-part (expt -4.0-0.0i 0.5)) -1.99) "
