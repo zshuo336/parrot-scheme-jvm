@@ -96,6 +96,11 @@
       "path": "core/src/test/java/parrot/lang/scheme/DescriptorContractTest.java",
       "class": "parrot.lang.scheme.DescriptorContractTest",
       "method": "evalChecksItsArityAndEnvironmentDomainWhileAllowingEmptyEnvironments"
+    },
+    "explicit-syntax": {
+      "path": "core/src/test/java/parrot/lang/scheme/EvalConditionTest.java",
+      "class": "parrot.lang.scheme.EvalConditionTest",
+      "method": "evalPreservesExplicitTransformerConditionsAndTheOffendingIdentifier"
     }
   },
   "obligations": [
@@ -246,6 +251,23 @@
       "positive": "逐类型独立模型、原对象身份、元数据和公共参数域，关联候选原始方法。",
       "negative": "错误参数数目、错误对象域和缺失分量；空谓词总布尔与opaque例外单验。",
       "rationale": "正文要求与实现政策分别记录；记录field-names修改不影响描述符仅为本地政策；不为条件载荷擅加正文未要求的类型约束。"
+    },
+    {
+      "id": "EVAL-EXPLICIT-SYNTAX-CONDITION",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.9",
+      "quote": "The condition has condition type &syntax with form and subform as the value of its fields.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "eval 展开时保留宏提供的条件对象及其字段。",
+      "implementation": [
+        "eval"
+      ],
+      "tests": [
+        "explicit-syntax"
+      ],
+      "positive": "核对 who、message、原始宏使用及出错标识符，处理后复用环境。",
+      "negative": "宏的 subform 不能被整个 eval 表达式或假值替换。",
+      "rationale": "从冻结章节引用原文，正反例关联已执行的测试方法。"
     }
   ],
   "declarations": [

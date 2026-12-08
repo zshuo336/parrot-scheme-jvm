@@ -1120,6 +1120,80 @@
         "超深度、超源码字节数；不能把资源拒绝说成标准不合法"
       ],
       "rationale": "这里只记录现有局部政策；统一 VM 内存预算仍是 L05 未完成项。"
+    },
+    {
+      "id": "DATUM-BOOLEAN",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.5",
+      "quote": "external representations #t and #f",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "真和假按标准拼写读入。",
+      "implementation": [
+        "token"
+      ],
+      "tests": [
+        "booleans",
+        "boundary"
+      ],
+      "positive": "Reader 与端口读入两种真值。",
+      "negative": "在布尔词法单元后连接非法字符触发词法错误。",
+      "rationale": "从冻结章节引用原文，正反例关联已执行的测试方法。"
+    },
+    {
+      "id": "DATUM-COMPOUND",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.3",
+      "quote": "constructs for forming compound data",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "按定界符读入点对、列表、向量和字节向量。",
+      "implementation": [
+        "list",
+        "datum"
+      ],
+      "tests": [
+        "datum",
+        "compound"
+      ],
+      "positive": "嵌套复合 datum 与括号、方括号中的点尾。",
+      "negative": "拒绝未配对定界符、缺失点尾和多余元素。",
+      "rationale": "从冻结章节引用原文，正反例关联已执行的测试方法。"
+    },
+    {
+      "id": "DATUM-VECTOR",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.3.3",
+      "quote": "represented using the notation #(<datum> ...)",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "向量外部形式允许空向量和嵌套元素。",
+      "implementation": [
+        "list",
+        "datum"
+      ],
+      "tests": [
+        "datum",
+        "compound"
+      ],
+      "positive": "读取标准示例中的数、嵌套列表和字符串。",
+      "negative": "向量中出现显式点尾时报告词法错误。",
+      "rationale": "从冻结章节引用原文，正反例关联已执行的测试方法。"
+    },
+    {
+      "id": "DATUM-OCTETS",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.3.4",
+      "quote": "where the <u8>s represent the octets of the bytevector",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "按精确八位无符号整数读取字节向量。",
+      "implementation": [
+        "list",
+        "datum"
+      ],
+      "tests": [
+        "datum"
+      ],
+      "positive": "读取空字节向量以及 2、24、123。",
+      "negative": "拒绝负数、256、不精确数、分数、标识符和点尾。",
+      "rationale": "从冻结章节引用原文，正反例关联已执行的测试方法。"
     }
   ]
 }

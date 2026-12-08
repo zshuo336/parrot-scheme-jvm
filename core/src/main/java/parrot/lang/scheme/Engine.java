@@ -1191,6 +1191,7 @@ public final class Engine implements AutoCloseable {
                                 Compiler.Code evaluated;
                                 try { evaluated=program.resolver.compiler().compileExpression(new DynamicEval(span,cancelled).datum(args.get(0)),environment.imports); }
                                 catch(Source.Error failure) {
+                                    if (failure.raised.isPresent()) throw failure;
                                     if(!failure.code.equals("compile")&&!failure.code.equals("syntax"))throw failure;
                                     Value condition=new Value.Condition(List.of(Conditions.simple("&syntax",List.of(args.get(0),Value.FALSE)),
                                         Conditions.simple("&message",List.of(new Value.Str(failure.getMessage(),false)))));

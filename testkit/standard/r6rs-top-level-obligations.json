@@ -212,6 +212,29 @@
         "表达式后再次define x，或define/define-syntax覆盖已导入+，均拒绝"
       ],
       "rationale": "topLevelProgram与interaction分别建模；交错标记不参与重复/导入绑定许可。"
+    },
+    {
+      "id": "TOP-INTERLEAVED-EVALUATION",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-11.html#node_sec_8.2",
+      "quote": "evaluating its definitions and expressions",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "顶层程序中的表达式可以出现在定义之前，按展开后的正文求值。",
+      "implementation": [
+        "program",
+        "body",
+        "sequence"
+      ],
+      "tests": [
+        "order",
+        "forward",
+        "macro",
+        "values",
+        "packaged"
+      ],
+      "positive": "记录源顺序中的副作用、宏生成定义和非最终表达式的多值。",
+      "negative": "前向读取得到未初始化错误，受保护的作用域内仍按相应正文规则处理。",
+      "rationale": "从冻结章节引用原文，正反例关联已执行的测试方法。"
     }
   ]
 }

@@ -59,6 +59,21 @@ class EvalConditionTest {
         Source.Error failure=assertThrows(Source.Error.class,()->new Engine().evaluate("program","(import (rnrs)) (set! + 2)"));
         assertEquals("compile",failure.code);
     }
+    @Test void evalPreservesExplicitTransformerConditionsAndTheOffendingIdentifier() {
+        String program = IMPORTS
+            + "(define env (environment '(for (rnrs) run expand))) "
+            + "(define (inspect expr) (guard (c ((syntax-violation? c) "
+            + "(list (condition-who c) (condition-message c) (syntax->datum (syntax-violation-form c)) "
+            + "(identifier? (syntax-violation-subform c)) (syntax->datum (syntax-violation-subform c))))) "
+            + "(eval expr env))) "
+            + "(define expr '(let-syntax ((m (lambda (s) (syntax-case s () "
+            + "[(_ item) (syntax-violation 'custom \"bad item\" s #'item)])))) (m bad))) "
+            + "(list (inspect expr) (eval '(+ 40 2) env))";
+        try (Engine engine = new Engine()) {
+            assertEquals("((custom \"bad item\" (m bad) #t bad) 42)",
+                engine.evaluate("eval-transformer.ss", program).value.toString());
+        }
+    }
     @Test void nestedEvalAndReportEnvironmentsRemainReusableAfterSyntaxErrors() {
         assertEquals("(#f #t)",classify("(eval '(set! + 2) (environment '(rnrs)))","(environment '(rnrs) '(rnrs eval))"));
         assertEquals("(#f #t)",new Engine().evaluate("report","(import (rnrs) (rnrs eval) (rnrs r5rs)) "

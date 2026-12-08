@@ -280,6 +280,15 @@
       ],
       "program": "(import (rnrs) (rnrs eval) (rnrs r5rs)) (write (guard (c (else (list (assertion-violation? c) (syntax-violation? c)))) (eval '(guard (c ((syntax-violation? c) (let ((form (syntax-violation-form c))) (if (equal? form '(if #t)) form (syntax->datum form))))) (eval '(if #t) (environment '(rnrs)))) (environment '(rnrs) '(rnrs eval))))) (newline)",
       "stdout": "(if #t)\n"
+    },
+    {
+      "id": "eval-propagates-explicit-transformer-syntax-condition",
+      "sections": [
+        "16",
+        "12.9"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define env (environment '(for (rnrs) run expand)))\n(write (guard (c (else (list (syntax-violation? c)\n                             (and (who-condition? c) (condition-who c))\n                             (condition-message c)\n                             (syntax->datum (syntax-violation-form c))\n                             (syntax->datum (syntax-violation-subform c)))))\n  (eval '(let-syntax ((m (lambda (s) (syntax-case s () [(_ item) (syntax-violation 'custom \"bad item\" s #'item)])))) (m bad)) env)))\n(newline)\n",
+      "stdout": "(#t custom \"bad item\" (m bad) bad)\n"
     }
   ]
 }
