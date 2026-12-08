@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "primitive-five-literals",
+      "sections": [
+        "9.1"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define env (environment))\n(write (list (eval 145932 env) (eval #t env) (eval #f env)\n             (char->integer (eval #\\x1f642 env)) (eval \"abc\" env)\n             (bytevector->u8-list (eval #vu8(2 24 123) env))))\n(newline)\n",
+      "stdout": "(145932 #t #f 128578 \"abc\" (2 24 123))\n"
+    },
+    {
+      "id": "primitive-input-alias",
+      "sections": [
+        "9.1"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-strings) (rnrs eval))\n(define env (environment '(rnrs)))\n(define w (string #\\a))\n(define b (make-bytevector 1 7))\n(define result (eval (list 'list w b) env))\n(string-set! w 0 #\\z)\n(bytevector-u8-set! b 0 9)\n(write (list (car result) (bytevector-u8-ref (cadr result) 0) w (bytevector-u8-ref b 0)))\n(newline)\n",
+      "stdout": "(\"a\" 7 \"z\" 9)\n"
+    },
+    {
+      "id": "primitive-locations",
+      "sections": [
+        "9.1"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define x 28)\n(define (outer) x)\n(write (let ((x 7))\n  (let ((read (lambda () x)))\n    (set! x 42)\n    (list (outer) (read) (let ((x 9)) x)))))\n(newline)\n",
+      "stdout": "(28 42 9)\n"
+    },
+    {
+      "id": "primitive-reference-errors",
+      "sections": [
+        "9.1"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define env (environment '(rnrs)))\n(define (invalid datum)\n  (guard (c (else (syntax-violation? c))) (eval datum env) #f))\n(write (map invalid '(absent (if #f absent 42) (lambda () absent) () #(1) (list 2 . 3))))\n(newline)\n(write (eval '(+ 19 23) env))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t)\n42\n"
+    },
+    {
+      "id": "primitive-call-shapes",
+      "sections": [
+        "9.1"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(write (list (+ 3 4) ((if #f + *) 3 4) ((lambda () 42))\n             ((lambda (first . rest) (cons first rest)) 1 2 3)))\n(newline)\n",
+      "stdout": "(7 12 42 (1 2 3))\n"
+    },
+    {
+      "id": "primitive-call-errors",
+      "sections": [
+        "9.1"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define env (environment '(rnrs)))\n(define (invalid expr)\n  (guard (c (else (assertion-violation? c))) (eval expr env) #f))\n(write (map invalid '((3 4) ((lambda (x) x)) ((lambda () 1) 2)\n                     (car) (car '(1) '(2)) ((case-lambda (() 0) ((a b) a)) 1))))\n(newline)\n",
+      "stdout": "(#t #t #t #t #t #t)\n"
+    },
+    {
+      "id": "primitive-call-order",
+      "sections": [
+        "9.1"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define events '())\n(define (step id result)\n  (set! events (cons id events))\n  (let ((x (+ 20 22)))\n    (set! events (cons (- id) events))\n    result))\n(define value ((step 1 list) (step 2 'a) (step 3 'b)))\n(write (list value (and (member (reverse events)\n  '((1 -1 2 -2 3 -3) (1 -1 3 -3 2 -2) (2 -2 1 -1 3 -3)\n    (2 -2 3 -3 1 -1) (3 -3 1 -1 2 -2) (3 -3 2 -2 1 -1))) #t)))\n(newline)\n",
+      "stdout": "((a b) #t)\n"
+    },
+    {
+      "id": "primitive-keyword-scope",
+      "sections": [
+        "9.2"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define-syntax op (syntax-rules () ((_ x) (+ x 1))))\n(define wrap 11)\n(write (list (let ((op (lambda (x) (* x 2)))) (op 7))\n             (let-syntax ((wrap (identifier-syntax 9))) wrap)\n             (let ((+ *)) (op 10)) wrap))\n(newline)\n",
+      "stdout": "(14 9 11 11)\n"
+    },
+    {
+      "id": "primitive-macro-forms",
+      "sections": [
+        "9.2"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define data 1)\n(define-syntax ref (identifier-syntax (_ data) ((set! _ val) (set! data val))))\n(define-syntax dotted (syntax-rules () ((_ x . tail) (list x 'tail))))\n(define-syntax protect (syntax-rules () ((_ x) (let ((tmp 3)) (+ x tmp)))))\n(define tmp 90)\n(set! ref 42)\n(write (list ref (dotted 7 . end) (protect tmp)\n             (letrec-syntax ((a (syntax-rules () ((_ x) (b x))))\n                             (b (syntax-rules () ((_ x) x)))) (a 8))))\n(newline)\n",
+      "stdout": "(42 (7 end) 93 8)\n"
+    },
+    {
+      "id": "primitive-macro-literal-mutation",
+      "sections": [
+        "9.1"
+      ],
+      "program": "#!r6rs\n(import (for (rnrs) run expand) (rnrs mutable-strings))\n(define-syntax w (lambda (s) (string #\\a)))\n(define-syntax b (lambda (s) (make-bytevector 1 7)))\n(let* ((text (w)) (bytes (b))\n       (p (guard (c (else (assertion-violation? c))) (string-set! text 0 #\\z) #f))\n       (q (guard (c (else (assertion-violation? c))) (bytevector-u8-set! bytes 0 9) #f)))\n  (write (list p q text (bytevector-u8-ref bytes 0))) (newline))\n",
+      "stdout": "(#t #t \"a\" 7)\n"
+    },
+    {
+      "id": "primitive-eval-macro-literal",
+      "sections": [
+        "9.1"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs eval))\n(define env (environment '(for (rnrs) run expand)))\n(write (eval '(let-syntax ((b (lambda (s) (make-bytevector 1 7))))\n                (guard (c (else (assertion-violation? c))) (bytevector-u8-set! (b) 0 9) #f))\n             env))\n(newline)\n",
+      "stdout": "#t\n"
+    }
+  ]
+}

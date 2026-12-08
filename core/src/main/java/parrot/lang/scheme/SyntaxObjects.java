@@ -152,9 +152,14 @@ final class SyntaxObjects {
                 return new Datum(new Datum.Vector(elements),span);
             } finally { active.remove(value); }
         }
+        return literalDatum(value,span);
+    }
+    private static Datum literalDatum(Value value,Source.Span span) {
         if(value==Value.NIL)return new Datum(new Datum.Form(List.of()),span);
-        if(value instanceof Value.Str)return new Datum(new Value.Str(((Value.Str)value).text(),false),span);
-        if(value instanceof Value.Bytes)return new Datum(new Value.Bytes(TextCodecs.bytes((Value.Bytes)value),false),span);
+        if(value instanceof Value.Str && ((Value.Str)value).mutable)
+            return new Datum(new Value.Str(((Value.Str)value).text(),false),span);
+        if(value instanceof Value.Bytes && ((Value.Bytes)value).mutable)
+            return new Datum(new Value.Bytes(TextCodecs.bytes((Value.Bytes)value),false),span);
         return new Datum(value,span);
     }
     List<Value> listElements(Value value) {
@@ -225,7 +230,7 @@ final class SyntaxObjects {
                     return new Datum(new Datum.Vector(parts),span);
                 } finally { active.remove(value); }
             }
-            return new Datum(value==Value.NIL?new Datum.Form(List.of()):value,span);
+            return literalDatum(value,span);
         }
         Datum datum(Datum datum,Wrapped wrapped,int depth) {
             tick(depth); Object value=datum.value;

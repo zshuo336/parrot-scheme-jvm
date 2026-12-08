@@ -1,0 +1,410 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "主报告第 9 章的原始语法、过程调用以及宏的作用域与常量。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "literal": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxObjects.java",
+      "symbol": "private static Datum literalDatum("
+    },
+    "datum": {
+      "path": "core/src/main/java/parrot/lang/scheme/DynamicEval.java",
+      "symbol": "Datum datum(Value value)"
+    },
+    "expression": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private void expression(Code code, Datum datum, boolean tail, boolean definitions)"
+    },
+    "variable": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private Object globalOperand("
+    },
+    "call": {
+      "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
+      "symbol": "case CALL: case TAILCALL:"
+    },
+    "macro": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxObjects.java",
+      "symbol": "static Datum expansion("
+    }
+  },
+  "tests": {
+    "literals": {
+      "path": "core/src/test/java/parrot/lang/scheme/PrimitiveSyntaxTest.java",
+      "method": "allFiveLiteralKindsEvaluateWithoutAnImportedBinding",
+      "class": "parrot.lang.scheme.PrimitiveSyntaxTest"
+    },
+    "snapshot": {
+      "path": "core/src/test/java/parrot/lang/scheme/PrimitiveSyntaxTest.java",
+      "method": "retainedTransformerStorageCannotRewriteEarlierOutput",
+      "class": "parrot.lang.scheme.PrimitiveSyntaxTest"
+    },
+    "immutable": {
+      "path": "core/src/test/java/parrot/lang/scheme/PrimitiveSyntaxTest.java",
+      "method": "transformerResultsBecomeImmutableConstants",
+      "class": "parrot.lang.scheme.PrimitiveSyntaxTest"
+    },
+    "eval": {
+      "path": "core/src/test/java/parrot/lang/scheme/PrimitiveSyntaxTest.java",
+      "method": "evalLiteralsDetachFromMutableInputAndProtectMacroOutput",
+      "class": "parrot.lang.scheme.PrimitiveSyntaxTest"
+    },
+    "references": {
+      "path": "core/src/test/java/parrot/lang/scheme/PrimitiveSyntaxTest.java",
+      "method": "primitiveReferencesCallsAndKeywordsHaveDistinctContexts",
+      "class": "parrot.lang.scheme.PrimitiveSyntaxTest"
+    },
+    "order": {
+      "path": "core/src/test/java/parrot/lang/scheme/PrimitiveSyntaxTest.java",
+      "method": "operatorAndOperandsRunOnceInASequentialOrder",
+      "class": "parrot.lang.scheme.PrimitiveSyntaxTest"
+    },
+    "head": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxProtocolTest.java",
+      "method": "operatorGetterBindsItsNameAndKeepsEveryArgument",
+      "class": "parrot.lang.scheme.IdentifierSyntaxProtocolTest"
+    },
+    "setter": {
+      "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxProtocolTest.java",
+      "method": "setterTargetAndRepeatedListPatternShareTheInputContext",
+      "class": "parrot.lang.scheme.IdentifierSyntaxProtocolTest"
+    },
+    "dotted": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxRulesTest.java",
+      "method": "vectorDottedPatternsAndQuotedTemplatesWork",
+      "class": "parrot.lang.scheme.SyntaxRulesTest"
+    },
+    "capture": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxRulesTest.java",
+      "method": "introducedBindingsCannotCaptureUseSiteVariables",
+      "class": "parrot.lang.scheme.SyntaxRulesTest"
+    },
+    "definition": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxRulesTest.java",
+      "method": "introducedFreeReferencesUseTheirDefiningBindings",
+      "class": "parrot.lang.scheme.SyntaxRulesTest"
+    }
+  },
+  "declarations": [
+    {
+      "id": "declaration-ca9907d525037e00baaf",
+      "signature": "<number> syntax",
+      "positive": [
+        "literals"
+      ],
+      "negative": [
+        "references"
+      ]
+    },
+    {
+      "id": "declaration-82e936acbf35b412c795",
+      "signature": "<boolean> syntax",
+      "positive": [
+        "literals"
+      ],
+      "negative": [
+        "references"
+      ]
+    },
+    {
+      "id": "declaration-e0682d4b7059abfa8e4b",
+      "signature": "<character> syntax",
+      "positive": [
+        "literals"
+      ],
+      "negative": [
+        "references"
+      ]
+    },
+    {
+      "id": "declaration-8d34af064c56df2ffade",
+      "signature": "<string> syntax",
+      "positive": [
+        "literals"
+      ],
+      "negative": [
+        "immutable",
+        "eval"
+      ]
+    },
+    {
+      "id": "declaration-565496ccea9138535622",
+      "signature": "<bytevector> syntax",
+      "positive": [
+        "literals"
+      ],
+      "negative": [
+        "immutable",
+        "eval"
+      ]
+    },
+    {
+      "id": "declaration-3b6e05ecb1a5a7cbd74a",
+      "signature": "<variable> syntax",
+      "positive": [
+        "references"
+      ],
+      "negative": [
+        "references"
+      ]
+    },
+    {
+      "id": "declaration-c97fee9a9a3e0f0e117d",
+      "signature": "(<operator> <operand1> ...) syntax",
+      "positive": [
+        "references",
+        "order"
+      ],
+      "negative": [
+        "references"
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "PRIM-IMPORTS",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-12.html",
+      "quote": "A few form types are always available independent of imported libraries",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "原始表达式不依赖额外语法关键字。",
+      "implementation": [
+        "expression",
+        "datum"
+      ],
+      "tests": [
+        "literals",
+        "references"
+      ],
+      "positive": "空环境中的五类自求值常量。",
+      "negative": "空环境中引用无绑定名称。",
+      "rationale": "表达式分类与实际标识符绑定分开处理。"
+    },
+    {
+      "id": "PRIM-EXPRESSION",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-12.html#node_sec_9.1",
+      "quote": "which may occur in the place of <expression> syntactic variables",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "原始表达式可嵌入运算符、实参和闭包。",
+      "implementation": [
+        "expression",
+        "call"
+      ],
+      "tests": [
+        "references",
+        "order"
+      ],
+      "positive": "条件表达式选出被调过程。",
+      "negative": "空表不能放在表达式位置。",
+      "rationale": "检查表达式位置后再分派调用。"
+    },
+    {
+      "id": "PRIM-SELF",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-12.html#node_sec_Temp_14",
+      "quote": "evaluates “to itself”",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "数字、布尔、字符、字符串和字节向量自求值。",
+      "implementation": [
+        "expression",
+        "datum"
+      ],
+      "tests": [
+        "literals",
+        "eval"
+      ],
+      "positive": "正负布尔、非空字符串与字节向量。",
+      "negative": "裸向量与空表不能作为这五种常量。",
+      "rationale": "在空环境求值，排除隐式操作符依赖。"
+    },
+    {
+      "id": "PRIM-IMMUTABLE",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-12.html#node_sec_Temp_14",
+      "quote": "the value of a literal expression is immutable.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "宏输出和动态求值得到的字面量保持不可变。",
+      "implementation": [
+        "literal",
+        "datum",
+        "expression"
+      ],
+      "tests": [
+        "immutable",
+        "snapshot",
+        "eval"
+      ],
+      "positive": "宏仍可修改自己的字符串和字节向量。",
+      "negative": "调用方写入已展开常量触发本 VM 的断言条件。",
+      "rationale": "保存展开时的值，跨阶段隔离可变对象。§5.10 推荐对非法写入引发断言。"
+    },
+    {
+      "id": "PRIM-LOCATION",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-12.html#node_sec_Temp_15",
+      "quote": "the value stored in the location to which the variable is bound",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "按词法绑定读取当前位置。",
+      "implementation": [
+        "variable",
+        "expression"
+      ],
+      "tests": [
+        "references"
+      ],
+      "positive": "闭包观察到 set! 后的新值。",
+      "negative": "同名局部变量不得覆盖宏定义处的自由引用。",
+      "rationale": "闭包读取绑定位置，局部遮蔽只影响相应范围。"
+    },
+    {
+      "id": "PRIM-UNBOUND",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-12.html#node_sec_Temp_15",
+      "quote": "It is a syntax violation to reference an unboundvariable.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "未绑定引用在展开或编译时引发语法违规。",
+      "implementation": [
+        "variable"
+      ],
+      "tests": [
+        "references"
+      ],
+      "positive": "显式环境中的有效绑定可求值。",
+      "negative": "未调用 lambda 中的未绑定标识符也要拒绝。",
+      "rationale": "§5.5 要求语法条件；§9.1 未单列其他复合条件。"
+    },
+    {
+      "id": "PRIM-CALL",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-12.html#node_sec_Temp_16",
+      "quote": "the resulting procedure is passed the resulting arguments",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "求值所得过程按原实参位置接收结果。",
+      "implementation": [
+        "expression",
+        "call"
+      ],
+      "tests": [
+        "references",
+        "order"
+      ],
+      "positive": "计算得到的乘法过程接收 3、4。",
+      "negative": "运算符为数字时须拒绝。",
+      "rationale": "参数传递顺序独立于表达式求值次序。"
+    },
+    {
+      "id": "PRIM-ORDER",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-12.html#node_sec_Temp_16",
+      "quote": "consistent with some sequential order of evaluation",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "运算符和各实参各求值一次，效果与某种顺序执行一致。",
+      "implementation": [
+        "expression",
+        "call"
+      ],
+      "tests": [
+        "order"
+      ],
+      "positive": "三个有副作用的表达式接受六种合法顺序。",
+      "negative": "重复、遗漏、交错或交换实际参数位置均使断言失败。",
+      "rationale": "检测各表达式进入退出以及过程见到的实参。"
+    },
+    {
+      "id": "PRIM-ASSERTION",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-12.html#node_sec_Temp_16",
+      "quote": "an exception with condition type &assertion is raised",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "非过程调用和参数数量不匹配引发断言违规。",
+      "implementation": [
+        "call"
+      ],
+      "tests": [
+        "references"
+      ],
+      "positive": "二元过程传入两个实参。",
+      "negative": "调用数字或缺少必需参数。",
+      "rationale": "用 Scheme 条件谓词核验，避免依赖诊断文本。"
+    },
+    {
+      "id": "PRIM-EMPTY",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-12.html#node_sec_Temp_16",
+      "quote": "() is not a syntactically valid expression",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "空表不能当作应用表达式。",
+      "implementation": [
+        "expression"
+      ],
+      "tests": [
+        "references"
+      ],
+      "positive": "零实参调用有运算符。",
+      "negative": "空应用经 eval 触发语法条件。",
+      "rationale": "引用的空表是数据，位于表达式位置的空表需要拒绝。"
+    },
+    {
+      "id": "PRIM-FORMS",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-12.html#node_sec_9.2",
+      "quote": "improper lists, singleton identifiers, or set! forms",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "支持列表、点尾、单个关键字及赋值宏。",
+      "implementation": [
+        "macro",
+        "expression"
+      ],
+      "tests": [
+        "head",
+        "setter",
+        "dotted"
+      ],
+      "positive": "带点尾宏、读取关键字与赋值关键字。",
+      "negative": "赋值模式不得错绑外层标识符。",
+      "rationale": "展开使用调用位置的语法上下文。"
+    },
+    {
+      "id": "PRIM-SCOPE",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-12.html#node_sec_9.2",
+      "quote": "Keywords occupy the same name space as variables.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "关键字和变量共享词法名字空间，可在内层互相遮蔽。",
+      "implementation": [
+        "macro",
+        "variable"
+      ],
+      "tests": [
+        "references",
+        "head"
+      ],
+      "positive": "内层过程遮蔽外层宏。",
+      "negative": "关键字不能穿过同名局部变量绑定。",
+      "rationale": "在原始绑定上区分调用和宏展开。"
+    },
+    {
+      "id": "PRIM-HYGIENE",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-12.html#node_sec_9.2",
+      "quote": "the reference refers to the binding that was visible where the transformer was specified",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "宏引入的局部绑定避免捕获，自由标识符保留定义处绑定。",
+      "implementation": [
+        "macro",
+        "variable"
+      ],
+      "tests": [
+        "capture",
+        "definition",
+        "references"
+      ],
+      "positive": "临时变量与外层同名仍保持独立。",
+      "negative": "使用处重绑 + 不改变宏引用的 +。",
+      "rationale": "同时核对绑定引入与自由引用。"
+    }
+  ]
+}
