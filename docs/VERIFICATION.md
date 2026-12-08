@@ -129,4 +129,30 @@ python3 -B tools/run_r6rs_differential.py --jar "$JAR" --java "$JAVA_HOME/bin/ja
 
 ## 固定版异机复建
 
-维护者将发行版本、提交、测试数和发行 JAR 的 SHA-256 写入 `.github/rebuild.json` 后，GitHub Actions 会在 Ubuntu x86-64 的 JDK 11 和 21 上检出指定标签。每个任务从空 Maven 缓存构建，执行标准库测试、独立 CLI 示例及仓外 Java 调用方。使用发行 JDK 的任务还逐字节核对核心库和 CLI 的 SHA-256。任务附件包含环境、输出、制品摘要及 JUnit XML。可在仓库的 Actions 页面重新运行“固定版异机复建”。
+候选版的清单使用 `prerelease_check: true`，构建机检出清单中的源码提交。正式版使用对应的 Git 标签，并核对它指向同一个提交。
+
+维护者将发行版本、提交、测试数和发行 JAR 的 SHA-256 写入 `.github/rebuild.json` 后，GitHub Actions 会在 Ubuntu x86-64 的 JDK 11 和 21 上分别复建。每个任务从空 Maven 缓存构建，执行标准库测试、独立 CLI 示例及仓外 Java 调用方。使用发行 JDK 的任务还逐字节核对核心库和 CLI 的 SHA-256。任务附件包含环境、输出、制品摘要及 JUnit XML。可在仓库的 Actions 页面重新运行“固定版异机复建”。
+
+## 业务嵌入的两小时长稳
+
+在 Linux 上准备同版的源码归档、二进制 SDK 和 `SHA256SUMS`。选择 JDK 11 或 21，使 `java`、`jar` 和 `javac` 均来自该 JDK。从发行目录执行下面的命令，每次运行都会创建独立的测试目录。
+
+```sh
+set -eu
+release_dir="$PWD"
+sha256sum -c SHA256SUMS
+result_dir=$(mktemp -d)
+cd "$result_dir"
+jar xf "$release_dir/parrot-scheme-jvm-sdk.zip"
+sha256sum -c SHA256SUMS
+tar -xzf "$release_dir/parrot-scheme-jvm-source.tar.gz" parrot-scheme-jvm/testkit/stress
+mkdir classes
+javac -encoding UTF-8 --release 11 -cp 'lib/*' -d classes \
+  parrot-scheme-jvm/testkit/stress/java/parrot/lang/scheme/testkit/LanguageSoak.java
+java -Xms64m -Xmx64m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError \
+  -cp 'classes:lib/*' parrot.lang.scheme.testkit.LanguageSoak 7200 36000 \
+  > observations.jsonl 2> stderr.log
+tail -n 1 observations.jsonl
+```
+
+探针通过公共 SDK 运行加载库、尾调用、多纤程轮转、取消、异步回调及资源耗尽后的再次求值。约每十秒记录一行堆、线程和文件描述符采样。成功运行至少持续 7,200 秒、完成至少 36,000 轮，最后输出带有 `"event":"complete"` 和 `"passed":true` 的 JSON。用另一个 JDK 在新的测试目录执行同一批输入可核对两个运行环境。
