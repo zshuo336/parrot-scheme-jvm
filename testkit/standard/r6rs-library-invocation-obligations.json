@@ -493,6 +493,28 @@
       "positive": "let-div 经 mvlet 使用展开期辅助过程并产生商和余数。",
       "negative": "mvlet 头部含重复标识符时，在展开阶段拒绝。",
       "rationale": "以该节正文确定约束，由对应专项的运行时方法及公开程序核对。"
+    },
+    {
+      "id": "LIB-REPORT-ENTRY",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html",
+      "quote": "distinguishes the phases in which definitions and imports are needed",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "独立库允许导出宏，并在展开与执行时使用相应阶段的导入。",
+      "implementation": [
+        "resolver",
+        "levels",
+        "expansion"
+      ],
+      "tests": [
+        "private",
+        "sums",
+        "third",
+        "official-mvlet"
+      ],
+      "positive": "导出宏可以引用定义库中的私有绑定，阶段移位可以跨库组合。",
+      "negative": "私有名只能通过允许的作用域使用，错误阶段或未导出的导入不构成可见绑定。",
+      "rationale": "§7.1 至 §7.3 给出名字、阶段与完整示例。"
     }
   ]
 }

@@ -49,6 +49,8 @@ python3 -B tools/prepare_unicode_checks.py /path/to/UCD.zip target/ucd-inputs
 bash tools/verify_unicode.sh target/ucd-inputs /path/to/cli.jar target/ucd-results
 ```
 
+词法验收复用 Unicode 15.1 的分类原件。对全部 1,112,064 个标量，按 R6RS §4.1 和 §4.2.1 分别检查空白、词法分隔符、字符串续行空白和物理行尾。每个 ASCII 字符以及 Unicode 类别或属性变化两侧的标量，还会通过 Reader 读取标识符首字符、后续字符和相邻整数。运行结果写入 `Reader.stdout`，失败时报告具体码点和规则。
+
 生成器从 Unicode 数据独立计算预期，JVM 测试直接调用该 JAR 的读取器分类及字符、字符串原语。检查覆盖全部 1,112,064 个 Unicode 标量、19,074 行正规化测试、894 个大小写上下文和 1,826 行词边界样例。270,317 个已分配且未列入正规化 Part 1 的标量另行检查四种形式的恒等性质。
 
 发布 CLI 还会通过 `(rnrs unicode)` 运行生成的 Scheme 程序，对每一行官方正规化数据检查 20 个关系，对每一行词边界数据检查大写、小写、标题大小写和折叠结果。每组保存实际输出、错误流及处理行数，失败报告会指向官方数据行。原语检查与 CLI 检查覆盖相同输入时分别计数。

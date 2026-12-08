@@ -1194,6 +1194,49 @@
       "positive": "读取空字节向量以及 2、24、123。",
       "negative": "拒绝负数、256、不精确数、分数、标识符和点尾。",
       "rationale": "从冻结章节引用原文，正反例关联已执行的测试方法。"
+    },
+    {
+      "id": "LEX-REPORT-GRAMMAR",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html",
+      "quote": "An implementation must not extend the lexical or datum syntax in any way",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "源码和文本端口遵循报告的词法与 datum 文法，识别 #!r6rs 注释。",
+      "implementation": [
+        "datum",
+        "token",
+        "callback"
+      ],
+      "tests": [
+        "datum",
+        "boundary",
+        "flag",
+        "identifier"
+      ],
+      "positive": "括号或方括号的配对列表可正常读取，#!r6rs 后可紧接 datum。",
+      "negative": "拒绝非法标识符和未被分隔的原子。",
+      "rationale": "与各产生式和报告明确许可的 #! 指令共同解释。"
+    },
+    {
+      "id": "LEX-NAMED-SCALARS",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.1",
+      "quote": "Some non-terminal names refer to the Unicode scalar values of the same name",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "文法中的制表、换行、换页、回车、空格、NEL、行与段分隔符按指明的标量解释。",
+      "implementation": [
+        "space",
+        "string",
+        "callback"
+      ],
+      "tests": [
+        "space",
+        "string-lines",
+        "delimiter"
+      ],
+      "positive": "不同空白可分隔两个词素，CR+LF 和 CR+NEL 均可构成一个行尾。",
+      "negative": "段分隔符可结束行注释，但不满足字符串续行的物理行尾条件。",
+      "rationale": "按 §4.2.1 确定每个命名标量在哪个产生式内使用。"
     }
   ]
 }

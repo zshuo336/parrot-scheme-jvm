@@ -24,6 +24,9 @@ probe() {
     cmp "$inputs/$name.expected" "$out/$name.stdout"
 }
 probe Scalar "$inputs/scalars.bin"
+java -Xmx256m -cp "$out/classes:$jar" parrot.lang.scheme.UnicodeReaderProbe "$inputs/scalars.bin" \
+    > "$out/Reader.stdout" 2> "$out/Reader.stderr"
+test ! -s "$out/Reader.stderr"
 probe Normalization "$inputs/NormalizationTest.txt" "$inputs/scalars.bin"
 probe Casing "$inputs/casing.bin"
 probe Words "$inputs/words.bin"

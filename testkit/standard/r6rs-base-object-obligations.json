@@ -506,6 +506,24 @@
       "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
       "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
       "rationale": "按规范限定must/should/未规定行为。空不可变对象fill、eq?数字身份和未指定回调应用顺序不强加标准要求；Unicode固定15.1、结果新可变为本地政策。"
+    },
+    {
+      "id": "ENTRY-EXAMPLE-SCALAR",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-9.html#node_sec_6.6",
+      "quote": "must raise an exception with condition type &assertion.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "integer->char 的示例要求代理码点产生断言条件。",
+      "implementation": [
+        "objects",
+        "primitives"
+      ],
+      "tests": [
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ],
+      "positive": "合法标量与字符相互转换。",
+      "negative": "拒绝 #xD800、其余代理区间和超出 Unicode 标量范围的整数。",
+      "rationale": "示例中的异常具有明确条件类型，不能按普通返回值验收。"
     }
   ],
   "declarations": [

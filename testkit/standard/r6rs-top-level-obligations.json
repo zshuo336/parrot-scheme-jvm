@@ -235,6 +235,28 @@
       "positive": "记录源顺序中的副作用、宏生成定义和非最终表达式的多值。",
       "negative": "前向读取得到未初始化错误，受保护的作用域内仍按相应正文规则处理。",
       "rationale": "从冻结章节引用原文，正反例关联已执行的测试方法。"
+    },
+    {
+      "id": "TOP-REPORT-ENTRY",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-11.html",
+      "quote": "A top-level program specifies a set of libraries to import and code to run.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "入口按声明导入可用绑定，按展开后的正文顺序执行定义和表达式。",
+      "implementation": [
+        "entry",
+        "program",
+        "sequence"
+      ],
+      "tests": [
+        "order",
+        "macro",
+        "duplicate",
+        "packaged"
+      ],
+      "positive": "仓外文件入口和 Java Engine 可运行包含宏生成定义的顶层程序。",
+      "negative": "重复顶层定义在执行首个正文副作用前拒绝。",
+      "rationale": "结合 §8.1、§8.2 及程序库的命令行访问约定核对。"
     }
   ]
 }

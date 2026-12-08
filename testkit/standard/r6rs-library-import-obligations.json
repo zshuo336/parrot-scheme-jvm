@@ -533,6 +533,27 @@
         "显式排除四个独立库各自的专有绑定。"
       ],
       "rationale": "冻结正文第 15 章列出排除的四库及导出层级。"
+    },
+    {
+      "id": "ENTRY-EQUIVALENT-EXPORTS",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-9.html#node_sec_6.5",
+      "quote": "can be imported under the same name without conflict.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "两个库同名导出的等价条目可以同时导入，并保留同一绑定。",
+      "implementation": [
+        "standard",
+        "imports",
+        "scope"
+      ],
+      "tests": [
+        "composite",
+        "levels",
+        "invalid"
+      ],
+      "positive": "标准复合库与各子库的同一绑定可共同导入；同一重导出可合并阶段。",
+      "negative": "来源不同的绑定共享一个导入名时仍报冲突。",
+      "rationale": "检查导出来源和阶段，而非变量的当前值。"
     }
   ]
 }

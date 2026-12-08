@@ -950,6 +950,65 @@
       "positive": "用闭包经 apply、两种 call/cc 名称、call-with-values 的消费者及 cond 箭头连续递归。",
       "negative": "cond 接收器表达式仍需求值，其结果再接收原测试值。",
       "rationale": "活动帧与返回值分别核验。公开程序另在接收器表达式内捕获并恢复续体。"
+    },
+    {
+      "id": "ENTRY-SYNTAX-SHAPE",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-9.html#node_sec_6.1",
+      "quote": "an exception with condition type &syntax is raised",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "宏展开终止时，核心语法按模板检查子形式形状。通过 eval 可观察到语法条件。",
+      "implementation": [
+        "compiler",
+        "conditional",
+        "rules"
+      ],
+      "tests": [
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues"
+      ],
+      "positive": "合法的绑定和条件在相应上下文正常展开和运行。",
+      "negative": "缺少正文、非法绑定或错误的条件形状在展开时引发语法条件。",
+      "rationale": "与各语法条目的模板以及辅助关键字的绑定规则合用。"
+    },
+    {
+      "id": "ENTRY-CHECK-RESPONSIBILITY",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-9.html#node_sec_6.3",
+      "quote": "does not affect the implementation's responsibilities",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "明确规定的特殊检查时机适用于列出的参数，其余参数仍按各自的调用契约检查。",
+      "implementation": [
+        "engine"
+      ],
+      "tests": [
+        "CoreSyntaxControlContractTest.dynamicWindDoesNotInspectThunkOrAfterWhenBeforeEscapes",
+        "CoreSyntaxControlContractTest.dynamicWindChecksDelayedCallsAndDoesNotEnterANonexistentThunk",
+        "CoreSyntaxControlContractTest.controlProceduresCheckPublicArityAndActualCallbackRestrictions"
+      ],
+      "positive": "before 逃逸时可跳过 thunk 和 after 的类型检查。",
+      "negative": "若确实调用了错误类型的 thunk 或 after，应在该调用处得到断言条件。",
+      "rationale": "§11.15 对 dynamic-wind 的特殊检查时机体现了此规则。"
+    },
+    {
+      "id": "ENTRY-AUXILIARY-SYNTAX",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-9.html#node_sec_6.4",
+      "quote": "Any use as an independent syntactic construct or identifier is a syntax violation.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "辅助语法依绑定身份只能出现在其指定的外围结构内。",
+      "implementation": [
+        "compiler",
+        "rules",
+        "patterns"
+      ],
+      "tests": [
+        "CoreSyntaxControlContractTest.standardAuxiliarySyntaxCannotBeUsedIndependently",
+        "DerivedSyntaxTest.auxiliaryCondKeywordsRespectLexicalBindings"
+      ],
+      "positive": "else 和 => 在 cond 中按语法使用，同名词法变量按其自己的绑定使用。",
+      "negative": "将辅助关键字单独当作值或调用头引发语法条件。",
+      "rationale": "按绑定身份解释，导入重命名应保留原有行为。"
     }
   ],
   "declarations": [
