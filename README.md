@@ -10,6 +10,12 @@
 
 运行完整 Maven 测试、公开 R6RS 程序、Chez 差分及外部原样套件的命令见[独立验证](docs/VERIFICATION.md)。
 
+## 0.2.5 正式版的验证范围
+
+发行版在 Linux 的 JDK 11 和 21 分别通过 1,442 项 Maven 测试，并分别完成两小时运行。发行 CLI 和两个在源码仓外编译的 Java 客户各自运行 959 个公开 Scheme 程序，全部得到预期结果。第三方套件的 25 个有效独立入口中，原样运行通过 23 个，使用可移植断言后通过全部 25 个。[构建、仓外程序与第三方套件复验](docs/VERIFICATION.md)
+
+冻结 Chez 与发行 VM 在 959 个程序中有 866 个严格一致，93 个存在输出、诊断、退出状态或运行超时差异。逐库实测覆盖 26 个标准库的 1,466 个导出绑定和 614 个不同过程。完整 R6RS 符合性仍在按条文审查。[R6RS 语言手册](docs/R6RS-LANGUAGE-REFERENCE.md) · [差分与标准过程复验](docs/VERIFICATION.md#chez-与外部套件)
+
 ## 业务项目使用发行包
 
 需要在断网的业务项目执行 `mvn clean package` 时，可以用同版 SDK 和离线复建包生成带独立依赖缓存的 Java 工程。[离线 Maven 接入步骤](docs/JAVA-SDK.md#用-maven-构建仓外-java-项目)
@@ -68,7 +74,11 @@ mvn compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt
 java -cp "target/classes:$(cat target/classpath.txt)" EmbeddingExample
 ```
 
-示例输出 `(42 "strasse" #t)`。候选版 `0.2.4-rc.1` 修复了宽哈希键。当哈希表使用 `equal-hash` 与 `equal?` 时，用 262,144 字节的字节向量或含 262,144 个元素的向量作为键，均可用独立分配的等价键查回值。语言改动在 JDK 11、21 各通过 1,409 项测试。924 个公开程序通过，836 个与冻结 Chez 的输出严格一致。[复验命令](docs/VERIFICATION.md)
+示例输出 `(42 "strasse" #t)`。
+
+## 历史版本记录
+
+候选版 `0.2.4-rc.1` 修复了宽哈希键。当哈希表使用 `equal-hash` 与 `equal?` 时，用 262,144 字节的字节向量或含 262,144 个元素的向量作为键，均可用独立分配的等价键查回值。语言改动在 JDK 11、21 各通过 1,409 项测试。924 个公开程序通过，836 个与冻结 Chez 的输出严格一致。[复验命令](docs/VERIFICATION.md)
 
 候选版 `0.2.4-rc.4` 支持用大精度参数输出并读回数值。例如 `(number->string 1.5 10 1048576)` 返回 `"1.5|1048576"`。读取精确数 `#e1.25|2147483648` 得到 `5/4`。[公开回归程序](testkit/r6rs/base-numeric-contract.json)
 
