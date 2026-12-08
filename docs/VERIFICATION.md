@@ -93,6 +93,15 @@ python3 -B tools/verify_r6rs_obligations.py \
 
 ## Chez 与外部套件
 
+要核对待交付 CLI 中实际包含的标准库，可以从独立源码目录运行以下命令。将 `JAR` 指向发行 SDK 解压后的 `cli.jar`，将 `CHEZ_RUNTIME` 指向冻结的 Chez 目录，输出参数使用新的目录。
+
+```sh
+python3 -B tools/verify_r6rs_exports.py --jar "$JAR" --java "$JAVA_HOME/bin/java" \
+  --chez-runtime "$CHEZ_RUNTIME" --output target/standard-exports
+```
+
+工具从 Chez 的版本 6 环境独立枚举每个绑定，并区分过程和语法。它读取 JAR 内的 `libraries.properties` 核对导出名称和类别，再由两个解释器分别运行生成的 R6RS 程序。程序按前缀导入同一个库两次，使用 `free-identifier=?` 核对绑定身份，并在运行期、展开期和 `eval` 环境对每个过程执行 `procedure?`。RC6 的 26 个库共含 1,466 个“库名、标识符”组合。输出目录保存 Chez 枚举原件、54 个可重放程序、逐程序输出和汇总；任一差异使命令返回非零。过程本身的计算结果由下文的行为测试覆盖。
+
 可先单独检查 26 个自带的 R6RS 标准库。每个库有一个程序分别在运行期、宏展开期和 `eval` 环境使用其代表绑定，另一个程序检查显式请求本发行未提供的版本 7 时的异常。共 52 个完整程序。运行以下命令时将 `JAR` 指向待测 CLI，将 `CHEZ_RUNTIME` 指向本机冻结的 Chez 运行时目录。
 
 ```sh
