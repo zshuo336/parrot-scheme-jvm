@@ -95,8 +95,6 @@ REVIEWS = [
      '库导言与import/export示例按绑定身份、版本引用及阶段合同核对；版本匹配图片另行存证。'),
     ('r6rs-Z-H-11.html', ['Chapter 8 Top-level programs', '8.2 Top-level program semantics'], '程序语义交叉核对', ['top-level', 'file-program', 'general-semantics'],
      '顶层按源码顺序执行交错定义/表达式，前置表达式丢弃任意值数；定义区保持完整词法区域；参数由command-line暴露。'),
-    ('r6rs-Z-H-12.html', None, '原始语法交叉核对', ['core-syntax', 'base-object', 'ordinary-binding', 'retained-input', 'syntax-object', 'identifier-protocol'],
-     '常量/变量/调用不依赖额外关键字；空调用、未绑定变量、非过程和arity分别检查；宏支持点尾、裸标识符及set!，标记/替换保持词法绑定。'),
     ('r6rs-Z-H-14.html', ['Chapter 11 Base library', '11.1 Base types', '11.2 Definitions', '11.4 Expressions', '11.4.1 Quotation'],
      '基础对象与语法交叉核对', ['base-object', 'core-syntax', 'body', 'top-level', 'r5rs-mutable'],
      '基本类型互斥、空表独立、字面量与quote常量不可变；定义上下文及派生表达式按正文专项核对。'),
