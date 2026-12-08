@@ -1,9 +1,8 @@
 {
-  "version": "0.2.4-rc.5",
-  "commit": "b71efb8d97be483336e2c0e809b832c790c80c0d",
-  "prerelease_check": true,
-  "tests": 1413,
+  "version": "0.2.4",
+  "commit": "d55920ce6c2d60a06c01df75c935cb4b55c60e91",
+  "tests": 1415,
   "build_jdk": 21,
-  "core_sha256": "194608e4c5139fa5cca19f8e6fa24001201f5f44caffa8d3cd2b8ed103fceec6",
-  "cli_sha256": "70a7fe6cefb63c68b98e1771f675851783ecbd48b280d17ec453fac4b1c15f0b"
+  "core_sha256": "eb67177902251840a53fa47a4c032718875a32e44a30636ecb42fe4f5e368450",
+  "cli_sha256": "a7739da27afd6e9db55c20f5a477b52368ac2633976acbcb1d537cd6ba6147b2"
 }
