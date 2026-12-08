@@ -47,11 +47,11 @@
     },
     "decimal": {
       "path": "core/src/main/java/parrot/lang/scheme/NumberSyntax.java",
-      "symbol": "private static Value decimal(String text,int width,boolean exact,Source.Span span)"
+      "symbol": "private static Value decimal(String text,BigInteger width,boolean exact,Source.Span span)"
     },
     "format": {
       "path": "core/src/main/java/parrot/lang/scheme/NumberSyntax.java",
-      "symbol": "private static String formatReal(double number,Integer precision)"
+      "symbol": "private static String formatReal(double number,BigInteger precision)"
     },
     "source": {
       "path": "core/src/main/java/parrot/lang/scheme/Source.java",
