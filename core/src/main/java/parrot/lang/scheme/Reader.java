@@ -11,6 +11,7 @@ import java.util.Map;
 /** Bounded R6RS reader with pinned Unicode classification. */
 public final class Reader {
     private static final int MAX_DEPTH = 128;
+    private static final int MAX_SOURCE_BYTES = 1_048_576;
     private static final Map<String,Integer> CHARACTERS = Map.ofEntries(
         Map.entry("nul",0),Map.entry("alarm",7),Map.entry("backspace",8),Map.entry("tab",9),
         Map.entry("linefeed",10),Map.entry("newline",10),Map.entry("vtab",11),Map.entry("page",12),
@@ -42,16 +43,20 @@ public final class Reader {
     public Reader(String name,String text,java.util.concurrent.atomic.AtomicBoolean cancelled) {
         this.name = name; this.input = new StringInput(text);
         this.cancelled=java.util.Objects.requireNonNull(cancelled); checkCancelled();
-        int size = 0;
         for (int i = 0; i < text.length();) {
             checkCancelled();
             char c = text.charAt(i);
             if (Character.isSurrogate(c) && !(Character.isHighSurrogate(c) && i+1 < text.length()
                     && Character.isLowSurrogate(text.charAt(i+1)))) throw error("reader","Unpaired Unicode surrogate");
-            int cp = text.codePointAt(i); size += utf8Width(cp);
-            if (size > 1_048_576) throw error("restriction","Source exceeds byte limit");
+            int cp = text.codePointAt(i);
+            advancePosition(cp);
             i += Character.charCount(cp);
         }
+        // Validation did not consume the StringInput. Start parsing at its first scalar.
+        bytes = 0;
+        line = 1;
+        column = 1;
+        previous = -1;
         identity=Source.Identity.text(name,text);
         checkCancelled();
     }
@@ -325,14 +330,23 @@ public final class Reader {
     }
     private boolean end(){return input.peek(0)<0;}
     private int peek(){return input.peek(0);}
-    private int take(){
+    private int take() {
         checkCancelled();
-        int cp=input.take();bytes+=utf8Width(cp);
-        if(bytes>1_048_576)throw error("restriction","Source exceeds byte limit");
-        if(lineEnding(cp)){
-            if(!(previous=='\r'&&(cp=='\n'||cp==0x85)))line++;column=1;
-        }else column++;
-        previous=cp;return cp;
+        int cp = input.take();
+        advancePosition(cp);
+        return cp;
+    }
+    private void advancePosition(int cp) {
+        int next = bytes + utf8Width(cp);
+        if (next > MAX_SOURCE_BYTES) throw error("restriction", "Source exceeds byte limit");
+        bytes = next;
+        if (lineEnding(cp)) {
+            if (!(previous == '\r' && (cp == '\n' || cp == 0x85))) line++;
+            column = 1;
+        } else {
+            column++;
+        }
+        previous = cp;
     }
     private static int utf8Width(int cp){return cp<0x80?1:cp<0x800?2:cp<0x10000?3:4;}
     private Source.Span span(int start,int end,int row,int col) {

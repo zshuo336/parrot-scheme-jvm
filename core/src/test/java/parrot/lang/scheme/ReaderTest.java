@@ -29,6 +29,33 @@ class ReaderTest {
         assertEquals("reader", assertThrows(Source.Error.class,
             () -> new Reader("bad.scm", "\uD800")).code);
     }
+    @Test void invalidSourcePointsToFirstRejectedScalar() {
+        String prefix = ";😀\r\n;中\r\u0085;😀";
+        for (String invalid : List.of("\uD800", "\uDC00", "\uD800x")) {
+            Source.Error failure = assertThrows(Source.Error.class, () -> new Reader("bad.ss", prefix + invalid));
+            assertEquals("reader", failure.code);
+            assertEquals(19, failure.span.startByte);
+            assertEquals(19, failure.span.endByte);
+            assertEquals(3, failure.span.line);
+            assertEquals(3, failure.span.column);
+        }
+        String nearLimit = " ".repeat(1_048_570) + "\r\n中";
+        Source.Error limit = assertThrows(Source.Error.class, () -> new Reader("large.ss", nearLimit + "😀"));
+        assertEquals("restriction", limit.code);
+        assertEquals(1_048_575, limit.span.startByte);
+        assertEquals(1_048_575, limit.span.endByte);
+        assertEquals(2, limit.span.line);
+        assertEquals(2, limit.span.column);
+    }
+    @Test void sourceEndingExactlyAtTheByteLimitKeepsItsRevisionAndCoordinates() {
+        String text = " ".repeat(1_048_569) + "\r\n中 7";
+        Datum last = new Reader("boundary.ss", text).readAll().get(1);
+        assertEquals(1_048_575, last.span.startByte);
+        assertEquals(1_048_576, last.span.endByte);
+        assertEquals(2, last.span.line);
+        assertEquals(3, last.span.column);
+        assertEquals("7", last.span.text().orElseThrow());
+    }
     @Test void limitsDepthAndSourceBytesBeforeStackOverflow() {
         assertEquals("restriction", assertThrows(Source.Error.class,
             () -> new Reader("deep.scm", "(".repeat(140) + "0" + ")".repeat(140)).readAll()).code);

@@ -1,7 +1,9 @@
 # Java 业务嵌入
 
-最低运行环境为 Java 11。Maven 项目依赖 `parrot.lang.scheme:parrot-scheme-jvm:0.2.5`。
+最低运行环境为 Java 11。当前分支的候选坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.6-rc.1`。正式版 0.2.5 的 Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.5`。
 在独立语言源码根目录执行 `mvn install` 会安装父 POM、运行库和 CLI。另一台构建机需要安装同一源码，或者从组织的 Maven 仓库解析这些制品。运行库通过 Maven 引入 ICU4J 和 Commons Numbers Complex。
+
+Java 字符串含有未配对的 UTF-16 代理项时，候选版的 `Source.Error.span` 指向第一个非法码元之前的 UTF-8 字节边界。超过 1 MiB 源码上限时，位置指向第一个放不下的 Unicode 标量。行和列从 1 开始，列按 Unicode 标量计数。
 
 从发行仓库使用时间戳快照时，锁定发布目录内 `release.json` 的坐标。若多个业务项目共用 Maven 缓存，请在每个项目的 `.mvn/maven.config` 增加一行 `-Daether.artifactResolver.snapshotNormalization=false`。Maven 生成的类路径会保留版本文件名。已生成的旧类路径需要在启用选项后重新生成。直接使用二进制 SDK 的项目以各自解压目录中的 `lib/*` 运行。
 
