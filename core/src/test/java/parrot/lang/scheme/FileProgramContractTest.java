@@ -134,10 +134,13 @@ class FileProgramContractTest {
     @Test void exitTerminatesOnlyItsOwnEvaluationAndUsesDocumentedStatusTranslation() {
         try (Engine engine = new Engine()) {
             for (String[] row : List.of(new String[]{"", "0"}, new String[]{"#t", "0"}, new String[]{"#f", "1"},
-                    new String[]{"17", "17"}, new String[]{"'normal", "0"}, new String[]{"\"normal\"", "0"})) {
+                    new String[]{"17", "17"}, new String[]{"'normal", "0"}, new String[]{"\"normal\"", "0"},
+                    new String[]{"2147483648", "-2147483648"}, new String[]{"-2147483649", "2147483647"},
+                    new String[]{"(+ (expt 2 80) 7)", "7"}, new String[]{"(- (+ (expt 2 80) 7))", "-7"})) {
                 StringBuilder output = new StringBuilder();
                 try (Engine observed = new Engine(output::append)) {
-                    Engine.Result result = observed.evaluate("exit.ss", "(import (rnrs)) (exit " + row[0] + ") (display 'unreachable)");
+                    Engine.Result result = observed.evaluate("exit.ss", "(import (rnrs)) "
+                        + "(guard (c (else (display 'caught))) (exit " + row[0] + ")) (display 'unreachable)");
                     assertEquals(Integer.valueOf(row[1]), result.exitStatus); assertEquals("", output.toString());
                     assertEquals("42", observed.evaluate("again.ss", "42").value.toString());
                 }

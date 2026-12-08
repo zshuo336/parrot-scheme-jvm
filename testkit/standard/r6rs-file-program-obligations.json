@@ -128,7 +128,7 @@
       "quote": "If obj is #f, the exit is assumed to be abnormal",
       "strength": "实现政策",
       "status": "已映射",
-      "requirement": "exit终止本次evaluate而不杀死宿主，默认/#t返回0，#f返回1，整数原值，其它对象0；CLI负责操作系统状态。",
+      "requirement": "exit 终止当前求值。省略实参或传入 #t 返回 0，#f 返回 1。Java 宿主按有符号 int 接收精确整数的低 32 位，其它对象返回 0。CLI 将状态交给操作系统。",
       "implementation": [
         "primitives",
         "engine"

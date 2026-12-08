@@ -678,7 +678,7 @@ append 除最后参数外须为正规列表，最后参数可作为任意尾部�
 
 字符串大小写转换可能改变长度；字符转换只能返回一个字符，两者不能互相替代。Unicode 基线与版本兼容按标准及实现政策说明，具体 Unicode 数据版本由 ICU4J 依赖固定。
 
-`char-foldcase` 采用 Unicode 15.1 的默认简单折叠，`char-ci<?` 等过程按折叠后的字符码点比较。R6RS 库报告 1.1 也用先执行 `char-upcase`、再执行 `char-downcase` 描述字符折叠，并单列了两个土耳其语字符。按 Unicode 15.1 数据计算，排除这两个特例后仍有 175 个标量使两种描述给出不同结果。例如切罗基小写字母 U+AB70 经 `char-foldcase` 得到 U+13A0，先大写再小写则得到 U+AB70。`(char-ci<? #\xAB70 #\x3000)` 的结果为 `#t`。[R6RS 字符过程](https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.1) · [Unicode 15.1 折叠数据](https://www.unicode.org/Public/15.1.0/ucd/CaseFolding.txt)
+`char-foldcase` 采用 Unicode 15.1 的默认简单折叠，`char-ci<?` 等过程按折叠后的字符码点比较。R6RS 库报告 1.1 也用先执行 `char-upcase`、再执行 `char-downcase` 描述字符折叠，并单列了两个土耳其语字符。对报告引用的 Unicode 5.0.0，按原始数据核对全部 1,112,064 个标量，计入两个特例后两种描述完全一致。按 Unicode 15.1 数据计算，有 175 个标量使两种描述给出不同结果。例如切罗基小写字母 U+AB70 经 `char-foldcase` 得到 U+13A0，先大写再小写则得到 U+AB70。`(char-ci<? #\xAB70 #\x3000)` 的结果为 `#t`。[R6RS 字符过程](https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-2.html#node_sec_1.1) · [Unicode 15.1 折叠数据](https://www.unicode.org/Public/15.1.0/ucd/CaseFolding.txt)
 
 当前固定Unicode15.1，标题转换使用语言独立的UAX29默认词边界，选择每个词中
 首个具有Cased属性的字符。`(string-titlecase "a:A")`得到`"A:a"`，
@@ -965,7 +965,7 @@ custom 构造器接收标识及读/写回调、位置读写回调和关闭回调
 
 文件：`(file-exists? filename)`、`(delete-file filename)`。目录遍历和任意路径加载不是这里的标准 API。
 
-程序：`(command-line)` 返回非空字符串列表，首项表示程序名/相应启动标识；`(exit)`、`(exit obj)` 终止程序，省略对象应表示正常退出，#f 表示异常退出，提供对象时如何映射到 OS 退出值由实现适配。标准没有要求“所有整数必须按 Java int 映射”，这是当前项目宿主策略，不是 R6RS 语义。
+`(command-line)` 返回非空字符串列表，首项表示程序名或启动标识。`(exit)` 和 `(exit obj)` 终止当前程序。R6RS 规定省略实参表示正常退出，`#f` 表示异常退出。此 JVM 将 `#f` 映射为 1，精确整数按低 32 位解释为有符号 Java `int`，其余值和省略实参映射为 0。Java 调用方从 `exitStatus` 读取该值，可在同一个 VM 上运行下一个程序。CLI 将该值交给操作系统，Linux shell 可读取低 8 位。例如 `(exit (+ (expt 2 80) 7))` 的状态为 7。
 
 ```scheme
 (import (rnrs (6)))

@@ -343,8 +343,7 @@ final class Primitives {
         def("exit", 0, 1, (a,s) -> {
             Value status = a.isEmpty() ? Value.TRUE : a.get(0);
             if (status instanceof Value.Int) {
-                try { throw new Engine.Exit(Value.Int.intValueExact(integer(status,s))); }
-                catch (ArithmeticException ex) { throw new Source.Error("range", "Exit status outside int range", s); }
+                throw new Engine.Exit(((Value.Int)status).value.intValue());
             }
             throw new Engine.Exit(status == Value.FALSE ? 1 : 0);
         });
