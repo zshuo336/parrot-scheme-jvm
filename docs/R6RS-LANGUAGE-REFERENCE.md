@@ -440,9 +440,14 @@ let-syntax 中各 transformer 的关键字作用范围不包含同组 transforme
       [(_ a b)
        (and (identifier? #'a) (identifier? #'b))
        #'(let ([temp a]) (set! a b) (set! b temp))])))
+
+(let ([temp 10] [other 20])
+  (swap! temp other)
+  (write (list temp other))
+  (newline))
 ```
 
-`temp` 不会捕获使用者同名变量。过程式 transformer 是 R6RS 标准能力，不应像旧计划那样统一推到可选 Steel 扩展。
+运行后输出 `(20 10)`。宏模板引入的 `temp` 是一个新的局部绑定。传给 `swap!` 的两个标识符仍然引用调用处的变量，所以两次 `set!` 会交换它们的值。
 
 ## 7. 库、导入、导出与程序结构
 
@@ -462,6 +467,12 @@ let-syntax 中各 transformer 的关键字作用范围不包含同组 transforme
 (import (rnrs (6)) (demo math (1 0)))
 (display (power3 3))
 (newline)
+```
+
+将上面两段分别保存为 UTF-8 文件 `math.sls` 和 `main.ss`。在解压的 SDK 中可以执行以下命令。库对外使用名字 `power3`，程序输出 `27`。
+
+```sh
+java -jar cli.jar --library math.sls main.ss
 ```
 
 程序以 import 开头，随后定义/表达式。R6RS 没有 `define-library`、`include`、`include-ci`、`cond-expand` 的标准库声明；如项目需要，另列扩展。
