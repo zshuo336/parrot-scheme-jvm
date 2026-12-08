@@ -205,24 +205,7 @@
       "id": "SN-07",
       "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.2",
       "quote": "Returns the number of bits needed to represent fx",
-      "requirement": "逻辑/计数/长度/首位/查询与复制包含符号位，域外位不变。",
-      "strength": "要求",
-      "status": "已映射",
-      "implementation": [
-        "fx"
-      ],
-      "tests": [
-        "fx-bits"
-      ],
-      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
-      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
-      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
-    },
-    {
-      "id": "SN-08",
-      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.2",
-      "quote": "must be less than the difference",
-      "requirement": "fixnum旋转次数必须小于域宽，零宽没有合法次数。",
+      "requirement": "位运算按符号扩展。fxbit-set? 接受任意非负 fixnum 位号，fxcopy-bit 的位号必须小于 (fixnum-width) 减一，写入值为 0 或 1。",
       "strength": "要求",
       "status": "已映射",
       "implementation": [
@@ -232,9 +215,27 @@
         "fx-bits",
         "fx-overflow"
       ],
-      "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
-      "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
-      "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+      "positive": "负数的符号位及更高位均读为 #t，正数在相同位号读为 #f。修改单个位时，其余位保持原值。",
+      "negative": "负位号、写符号位或写入 0、1 以外的值均触发断言条件。",
+      "rationale": "查询位号和单个位写入边界依据 R6RS 库报告 §11.2 的官方勘误。https://www.r6rs.org/r6rs-errata.html"
+    },
+    {
+      "id": "SN-08",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.2",
+      "quote": "The fxrotate-bit-field procedure returns the result of cyclically permuting",
+      "requirement": "fxrotate-bit-field 向高位方向循环旋转半开区间 [start, end)，合法次数为 0 到 end − start，含两个端点。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fx"
+      ],
+      "tests": [
+        "fx-bits",
+        "fx-overflow"
+      ],
+      "positive": "旋转整个域宽返回原数。空位域旋转零次也返回原数。",
+      "negative": "旋转次数超过域宽或不满足非负 fixnum 的参数约束时触发断言条件。",
+      "rationale": "正文引文定位操作。次数上界含等号以及计算方向依据 R6RS 库报告 §11.2 的官方勘误。https://www.r6rs.org/r6rs-errata.html"
     },
     {
       "id": "SN-09",
