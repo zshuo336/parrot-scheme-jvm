@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "主报告 §1.1 八种基本类型的构造、辨识和使用",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "Bool": {
+      "path": "core/src/main/java/parrot/lang/scheme/Value.java",
+      "symbol": "class Bool extends Value"
+    },
+    "Int": {
+      "path": "core/src/main/java/parrot/lang/scheme/Value.java",
+      "symbol": "class Int extends Value"
+    },
+    "Chr": {
+      "path": "core/src/main/java/parrot/lang/scheme/Value.java",
+      "symbol": "class Chr extends Value"
+    },
+    "Str": {
+      "path": "core/src/main/java/parrot/lang/scheme/Value.java",
+      "symbol": "class Str extends Value"
+    },
+    "Sym": {
+      "path": "core/src/main/java/parrot/lang/scheme/Value.java",
+      "symbol": "class Sym extends Value"
+    },
+    "Pair": {
+      "path": "core/src/main/java/parrot/lang/scheme/Value.java",
+      "symbol": "class Pair extends Value"
+    },
+    "Vec": {
+      "path": "core/src/main/java/parrot/lang/scheme/Value.java",
+      "symbol": "class Vec extends Value"
+    },
+    "Procedure": {
+      "path": "core/src/main/java/parrot/lang/scheme/Value.java",
+      "symbol": "class Procedure extends Value"
+    }
+  },
+  "tests": {
+    "BaseObjectContractTest.predicatesAreTotalAndOnlyFalseIsFalse": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "method": "predicatesAreTotalAndOnlyFalseIsFalse",
+      "class": "parrot.lang.scheme.BaseObjectContractTest"
+    },
+    "BaseNumericContractTest.numericTowerPredicatesDistinguishRealObjectsFromZeroImaginaryValues": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "method": "numericTowerPredicatesDistinguishRealObjectsFromZeroImaginaryValues",
+      "class": "parrot.lang.scheme.BaseNumericContractTest"
+    },
+    "BaseNumericContractTest.comparisonsKeepExactOrderingNaNsAndValidateAfterAnEarlyFalse": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "method": "comparisonsKeepExactOrderingNaNsAndValidateAfterAnEarlyFalse",
+      "class": "parrot.lang.scheme.BaseNumericContractTest"
+    },
+    "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "method": "characterConversionChecksTheEntireScalarDomainAndAllComparands",
+      "class": "parrot.lang.scheme.BaseObjectContractTest"
+    },
+    "BaseObjectContractTest.everySubstringMatchesAnIndependentScalarSliceAndIsMutable": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "method": "everySubstringMatchesAnIndependentScalarSliceAndIsMutable",
+      "class": "parrot.lang.scheme.BaseObjectContractTest"
+    },
+    "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "method": "stringConstructionConversionFillAndComparisonPreserveScalars",
+      "class": "parrot.lang.scheme.BaseObjectContractTest"
+    },
+    "BaseObjectContractTest.symbolNamesAreCaseSensitiveUnnormalizedAndDetachedFromMutableInput": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "method": "symbolNamesAreCaseSensitiveUnnormalizedAndDetachedFromMutableInput",
+      "class": "parrot.lang.scheme.BaseObjectContractTest"
+    },
+    "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "method": "listConstructionCopiesSpinesButRetainsElementAndTailIdentity",
+      "class": "parrot.lang.scheme.BaseObjectContractTest"
+    },
+    "BaseObjectContractTest.listShapeTracksChangesToTheTailAndIgnoresCyclesThroughCar": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "method": "listShapeTracksChangesToTheTailAndIgnoresCyclesThroughCar",
+      "class": "parrot.lang.scheme.BaseObjectContractTest"
+    },
+    "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "method": "vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+      "class": "parrot.lang.scheme.BaseObjectContractTest"
+    },
+    "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "method": "everyTypedObjectProcedureChecksItsArgumentDomain",
+      "class": "parrot.lang.scheme.BaseObjectContractTest"
+    },
+    "BaseObjectContractTest.basePredicatesIdentifyDisjointTypesAndPermitOtherKindsOfObject": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "method": "basePredicatesIdentifyDisjointTypesAndPermitOtherKindsOfObject",
+      "class": "parrot.lang.scheme.BaseObjectContractTest"
+    }
+  },
+  "obligations": [
+    {
+      "id": "OV-TYPE-BOOL",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_Temp_6",
+      "quote": "any object different from #f counts as true.",
+      "requirement": "条件仅把 #f 当作假。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Bool"
+      ],
+      "tests": [
+        "BaseObjectContractTest.predicatesAreTotalAndOnlyFalseIsFalse"
+      ],
+      "positive": "零、空串和空表作条件。",
+      "negative": "区分条件真值和 boolean? 的结果。",
+      "rationale": "结合本节原文及对应构造、谓词和访问过程的可观察行为核对。"
+    },
+    {
+      "id": "OV-TYPE-INT",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_Temp_7",
+      "quote": "integers of arbitrary precision, rational numbers, complex numbers, and inexact numbers",
+      "requirement": "数值可表示大整数、分数、复数和非精确数。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Int"
+      ],
+      "tests": [
+        "BaseNumericContractTest.numericTowerPredicatesDistinguishRealObjectsFromZeroImaginaryValues",
+        "BaseNumericContractTest.comparisonsKeepExactOrderingNaNsAndValidateAfterAnEarlyFalse"
+      ],
+      "positive": "按实际数值分类，比较超出机器字长的输入。",
+      "negative": "符号不满足数值谓词，零虚部复数仍按其表示参与分类。",
+      "rationale": "结合本节原文及对应构造、谓词和访问过程的可观察行为核对。"
+    },
+    {
+      "id": "OV-TYPE-CHR",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_Temp_8",
+      "quote": "they are isomorphic to the scalar values of the Unicode standard.",
+      "requirement": "字符对应 Unicode 标量值。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Chr"
+      ],
+      "tests": [
+        "BaseObjectContractTest.characterConversionChecksTheEntireScalarDomainAndAllComparands"
+      ],
+      "positive": "字符与整数双向转换。",
+      "negative": "代理码点和超过 Unicode 范围的整数须报错。",
+      "rationale": "结合本节原文及对应构造、谓词和访问过程的可观察行为核对。"
+    },
+    {
+      "id": "OV-TYPE-STR",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_Temp_9",
+      "quote": "Strings are finite sequences of characters with fixed length",
+      "requirement": "字符串由固定数目的字符组成，以标量为单位访问。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Str"
+      ],
+      "tests": [
+        "BaseObjectContractTest.everySubstringMatchesAnIndependentScalarSliceAndIsMutable",
+        "BaseObjectContractTest.stringConstructionConversionFillAndComparisonPreserveScalars"
+      ],
+      "positive": "构造、切片和填充含补充字符的字符串。",
+      "negative": "越界和错误类型触发检查。",
+      "rationale": "结合本节原文及对应构造、谓词和访问过程的可观察行为核对。"
+    },
+    {
+      "id": "OV-TYPE-SYM",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_Temp_10",
+      "quote": "two symbols whose names are spelled the same way are never distinguishable.",
+      "requirement": "拼写相同的符号名指同一符号。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Sym"
+      ],
+      "tests": [
+        "BaseObjectContractTest.symbolNamesAreCaseSensitiveUnnormalizedAndDetachedFromMutableInput"
+      ],
+      "positive": "从独立的字符串产生相同名称并比较。",
+      "negative": "大小写或码点拼写不同的名称可以区分。",
+      "rationale": "结合本节原文及对应构造、谓词和访问过程的可观察行为核对。"
+    },
+    {
+      "id": "OV-TYPE-PAIR",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_Temp_11",
+      "quote": "the last cdr in a chain of pairs that form a list.",
+      "requirement": "正规列表由沿 cdr 终至空表的对子组成。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Pair"
+      ],
+      "tests": [
+        "BaseObjectContractTest.listConstructionCopiesSpinesButRetainsElementAndTailIdentity",
+        "BaseObjectContractTest.listShapeTracksChangesToTheTailAndIgnoresCyclesThroughCar"
+      ],
+      "positive": "构造含共享元素或共享尾的列表。",
+      "negative": "沿 cdr 的环和不以空表结尾的点对都不是正规表。",
+      "rationale": "结合本节原文及对应构造、谓词和访问过程的可观察行为核对。"
+    },
+    {
+      "id": "OV-TYPE-VEC",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_Temp_12",
+      "quote": "the elements of a vector are addressed by integer indices.",
+      "requirement": "向量以整数索引访问任意 Scheme 对象。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Vec"
+      ],
+      "tests": [
+        "BaseObjectContractTest.vectorConstructionAndConversionsCopySpinesAndRetainElementAliases",
+        "BaseObjectContractTest.everyTypedObjectProcedureChecksItsArgumentDomain"
+      ],
+      "positive": "从不同下标取回原先存入的对象。",
+      "negative": "负索引、越界及类型错误产生条件。",
+      "rationale": "结合本节原文及对应构造、谓词和访问过程的可观察行为核对。"
+    },
+    {
+      "id": "OV-TYPE-PROCEDURE",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-4.html#node_sec_Temp_13",
+      "quote": "Procedures are values in Scheme.",
+      "requirement": "过程可以放入列表、作为参数传入，并通过变量调用。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "Procedure"
+      ],
+      "tests": [
+        "BaseNumericContractTest.numericTowerPredicatesDistinguishRealObjectsFromZeroImaginaryValues",
+        "BaseObjectContractTest.basePredicatesIdentifyDisjointTypesAndPermitOtherKindsOfObject"
+      ],
+      "positive": "将谓词存入列表，再以 map 的过程参数逐一调用。",
+      "negative": "将过程与普通数据、其它标准对象区分。",
+      "rationale": "结合本节原文及对应构造、谓词和访问过程的可观察行为核对。"
+    }
+  ]
+}
