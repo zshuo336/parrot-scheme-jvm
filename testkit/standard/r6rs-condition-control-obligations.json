@@ -559,6 +559,49 @@
       "positive": "逐类型独立模型、原对象身份、元数据和公共参数域，关联候选原始方法。",
       "negative": "错误参数数目、错误对象域和缺失分量；空谓词总布尔与opaque例外单验。",
       "rationale": "正文要求与实现政策分别记录；记录field-names修改不影响描述符仅为本地政策；不为条件载荷擅加正文未要求的类型约束。"
+    },
+    {
+      "id": "CC-EXCEPTION-OBJECT",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html",
+      "quote": "Exception handlers are always invoked with an object describing the exceptional situation.",
+      "requirement": "动态建立的异常处理器收到抛出的对象。可继续抛出恢复时须保留上下文。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "engine",
+        "condition"
+      ],
+      "tests": [
+        "handlers",
+        "noncontinuable",
+        "rethrow",
+        "reentry"
+      ],
+      "positive": "捕获用户对象并复入处理器的续体。",
+      "negative": "非继续性抛出中处理器返回时按规范重新引发异常。",
+      "rationale": "以该节正文确定约束，由对应专项的运行时方法及公开程序核对。"
+    },
+    {
+      "id": "CC-COMPOUND-SUBTYPING",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-8.html#node_sec_7.2",
+      "quote": "compound conditions allow an exceptional situation to be described in multiple ways",
+      "requirement": "类型谓词和访问器可从复合条件识别子类型信息。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "types",
+        "accessor",
+        "condition"
+      ],
+      "tests": [
+        "flatten",
+        "fields",
+        "hierarchy",
+        "domains"
+      ],
+      "positive": "嵌套复合条件展平并保持顺序，父谓词识别子条件。",
+      "negative": "缺少匹配组件时拒绝访问，不调用错误类型的访问器。",
+      "rationale": "以该节正文确定约束，由对应专项的运行时方法及公开程序核对。"
     }
   ],
   "declarations": [

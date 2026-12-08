@@ -129,6 +129,11 @@
       "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
       "class": "parrot.lang.scheme.cli.PackagedCliIT",
       "method": "packagedDynamicLibraryInitializersResumeWithCurrentHandlersAndPrivateDependencies"
+    },
+    "official-mvlet": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryPhaseTest.java",
+      "class": "parrot.lang.scheme.LibraryPhaseTest",
+      "method": "officialMvletAndLetDivExamplesUseTheExpansionHelperLibrary"
     }
   },
   "obligations": [
@@ -466,6 +471,28 @@
         "不能将异常退出当作初始化成功或污染其它已完成/可访问库。"
       ],
       "rationale": "错误值数不是所有实现必须拒绝的标准反例；库失败重试/缓存及副作用不回滚为JVM政策。"
+    },
+    {
+      "id": "LIV-LIBRARY-EXAMPLES",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.3",
+      "quote": "Examples for macros and phases",
+      "requirement": "参考例程在展开阶段使用辅助库，并经导入的宏引用其私有运行期过程。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "resolver",
+        "levels",
+        "expansion"
+      ],
+      "tests": [
+        "official-mvlet",
+        "aliases",
+        "private",
+        "negative"
+      ],
+      "positive": "let-div 经 mvlet 使用展开期辅助过程并产生商和余数。",
+      "negative": "mvlet 头部含重复标识符时，在展开阶段拒绝。",
+      "rationale": "以该节正文确定约束，由对应专项的运行时方法及公开程序核对。"
     }
   ]
 }

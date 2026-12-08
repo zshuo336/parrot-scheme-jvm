@@ -655,6 +655,28 @@
       "positive": "取回常量后缀，检查词法作用域、点对、零次和多次重复及原捕获对象。",
       "negative": "变量点尾单独验证对象身份，防止把含变量的尾部包装为常量。",
       "rationale": "规范允许非标识符的包装对象具有不同表示。本 VM 用同一包装类型表示常量子模板。"
+    },
+    {
+      "id": "SYN-HYGIENE-CAPTURE",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html",
+      "quote": "maintenance of lexical scoping and referential transparency (hygiene), and support for controlled identifier capture",
+      "requirement": "syntax-case 转换器可拆解和重组带上下文的语法对象。卫生展开及显式上下文捕获均须保留绑定。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "patterns",
+        "syntax",
+        "compiler"
+      ],
+      "tests": [
+        "SyntaxCaseTest.patternsCaptureWrappedValuesAndTemplatesSubstituteThem",
+        "SyntaxRulesTest.introducedBindingsCannotCaptureUseSiteVariables",
+        "SyntaxObjectTest.datumToSyntaxUsesTheTemplateContextAndPreservesEmbeddedContexts",
+        "SyntaxCaseTest.malformedPatternsAndTemplatesFailBeforeRuntime"
+      ],
+      "positive": "沿用模板标识符的词法上下文生成名称，验证嵌套模板替换。",
+      "negative": "非法模式在执行前拒绝，新引入的临时名称不会捕获使用者变量。",
+      "rationale": "以该节正文确定约束，由对应专项的运行时方法及公开程序核对。"
     }
   ],
   "declarations": [

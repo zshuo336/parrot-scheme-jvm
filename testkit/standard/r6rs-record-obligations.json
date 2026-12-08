@@ -605,6 +605,46 @@
       ],
       "rationale": "库报告 §6.1 勘误与主报告 §11.5 共同限定 eq? 与 eqv? 的行为。",
       "erratum": "https://r6rs.org/r6rs-errata.html"
+    },
+    {
+      "id": "REC-ANCESTRY",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html",
+      "quote": "the predicate, accessors, and mutators applicable to a record of type p are also applicable to a record of type t",
+      "requirement": "单继承具有传递性。祖先谓词、访问器和修改器可处理后代实例。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "runtime",
+        "constructor"
+      ],
+      "tests": [
+        "layout",
+        "default",
+        "mutable-identity",
+        "domains"
+      ],
+      "positive": "独立字段布局模型检查继承顺序、祖先字段访问及对象的独立存储。",
+      "negative": "拒绝不相容记录类型和无效字段下标。",
+      "rationale": "以该节正文确定约束，由对应专项的运行时方法及公开程序核对。"
+    },
+    {
+      "id": "REC-INSPECTION-BARRIER",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html",
+      "quote": "A program may prevent access to a record's type",
+      "requirement": "不透明性在子类型中继承并阻止通过通用检查入口访问记录。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "runtime",
+        "identity"
+      ],
+      "tests": [
+        "opacity",
+        "DescriptorContractTest.descriptorInspectionDistinguishesLocalInheritedOpaqueAndSealedMetadata"
+      ],
+      "positive": "类型自带谓词和访问器仍能处理其不透明实例。",
+      "negative": "通用检查操作无法取得不透明实例的描述符。",
+      "rationale": "以该节正文确定约束，由对应专项的运行时方法及公开程序核对。"
     }
   ],
   "declarations": [

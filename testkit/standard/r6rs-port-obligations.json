@@ -698,6 +698,50 @@
       "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
       "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
       "rationale": "位置cookie与some分块大小为实现自由度；仅验位置往返和输出序列。自定义回调正常返回与逃逸分别核对，不将未知表示固定为整数。"
+    },
+    {
+      "id": "PT-IO-LAYERS",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html",
+      "quote": "is a convenience library atop the (rnrs io ports (6)) library for textual I/O",
+      "requirement": "简单 I/O 与端口库共享文本端口操作及 I/O 条件层次。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "ports",
+        "wrappers"
+      ],
+      "tests": [
+        "file-wrap",
+        "dynamic",
+        "file-default",
+        "packed"
+      ],
+      "positive": "经简单库写入和读取文本并验证回调返回多个值。",
+      "negative": "文件已存在或方向不合要求时保留可由标准库识别的条件。",
+      "rationale": "以该节正文确定约束，由对应专项的运行时方法及公开程序核对。"
+    },
+    {
+      "id": "PT-DIRECTION-DATA",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2",
+      "quote": "A port may be both an input port and an output port",
+      "requirement": "输入、输出及双向端口均可按其文本或二进制能力使用。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "ports",
+        "operations",
+        "custom"
+      ],
+      "tests": [
+        "file-duplex",
+        "custom-duplex",
+        "binary",
+        "text",
+        "domain"
+      ],
+      "positive": "在一个已打开端口交替读写，检查自定义回调、二进制字节、文本标量和位置。",
+      "negative": "二进制操作拒绝不相容的文本端口，反向操作也检查端口类别。",
+      "rationale": "以该节正文确定约束，由对应专项的运行时方法及公开程序核对。"
     }
   ],
   "declarations": [

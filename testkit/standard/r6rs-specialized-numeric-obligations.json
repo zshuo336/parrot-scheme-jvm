@@ -392,6 +392,28 @@
       "positive": "当前方法验证实际数值/值数/类型与独立模型；全量原样外部专项保持。",
       "negative": "独立调用表检查全部arity与每个实参；fixnum域与结果溢出条件分离。",
       "rationale": "按冻结原文及定义代码核对；保留未指定浮点自由度，不把当前binary64/61位政策冒充唯一标准选择。"
+    },
+    {
+      "id": "SN-LIBRARY",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html",
+      "quote": "fixnum and flonum arithmetic, as well as bitwise operations on exact integer objects",
+      "requirement": "专用算术按 fixnum、flonum 的表示、入参域和溢出语义分别实现。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "fx",
+        "fl"
+      ],
+      "tests": [
+        "fx-bits",
+        "fx-overflow",
+        "fx-domain",
+        "fl-domain",
+        "fl-math"
+      ],
+      "positive": "覆盖 fixnum 边界位、浮点运算及特例。",
+      "negative": "精确整数超过 fixnum 范围与非 flonum 输入均有独立条件检查。",
+      "rationale": "以该节正文确定约束，由对应专项的运行时方法及公开程序核对。"
     }
   ],
   "declarations": [

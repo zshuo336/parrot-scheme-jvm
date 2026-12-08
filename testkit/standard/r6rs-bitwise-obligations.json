@@ -294,6 +294,27 @@
       "positive": "独立二补码文本/逐位数组模型、普通与巨大下标、跨库eval和CLI制品。",
       "negative": "逐参数类型/arity/区间/bit/次数检查；固定容量超限由guard捕获实现限制，空域也检查实参。",
       "rationale": "冻结R6RS11.4；参考进程巨大字段exit -9保留，不按参考进程资源行为定义数学语义。 固有容量与显式ResourceLimits/指令预算分别分类，后者仍由宿主终止。"
+    },
+    {
+      "id": "BW-FINITE-FIELDS",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-12.html#node_sec_11.1",
+      "quote": "bit 0 is the least significant bit",
+      "requirement": "按无限二进制补码从最低位编号，截取的位段有限，结果为非负整数。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "fields",
+        "population",
+        "query",
+        "slices",
+        "empty-domain"
+      ],
+      "positive": "独立位数组对照抽取、旋转和反转。负数高位符号扩展按区间宽度截取。",
+      "negative": "空区间产生零，负下标及逆序端点按过程定义拒绝。",
+      "rationale": "以该节正文确定约束，由对应专项的运行时方法及公开程序核对。"
     }
   ],
   "declarations": [
