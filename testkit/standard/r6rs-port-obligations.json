@@ -275,6 +275,11 @@
       "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
       "class": "parrot.lang.scheme.cli.PackagedCliIT",
       "method": "packagedPortRangeAssertionsRemainCatchableAcrossLibrariesAndEval"
+    },
+    "zip-options": {
+      "path": "core/src/test/java/parrot/lang/scheme/FileProgramContractTest.java",
+      "class": "parrot.lang.scheme.FileProgramContractTest",
+      "method": "zipOutputAndDuplexPreserveExistingBytesWithNoTruncate"
     }
   },
   "obligations": [
@@ -294,7 +299,8 @@
         "file-options",
         "input-options",
         "file-default",
-        "file-domain"
+        "file-domain",
+        "zip-options"
       ],
       "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
       "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",
@@ -563,7 +569,8 @@
         "file-options",
         "file-domain",
         "file-text",
-        "file-duplex"
+        "file-duplex",
+        "zip-options"
       ],
       "positive": "实际字节/Unicode标量、值数、位置往返、独立切片/EOF模型与已执行文件/回调测试。",
       "negative": "参数数目、非端口/错误方向/类型及超大非法范围均有断言检查；文件参数先验和回调返回值检查另验。",

@@ -74,6 +74,25 @@ class FileProgramContractTest {
             assertEquals("42", Files.readString(fs.getPath("/project/sum")));
         }
     }
+    @Test void zipOutputAndDuplexPreserveExistingBytesWithNoTruncate() throws Exception {
+        URI archive = URI.create("jar:" + directory.resolve("update.zip").toUri());
+        try (FileSystem fs = FileSystems.newFileSystem(archive, Map.of("create", "true"));
+             Engine engine = new Engine(text -> {}, Map.of(), List.of(), ResourceLimits.DEFAULT, fs.getPath("/"))) {
+            for (String direction : List.of("output", "input/output")) {
+                String file = direction.equals("output") ? "out" : "duplex";
+                Files.writeString(fs.getPath("/" + file), "file");
+                String program = "(import (rnrs)) (define p (open-file-" + direction + "-port \"" + file
+                    + "\" (file-options no-create no-truncate))) "
+                    + "(set-port-position! p 1) (put-u8 p 65) (close-port p) "
+                    + "(call-with-input-file \"" + file + "\" get-string-all)";
+                assertEquals("\"fAle\"", Engine.write(engine.evaluate("update.ss", program).value));
+            }
+        }
+        try (FileSystem fs = FileSystems.newFileSystem(archive, Map.of())) {
+            assertEquals("fAle", Files.readString(fs.getPath("/out")));
+            assertEquals("fAle", Files.readString(fs.getPath("/duplex")));
+        }
+    }
     @Test void fileAndProgramProceduresCheckEveryPublicCallShape() {
         for (String form : List.of("(file-exists?)", "(file-exists? #f #f)", "(file-exists? #f)", "(file-exists? 'x)",
                 "(delete-file)", "(delete-file #f #f)", "(delete-file #f)", "(delete-file 'x)",

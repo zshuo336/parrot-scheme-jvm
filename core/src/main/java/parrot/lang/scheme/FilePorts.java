@@ -3,6 +3,7 @@ package parrot.lang.scheme;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.DirectoryStream;
@@ -219,7 +220,9 @@ final class FilePorts {
                 if(flags.contains(StandardOpenOption.CREATE_NEW))throw new FileAlreadyExistsException(name);
                 throw new FileSystemException(name,null,"Cannot open a directory as a file port");
             }
-            SeekableByteChannel channel=Files.newByteChannel(path,flags);
+            // The JDK ZIP provider's writable byte channel starts empty even without TRUNCATE_EXISTING.
+            boolean preserveZipEntry=output && noTruncate && path.getFileSystem().provider().getScheme().equalsIgnoreCase("jar");
+            SeekableByteChannel channel=preserveZipEntry ? FileChannel.open(path,flags) : Files.newByteChannel(path,flags);
             FilePort binary=new FilePort(channel,scope,name,((Value.Sym)mode).name,input,output,span);
             scope.opened.put(channel,binary);
             return Ports.converted(binary,transcoder,span);
