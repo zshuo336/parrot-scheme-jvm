@@ -67,12 +67,49 @@ class BytevectorContractTest {
             + "(bytevector-u8-set! b 1049999 255) (bytevector-copy! b 1049999 b 1048576 1) "
             + "(list (bytevector-length b) first (bytevector-u8-ref b 1048576) (bytevector-u8-ref b 1049999))))"));
     }
-    @Test void genericFieldWidthsCheckThePolicyBeforeNarrowingTheInteger() {
-        for (String width : List.of("8193", "1048576", "(expt 2 64)"))
-            assertEquals("limit", eval("(guard (c ((implementation-restriction-violation? c) 'limit)) "
-                + "(uint-list->bytevector '() (endianness big) " + width + "))"));
+    @Test void emptyIntegerListsAcceptEveryPositiveWidthWithoutAllocatingAField() {
+        for (String width : List.of("8193", "1048576", "(expt 2 64)")) {
+            assertEquals("(0 ())", eval("(let ((w " + width + ") (bo (endianness big))) "
+                + "(list (bytevector-length (uint-list->bytevector '() bo w)) "
+                + "(bytevector->sint-list #vu8() bo w)))"));
+        }
         assertions(List.of("(uint-list->bytevector '() (endianness big) -1)",
-            "(uint-list->bytevector '() (endianness big) 0)"));
+            "(uint-list->bytevector '() (endianness big) 0)",
+            "(bytevector-uint-ref (make-bytevector 8193) 1 (endianness little) 8193)",
+            "(bytevector->sint-list #vu8(0) (endianness little) (expt 2 64))"));
+    }
+    @Test void wideFieldsUseTheSignificantIntegerBitsForTheRepresentationLimit() {
+        for (String order : List.of("big", "little")) {
+            String setup = "(define bo (endianness " + order + ")) "
+                + "(define b (make-bytevector 8193 0)) "
+                + "(define top " + (order.equals("big") ? 0 : 8192) + ") ";
+            assertEquals("(65536 #t #t limit limit)", eval(setup
+                + "(define (limited thunk) (guard (c ((implementation-restriction-violation? c) 'limit)) (thunk))) "
+                + "(bytevector-fill! b 255) (bytevector-u8-set! b top 0) "
+                + "(let ((maximum (bytevector-uint-ref b 0 bo 8193))) "
+                + "(bytevector-fill! b 0) (bytevector-u8-set! b top 255) "
+                + "(let ((minimum (bytevector-sint-ref b 0 bo 8193))) "
+                + "(bytevector-sint-set! b 0 minimum bo 8193) "
+                + "(list (bitwise-length maximum) (= minimum (bitwise-not maximum)) "
+                + "(= minimum (bytevector-sint-ref b 0 bo 8193)) "
+                + "(limited (lambda () (bytevector-uint-ref b 0 bo 8193))) "
+                + "(begin (bytevector-u8-set! b top 254) (limited (lambda () (bytevector-sint-ref b 0 bo 8193)))))))"));
+        }
+    }
+    @Test void wideFieldWriteLeavesDestinationIntactWhenWorkBudgetRunsOut() {
+        Source.Span span = new Source.Span("wide-field.ss", 0, 0, 1, 1);
+        byte[] initial = new byte[8195];
+        Arrays.fill(initial, (byte) 77);
+        for (boolean little : List.of(false, true)) {
+            Value.Bytes dest = new Value.Bytes(initial, true);
+            ResourceBudget budget = new ResourceBudget(new ResourceLimits(1024, 0, 0, 8192), span);
+            try (ResourceBudget.Scope scope = ResourceBudget.enter(budget, () -> span)) {
+                Source.Error error = assertThrows(Source.Error.class,
+                    () -> dest.setIntegerField(1, 8193, little, BigInteger.valueOf(-257).toByteArray()));
+                assertEquals("resource", error.code);
+            }
+            assertArrayEquals(initial, bytes(dest));
+        }
     }
     @Test void integerFieldsMatchIndependentTwosComplementArraysAcrossSizesSignsAndOffsets() {
         StringBuilder program=new StringBuilder("(list ");

@@ -313,6 +313,24 @@
         "2.5",
         "2.8"
       ]
+    },
+    {
+      "id": "bytevector-padded-fields-big",
+      "program": "#!r6rs\n(import (rnrs))\n(define order (endianness big))\n(define b (make-bytevector 8195 77))\n(bytevector-uint-set! b 1 33023 order 8193)\n(write (list (bytevector-u8-ref b 0) (bytevector-uint-ref b 1 order 8193)\n             (bytevector-u8-ref b 1) (bytevector-u8-ref b 8193) (bytevector-u8-ref b 8194)))\n(newline)\n(bytevector-sint-set! b 1 -257 order 8193)\n(write (list (bytevector-u8-ref b 0) (bytevector-sint-ref b 1 order 8193)\n             (bytevector-u8-ref b 2) (bytevector-u8-ref b 8192) (bytevector-u8-ref b 8194)))\n(newline)\n",
+      "stdout": "(77 33023 0 255 77)\n(77 -257 255 254 77)\n",
+      "sections": [
+        "2.3",
+        "2.4"
+      ]
+    },
+    {
+      "id": "bytevector-padded-fields-little",
+      "program": "#!r6rs\n(import (rnrs))\n(define order (endianness little))\n(define b (make-bytevector 8195 77))\n(bytevector-uint-set! b 1 33023 order 8193)\n(write (list (bytevector-u8-ref b 0) (bytevector-uint-ref b 1 order 8193)\n             (bytevector-u8-ref b 1) (bytevector-u8-ref b 8193) (bytevector-u8-ref b 8194)))\n(newline)\n(bytevector-sint-set! b 1 -257 order 8193)\n(write (list (bytevector-u8-ref b 0) (bytevector-sint-ref b 1 order 8193)\n             (bytevector-u8-ref b 2) (bytevector-u8-ref b 8192) (bytevector-u8-ref b 8194)))\n(newline)\n",
+      "stdout": "(77 33023 255 0 77)\n(77 -257 254 255 77)\n",
+      "sections": [
+        "2.3",
+        "2.4"
+      ]
     }
   ]
 }

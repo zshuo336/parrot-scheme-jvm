@@ -30,25 +30,36 @@ final class BytevectorLibrary {
     private static int size(Value value, Source.Span span) {
         BigInteger width = Primitives.integer(value, span);
         if (width.signum() <= 0) throw new Source.Error("assertion", "Integer field size must be positive", span);
-        if (width.compareTo(BigInteger.valueOf(8192)) > 0)
-            throw new Source.Error("restriction", "Integer field size limit exceeded", span);
-        return width.intValue();
+        // Any wider field exceeds every Java byte array. Empty list conversions still accept it.
+        return width.bitLength() > 31 ? Integer.MAX_VALUE : width.intValue();
     }
     private static BigInteger read(Value.Bytes source, int offset, int count, boolean little, boolean signed, Source.Span span) {
-        range(source, offset, count, span); byte[] data = new byte[ResourceBudget.array(count,1)];
-        for (int i = 0; i < count; i++) data[i] = (byte) source.ref(offset + (little ? count - 1 - i : i));
-        return signed ? new BigInteger(data) : new BigInteger(1, data);
+        range(source, offset, count, span);
+        int index = little ? offset + count - 1 : offset;
+        int step = little ? -1 : 1;
+        boolean negative = signed && source.ref(index) >= 128;
+        int padding = negative ? 255 : 0;
+        while (count > 1 && source.ref(index) == padding) {
+            index += step;
+            count--;
+        }
+        if (count > Primitives.MAX_EXACT_BITS / 8)
+            throw new Source.Error("restriction", "Exact number size limit exceeded", span);
+        int first = negative ? 1 : 0;
+        byte[] data = new byte[ResourceBudget.array(first + count, 1)];
+        if (negative) data[0] = (byte) 255;
+        for (int i = first; i < data.length; i++, index += step)
+            data[i] = (byte) source.ref(index);
+        return negative ? new BigInteger(data) : new BigInteger(1, data);
     }
     private static void write(Value.Bytes dest, int offset, int count, boolean little, boolean signed, BigInteger number, Source.Span span) {
         range(dest, offset, count, span);
-        int bits = count * 8;
+        long bits = 8L * count;
         if (signed ? number.bitLength() >= bits : number.signum() < 0 || number.bitLength() > bits)
             throw new Source.Error("assertion", "Integer outside bytevector field range", span);
         if (!dest.mutable) throw new Source.Error("assertion", "Cannot mutate literal bytevector", span);
-        BigInteger remaining = number;
-        for (int i = 0; i < count; i++) {
-            dest.set(offset + (little ? i : count - 1 - i), remaining.intValue() & 255); remaining = remaining.shiftRight(8);
-        }
+        ResourceBudget.array(number.bitLength() / 8 + 1, 1);
+        dest.setIntegerField(offset, count, little, number.toByteArray());
     }
     private static byte[] copy(Value.Bytes value) {
         byte[] result = new byte[ResourceBudget.array(value.length(),1)]; for (int i = 0; i < result.length; i++) result[i] = (byte) value.ref(i); return result;

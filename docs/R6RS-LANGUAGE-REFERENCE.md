@@ -691,6 +691,7 @@ append 除最后参数外须为正规列表，最后参数可作为任意尾部�
 
 - 单字节：`bytevector-u8-ref bytevector-s8-ref bytevector-u8-set! bytevector-s8-set!`。
 - 任意字节宽整数：`bytevector-uint-ref bytevector-sint-ref bytevector-uint-set! bytevector-sint-set!`，参数含端序和字节数。
+- 例如，`(bytevector-sint-set! b 1 -257 (endianness big) 8193)` 在偏移 1 写入 8,193 个字节。用相同偏移、端序和宽度调用 `bytevector-sint-ref` 可读回 `-257`。字段须落在已有字节向量内。VM 按解码后的整数检查 65,536 位表示上限，前导零和符号扩展可占用更多字节。
 - 固定整数：对 `u16 s16 u32 s32 u64 s64` 中每个 W，均有 `bytevector-W-ref`、`bytevector-W-set!`、`bytevector-W-native-ref`、`bytevector-W-native-set!`。
 - IEEE 浮点：对 `ieee-single ieee-double`，均有 `bytevector-W-ref`、`bytevector-W-set!`、`bytevector-W-native-ref`、`bytevector-W-native-set!`。
 - 列表：`bytevector->u8-list u8-list->bytevector bytevector->uint-list bytevector->sint-list uint-list->bytevector sint-list->bytevector`。

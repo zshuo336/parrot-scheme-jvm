@@ -2,6 +2,7 @@ package parrot.lang.scheme;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Objects;
@@ -157,6 +158,20 @@ public abstract class Value {
         }
         public int length() { return elements.length; }
         public int ref(int i) { RuntimeChecks.check(); return Byte.toUnsignedInt(elements[i]); }
+        void setIntegerField(int offset, int width, boolean little, byte[] encoded) {
+            if (!mutable) throw new IllegalArgumentException("Cannot mutate literal bytevector");
+            // Charge the entire write before changing the first octet.
+            RuntimeChecks.work(width);
+            int used = Math.min(width, encoded.length);
+            byte padding = (byte) (encoded[0] < 0 ? -1 : 0);
+            if (little) {
+                for (int i = 0; i < used; i++) elements[offset + i] = encoded[encoded.length - 1 - i];
+                Arrays.fill(elements, offset + used, offset + width, padding);
+            } else {
+                Arrays.fill(elements, offset, offset + width - used, padding);
+                System.arraycopy(encoded, encoded.length - used, elements, offset + width - used, used);
+            }
+        }
         public void set(int i, int value) {
             RuntimeChecks.check();
             if (!mutable) throw new IllegalArgumentException("Cannot mutate literal bytevector");
