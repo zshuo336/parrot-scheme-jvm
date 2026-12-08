@@ -747,6 +747,19 @@ BOM 消耗或切换端序；例如 `#vu8(254 255)` 按 little 解码为 U+FFFE�
 
 ## 10. 记录
 
+判断两个引用是否指向同一条记录，可以用 `eq?` 或 `eqv?`。记录若有可变字段（包括从父类型继承的字段），每次调用构造器都会产生独立的实例。保存同一实例的两个变量会看到彼此的修改。
+
+```scheme
+(define-record-type counter (fields (mutable n)))
+(define a (make-counter 0))
+(define alias a)
+(define b (make-counter 0))
+(counter-n-set! alias 5)
+(list (eqv? a alias) (eqv? a b) (counter-n a) (counter-n b)) ; => (#t #f 5 0)
+```
+
+对不可变记录，不同类型的实例一定不等价。如果同一字段的两个值用 `eqv?` 比较为假，两条记录也一定不等价。如果两次构造使用同一不可变类型且对应字段都等价，标准允许比较返回真或假。对记录，`eq?` 与 `eqv?` 的结果一致。[R6RS 勘误，库报告 §6.1](https://www.r6rs.org/r6rs-errata.html)
+
 ### 10.1 `(rnrs records syntactic (6))`
 
 ```scheme

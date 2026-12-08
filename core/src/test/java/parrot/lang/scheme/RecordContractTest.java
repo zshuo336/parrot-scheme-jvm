@@ -146,6 +146,28 @@ class RecordContractTest {
         invalid("(let ((p (make-record-type-descriptor 'p #f #f #f #f '#()))) "
             +first+"(make-record-type-descriptor 'two p 'same #f #f '#((mutable x) (immutable x))))");
     }
+    @Test void inheritedMutableFieldsGiveEachConstructorCallFreshStorage() {
+        assertEquals("((#t #t) (#f #f) (#f #f) 42 7)", eval(
+            "(define-record-type base (fields (mutable x))) "
+            + "(define-record-type leaf (parent base) (fields tag)) "
+            + "(define a (make-leaf 7 't)) (define alias a) (define b (make-leaf 7 't)) "
+            + "(define base-instance (make-base 7)) "
+            + "(define (compare a b) (list (eq? a b) (eqv? a b))) "
+            + "(let ((same (compare a alias)) (fresh (compare a b)) (types (compare a base-instance))) "
+            + "  (base-x-set! alias 42) (list same fresh types (base-x a) (base-x b)))"));
+    }
+
+    @Test void immutableRecordIdentityPermitsBothChoicesOnlyForEquivalentFields() {
+        assertEquals("((#t #t) (#f #f) (#f #f) #t #t)", eval(
+            "(define-record-type point (fields x)) (define-record-type marker (fields x)) "
+            + "(define shared (cons 1 2)) (define a (make-point shared)) "
+            + "(define b (make-point shared)) (define c (make-point (cons 1 2))) "
+            + "(define other (make-marker shared)) "
+            + "(define (compare a b) (list (eq? a b) (eqv? a b))) "
+            + "(list (compare a a) (compare a c) (compare a other) "
+            + "      (boolean? (eqv? a b)) (eq? (eq? a b) (eqv? a b)))"));
+    }
+
     @Test void fullUidRegistryStillAllowsFreshTypesInTheSameSession() {
         try (Engine engine = new Engine(); Engine.Interaction session = engine.interaction()) {
             session.evaluate("register.ss", "(import (rnrs)) "

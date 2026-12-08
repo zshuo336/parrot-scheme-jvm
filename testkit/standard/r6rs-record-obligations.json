@@ -2,7 +2,7 @@
   "schema_version": 1,
   "standard": "R6RS",
   "complete_conformance": false,
-  "scope": "记录类型的宏隐式命名、语法层表达式域、构造协议、UID兼容和字段布局专项；不代替全部R6RS或记录章的完整审计。",
+  "scope": "记录实例身份与可变位置、记录类型的宏隐式命名、语法层表达式域、构造协议、UID兼容和字段布局专项；不代替全部R6RS或记录章的完整审计。",
   "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
   "implementations": {
     "syntax": {
@@ -24,6 +24,14 @@
     "bootstrap": {
       "path": "core/src/main/resources/parrot/lang/scheme/bootstrap.scm",
       "symbol": "(define (%record-build descriptor finish)"
+    },
+    "identity": {
+      "path": "core/src/main/java/parrot/lang/scheme/Primitives.java",
+      "symbol": "private static boolean identity(Value a, Value b)"
+    },
+    "eqv": {
+      "path": "core/src/main/java/parrot/lang/scheme/Primitives.java",
+      "symbol": "static boolean eqv(Value a, Value b)"
     }
   },
   "tests": {
@@ -161,6 +169,21 @@
       "path": "core/src/test/java/parrot/lang/scheme/DescriptorContractTest.java",
       "class": "parrot.lang.scheme.DescriptorContractTest",
       "method": "descriptorInspectionDistinguishesLocalInheritedOpaqueAndSealedMetadata"
+    },
+    "mutable-identity": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "inheritedMutableFieldsGiveEachConstructorCallFreshStorage"
+    },
+    "immutable-identity": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "immutableRecordIdentityPermitsBothChoicesOnlyForEquivalentFields"
+    },
+    "full-registry": {
+      "path": "core/src/test/java/parrot/lang/scheme/RecordContractTest.java",
+      "class": "parrot.lang.scheme.RecordContractTest",
+      "method": "fullUidRegistryStillAllowsFreshTypesInTheSameSession"
     }
   },
   "obligations": [
@@ -293,7 +316,8 @@
       ],
       "tests": [
         "generative",
-        "repeat"
+        "repeat",
+        "full-registry"
       ],
       "positive": [
         "局部同一过程多次调用可辨别新类型，nongenerative共享。"
@@ -532,6 +556,55 @@
       "positive": "逐类型独立模型、原对象身份、元数据和公共参数域，关联候选原始方法。",
       "negative": "错误参数数目、错误对象域和缺失分量；空谓词总布尔与opaque例外单验。",
       "rationale": "正文要求与实现政策分别记录；记录field-names修改不影响描述符仅为本地政策；不为条件载荷擅加正文未要求的类型约束。"
+    },
+    {
+      "id": "REC-FRESH-LOCATION",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.1",
+      "quote": "Each call to a record constructor returns a new record with a fresh location",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "含可变字段的类型（包括继承所得）每次构造产生新位置，eq? 和 eqv? 必须区分两次构造。",
+      "implementation": [
+        "runtime",
+        "identity",
+        "eqv"
+      ],
+      "tests": [
+        "mutable-identity"
+      ],
+      "positive": [
+        "透过同一个实例的别名修改继承字段后，原引用读到新值。"
+      ],
+      "negative": [
+        "用相同参数再次构造时身份不同，另一实例的字段保留原值。"
+      ],
+      "rationale": "库报告 §6.1 勘误将新位置要求限定于可变记录类型。",
+      "erratum": "https://r6rs.org/r6rs-errata.html"
+    },
+    {
+      "id": "REC-INSTANCE-EQUIVALENCE",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-7.html#node_sec_6.1",
+      "quote": "If obj1 and obj2 are both the result of a single call to a record constructor, then eqv? returns #t.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "同一实例的两次引用必须等价，类型不同或有不等价的字段值则必须不等价。由两次构造所得、同类型且字段等价的不可变记录允许实现选择。",
+      "implementation": [
+        "identity",
+        "eqv",
+        "runtime"
+      ],
+      "tests": [
+        "mutable-identity",
+        "immutable-identity"
+      ],
+      "positive": [
+        "同一实例的两个比较均为真。相同不可变字段的两个新实例允许任一布尔结果，两个比较必须一致。"
+      ],
+      "negative": [
+        "不同类型即使字段值相同也比较为假。两个字段分别保存内容相同但身份不同的数对时，记录也必须比较为假。"
+      ],
+      "rationale": "库报告 §6.1 勘误与主报告 §11.5 共同限定 eq? 与 eqv? 的行为。",
+      "erratum": "https://r6rs.org/r6rs-errata.html"
     }
   ],
   "declarations": [

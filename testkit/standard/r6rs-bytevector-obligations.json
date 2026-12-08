@@ -338,6 +338,75 @@
       "positive": "对应方法的独立整数/字节数组/IEEE模型、BOM真值、别名和范围正例。",
       "negative": "逐过程arity、精确整数/端序/索引/值域/对齐/不可变检查；未指定返回值不作固定断言。",
       "rationale": "按冻结R6RS第2章逐组人工审计，源码和原始方法XML绑定；不将单一参考实现或测试计数当作完整符合性。"
+    },
+    {
+      "id": "BV-BYTE-ORDER",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.1",
+      "quote": "The little-endian encoding places the least significant byte of an integer first",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "小端将最低有效字节放在最低索引，大端将最高有效字节放在最低索引。这一规则也适用于 IEEE 浮点字的字节顺序。",
+      "implementation": [
+        "bytes"
+      ],
+      "tests": [
+        "integer",
+        "ieee",
+        "native"
+      ],
+      "positive": [
+        "与独立补码数组、Java ByteBuffer 和主机字节序比对。"
+      ],
+      "negative": [
+        "既检查读回的值，也逐字节比对实际存储，以发现读写均颠倒字节序的错误。"
+      ],
+      "rationale": "通用整数和两个浮点宽度共用本节关于内存次序的定义。"
+    },
+    {
+      "id": "BV-FIXED-32",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.6",
+      "quote": "These retrieve and set four-byte representations of numbers",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "32 位无符号及补码有符号整数各支持指定端序和本机端序。后者要求索引是 4 的倍数。",
+      "implementation": [
+        "bytes"
+      ],
+      "tests": [
+        "integer",
+        "native",
+        "invalid"
+      ],
+      "positive": [
+        "逐字节核对显式端序写入、对齐与非对齐偏移、符号边界及两个对齐位置的本机操作。"
+      ],
+      "negative": [
+        "越界或数值超范围必须引发断言。本机端序对非对齐索引拒绝读和写。"
+      ],
+      "rationale": "本节的八个过程使用同一个固定宽度实现，在独立补码模型中按位宽取对应行。正文 s32 写入上界的排版与补码定义不一致，按 32 位有符号补码范围校验。"
+    },
+    {
+      "id": "BV-FIXED-64",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-3.html#node_sec_2.7",
+      "quote": "These retrieve and set eight-byte representations of numbers",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "64 位无符号及补码有符号整数各支持指定端序和本机端序。后者要求索引是 8 的倍数。",
+      "implementation": [
+        "bytes"
+      ],
+      "tests": [
+        "integer",
+        "native",
+        "invalid"
+      ],
+      "positive": [
+        "逐字节核对显式端序写入、对齐与非对齐偏移、符号边界及两个对齐位置的本机操作。"
+      ],
+      "negative": [
+        "越界或数值超范围必须引发断言。本机端序对非对齐索引拒绝读和写。"
+      ],
+      "rationale": "本节的八个过程使用同一个固定宽度实现，在独立补码模型中按位宽取对应行。正文 s64 写入上界的排版与补码定义不一致，按 64 位有符号补码范围校验。"
     }
   ],
   "declarations": [
