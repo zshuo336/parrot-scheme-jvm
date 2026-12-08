@@ -37,13 +37,26 @@ def list_end(text, start):
     raise ValueError("上游测试表达式未闭合")
 
 
-def read_model(archive, chez, output):
+def model_source(archive):
     if digest(archive) != ARCHIVE_SHA256:
         raise ValueError("参考模型归档 SHA-256 不符")
     with tarfile.open(archive, "r:gz") as bundle:
         source = bundle.extractfile(SOURCE).read().decode("utf-8")
     # 对官方源码的非嵌套块注释保留行数。输入归档版本已固定。
-    source = re.sub(r"#\|.*?\|#", lambda m: "\n" * m[0].count("\n"), source, flags=re.S)
+    return re.sub(r"#\|.*?\|#", lambda m: "\n" * m[0].count("\n"), source, flags=re.S)
+
+
+def run_reader(reader, chez, output):
+    script = output / "read-model.ss"
+    script.write_text("\n".join(reader) + "\n", encoding="utf-8")
+    parsed = execute(chez + ["--program", str(script)], output)
+    if parsed["exit_code"] or parsed["limit"] or parsed["stderr"] or not parsed["utf8_valid"]:
+        raise ValueError("Chez 未能读取模型输入 " + parsed["stderr"])
+    (output / "model-inputs.scm").write_text(parsed["stdout"], encoding="utf-8")
+    return parsed["stdout"].splitlines()
+
+
+def read_values(source, chez, output):
     reader = ["#!r6rs", "(import (rnrs))",
               "(define (emit expr expected) (write expr) (newline) (write expected) (newline))"]
     lines = []
@@ -51,16 +64,47 @@ def read_model(archive, chez, output):
         start = match.start(1)
         lines.append((source.count("\n", 0, start) + 1, match[2]))
         reader.append("(emit" + source[match.end(1):list_end(source, start)])
-    script = output / "read-model.ss"
-    script.write_text("\n".join(reader) + "\n", encoding="utf-8")
-    parsed = execute(chez + ["--program", str(script)], output)
-    if parsed["exit_code"] or parsed["limit"] or parsed["stderr"] or not parsed["utf8_valid"]:
-        raise ValueError("Chez 未能读取模型输入 " + parsed["stderr"])
-    (output / "model-inputs.scm").write_text(parsed["stdout"], encoding="utf-8")
-    terms = parsed["stdout"].splitlines()
+    terms = run_reader(reader, chez, output)
     if Counter(kind for _, kind in lines) != {"v": 142, "e": 46} or len(terms) != 2 * len(lines):
         raise ValueError("上游输入数与固定清单不符")
-    return [(line, kind, terms[2*i], terms[2*i+1]) for i, (line, kind) in enumerate(lines)]
+    cases = []
+    for i, (line, kind) in enumerate(lines):
+        expr, expected = terms[2*i:2*i+2]
+        tested, answer = observation(line, kind, expr, expected)
+        cases.append((line, kind, tested, expected, answer))
+    return cases
+
+
+def read_wind(source, chez, output):
+    section = source.index("(define dw-tests")
+    stop = list_end(source, section)
+    conv = source.index("(define (conv-base ")
+    helper = Path(__file__).with_name("reference_r6rs_wind.ss").read_text(encoding="utf-8")
+    reader = ["#!r6rs", "(import (rnrs))", source[conv:list_end(source, conv)], helper]
+    lines = []
+    for match in re.finditer(r"\(make-r6test(?=\s|;)", source[section:stop]):
+        start = section + match.start()
+        number = source.count("\n", 0, start) + 1
+        lines.append(number)
+        form = source[start:list_end(source, start)]
+        # 原测试在构造预期值时使用自求值的向量。R6RS 表达式位置要求引用向量。
+        form = re.sub(r"(\(conv-base \d+ )(#\([0-9 ]+\))", r"\1'\2", form)
+        reader.append(form.replace("(make-r6test", f"(emit {number}", 1))
+    terms = iter(run_reader(reader, chez, output))
+    cases = []
+    divergent = []
+    for number in lines:
+        if next(terms, None) != str(number):
+            raise ValueError("模型生成结果行号不同")
+        expr = next(terms)
+        if expr == "diverges":
+            divergent.append(number)
+        else:
+            tested = "(let ((observe (lambda (v) (if (procedure? v) 'procedure v)))) " + expr + ")"
+            cases.append((number, "store", tested, next(terms), next(terms)))
+    if divergent != [1077] or len(cases) != 24 or next(terms, None) is not None:
+        raise ValueError("动态环境用例与固定归档不符")
+    return cases
 
 
 def condition_result(expr):
@@ -97,6 +141,8 @@ def observation(line, kind, expr, expected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--suite", choices=("values", "dynamic-wind"), default="values",
+                        help="values 核对直接值和异常，dynamic-wind 核对有终态的动态环境")
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--chez-runtime", type=Path, required=True)
     parser.add_argument("--jar", type=Path, required=True)
@@ -109,13 +155,14 @@ def main():
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     chez = [str(runtime/"scheme"), "-b", str(runtime/"petite.boot"), "-b", str(runtime/"scheme.boot")]
-    cases = read_model(args.archive, chez, output)
+    source = model_source(args.archive)
+    reader = read_wind if args.suite == "dynamic-wind" else read_values
+    cases = reader(source, chez, output)
     engines = {"jvm": [args.java, "-Xmx128m", "-jar", str(jar)], "chez": [*chez, "--program"]}
-    report = {"archive_sha256": ARCHIVE_SHA256, "jar_sha256": digest(jar), "chez_sha256": digest(runtime/"manifest.json"),
+    report = {"suite": args.suite, "archive_sha256": ARCHIVE_SHA256, "jar_sha256": digest(jar), "chez_sha256": digest(runtime/"manifest.json"),
               "complete_conformance": False, "cases": len(cases), "mismatches": {key: [] for key in engines}}
     infrastructure_ok = True
-    for line, kind, expr, expected in cases:
-        tested, answer = observation(line, kind, expr, expected)
+    for line, kind, tested, expected, answer in cases:
         directory = output / str(line)
         directory.mkdir()
         script = directory / "program.ss"
