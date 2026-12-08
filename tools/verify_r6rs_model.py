@@ -116,6 +116,42 @@ def condition_result(expr):
                 (list 'returned {expr}))"""
 
 
+def read_letrec(source, chez, output):
+    """按模型接受多个合法终态，保留每个程序的原始返回值或条件类型。"""
+    section = source.index("(define letrec-tests")
+    stop = list_end(source, section)
+    helper = Path(__file__).with_name("reference_r6rs_letrec.ss").read_text(encoding="utf-8")
+    reader = ["#!r6rs", "(import (rnrs))", helper]
+    numbers = []
+    for match in re.finditer(r"\(make-r6test\s", source[section:stop]):
+        start = section + match.start()
+        number = source.count("\n", 0, start) + 1
+        numbers.append(number)
+        form = source[start:list_end(source, start)]
+        reader.append(form.replace("(make-r6test", f"(emit {number}", 1))
+    rows = iter(run_reader(reader, chez, output))
+    cases = []
+    unspecified = []
+    for number in numbers:
+        if next(rows, None) != str(number):
+            raise ValueError("递归绑定用例行号不符")
+        expression, expected = next(rows), next(rows)
+        answers = [next(rows) for _ in range(int(next(rows)))]
+        if answers == ["unknown-values"]:
+            unspecified.append({"line": number, "program": expression, "model_expected": expected})
+            continue
+        tested = f"""(guard (condition
+                             ((assertion-violation? condition) 'assertion)
+                             (else 'unexpected-condition))
+                        (call-with-values (lambda () {expression})
+                          (lambda results (cons 'returned results))))"""
+        cases.append((number, "letrec", tested, expected, answers))
+    if len(cases) != 24 or len(unspecified) != 2 or next(rows, None) is not None:
+        raise ValueError("递归绑定用例与固定归档不符")
+    (output / "unspecified.json").write_text(json.dumps(unspecified, indent=2) + "\n", encoding="utf-8")
+    return cases
+
+
 def observation(line, kind, expr, expected):
     # 模型的变长形式参数用 dot 表示。只转换 lambda 形参位置。
     expr = re.sub(r"(\(lambda\s+\([^()]*?)\s+dot\s+", r"\1 . ", expr)
@@ -141,8 +177,9 @@ def observation(line, kind, expr, expected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=("values", "dynamic-wind"), default="values",
-                        help="values 核对直接值和异常，dynamic-wind 核对有终态的动态环境")
+    readers = {"values": read_values, "dynamic-wind": read_wind, "letrec": read_letrec}
+    parser.add_argument("--suite", choices=readers, default="values",
+                        help="核对直接值与异常、动态环境或递归绑定的可观察结果")
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--chez-runtime", type=Path, required=True)
     parser.add_argument("--jar", type=Path, required=True)
@@ -156,11 +193,11 @@ def main():
     output.mkdir(parents=True, exist_ok=False)
     chez = [str(runtime/"scheme"), "-b", str(runtime/"petite.boot"), "-b", str(runtime/"scheme.boot")]
     source = model_source(args.archive)
-    reader = read_wind if args.suite == "dynamic-wind" else read_values
-    cases = reader(source, chez, output)
+    cases = readers[args.suite](source, chez, output)
     engines = {"jvm": [args.java, "-Xmx128m", "-jar", str(jar)], "chez": [*chez, "--program"]}
     report = {"suite": args.suite, "archive_sha256": ARCHIVE_SHA256, "jar_sha256": digest(jar), "chez_sha256": digest(runtime/"manifest.json"),
-              "complete_conformance": False, "cases": len(cases), "mismatches": {key: [] for key in engines}}
+              "complete_conformance": False, "cases": len(cases), "mismatches": {key: [] for key in engines},
+              "different_stdout_lines": []}
     infrastructure_ok = True
     for line, kind, tested, expected, answer in cases:
         directory = output / str(line)
@@ -169,14 +206,17 @@ def main():
         script.write_text(PRELUDE + f"(write {tested}) (newline)\n", encoding="utf-8")
         result = {"line": line, "kind": kind, "model_expected": expected, "expected": answer,
                   "program_sha256": digest(script), "runs": {}}
+        allowed = answer if isinstance(answer, list) else [answer]
         for name, command in engines.items():
             run = execute([*command, str(script)], directory, timeout=30)
             completed = run["exit_code"] == 0 and run["limit"] is None and run["utf8_valid"]
             infrastructure_ok = infrastructure_ok and completed
-            run["matched"] = completed and run["stdout"] == answer + "\n"
+            run["matched"] = completed and any(run["stdout"] == item + "\n" for item in allowed)
             if not run["matched"]:
                 report["mismatches"][name].append(line)
             result["runs"][name] = run
+        if result["runs"]["jvm"]["stdout"] != result["runs"]["chez"]["stdout"]:
+            report["different_stdout_lines"].append(line)
         (directory/"report.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     report["passed"] = infrastructure_ok and not report["mismatches"]["jvm"]
     report["strict_reference_passed"] = not report["mismatches"]["chez"]
