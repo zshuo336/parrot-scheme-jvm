@@ -15,7 +15,9 @@ public final class ImplementationRestrictionProbe {
                 check(engine, "(make-eq-hashtable " + length + ")", "success");
                 check(engine, "(make-eqv-hashtable " + length + ")", "success");
                 check(engine, "(make-hashtable symbol-hash eq? " + length + ")", "success");
-                check(engine, "(number->string 1.0 10 " + length + ")", "restriction");
+                require("#t".equals(evaluate(engine,
+                    "(let ((p " + length + ")) (string=? (number->string 1.0 10 p) "
+                    + "(string-append \"1.0|\" (number->string p))))")), "precision suffix " + length);
                 check(engine, "(vector-ref '#(42) " + length + ")", "assertion");
                 check(engine, "(string-ref \"x\" " + length + ")", "assertion");
                 check(engine, "(bytevector-u8-ref #vu8(42) " + length + ")", "assertion");
@@ -41,7 +43,7 @@ public final class ImplementationRestrictionProbe {
                 require("42".equals(Engine.write(session.evaluate("reuse.ss", "(+ n 2)").value)), "session reuse");
             }
         }
-        return new String[]{"constructor-restriction", "capacity-hints-and-precision-restriction",
+        return new String[]{"constructor-restriction", "large-capacity-hints-and-precision",
             "invalid-domains-and-indices", "failed-clear-preserves-data", "largest-supported-lengths", "session-reuse"};
     }
 
