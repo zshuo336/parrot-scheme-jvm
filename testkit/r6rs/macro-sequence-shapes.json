@@ -67,6 +67,15 @@
         "R6RS 11.19",
         "R6RS libraries 12.4"
       ]
+    },
+    {
+      "id": "syntax-template-constant-list-suffix",
+      "program": "#!r6rs\n(import (for (rnrs) run expand))\n(define-syntax call-tail\n  (lambda (form)\n    (syntax-case form ()\n      [(_ arg) (cdr #'(arg + 20 22))])))\n(define (repeated input)\n  (syntax-case input ()\n    [(x ...)\n     (let* ((form #'(x ... a b)) (suffix (list-tail form (length (syntax->datum #'(x ...))))))\n       (list (pair? suffix) (syntax->datum suffix) (syntax->datum form)))]))\n(write (with-syntax ((x #'name))\n         (let ((tail (cdr #'(x a b))) (dotted (cdr #'(x a . b))))\n           (list (pair? tail) (pair? dotted) (syntax->datum tail) (syntax->datum dotted)\n                 (syntax->datum #'#(x a b)) (null? (cdr #'(x))) (eq? (car #'(x a)) #'x)))))\n(newline)\n(write (list (repeated #'()) (repeated #'(u v))))\n(newline)\n(write (let ((+ list)) (call-tail ignored)))\n(newline)\n(write (with-syntax ((x #'name) (tail (list 1 2)))\n         (let ((form #'(x a . tail)))\n           (list (pair? (cdr form)) (eq? (cddr form) #'tail) (syntax->datum form)))))\n(newline)\n",
+      "stdout": "(#f #f (a b) (a . b) #(name a b) #t #t)\n((#f (a b) (a b)) (#f (a b) (u v a b)))\n42\n(#t #t (name a 1 2))\n",
+      "sections": [
+        "R6RS libraries 12.2",
+        "R6RS libraries 12.4"
+      ]
     }
   ]
 }

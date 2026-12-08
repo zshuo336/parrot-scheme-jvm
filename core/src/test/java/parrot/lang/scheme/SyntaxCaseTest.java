@@ -59,6 +59,26 @@ class SyntaxCaseTest {
         assertEquals("(inner outer)",eval("(with-syntax ((x #'outer)) (list "
             +"(with-syntax ((x #'inner)) (syntax->datum #'x)) (syntax->datum #'x)))"));
     }
+    @Test void literalListSuffixUsesTheSameWrapAsAStandaloneConstantTemplate() {
+        assertEquals("(#f #f (a b) (a . b) #t #t)", eval(
+            "(with-syntax ((x #'name)) (let ((tail (cdr #'(x a b))) (dotted (cdr #'(x a . b)))) "
+            + "(list (pair? tail) (pair? dotted) (syntax->datum tail) (syntax->datum dotted) "
+            + "(eq? (car #'(x a)) #'x) (null? (cdr #'(x))))))"));
+        assertEquals("((#f (a b)) (#f (u v a b)))", eval(
+            "(define (build stx n) (syntax-case stx () ((x ...) (let ((result #'(x ... a b))) "
+            + "(list (pair? (list-tail result n)) (syntax->datum result)))))) "
+            + "(list (build #'() 0) (build #'(u v) 2))"));
+    }
+    @Test void partialListSyntaxPreservesCapturedTailIdentityAndLiteralScope() {
+        assertEquals("(#t #t (name a 1 2))", eval(
+            "(with-syntax ((x #'name) (tail (list 1 2))) (let ((result #'(x a . tail))) "
+            + "(list (pair? (cdr result)) (eq? (cddr result) #'tail) (syntax->datum result))))"));
+        try (Engine engine = new Engine()) {
+            assertEquals("42", engine.evaluate("tail.ss", "(import (for (rnrs) run expand)) "
+                + "(define-syntax call-tail (lambda (s) (syntax-case s () ((_ arg) (cdr #'(arg + 20 22)))))) "
+                + "(let ((+ list)) (call-tail ignored))").value.toString());
+        }
+    }
     @Test void patternBindingsAreLexicallyScopedAndOrdinaryBindingsCanShadowThem() {
         assertEquals("(2 name)",eval("(syntax-case #'name () (x (list (let ((x 2)) x) (syntax->datum #'x))))"));
         error("compile","(syntax-case #'name () (x x))");

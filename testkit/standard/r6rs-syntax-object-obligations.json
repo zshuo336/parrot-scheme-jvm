@@ -36,6 +36,10 @@
     "files": {
       "path": "core/src/main/java/parrot/lang/scheme/StreamPorts.java",
       "symbol": "static void install("
+    },
+    "template-suffix": {
+      "path": "core/src/main/java/parrot/lang/scheme/SyntaxTemplate.java",
+      "symbol": "private void groupLiteralSuffix(Node list)"
     }
   },
   "tests": {
@@ -368,6 +372,16 @@
       "path": "core/src/test/java/parrot/lang/scheme/IdentifierSyntaxTest.java",
       "class": "parrot.lang.scheme.IdentifierSyntaxTest",
       "method": "exportedTemplatesRetainPrivateBindingsAndWorkThroughImportRenaming"
+    },
+    "literalListSuffixUsesTheSameWrapAsAStandaloneConstantTemplate": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "literalListSuffixUsesTheSameWrapAsAStandaloneConstantTemplate"
+    },
+    "partialListSyntaxPreservesCapturedTailIdentityAndLiteralScope": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxCaseTest.java",
+      "class": "parrot.lang.scheme.SyntaxCaseTest",
+      "method": "partialListSyntaxPreservesCapturedTailIdentityAndLiteralScope"
     }
   },
   "obligations": [
@@ -603,6 +617,44 @@
       "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
       "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
       "rationale": "冻结正文核对后关联真实方法；更细的绑定/初始化/卫生/模板条款见既有专项，不用本映射自动关闭整个标准。"
+    },
+    {
+      "id": "SYN-MIXED-WRAPS",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.2",
+      "quote": "may return any syntax object, including an unwrapped syntax object",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "过程宏可返回部分包装的列表，捕获对象和嵌入的定义处标识符保持上下文。",
+      "implementation": [
+        "syntax",
+        "template-suffix"
+      ],
+      "tests": [
+        "literalListSuffixUsesTheSameWrapAsAStandaloneConstantTemplate",
+        "partialListSyntaxPreservesCapturedTailIdentityAndLiteralScope"
+      ],
+      "positive": "取回常量后缀，检查词法作用域、点对、零次和多次重复及原捕获对象。",
+      "negative": "变量点尾单独验证对象身份，防止把含变量的尾部包装为常量。",
+      "rationale": "规范允许非标识符的包装对象具有不同表示。本 VM 用同一包装类型表示常量子模板。"
+    },
+    {
+      "id": "SYN-WRAPPED-CONSTANT-CDR",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-13.html#node_sec_12.4",
+      "quote": "not containing any pattern variables is a wrapped syntax object",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "列表模板的常量后缀作为一个语法对象包装，变量前缀和捕获的点尾保留各自形态。",
+      "implementation": [
+        "syntax",
+        "template-suffix"
+      ],
+      "tests": [
+        "literalListSuffixUsesTheSameWrapAsAStandaloneConstantTemplate",
+        "partialListSyntaxPreservesCapturedTailIdentityAndLiteralScope"
+      ],
+      "positive": "取回常量后缀，检查词法作用域、点对、零次和多次重复及原捕获对象。",
+      "negative": "变量点尾单独验证对象身份，防止把含变量的尾部包装为常量。",
+      "rationale": "规范允许非标识符的包装对象具有不同表示。本 VM 用同一包装类型表示常量子模板。"
     }
   ],
   "declarations": [

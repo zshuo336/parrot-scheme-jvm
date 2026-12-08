@@ -70,7 +70,24 @@ final class SyntaxTemplate {
         if(datum.value instanceof Datum.Form&&((Datum.Form)datum.value).tail!=null) {
             node.tail=compile(((Datum.Form)datum.value).tail,level,ellipses,nesting+1); node.variables|=node.tail.variables;
         }
+        if (node.variables && datum.value instanceof Datum.Form && (node.tail == null || !node.tail.variables)) {
+            groupLiteralSuffix(node);
+        }
         return node;
+    }
+    // The reader flattens a list spine. Restore its maximal constant cdr so
+    // that rendering wraps the whole subtemplate with the definition context.
+    private void groupLiteralSuffix(Node list) {
+        int end = list.items.size();
+        int start = end;
+        while (start > 0 && !list.items.get(start - 1).node.variables) start--;
+        if (start == end) return;
+
+        Node suffix = new Node(list.datum);
+        suffix.items = list.items.subList(start, end);
+        suffix.tail = list.tail;
+        list.items = list.items.subList(0, start);
+        list.tail = suffix;
     }
     private boolean controls(Node node,int level) {
         Compiler.checkCancelled(context,node.datum.span);
