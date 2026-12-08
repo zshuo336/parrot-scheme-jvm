@@ -184,3 +184,14 @@ tail -n 1 observations.jsonl
 ```
 
 探针通过公共 SDK 运行加载库、尾调用、多纤程轮转、取消、异步回调及资源耗尽后的再次求值。约每十秒记录一行堆、线程和文件描述符采样。成功运行至少持续 7,200 秒、完成至少 36,000 轮，最后输出带有 `"event":"complete"` 和 `"passed":true` 的 JSON。用另一个 JDK 在新的测试目录执行同一批输入可核对两个运行环境。
+
+## 复验 R6RS 附录 A 的参考模型用例
+
+从 R6RS 网站下载 PLT Redex 模型归档。工具校验归档的 SHA-256，从上游源码读取 142 个返回值用例和 46 个异常用例，经冻结的 Chez 读取方言记法，在 CLI 和 Chez 中运行同一份 R6RS 程序。[官方归档](https://www.r6rs.org/refimpl/r6rs-plt-redex-model.tar.gz)
+
+```sh
+python3 -B tools/verify_r6rs_model.py --archive /path/to/r6rs-plt-redex-model.tar.gz \
+  --chez-runtime /path/to/frozen-chez --jar /path/to/cli.jar --output target/redex-model
+```
+
+指定新的输出目录。每项均按上游行号保存源码、预期、退出码、标准输出和诊断。参数错误按 R6RS 条件类型核对，过程值通过实际调用观察。第 688 行在原环境中产生未绑定变量的语法条件，补齐绑定后再验证过程参数数量。第 434 行的 producer 需要一个参数，违反 §11.15 的零实参约定，模型期望参数错误。JVM 结果在 passed 字段，Chez 的逐项差异在 mismatches.chez。附录 A 是非规范性参考模型，本命令覆盖上述两类用例，完整标准的验收另按条文和库进行。
