@@ -82,7 +82,7 @@ REVIEWS = [
     ('r6rs-Z-H-5.html', None, '审计规则', ['general-semantics', 'implementation-limit', 'intrinsic-limit'],
      '按RFC2119区分must/should/may；实现限制、近似值及未指定行为按原力度裁定，不人为增加错误义务。'),
     ('r6rs-Z-H-6.html', None, '数值模型交叉核对', ['base-numeric', 'specialized-numeric', 'intrinsic-limit'],
-     '数值塔与精确性正交，精确结果保持数学正确；支持binary64、无穷/NaN和负零。精确数65536位为公开的固有实现限制，触及时抛实现限制条件；不声称只有物理内存限制。'),
+     '数值塔与精确性正交，精确结果保持数学正确；支持binary64、无穷/NaN和负零。精确整数和有理数范围按宿主分配预算与 JVM 表示检查，另有累计工作及输入限制。'),
     ('r6rs-Z-H-7.html', ['Chapter 4 Lexical syntax and datum syntax', '4.1 Notation', '4.2.5 Booleans', '4.3 Datum syntax', '4.3.3 Vectors', '4.3.4 Bytevectors'],
      '词法与datum交叉核对', ['lexical', 'base-object', 'bytevector', 'core-syntax'],
      '三层语法、标量和布尔token、向量与字节向量的datum/表达式差异均按严格Reader核对；旧bootstrap不改变标准Reader。'),

@@ -50,10 +50,11 @@ class NumericLibraryTest {
         for (String mode : new String[]{"div-and-mod", "div0-and-mod0"})
             assertEquals("#t", eval(inputs + "(call-with-values (lambda () (" + mode + " s (+ n 1))) "
                 + "(lambda (q r) (and (= q 0) (= r s))))"));
-        for (String call : new String[]{"(div n s)", "(div0 n s)", "(mod s t)", "(mod0 s t)",
-                "(div-and-mod n s)", "(div0-and-mod0 s t)"})
-            assertEquals("limited", eval(inputs + "(guard (c ((implementation-restriction-violation? c) 'limited)) "
-                + "(call-with-values (lambda () " + call + ") list))"));
+        String checks = "(let ((square (* n n)) (r (/ 1 (* n (+ n 1))))) "
+            + "(list (= (div n s) square) (= (div0 n s) square) (= (mod s t) r) (= (mod0 s t) r) "
+            + "(equal? (call-with-values (lambda () (div-and-mod n s)) list) (list square 0)) "
+            + "(equal? (call-with-values (lambda () (div0-and-mod0 s t)) list) (list 1 r))))";
+        assertEquals("(#t #t #t #t #t #t)", eval(inputs + checks));
     }
     @Test void arbitraryPrecisionBitFieldsFollowTwosComplementSemantics() {
         assertEquals("(-1 0 7 3 -4 4 -1)", eval("(list (bitwise-and) (bitwise-ior) (bitwise-ior 3 4) (bitwise-if 3 3 0) (bitwise-bit-count -8) (bitwise-length -9) (bitwise-first-bit-set 0))"));

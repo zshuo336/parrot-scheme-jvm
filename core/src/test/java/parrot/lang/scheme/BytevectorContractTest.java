@@ -83,8 +83,7 @@ class BytevectorContractTest {
             String setup = "(define bo (endianness " + order + ")) "
                 + "(define b (make-bytevector 8193 0)) "
                 + "(define top " + (order.equals("big") ? 0 : 8192) + ") ";
-            assertEquals("(65536 #t #t limit limit)", eval(setup
-                + "(define (limited thunk) (guard (c ((implementation-restriction-violation? c) 'limit)) (thunk))) "
+            assertEquals("(65536 #t #t 65544 65537)", eval(setup
                 + "(bytevector-fill! b 255) (bytevector-u8-set! b top 0) "
                 + "(let ((maximum (bytevector-uint-ref b 0 bo 8193))) "
                 + "(bytevector-fill! b 0) (bytevector-u8-set! b top 255) "
@@ -92,8 +91,8 @@ class BytevectorContractTest {
                 + "(bytevector-sint-set! b 0 minimum bo 8193) "
                 + "(list (bitwise-length maximum) (= minimum (bitwise-not maximum)) "
                 + "(= minimum (bytevector-sint-ref b 0 bo 8193)) "
-                + "(limited (lambda () (bytevector-uint-ref b 0 bo 8193))) "
-                + "(begin (bytevector-u8-set! b top 254) (limited (lambda () (bytevector-sint-ref b 0 bo 8193)))))))"));
+                + "(bitwise-length (bytevector-uint-ref b 0 bo 8193)) "
+                + "(begin (bytevector-u8-set! b top 254) (bitwise-length (bytevector-sint-ref b 0 bo 8193))))))"));
         }
     }
     @Test void wideFieldWriteLeavesDestinationIntactWhenWorkBudgetRunsOut() {

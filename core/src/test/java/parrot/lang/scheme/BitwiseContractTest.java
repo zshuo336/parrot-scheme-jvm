@@ -163,7 +163,7 @@ class BitwiseContractTest {
         assertEquals(upper.not(), integer("bitwise-reverse-bit-field", BigInteger.TWO.not(), BigInteger.ZERO, end));
         assertEquals(BigInteger.TWO, integer("bitwise-reverse-bit-field", upper, BigInteger.ZERO, end));
         assertEquals("restriction", eval("(guard (c ((implementation-restriction-violation? c) 'restriction)) "
-            + "(bitwise-reverse-bit-field 3 0 65537))"));
+            + "(bitwise-reverse-bit-field 3 0 (expt 2 64)))"));
     }
     private static final Map<String,int[]> ARITIES=Map.ofEntries(
         Map.entry("bitwise-not",new int[]{1,1}),Map.entry("bitwise-and",new int[]{0,99}),

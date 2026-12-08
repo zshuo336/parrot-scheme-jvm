@@ -153,8 +153,8 @@ final class NumericLibrary {
         // of at most b bits yield H <= 2^(4b+1) by clearing their denominators.
         // Each reduced coordinate of an intermediate power has numerator and
         // denominator at most H: multiply A by conjugate(B) over norm(B).
-        int resultBits = Primitives.MAX_EXACT_BITS;
-        int exponentLimit = base instanceof Value.Cpx ? 4 * resultBits + 1 : resultBits;
+        int resultBits = Primitives.exactBitLimit();
+        long exponentLimit = base instanceof Value.Cpx ? 4L * resultBits + 1 : resultBits;
         if (magnitude.compareTo(BigInteger.valueOf(exponentLimit)) > 0) {
             Value axis = base;
             if (base instanceof Value.Cpx && ComplexNumbers.zero(ComplexNumbers.realPart(base)))
@@ -359,9 +359,11 @@ final class NumericLibrary {
         return n;
     }
     private static int boundedBitIndex(BigInteger index, Source.Span span) {
-        if (index.compareTo(BigInteger.valueOf(65536))>0)
+        if (index.compareTo(BigInteger.valueOf(Primitives.exactBitLimit())) > 0)
             throw new Source.Error("restriction", "Bit operation exceeds exact number limit", span);
-        return index.intValue();
+        int bits = index.intValue();
+        RuntimeCosts.bitStorage(bits);
+        return bits;
     }
     private static BigInteger[] field(List<Value> args, Source.Span span) {
         BigInteger start = bitIndex(args.get(1), span), end = bitIndex(args.get(2), span);
@@ -453,9 +455,11 @@ final class NumericLibrary {
                 if (shift.signum() < 0 && shift.negate().compareTo(BigInteger.valueOf(n.bitLength())) >= 0)
                     return new Value.Int(n.signum() < 0 ? -1 : 0);
                 if (n.signum() == 0) return new Value.Int(0);
-                if (shift.abs().compareTo(BigInteger.valueOf(65536)) > 0)
-                    throw new Source.Error("restriction", "Shift limit exceeded", s);
-                return Primitives.bounded(new Value.Int(n.shiftLeft(shift.intValue())), s);
+                BigInteger resultBits = shift.add(BigInteger.valueOf(n.bitLength()));
+                if (resultBits.compareTo(BigInteger.valueOf(Primitives.exactBitLimit())) > 0)
+                    throw new Source.Error("restriction", "Shift exceeds exact number range", s);
+                RuntimeCosts.bitStorage(resultBits.longValueExact());
+                return Primitives.bounded(new Value.Int(n.shiftLeft(shift.intValueExact())), s);
             }));
         for (String mode : List.of("rotate", "reverse")) bindings.put("bitwise-" + mode + "-bit-field", new Primitives.Native(mode.equals("rotate") ? 4 : 3, mode.equals("rotate") ? 4 : 3, (a,s) -> {
             BigInteger n=Primitives.integer(a.get(0),s); BigInteger[] f=field(a,s);

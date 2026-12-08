@@ -70,7 +70,7 @@ class NumericMantissaWidthTest {
         result("1.5|2+0.0|0i", "1.5+0.0i");
     }
     @Test void widthAndExactExponentStillHaveResourceLimits() {
-        for (String text : List.of("#e1.1|1048576", "#e1e30000|1"))
+        for (String text : List.of("#e1.1|18446744073709551616", "#e1e3000000000|1"))
             assertEquals("restriction", assertThrows(Source.Error.class,
                 () -> new Reader("mantissa-limit.ss", text).readAll()).code, text);
     }

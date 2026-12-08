@@ -43,7 +43,7 @@ final class BytevectorLibrary {
             index += step;
             count--;
         }
-        if (count > Primitives.MAX_EXACT_BITS / 8)
+        if (count > Primitives.exactBitLimit() / 8)
             throw new Source.Error("restriction", "Exact number size limit exceeded", span);
         int first = negative ? 1 : 0;
         byte[] data = new byte[ResourceBudget.array(first + count, 1)];

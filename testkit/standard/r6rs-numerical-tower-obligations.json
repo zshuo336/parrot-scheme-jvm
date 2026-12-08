@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "complete_conformance": false,
+  "scope": "主报告第 3 章数值塔与精确性。",
+  "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
+  "implementations": {
+    "complex": {
+      "path": "core/src/main/java/parrot/lang/scheme/ComplexNumbers.java",
+      "symbol": "static boolean number(Value v)"
+    },
+    "arithmetic": {
+      "path": "core/src/main/java/parrot/lang/scheme/Primitives.java",
+      "symbol": "static Value exactCalculation("
+    },
+    "fix": {
+      "path": "core/src/main/java/parrot/lang/scheme/Fixnums.java",
+      "symbol": "static void install("
+    },
+    "fl": {
+      "path": "core/src/main/java/parrot/lang/scheme/Flonums.java",
+      "symbol": "static void install("
+    },
+    "range": {
+      "path": "core/src/main/java/parrot/lang/scheme/Primitives.java",
+      "symbol": "static int exactBitLimit()"
+    },
+    "cost": {
+      "path": "core/src/main/java/parrot/lang/scheme/RuntimeCosts.java",
+      "symbol": "static void bitStorage("
+    }
+  },
+  "tests": {
+    "tower": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "method": "numericTowerPredicatesDistinguishRealObjectsFromZeroImaginaryValues",
+      "class": "parrot.lang.scheme.BaseNumericContractTest"
+    },
+    "fraction": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "method": "exactArithmeticMatchesIndependentReducedFractionEquations",
+      "class": "parrot.lang.scheme.BaseNumericContractTest"
+    },
+    "gaussian": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
+      "method": "exactComplexArithmeticMatchesIndependentCartesianFractions",
+      "class": "parrot.lang.scheme.BaseNumericContractTest"
+    },
+    "fix": {
+      "path": "core/src/test/java/parrot/lang/scheme/SpecializedNumericContractTest.java",
+      "method": "fixnumMetadataPredicatesAndComparisonsCoverTheEntireClosedRange",
+      "class": "parrot.lang.scheme.SpecializedNumericContractTest"
+    },
+    "round": {
+      "path": "core/src/test/java/parrot/lang/scheme/FlonumTest.java",
+      "method": "conversionsRoundExactlyAtHalfwayValuesAndSubnormalBoundaries",
+      "class": "parrot.lang.scheme.FlonumTest"
+    },
+    "ieee": {
+      "path": "core/src/test/java/parrot/lang/scheme/FlonumTest.java",
+      "method": "ieeePredicatesHandleSignedZeroNaNAndAllArguments",
+      "class": "parrot.lang.scheme.FlonumTest"
+    },
+    "ieee-arithmetic": {
+      "path": "core/src/test/java/parrot/lang/scheme/FlonumTest.java",
+      "method": "arithmeticPreservesIeeeValuesAndValidatesAllInputs",
+      "class": "parrot.lang.scheme.FlonumTest"
+    },
+    "inputs": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExactRangeTest.java",
+      "method": "sourceStringPortAndEvalReadTheSameWideBinaryInteger",
+      "class": "parrot.lang.scheme.ExactRangeTest"
+    },
+    "power": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExactRangeTest.java",
+      "method": "widePowerAndItsReciprocalKeepTheMathematicalValue",
+      "class": "parrot.lang.scheme.ExactRangeTest"
+    },
+    "budget": {
+      "path": "core/src/test/java/parrot/lang/scheme/ExactRangeTest.java",
+      "method": "shiftStorageIsChargedBeforeMaterializationAndTheNextEvaluationCanRun",
+      "class": "parrot.lang.scheme.ExactRangeTest"
+    }
+  },
+  "obligations": [
+    {
+      "id": "TOWER-MODEL-1",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-6.html#node_sec_3.1",
+      "quote": "each level is a subset of the level above it",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "数值塔的包含关系可由五个类型谓词观察。",
+      "implementation": [
+        "complex"
+      ],
+      "tests": [
+        "tower"
+      ],
+      "positive": "精确整数也是有理数、实数、复数和数。",
+      "negative": "非零虚部的复数不满足实数谓词。",
+      "rationale": "按数值的可观察属性核对。"
+    },
+    {
+      "id": "TOWER-MODEL-2",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-6.html#node_sec_3.2",
+      "quote": "then the result is mathematically correct",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "精确加减乘除给出数学上正确的精确结果。",
+      "implementation": [
+        "arithmetic",
+        "complex"
+      ],
+      "tests": [
+        "fraction",
+        "gaussian",
+        "power"
+      ],
+      "positive": "与独立有理数模型、复平面分量模型比较。",
+      "negative": "把单精度或双精度舍入结果当成精确有理数会被检测。",
+      "rationale": "按数值的可观察属性核对。"
+    },
+    {
+      "id": "TOWER-MODEL-3",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-6.html#node_sec_3.3",
+      "quote": "A fixnum is an exact integer object",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "fixnum 采用实现给定的闭区间，flonum 是非精确实数的子类。",
+      "implementation": [
+        "fix",
+        "fl"
+      ],
+      "tests": [
+        "fix",
+        "round"
+      ],
+      "positive": "检查两端点和浮点舍入。",
+      "negative": "检查范围外整数和二进制舍入中点。",
+      "rationale": "按数值的可观察属性核对。"
+    },
+    {
+      "id": "TOWER-MODEL-4",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-6.html#node_sec_3.4",
+      "quote": "exact rational number objects of practically unlimited size and precision",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "超过原 65,536 位的整数和分数继续保持精确，记录资源和表示边界。",
+      "implementation": [
+        "range",
+        "cost",
+        "arithmetic"
+      ],
+      "tests": [
+        "inputs",
+        "power",
+        "budget"
+      ],
+      "positive": "同一宽整数经源码、端口、eval 和幂运算重现。",
+      "negative": "宿主分配额度耗尽时终止当次计算，随后可以重新求值。",
+      "rationale": "以条文和可执行观测核对本项。第 3.4 节的“实际无限”仍受所配资源、JVM 表示和输入大小限制。"
+    },
+    {
+      "id": "TOWER-MODEL-5",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-6.html#node_sec_3.5",
+      "quote": "Positive infinity is regarded as an inexact real (but not rational) number object",
+      "strength": "实现政策",
+      "status": "已映射",
+      "requirement": "无穷和 NaN 遵守非精确实数分类。",
+      "implementation": [
+        "complex",
+        "fl"
+      ],
+      "tests": [
+        "ieee",
+        "tower"
+      ],
+      "positive": "正负无穷满足实数谓词。",
+      "negative": "无穷和 NaN 不满足有理数谓词。",
+      "rationale": "按数值的可观察属性核对。"
+    },
+    {
+      "id": "TOWER-MODEL-6",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-6.html#node_sec_3.6",
+      "quote": "distinguish between number objects for 0.0 and −0.0",
+      "strength": "实现政策",
+      "status": "已映射",
+      "requirement": "本 VM 区分二进制浮点的正零与负零。",
+      "implementation": [
+        "fl"
+      ],
+      "tests": [
+        "ieee",
+        "ieee-arithmetic"
+      ],
+      "positive": "用有符号零参与除法得到符号对应的无穷。",
+      "negative": "数值相等的两个零不能在所有浮点运算中互换。",
+      "rationale": "按数值的可观察属性核对。"
+    }
+  ],
+  "declarations": []
+}

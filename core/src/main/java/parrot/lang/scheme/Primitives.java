@@ -184,12 +184,19 @@ final class Primitives {
         if (bits < 0) n = n.negate();
         return shift >= 0 ? new Value.Int(n.shiftLeft(shift)) : Value.rational(n, BigInteger.ONE.shiftLeft(-shift));
     }
-    static final int MAX_EXACT_BITS = 65536;
+    static int exactBitLimit() {
+        ResourceBudget budget = ResourceBudget.current();
+        // Internal readers without an owner ledger retain their original bounded footprint.
+        if (budget == null) return 65_536;
+        // A single magnitude must fit both the host allocation and BigInteger's int bit index.
+        long bytes = Math.min(budget.limits.allocationBytes, Integer.MAX_VALUE / 8L);
+        return (int) (bytes * 8);
+    }
 
     static Value bounded(Value value, Source.Span span) {
-        return bounded(value, span, MAX_EXACT_BITS);
+        return bounded(value, span, exactBitLimit());
     }
-    static Value bounded(Value value, Source.Span span, int bits) {
+    static Value bounded(Value value, Source.Span span, long bits) {
         if (value instanceof Value.Cpx) {
             bounded(((Value.Cpx)value).real,span,bits); bounded(((Value.Cpx)value).imaginary,span,bits); return value;
         }

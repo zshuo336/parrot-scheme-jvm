@@ -214,8 +214,7 @@ class ExactComplexRangeTest {
     @Test void invalidArgumentsAndThePublicExactMagnitudeLimitRemainChecked() {
         assertEquals("#t", evaluate("(guard (c ((assertion-violation? c) #t)) (atan 1+i 2))").toString());
         assertEquals("#t", evaluate("(guard (c ((assertion-violation? c) #t)) (angle 'bad))").toString());
-        assertEquals("restriction", assertThrows(Source.Error.class, () -> evaluate(
-            "(let ((scale (- (bitwise-arithmetic-shift 1 65534) 1))) "
-            + "(magnitude (make-rectangular (* 3 scale) (* 4 scale))))")).code);
+        assertEquals("#t", evaluate("(let ((scale (- (bitwise-arithmetic-shift 1 65534) 1))) "
+            + "(= (* 5 scale) (magnitude (make-rectangular (* 3 scale) (* 4 scale)))))").toString());
     }
 }

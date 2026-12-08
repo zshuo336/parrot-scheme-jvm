@@ -23,12 +23,12 @@ public final class IntrinsicLimitProbe {
     }
     public static String[] verify() {
         try (Engine engine = new Engine()) {
-            restricted(engine, "(expt 2 65537)");
-            restricted(engine, "(expt 2 65536)");
-            restricted(engine, "(expt 1+i 131072)");
+            restricted(engine, "(expt 2 18446744073709551616)");
+            restricted(engine, "(expt 2 -18446744073709551616)");
+            restricted(engine, "(expt 1+i 18446744073709551616)");
             require("#t".equals(evaluate(engine, "(let ((n (expt 2 32768))) "
                 + "(= (expt 1+i 65537) (make-rectangular n n)))")), "representable exact complex power");
-            require("#f".equals(evaluate(engine, "(string->number \"#e1e30000\")")), "string->number");
+            require("#f".equals(evaluate(engine, "(string->number \"#e1e3000000000\")")), "string->number");
             restricted(engine, "(get-datum (open-string-input-port "
                 + "(string-append (make-string 150 #\\() \"0\" (make-string 150 #\\)))))");
             restricted(engine, "(string-upcase (make-string 400000 #\\xFB03))");
@@ -38,7 +38,7 @@ public final class IntrinsicLimitProbe {
             restricted(engine, "(bitwise-copy-bit 0 (expt 2 100) 1)");
             require("42".equals(Engine.write(engine.evaluate("macro.ss", "(import (for (rnrs) run expand)) "
                 + "(define-syntax answer (lambda (s) "
-                + "(guard (c ((implementation-restriction-violation? c) #'42)) (expt 2 65537) #'0))) (answer)").value)), "macro handler");
+                + "(guard (c ((implementation-restriction-violation? c) #'42)) (expt 2 18446744073709551616) #'0))) (answer)").value)), "macro handler");
             require("#t".equals(evaluate(engine,
                 "(define p (open-bytevector-input-port #vu8(65))) "
                 + "(and (guard (c ((assertion-violation? c) #t)) (get-bytevector-n p -1) #f) "
@@ -47,10 +47,10 @@ public final class IntrinsicLimitProbe {
             require("(restriction (after before))".equals(evaluate(engine,
                 "(define trace '()) (define result (guard (c ((implementation-restriction-violation? c) 'restriction)) "
                 + "(dynamic-wind (lambda () (set! trace (cons 'before trace))) "
-                + "(lambda () (expt 2 65537)) (lambda () (set! trace (cons 'after trace)))))) (list result trace)")), "wind cleanup");
+                + "(lambda () (expt 2 18446744073709551616)) (lambda () (set! trace (cons 'after trace)))))) (list result trace)")), "wind cleanup");
             try (Engine.Interaction session = engine.interaction()) {
                 session.evaluate("init.ss", "(define n 40)");
-                try { session.evaluate("limit.ss", "(expt 2 65537)"); throw new AssertionError("missing restriction"); }
+                try { session.evaluate("limit.ss", "(expt 2 18446744073709551616)"); throw new AssertionError("missing restriction"); }
                 catch (Source.Error error) { require("restriction".equals(error.code), "uncaught diagnostic"); }
                 require("42".equals(Engine.write(session.evaluate("next.ss", "(+ n 2)").value)), "session reuse");
             }

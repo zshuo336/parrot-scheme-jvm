@@ -130,6 +130,6 @@ class LanguageFoundationTest {
         assertEquals("(#t #f #t)", printed("(list (exact? 1/2) (exact? #i1) (= 0.0 -0.0))"));
         assertEquals("1.5", printed("(+ 1/2 1.0)"));
         error("numeric", "(/ 1 0)");
-        error("restriction", "#e1e9999999");
+        error("resource", "#e1e9999999");
     }
 }

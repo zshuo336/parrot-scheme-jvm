@@ -44,7 +44,7 @@ class ReaderTest {
     }
     @Test void repeatedNumericPrefixesHaveBoundedLinearTokenWork() {
         assertTimeoutPreemptively(java.time.Duration.ofSeconds(2),()-> {
-            assertEquals("restriction",assertThrows(Source.Error.class,
+            assertEquals("reader",assertThrows(Source.Error.class,
                 ()->new Reader("prefix.ss","#e".repeat(40000)+"1").readAll()).code);
         });
     }

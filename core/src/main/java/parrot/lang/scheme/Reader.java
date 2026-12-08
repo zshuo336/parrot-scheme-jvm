@@ -59,18 +59,27 @@ public final class Reader {
     Reader(String name,Input input,java.util.concurrent.atomic.AtomicBoolean cancelled) {
         this.name=name; this.input=input; this.cancelled=java.util.Objects.requireNonNull(cancelled);
     }
+    private ResourceBudget.Scope standaloneScope() {
+        if (ResourceBudget.current() != null) return null;
+        ResourceBudget resources = new ResourceBudget(ResourceLimits.DEFAULT, span(bytes, bytes, line, column));
+        return ResourceBudget.enter(resources, resources::fallback);
+    }
     public java.util.Optional<Datum> readNext() {
-        checkCancelled();
-        skipSpace(0);
-        java.util.Optional<Datum> result=end() ? java.util.Optional.empty() : java.util.Optional.of(read(0));
-        checkCancelled(); return result;
+        try (ResourceBudget.Scope ignored = standaloneScope()) {
+            checkCancelled();
+            skipSpace(0);
+            java.util.Optional<Datum> result=end() ? java.util.Optional.empty() : java.util.Optional.of(read(0));
+            checkCancelled(); return result;
+        }
     }
     public List<Datum> readAll() {
-        checkCancelled();
-        List<Datum> result = new ArrayList<>(); skipSpace(0);
-        while (!end()) { result.add(read(0)); skipSpace(0); }
-        checkCancelled();
-        return List.copyOf(result);
+        try (ResourceBudget.Scope ignored = standaloneScope()) {
+            checkCancelled();
+            List<Datum> result = new ArrayList<>(); skipSpace(0);
+            while (!end()) { result.add(read(0)); skipSpace(0); }
+            checkCancelled();
+            return List.copyOf(result);
+        }
     }
     /** Bounded read-only parsing for editor tools outside an Engine session. */
     public static List<Datum> readAll(String name, String text, ResourceLimits limits) {
@@ -142,6 +151,14 @@ public final class Reader {
         }
         if(end())throw incomplete("Unclosed list");take();return new Datum.Form(items,tail);
     }
+    static final int MAX_NUMERIC_TOKEN = 1_048_576;
+    static boolean oversizedToken(CharSequence spelling) {
+        if (spelling.length() <= 65_536) return false;
+        char first = spelling.charAt(0);
+        boolean numeric = first >= '0' && first <= '9' || first == '#' || first == '.'
+            || ((first == '+' || first == '-') && spelling.charAt(1) != '>');
+        return !numeric || spelling.length() > MAX_NUMERIC_TOKEN;
+    }
     private String token(int first){
         return token(first,true);
     }
@@ -153,7 +170,7 @@ public final class Reader {
             int cp=take();out.appendCodePoint(cp);
             numericPrefix &= (out.length()&1)==0 ? "eEiIbBoOdDxX".indexOf(cp)>=0 : cp=='#';
             if(cp=='\\'&&escapes)identifierEscape(out);
-            if(out.length()>65536)throw error("restriction","Token exceeds length limit");
+            if(oversizedToken(out))throw error("restriction","Token exceeds length limit");
         }
         return out.toString();
     }

@@ -26,7 +26,7 @@ final class NumberSyntax {
         boolean candidate = radixSeen || exact!=null || defaultRadix!=10 || token.equals("+i") || token.equals("-i")
             || !token.isEmpty() && (token.charAt(0)>='0' && token.charAt(0)<='9' || token.matches("[+.-][0-9.].*") || token.matches("[+-](inf|nan)\\.0.*"));
         if (!candidate) return null;
-        if (raw.length()>65536) throw new Source.Error("restriction","Numeric token length limit exceeded",span);
+        if (raw.length() > Reader.MAX_NUMERIC_TOKEN) throw new Source.Error("restriction","Numeric token length limit exceeded",span);
         try {
             Value result; int polar = token.indexOf('@');
             if (polar>=0) {
@@ -109,7 +109,7 @@ final class NumberSyntax {
         // 10^n > 2^(3n). Reject far-out magnitudes before allocating a power of ten.
         // Account for all coefficient digits so equivalent decimal spellings share the same range.
         long decimalOrder = (long) number.precision() - 1 - scale;
-        if (exact && Math.abs(decimalOrder) > Primitives.MAX_EXACT_BITS / 3 + 2)
+        if (exact && Math.abs(decimalOrder) > Primitives.exactBitLimit() / 3 + 2)
             throw new Source.Error("restriction", "Decimal magnitude exceeds exact number limit", span);
         RuntimeCosts.integerBits(4L * (text.length() + Math.abs((long)scale)));
         Value rational = scale>=0 ? Value.rational(number.unscaledValue(),BigInteger.TEN.pow(scale))
@@ -124,14 +124,17 @@ final class NumberSyntax {
             return value;
         // Every distinct fraction with a B-bit denominator is at least 1/(d * 2^B)
         // away from n/d. Beyond this width, rounding cannot reach a representable fraction.
-        long separationBits = (long)n.bitLength() + Primitives.MAX_EXACT_BITS + 1;
-        if (requested.compareTo(BigInteger.valueOf(separationBits)) > 0)
+        long separationBits = (long)n.bitLength() + Primitives.exactBitLimit() + 1;
+        if (requested.compareTo(BigInteger.valueOf(Math.min(separationBits, Integer.MAX_VALUE))) > 0)
             throw new Source.Error("restriction", "Exact result exceeds the supported rational size", span);
         int width = requested.intValueExact();
         RuntimeCosts.integerBits((long)Math.max(n.bitLength(), d.bitLength()) + width + 1);
         int exponent = n.bitLength()-d.bitLength();
         if ((exponent>=0 ? n.compareTo(d.shiftLeft(exponent)) : n.shiftLeft(-exponent).compareTo(d))<0) exponent--;
-        int shift = exponent-width+1;
+        long distance = (long) exponent - width + 1;
+        if (Math.abs(distance) > Integer.MAX_VALUE)
+            throw new Source.Error("restriction", "Exact significand shift exceeds representable range", span);
+        int shift = (int) distance;
         if (shift<0) n = n.shiftLeft(-shift); else d = d.shiftLeft(shift);
         // Round the exact decimal ratio once, retaining the even significand at a midpoint.
         BigInteger[] qr = n.divideAndRemainder(d);

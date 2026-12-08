@@ -76,7 +76,7 @@ class ExternalR6rsRegressionTest {
                 "(bitwise-arithmetic-shift-left 0 (- (expt 2 1000)))",
                 "(bitwise-arithmetic-shift-right #f (expt 2 1000))"})
             assertEquals("#t",eval("(guard (c ((assertion-violation? c) #t) (else #f)) " + source + " #f)"));
-        assertEquals("restriction",assertThrows(Source.Error.class,() -> eval("(bitwise-arithmetic-shift-left 1 65537)")).code);
+        assertEquals("restriction",assertThrows(Source.Error.class,() -> eval("(bitwise-arithmetic-shift-left 1 (expt 2 64))")).code);
     }
     @Test void explicitDefaultParentDescriptorSupportsCustomChildProtocol() {
         assertEquals("(1 2)",eval("(let* ((p (make-record-type-descriptor 'p #f #f #f #f '#((immutable x)))) "

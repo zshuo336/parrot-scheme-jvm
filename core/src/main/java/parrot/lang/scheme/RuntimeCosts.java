@@ -10,6 +10,12 @@ final class RuntimeCosts {
         for (BigInteger operand : operands) words = Math.max(words, 1L + operand.bitLength() / 32);
         integerWords(words);
     }
+    static void bitStorage(long bits) {
+        long words = 1 + bits / 32;
+        // Masks, shifts and field copies can coexist with their result in the JDK.
+        RuntimeChecks.work(4 * words);
+        ResourceBudget.allocate(64 + 16 * words);
+    }
     static void integerBits(long bits) {
         if (bits < 0 || bits > 4L * Integer.MAX_VALUE) throw new IllegalArgumentException("Invalid integer size");
         integerWords(1L + bits / 32);

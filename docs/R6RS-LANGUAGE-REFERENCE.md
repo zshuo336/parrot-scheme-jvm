@@ -117,6 +117,8 @@ R6RS 第 4 章把数据的外部表示称为数据语法（datum syntax）。词
 
 指数标记为 `e s f d l` 及大写。精确性为 `#e/#i`，基数前缀为 `#b/#o/#d/#x`，相关字母大小写不敏感。小数点、指数和有效位语法只用于十进制。分母不能为 0；精确无穷不存在。具体浮点精度映射、数值实现限制须查实现说明。完整各基数的产生式、复数实虚部组合和 mantissa width 见官方第 4.2.1 节，不能仅按上述样例正则实现 Reader。
 
+默认 CLI 和 Java Engine 可计算 `(bitwise-length (expt 2 65536))`，结果为 `65537`。分子和分母分别按位宽检查。每个运行实例的单个整数幅度须能放入宿主分配预算，并受 Java BigInteger 的索引范围约束。运算还计入累计分配和工作预算，调用方可通过 Java 的 ResourceLimits 调整。普通输入、字符串转数和端口读取均可读取超过 65,536 位的数；单个数字记号仍有 1 Mi 字符上限，源文件另有字节限制。超出表示范围产生实现限制条件，宿主累计资源耗尽则结束本次求值。
+
 显式有效位宽会影响数值：`1.1|2`按两位二进制有效数字舍入为1.0，
 `1.75|2`在中点取偶后为2.0；`#e1.1|2`为精确整数1，不能忽略后缀。
 `+inf.0`和`+nan.0`可出现在其它基数前缀下，如`#x+inf.0`。
@@ -702,7 +704,7 @@ append 除最后参数外须为正规列表，最后参数可作为任意尾部�
 
 - 单字节：`bytevector-u8-ref bytevector-s8-ref bytevector-u8-set! bytevector-s8-set!`。
 - 任意字节宽整数：`bytevector-uint-ref bytevector-sint-ref bytevector-uint-set! bytevector-sint-set!`，参数含端序和字节数。
-- 例如，`(bytevector-sint-set! b 1 -257 (endianness big) 8193)` 在偏移 1 写入 8,193 个字节。用相同偏移、端序和宽度调用 `bytevector-sint-ref` 可读回 `-257`。字段须落在已有字节向量内。VM 按解码后的整数检查 65,536 位表示上限，前导零和符号扩展可占用更多字节。
+- 例如，`(bytevector-sint-set! b 1 -257 (endianness big) 8193)` 在偏移 1 写入 8,193 个字节。用相同偏移、端序和宽度调用 `bytevector-sint-ref` 可读回 `-257`。字段须落在已有字节向量内。VM 按去掉冗余符号扩展后的宽度检查精确整数的表示范围。
 - 固定整数：对 `u16 s16 u32 s32 u64 s64` 中每个 W，均有 `bytevector-W-ref`、`bytevector-W-set!`、`bytevector-W-native-ref`、`bytevector-W-native-set!`。
 - IEEE 浮点：对 `ieee-single ieee-double`，均有 `bytevector-W-ref`、`bytevector-W-set!`、`bytevector-W-native-ref`、`bytevector-W-native-set!`。
 - 列表：`bytevector->u8-list u8-list->bytevector bytevector->uint-list bytevector->sint-list uint-list->bytevector sint-list->bytevector`。

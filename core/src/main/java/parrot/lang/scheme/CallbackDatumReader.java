@@ -186,7 +186,7 @@ final class CallbackDatumReader {
         });
     }
     private Step token(StringBuilder text,boolean numericPrefix,boolean escapes,boolean escape) {
-        if(text.length()>65536)throw new Source.Error("restriction","Token exceeds length limit",span());
+        if(Reader.oversizedToken(text))throw new Source.Error("restriction","Token exceeds length limit",span());
         if(escape)return take().then(value-> {
             if(unit(value)!='x')throw failure("Expected inline identifier hex escape");
             text.append('x');

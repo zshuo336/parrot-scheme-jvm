@@ -75,9 +75,9 @@ class ExactExponentiationTest {
     }
     @Test void exactIntegerFastPathsAndPublicBudgetsRemainChecked() {
         assertEquals("(125 1/125 1 0+2i)",evaluate("(list (expt 5 3) (expt 5 -3) (expt 5 0) (expt 1+i 2))").toString());
-        assertEquals("restriction",assertThrows(Source.Error.class,()->evaluate("(expt 2 65537)")).code);
-        assertEquals("restriction",assertThrows(Source.Error.class,()->evaluate("(expt 1+i 131072)")).code);
-        assertEquals("restriction",assertThrows(Source.Error.class,()->evaluate("(expt 2 65536)")).code);
+        assertEquals("restriction",assertThrows(Source.Error.class,()->evaluate("(expt 2 18446744073709551616)")).code);
+        assertEquals("restriction",assertThrows(Source.Error.class,()->evaluate("(expt 1+i 18446744073709551616)")).code);
+        assertEquals("restriction",assertThrows(Source.Error.class,()->evaluate("(expt 2 -18446744073709551616)")).code);
         assertEquals("1", evaluate("(expt -1 (/ (expt 10 400) 2))").toString());
     }
     @Test void exactComplexIntegerPowersUseTheRepresentableComponents() {

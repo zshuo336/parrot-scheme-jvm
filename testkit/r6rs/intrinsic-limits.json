@@ -5,7 +5,7 @@
   "cases": [
     {
       "id": "intrinsic-limit-exact-exponent",
-      "program": "(import (rnrs)) (write (guard (c ((implementation-restriction-violation? c) 'restriction) (else 'wrong-condition)) (expt 2 65537) 'unexpected)) (newline)\n",
+      "program": "(import (rnrs)) (write (guard (c ((implementation-restriction-violation? c) 'restriction) (else 'wrong-condition)) (expt 2 18446744073709551616) 'unexpected)) (newline)\n",
       "stdout": "restriction\n",
       "sections": [
         "R6RS 5.3",
@@ -14,7 +14,7 @@
     },
     {
       "id": "intrinsic-limit-exact-result-size",
-      "program": "(import (rnrs)) (write (guard (c ((implementation-restriction-violation? c) 'restriction) (else 'wrong-condition)) (expt 2 65536) 'unexpected)) (newline)\n",
+      "program": "(import (rnrs)) (write (guard (c ((implementation-restriction-violation? c) 'restriction) (else 'wrong-condition)) (expt 2 -18446744073709551616) 'unexpected)) (newline)\n",
       "stdout": "restriction\n",
       "sections": [
         "R6RS 5.3",
@@ -23,7 +23,7 @@
     },
     {
       "id": "intrinsic-limit-numeric-read",
-      "program": "(import (rnrs)) (write (list (string->number \"#e1e30000\") (string->number \"#e1.1|1048576\") (= (string->number \"#e1e19001\") (expt 10 19001)))) (newline)\n",
+      "program": "(import (rnrs)) (write (list (string->number \"#e1e3000000000\") (string->number \"#e1.1|18446744073709551616\") (= (string->number \"#e1e19001\") (expt 10 19001)))) (newline)\n",
       "stdout": "(#f #f #t)\n",
       "sections": [
         "R6RS 5.3",

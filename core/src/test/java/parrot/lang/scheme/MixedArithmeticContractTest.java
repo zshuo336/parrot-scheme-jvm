@@ -86,8 +86,8 @@ class MixedArithmeticContractTest {
     @Test void exactComplexDivisionBoundsThePublicResultAfterIntermediateCancellation() {
         assertEquals("(#t #t)",evaluate("(define h (expt 2 40000)) (define z (make-rectangular h h)) "
             +"(list (= (/ z z) 1) (= (/ z (make-rectangular h (- h))) +i))"));
-        Source.Error error=assertThrows(Source.Error.class,()->evaluate("(* (make-rectangular (expt 2 40000) 1) (expt 2 40000))"));
-        assertEquals("restriction",error.code);
+        assertEquals("#t",evaluate("(let* ((h (expt 2 40000)) (z (* (make-rectangular h 1) h))) "
+            +"(and (= (real-part z) (bitwise-arithmetic-shift-left 1 80000)) (= (imag-part z) h)))"));
     }
 
     @Test void finiteComplexProductsRoundAfterCombiningRangeLimitedTerms() {
