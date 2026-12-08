@@ -115,6 +115,14 @@
         "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html",
         "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.9"
       ]
+    },
+    {
+      "id": "long-proper-list-search",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-4.html"
+      ],
+      "program": "#!r6rs\n(import (rnrs) (rnrs mutable-pairs))\n(define entry (cons 'needle 'answer))\n(define fill (cons #f 'other))\n(define chain (cons fill (vector->list (make-vector 1048575 fill))))\n(define tail (list 'needle))\n(define (probe procedure expected)\n  (guard (c ((assertion-violation? c) 'assertion))\n    (eq? expected (procedure 'needle chain))))\n(set-cdr! (list-tail chain 1048575) tail)\n(write (list (probe memq tail) (probe memv tail) (probe member tail)))\n(newline)\n(set-car! tail entry)\n(write (list (probe assq entry) (probe assv entry) (probe assoc entry)))\n(newline)\n",
+      "stdout": "(#t #t #t)\n(#t #t #t)\n"
     }
   ]
 }

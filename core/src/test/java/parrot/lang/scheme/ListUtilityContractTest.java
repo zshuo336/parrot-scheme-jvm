@@ -61,6 +61,21 @@ class ListUtilityContractTest {
             rejected("("+name+" 'missing '((a . 1) bad))");
         }
     }
+    @Test void searchesFindTheLastEntryOfACycleAndRejectAnAbsentKey() {
+        String setup = "(define entry (cons 'needle 42)) "
+            + "(define ring (list '(a) '(b) entry)) "
+            + "(define last (cddr ring)) "
+            + "(define chain (cons '(before) ring)) "
+            + "(set-cdr! last ring) ";
+        for (String name : new String[]{"memq", "memv", "member"}) {
+            yes(setup + "(eq? (" + name + " entry chain) last)");
+            rejected("(let () " + setup + "(" + name + " 'missing chain))");
+        }
+        for (String name : new String[]{"assq", "assv", "assoc"}) {
+            yes(setup + "(eq? (" + name + " 'needle chain) entry)");
+            rejected("(let () " + setup + "(" + name + " 'missing chain))");
+        }
+    }
     @Test void orderedCallbacksReadEachPositionWhenTheyReachIt() {
         yes("(let ((v (vector 1 2)) (seen '())) "
             + "(vector-for-each (lambda (x y) (set! seen (cons (list x y) seen)) "

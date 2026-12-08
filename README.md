@@ -47,11 +47,11 @@ mvn install
 bin/parrot-scheme examples/tail-sum-display.ss
 ```
 
-示例先输出 `Hello World`，再输出 `5000050000`。也可以将 `cli/target/parrot-scheme-jvm-cli-0.2.4-rc.2.jar` 复制到其它目录，用 `java -jar` 启动。交互终端运行 `bin/parrot-scheme --repl`。已缓存构建依赖时，`mvn -o install` 可离线运行。
+示例先输出 `Hello World`，再输出 `5000050000`。也可以将 `cli/target/parrot-scheme-jvm-cli-0.2.4-rc.3.jar` 复制到其它目录，用 `java -jar` 启动。交互终端运行 `bin/parrot-scheme --repl`。已缓存构建依赖时，`mvn -o install` 可离线运行。
 
 ## 嵌入 Java
 
-从本版源码执行 `mvn install` 时，Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.4-rc.2`。应用创建 `parrot.lang.scheme.Engine`，调用 `evaluate`，读取返回的 `Result.value`，最后关闭引擎。第三方库由 Maven 传递解析。
+从本版源码执行 `mvn install` 时，Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.4-rc.3`。应用创建 `parrot.lang.scheme.Engine`，调用 `evaluate`，读取返回的 `Result.value`，最后关闭引擎。第三方库由 Maven 传递解析。
 
 ```java
 try (Engine engine = new Engine(System.out::print)) {
@@ -69,6 +69,8 @@ java -cp "target/classes:$(cat target/classpath.txt)" EmbeddingExample
 ```
 
 示例输出 `(42 "strasse" #t)`。候选版 `0.2.4-rc.1` 修复了宽哈希键。当哈希表使用 `equal-hash` 与 `equal?` 时，用 262,144 字节的字节向量或含 262,144 个元素的向量作为键，均可用独立分配的等价键查回值。语言改动在 JDK 11、21 各通过 1,409 项测试。924 个公开程序通过，836 个与冻结 Chez 的输出严格一致。[复验命令](docs/VERIFICATION.md)
+
+候选版 `0.2.4-rc.3` 修复了长列表查找。`memq`、`memv`、`member` 和三个关联表查找过程现在可以返回第 1,048,577 个数对处的匹配结果。查找按顺序读取，命中后保留原尾链或关联项。[公开回归程序](testkit/r6rs/list-utility-contract.json)
 
 候选版 `0.2.4-rc.2` 还支持对循环链使用超出 64 位的精确下标。`list-ref` 返回元素，`list-tail` 保留原链中对应的数对身份。JDK 11 和 21 各通过 1,410 项单元与集成测试。独立整数模型核对了 588 组前缀、周期和下标组合。[列表使用说明](docs/R6RS-LANGUAGE-REFERENCE.md)
 

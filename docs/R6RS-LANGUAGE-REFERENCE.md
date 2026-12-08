@@ -712,6 +712,7 @@ BOM 消耗或切换端序；例如 `#vu8(254 255)` 按 little 解码为 U+FFFE�
 - for-all/exists 短路，返回相应真值而非强制布尔；空列表分别返回 #t/#f。
 - fold-left 将累加器作为回调第一个参数从左累积；fold-right 将累加值作为最后参数从右折叠。
 - remp 用谓词删除，remove/remv/remq 分别按 equal?/eqv?/eq?；memp/member/memv/memq 返回从匹配位置开始的列表尾部或 #f。
+- `memq`、`memv`、`member` 在第一次匹配处返回原列表的尾链。`assq`、`assv`、`assoc` 返回原关联项。例如 `(assq 'b '((a . 1) (b . 2)))` 返回 `(b . 2)`。六个过程都支持跨过一百万个数对查找，仍受运行实例的工作量与内存配额约束。
 - assp/assoc/assv/assq 查关联表，返回匹配 Pair 或 #f；cons* 的最后参数作为最终尾部。
 
 `find/memp/assp` 只检查命中所需前缀，`for-all/exists` 同样不预扫描未访问的尾部。

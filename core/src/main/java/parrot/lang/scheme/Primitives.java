@@ -457,15 +457,20 @@ final class Primitives {
         for (String name : List.of("memq", "memv", "member", "assq", "assv", "assoc")) fixed(name, 2, (a,s) -> {
             boolean association = name.startsWith("ass");
             Value cursor = a.get(1);
-            IdentityHashMap<Value, Boolean> seen = new IdentityHashMap<>();
+            Value anchor = cursor;
+            long traversed = 0;
             while (cursor instanceof Value.Pair) {
-                if (seen.put(cursor, true) != null || seen.size() > 1_048_576) throw type("Cyclic or oversized search list", s);
                 Value.Pair node = (Value.Pair) cursor;
-                Value candidate = association ? pair(node.car(), s).car() : node.car();
+                Value element = node.car();
+                Value candidate = association ? pair(element, s).car() : element;
                 boolean matches = name.endsWith("q") ? identity(a.get(0), candidate)
                     : name.endsWith("v") ? eqv(a.get(0), candidate) : equal(a.get(0), candidate);
-                if (matches) return association ? node.car() : cursor;
+                if (matches) return association ? element : node;
                 cursor = node.cdr();
+                // Brent 的判环只保存已读过的数对，匹配时无需访问其尾部。
+                if (cursor == anchor) throw type("Cyclic search list", s);
+                traversed++;
+                if (Long.bitCount(traversed) == 1) anchor = cursor;
             }
             if (cursor != Value.NIL) throw type("Expected proper search list", s);
             return Value.FALSE;

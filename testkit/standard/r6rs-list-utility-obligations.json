@@ -67,6 +67,11 @@
       "path": "core/src/test/java/parrot/lang/scheme/StandardListTest.java",
       "class": "parrot.lang.scheme.StandardListTest",
       "method": "predicateTraversalsShortCircuitAndReturnLastValuesInTailPosition"
+    },
+    "ListUtilityContractTest.searchesFindTheLastEntryOfACycleAndRejectAnAbsentKey": {
+      "path": "core/src/test/java/parrot/lang/scheme/ListUtilityContractTest.java",
+      "class": "parrot.lang.scheme.ListUtilityContractTest",
+      "method": "searchesFindTheLastEntryOfACycleAndRejectAnAbsentKey"
     }
   },
   "obligations": [
@@ -210,7 +215,8 @@
         "primitives"
       ],
       "tests": [
-        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells",
+        "ListUtilityContractTest.searchesFindTheLastEntryOfACycleAndRejectAnAbsentKey"
       ],
       "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
       "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
@@ -228,7 +234,8 @@
         "primitives"
       ],
       "tests": [
-        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells"
+        "ListUtilityContractTest.membershipAndAssociationsUseTheirSpecifiedEqualityAndReturnOriginalCells",
+        "ListUtilityContractTest.searchesFindTheLastEntryOfACycleAndRejectAnAbsentKey"
       ],
       "positive": "独立期望模型、身份/标量/顺序/值数与可移植实际程序，关联当前候选原始JUnit方法。",
       "negative": "参数数目、类型、边界、不可变对象及已遍历错误结构；标准未要求的检查与未规定身份不作必需反例。",
