@@ -7,6 +7,8 @@ import java.util.Map;
 
 /** Runtime record identities and field access; constructor protocols run in Scheme. */
 final class Records {
+    private static final int MAX_REGISTERED_UIDS = 4096;
+
     static final class Type extends Value {
         final Value.Sym name;
         final Type parent;
@@ -73,9 +75,13 @@ final class Records {
                 return previous;
             }
             Type result = new Type(name,parent,uid,sealed,opaque,names,mutable);
-            if (result.depth > 128 || result.total > 65536 || identities.size() >= 4096)
+            if (result.depth > 128 || result.total > 65536)
                 throw new Source.Error("restriction","Record descriptor limit exceeded",s);
-            if (uid != Value.FALSE) identities.put(((Value.Sym) uid).name,result);
+            if (uid != Value.FALSE) {
+                if (identities.size() >= MAX_REGISTERED_UIDS)
+                    throw new Source.Error("restriction", "Record UID registry limit exceeded", s);
+                identities.put(((Value.Sym) uid).name, result);
+            }
             return result;
         });
         put(b, "record-type-descriptor?",1,(a,s) -> Value.bool(a.get(0) instanceof Type));

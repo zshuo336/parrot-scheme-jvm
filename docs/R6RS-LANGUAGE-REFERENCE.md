@@ -783,6 +783,8 @@ BOM 消耗或切换端序；例如 `#vu8(254 255)` 按 little 解码为 U+FFFE�
 
 典型 RTD 构造形状：`(make-record-type-descriptor name parent uid sealed? opaque? fields)`；fields 为字段描述向量。RCD 构造形状：`(make-record-constructor-descriptor rtd parent-rcd protocol)`。随后通过 record-constructor 得到构造过程，通过 accessor/mutator 的 k 选择本类型字段。
 
+当前实现的 UID 登记表最多保存 4,096 个由程序登记的非生成式记录类型。达到上限后，声明新的 UID 会引发 `&implementation-restriction`。此时仍可按已有 UID 取得兼容描述符，也可用 `#f` 创建具有独立身份的新类型。省略 `nongenerative` 的局部 `define-record-type` 同样可以继续使用。
+
 ### 10.3 `(rnrs records inspection (6))`
 
 完整过程：`record? record-rtd record-type-name record-type-parent record-type-uid record-type-generative? record-type-sealed? record-type-opaque? record-type-field-names record-field-mutable?`。

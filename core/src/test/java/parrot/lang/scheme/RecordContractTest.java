@@ -146,6 +146,21 @@ class RecordContractTest {
         invalid("(let ((p (make-record-type-descriptor 'p #f #f #f #f '#()))) "
             +first+"(make-record-type-descriptor 'two p 'same #f #f '#((mutable x) (immutable x))))");
     }
+    @Test void fullUidRegistryStillAllowsFreshTypesInTheSameSession() {
+        try (Engine engine = new Engine(); Engine.Interaction session = engine.interaction()) {
+            session.evaluate("register.ss", "(import (rnrs)) "
+                + "(define (descriptor uid) (make-record-type-descriptor 'event #f uid #f #f '#())) "
+                + "(define first (descriptor 'first)) "
+                + "(do ((i 1 (+ i 1))) ((= i 4096)) (descriptor (string->symbol (number->string i))))");
+            assertEquals("#t", Engine.write(session.evaluate("full.ss",
+                "(guard (c ((implementation-restriction-violation? c) #t)) (descriptor 'extra) #f)").value));
+            assertEquals("(#t #t #f 42)", Engine.write(session.evaluate("use.ss",
+                "(define (local value) (define-record-type item (fields x)) (item-x (make-item value))) "
+                + "(let ((a (descriptor #f)) (b (descriptor #f))) "
+                + "  (list (eqv? first (descriptor 'first)) (record-type-generative? a) "
+                + "        (eqv? a b) (local 42)))").value));
+        }
+    }
     @Test void descriptorDomainsAndIndexesAlwaysRaiseSchemeAssertions() {
         for(String call:List.of("(make-record-type-descriptor 1 #f #f #f #f '#())",
                 "(make-record-type-descriptor 't 1 #f #f #f '#())",

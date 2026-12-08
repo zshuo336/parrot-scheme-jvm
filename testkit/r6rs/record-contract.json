@@ -4,6 +4,16 @@
   "complete_conformance": false,
   "cases": [
     {
+      "id": "record-generative-after-uid-capacity",
+      "sections": [
+        "libraries 6.2",
+        "libraries 6.3",
+        "libraries 6.4"
+      ],
+      "program": "(import (rnrs))\n(define (describe uid) (make-record-type-descriptor 'event #f uid #f #f '#()))\n(define (key i) (string->symbol (number->string i)))\n(define first (describe (key 0)))\n(define (packet-value-of n)\n  (define-record-type packet (fields value))\n  (packet-value (make-packet n)))\n(do ((i 1 (+ i 1))) ((= i 4096)) (describe (key i)))\n(let ((a (describe #f)) (b (describe #f)))\n  (write (list (eqv? first (describe (key 0))) (record-type-generative? a)\n               (eqv? a b) (packet-value-of 42))))\n(newline)\n",
+      "stdout": "(#t #t #f 42)\n"
+    },
+    {
       "id": "record-standard-condition-uid",
       "sections": ["libraries 6.3", "libraries 6.4", "libraries 7.2"],
       "program": "(import (rnrs))\n(define r (record-type-descriptor &message))\n(define (again fields) (make-record-type-descriptor 'alias (record-type-parent r) (record-type-uid r) (record-type-sealed? r) (record-type-opaque? r) fields))\n(write (or (record-type-generative? r) (and (guard (e ((assertion-violation? e) #t)) (again '#()) #f) (let ((a (again '#((immutable message))))) (and (eqv? r a) ((record-predicate a) (make-message-condition \"ok\")) (message-condition? ((record-constructor (make-record-constructor-descriptor a #f #f)) \"ok\"))))))) (newline)\n",
