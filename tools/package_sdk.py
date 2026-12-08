@@ -83,6 +83,7 @@ def package(out, repository, offline):
                       "examples/check.py": ROOT / "examples/check.py",
                       "tools/prepare_offline_maven.py": ROOT / "tools/prepare_offline_maven.py"})
         files["docs/R6RS-LANGUAGE-REFERENCE.md"] = ROOT / "docs/R6RS-LANGUAGE-REFERENCE.md"
+        files["docs/reference/r6rs-errata.html"] = ROOT / "docs/reference/r6rs-errata.html"
         for pattern in ("docs/reference/*.md", "docs/reference/*.json", "docs/examples/**/*.sps",
                         "docs/examples/**/*.sls", "testkit/r6rs/**/*.ss", "testkit/r6rs/**/*.json"):
             for path in ROOT.glob(pattern):

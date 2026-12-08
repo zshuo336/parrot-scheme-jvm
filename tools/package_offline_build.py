@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -46,7 +47,13 @@ def package(release, output, mirror):
         settings_path = work / "resolve.xml"
         ET.ElementTree(settings).write(settings_path, encoding="utf-8")
         subprocess.run(["mvn", "-B", "-ntp", "-s", settings_path, "-gs", settings_path,
-                        f"-Dmaven.repo.local={cache}", "clean", "verify"], cwd=work / "parrot-scheme-jvm", check=True)
+                        f"-Dmaven.repo.local={cache}", "clean", "install",
+                        "org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath",
+                        "-DincludeScope=runtime", "-Dmdep.outputFile=target/runtime-classpath.txt"],
+                       cwd=work / "parrot-scheme-jvm", check=True)
+        # install 同时解析重建业务 SDK 所需的插件。移除本次安装的三个本项目制品，
+        # 交付的仓库只含第三方输入，复建时再从源码生成核心库及 CLI。
+        shutil.rmtree(cache / "parrot/lang/scheme")
         inputs = {SOURCE: release / SOURCE, "rebuild.sh": TOOLS / "rebuild_offline.sh",
                   "README.md": TOOLS.parent / "docs/OFFLINE-BUILD.md", "release.json": release / "release.json"}
         for path in cache.rglob("*"):
@@ -78,6 +85,7 @@ def package(release, output, mirror):
             add("BUILD-DEPENDENCIES.json", encoded_inventory(cache))
             add("settings.xml", b"<settings/>\n")
             add("published-jars.sha256", published.encode("ascii"))
+            add("published-sdk.sha256", f"{expected[SDK]}  {SDK}\n".encode("ascii"))
             add("SHA256SUMS", "".join(hashes).encode("utf-8"))
         os.link(payload, output)
 
