@@ -293,7 +293,12 @@ final class NumericLibrary {
         Value a = Primitives.exact(y) ? y : Primitives.exactReal(Primitives.real(y));
         Value b = Primitives.exact(x) ? x : Primitives.exactReal(Primitives.real(x));
         int shift = Math.max(scaleExponent(a), scaleExponent(b));
-        if (shift == Integer.MIN_VALUE) return StrictMath.atan2(Primitives.real(y), Primitives.real(x));
+        if (shift == Integer.MIN_VALUE) {
+            double ordinate = Primitives.real(y);
+            if (y instanceof Value.Real && Primitives.exact(x))
+                return Math.copySign(Math.PI / 2, ordinate);
+            return StrictMath.atan2(ordinate, Primitives.real(x));
+        }
         double scaledY = Primitives.numerator(a).signum() == 0 ? Primitives.real(y) : Primitives.real(scaleExact(a, -shift));
         double scaledX = Primitives.numerator(b).signum() == 0 ? Primitives.real(x) : Primitives.real(scaleExact(b, -shift));
         return StrictMath.atan2(scaledY, scaledX);

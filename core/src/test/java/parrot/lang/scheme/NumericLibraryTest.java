@@ -12,6 +12,25 @@ class NumericLibraryTest {
         assertEquals("#t", eval("(= -0.0 0.0)"));
         assertEquals("#f", eval("(eqv? -0.0 0.0)"));
     }
+    @Test void signedZeroOrdinateDistinguishesAllThreeOrigins() {
+        String program = "(define (row y) (map (lambda (x) (atan y x)) '(0 +0.0 -0.0))) ";
+        assertEquals("((1.5707963267948966 0.0 3.141592653589793) "
+                + "(-1.5707963267948966 -0.0 -3.141592653589793))",
+                eval(program + "(map row '(+0.0 -0.0))"));
+        assertEquals("#t", eval("(for-all (lambda (y) (for-all (lambda (x) "
+                + "(eqv? (angle (make-rectangular x y)) (atan y x))) '(0 +0.0 -0.0 1 -1))) "
+                + "'(+0.0 -0.0))"));
+    }
+    @Test void signedImaginaryOriginsSurviveConversionsAndText() {
+        String test = "(define (preserved y) (let ((z (make-rectangular 0 y))) "
+                + "(and (inexact? z) (eqv? (inexact z) z) (eqv? (exact z) 0) "
+                + "(eqv? (real-part z) 0) (eqv? (imag-part z) y) "
+                + "(for-all (lambda (r) (eqv? z (string->number (number->string z r) r))) '(2 8 10 16)) "
+                + "(eqv? z (string->number (number->string z 10 17))) "
+                + "(eqv? z (read (open-string-input-port "
+                + " (call-with-string-output-port (lambda (p) (write z p))))))))) ";
+        assertEquals("#t", eval(test + "(for-all preserved '(+0.0 -0.0))"));
+    }
     @Test void conversionUsesExactBinaryRepresentation() {
         assertEquals("3602879701896397/36028797018963968", eval("(exact 0.1)"));
         assertEquals("(1/8 0.125)", eval("(list (exact 0.125) (inexact 1/8))"));

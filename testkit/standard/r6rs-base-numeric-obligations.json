@@ -2,7 +2,7 @@
   "schema_version": 1,
   "standard": "R6RS",
   "complete_conformance": false,
-  "scope": "主报告11.7.4全部73声明形状的基本调用契约及独立数值模型；不宣称全部近似精度、资源域或完整R6RS。",
+  "scope": "主报告 §11.7 算术的通用类型分派、非有限值、欧几里得及平衡除法、超越函数主值和 §11.7.4 的 73 项声明形状。",
   "traceability_sha256": "72202830f8a8f8280344b436e0f12a2713ed6ffc6dace51ca89e3fb394e5ea66",
   "implementations": {
     "base": {
@@ -197,6 +197,16 @@
       "path": "core/src/test/java/parrot/lang/scheme/BaseNumericContractTest.java",
       "class": "parrot.lang.scheme.BaseNumericContractTest",
       "method": "absoluteValueClearsTheBinary64SignAndPreservesExactNumbers"
+    },
+    "origin": {
+      "path": "core/src/test/java/parrot/lang/scheme/NumericLibraryTest.java",
+      "class": "parrot.lang.scheme.NumericLibraryTest",
+      "method": "signedZeroOrdinateDistinguishesAllThreeOrigins"
+    },
+    "origin-text": {
+      "path": "core/src/test/java/parrot/lang/scheme/NumericLibraryTest.java",
+      "class": "parrot.lang.scheme.NumericLibraryTest",
+      "method": "signedImaginaryOriginsSurviveConversionsAndText"
     }
   },
   "obligations": [
@@ -663,6 +673,127 @@
       "positive": "独立高精度模型、舍入中点与真实极端反例；两个方向均验。",
       "negative": "NaN/无穷/符号零按原对象判断，超限公开精确结果及取消政策保持。",
       "rationale": "数值有限性由对象本身判断；中间值不代表返回值，不以提前缩窄失败代替数学结果。"
+    },
+    {
+      "id": "BN-25",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7",
+      "quote": "accept both exact and inexact number objects as arguments",
+      "requirement": "通用算术按数值子类型分派，精确、非精确及复数实参均可按过程契约使用。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base",
+        "numeric",
+        "complex"
+      ],
+      "tests": [
+        "arithmetic",
+        "complex",
+        "mixed-special",
+        "mixed-zero",
+        "domains"
+      ],
+      "positive": "分数与复数使用独立算术模型，混合实数覆盖精度边界。",
+      "negative": "对非数值参数和不适用的子类型检查调用条件。",
+      "rationale": "按冻结原文、实现表示及可观察语义核对，近似结果保留标准允许的精度。"
+    },
+    {
+      "id": "BN-26",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.2",
+      "quote": "whenever it is unable to represent an infinity or NaN as specified",
+      "requirement": "本实现支持双精度无穷和 NaN，算术、源码及数字文本可读回可表示值。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "base",
+        "numeric",
+        "text"
+      ],
+      "tests": [
+        "mixed-special",
+        "text-special",
+        "nonfinite"
+      ],
+      "positive": "四种基数的外部表示和运行期运算涵盖非有限值。",
+      "negative": "有限的大精确数仍有别于无穷，NaN 比较和零除的约束分别验证。",
+      "rationale": "按冻结原文、实现表示及可观察语义核对，近似结果保留标准允许的精度。"
+    },
+    {
+      "id": "BN-27",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.3.1",
+      "quote": "div returns an integer, and mod returns a real",
+      "requirement": "商为整数，满足 x = q·y + r 和 0 ≤ r < |y|。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "division",
+        "required-errors"
+      ],
+      "positive": "分数模型独立计算商余，含负除数和正负被除数。",
+      "negative": "全精确输入除数为零时触发断言条件。",
+      "rationale": "冻结主报告正文与公式对照，并按官方勘误区分精确和非精确除数的责任。"
+    },
+    {
+      "id": "BN-28",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.3.1",
+      "quote": "half-open interval centered on zero",
+      "requirement": "平衡余数满足 −|y|/2 ≤ r < |y|/2，半整数边界取负端点。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric"
+      ],
+      "tests": [
+        "division",
+        "required-errors"
+      ],
+      "positive": "核对商余恒等式、半开区间及双返回值。",
+      "negative": "排除正半区间端点，负除数也遵从同一余数范围。",
+      "rationale": "冻结主报告正文与公式对照，并按官方勘误区分精确和非精确除数的责任。"
+    },
+    {
+      "id": "BN-29",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.3.2",
+      "quote": "The value of log z for non-real z is defined in terms of log on real numbers",
+      "requirement": "非实复数对数的实部是模的对数，虚部取主辐角。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "complex",
+        "numeric"
+      ],
+      "tests": [
+        "elementary",
+        "large-log",
+        "large-atan"
+      ],
+      "positive": "负实轴两侧、四个象限及极端精确坐标按主值验证。",
+      "negative": "负实轴负零一侧应取负的主辐角。",
+      "rationale": "按冻结原文、实现表示及可观察语义核对，近似结果保留标准允许的精度。"
+    },
+    {
+      "id": "BN-30",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.3.2",
+      "quote": "The asterisk (*) indicates that the entry applies to implementations that distinguish minus zero.",
+      "requirement": "在可区分有符号零的实现中，双参数 atan 须按表区分精确零和正负非精确零。",
+      "strength": "要求",
+      "status": "已映射",
+      "implementation": [
+        "numeric",
+        "complex",
+        "text"
+      ],
+      "tests": [
+        "origin",
+        "origin-text",
+        "large-atan"
+      ],
+      "positive": "六种原点组合、复数 angle、四基数回读及文本端口往返实测。",
+      "negative": "精确零横坐标的两项不能被合并进正零横坐标。",
+      "rationale": "按冻结原文、实现表示及可观察语义核对，近似结果保留标准允许的精度。"
     }
   ],
   "declarations": [

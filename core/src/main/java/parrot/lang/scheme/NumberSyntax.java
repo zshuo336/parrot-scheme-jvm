@@ -155,6 +155,12 @@ final class NumberSyntax {
         return new BigInteger(token,radix);
     }
     static String format(Value value,int radix) {
+        if (radix != 10 && value instanceof Value.Cpx) {
+            Value.Cpx z = (Value.Cpx) value;
+            // The pure-imaginary spelling leaves the real zero implicit and exact.
+            if (Primitives.exact(z.real) && z.imaginary instanceof Value.Real)
+                return Double.compare(Primitives.real(z.imaginary), 0.0) < 0 ? "#i-0i" : "#i+0i";
+        }
         return (radix!=10 && !ComplexNumbers.exact(value) ? "#i" : "") + formatBody(value,radix,null);
     }
     static String format(Value value,int radix,int precision) {

@@ -25,6 +25,7 @@ final class ComplexNumbers {
         return Primitives.compare(x,y)==0;
     }
     static Value convert(Value v,boolean exact,Source.Span span) {
+        if (exact == exact(v)) return v;
         if (v instanceof Value.Cpx)
             return Value.rectangular(convert(realPart(v),exact,span),convert(imaginaryPart(v),exact,span));
         if (!exact) return new Value.Real(Primitives.real(v));

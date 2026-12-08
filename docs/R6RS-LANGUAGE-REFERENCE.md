@@ -526,6 +526,8 @@ run 为层级 0，expand 为层级 1，`(meta n)` 指明确层级。transformer 
 
 ### 8.2 数值完整基础 API
 
+双参数 `(atan y x)` 按纵坐标、横坐标的顺序求主辐角。横坐标为精确的 `0` 时，`(atan +0.0 0)` 和 `(atan -0.0 0)` 分别返回约 +π/2 和 −π/2。横坐标换成 `+0.0` 时结果分别为 `+0.0` 和 `-0.0`，换成 `-0.0` 时分别为 +π 和 −π。`(angle (make-rectangular x y))` 遵循同一约定。[主报告 §11.7.3.2](https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.3.2)
+
 - 分类：`number? complex? real? rational? integer? real-valued? rational-valued? integer-valued? exact? inexact?`，均接受对象/数值按各自契约判断。valued 形式还能识别相关数学值，如虚部为零的适当复数。
 - 转换：`(exact z)`、`(inexact z)`。不要把显示成小数就当作精确值。
 - 比较：`= < > <= >=`；链式至少按标准所需参数数目调用，大小比较要求实数，不对一般复数排序。

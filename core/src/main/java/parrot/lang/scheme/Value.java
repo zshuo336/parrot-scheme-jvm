@@ -71,6 +71,10 @@ public abstract class Value {
     public static Value rectangular(Value real,Value imaginary) {
         if (!Primitives.number(real) || !Primitives.number(imaginary)) throw new IllegalArgumentException("Expected real components");
         if (imaginary instanceof Int && ((Int)imaginary).value.signum()==0) return real;
+        // At the origin an exact real zero selects the imaginary axis (R6RS 11.7.3.2).
+        if (real instanceof Int && ((Int) real).value.signum() == 0
+                && imaginary instanceof Real && ((Real) imaginary).value == 0.0)
+            return new Cpx(real, imaginary);
         if (!Primitives.exact(real) || !Primitives.exact(imaginary)) {
             real = new Real(Primitives.real(real)); imaginary = new Real(Primitives.real(imaginary));
         }

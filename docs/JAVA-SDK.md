@@ -1,6 +1,6 @@
 # Java 业务嵌入
 
-最低运行环境为 Java 11。Maven 项目依赖 `parrot.lang.scheme:parrot-scheme-jvm:0.2.5-rc.9`。
+最低运行环境为 Java 11。Maven 项目依赖 `parrot.lang.scheme:parrot-scheme-jvm:0.2.5-rc.10`。
 在独立语言源码根目录执行 `mvn install` 会安装父 POM、运行库和 CLI。另一台构建机需要安装同一源码，或者从组织的 Maven 仓库解析这些制品。运行库通过 Maven 引入 ICU4J 和 Commons Numbers Complex。
 
 从发行仓库使用时间戳快照时，锁定发布目录内 `release.json` 的坐标。若多个业务项目共用 Maven 缓存，请在每个项目的 `.mvn/maven.config` 增加一行 `-Daether.artifactResolver.snapshotNormalization=false`。Maven 生成的类路径会保留版本文件名。已生成的旧类路径需要在启用选项后重新生成。直接使用二进制 SDK 的项目以各自解压目录中的 `lib/*` 运行。
