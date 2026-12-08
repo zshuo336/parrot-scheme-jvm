@@ -15,7 +15,7 @@
     },
     "precision": {
       "path": "core/src/main/java/parrot/lang/scheme/ComplexNumbers.java",
-      "symbol": "precision = Primitives.boundedLength(a.get(2),s);"
+      "symbol": "precision = Primitives.integer(a.get(2),s);"
     },
     "condition": {
       "path": "core/src/main/java/parrot/lang/scheme/Engine.java",
@@ -41,7 +41,7 @@
     "precision": {
       "path": "core/src/test/java/parrot/lang/scheme/ImplementationRestrictionTest.java",
       "class": "parrot.lang.scheme.ImplementationRestrictionTest",
-      "method": "legalUnsupportedFormattingPrecisionIsNotAnAssertion"
+      "method": "formattingUsesTheRequestedWidthWithoutAllocatingThatManyBits"
     },
     "invalid": {
       "path": "core/src/test/java/parrot/lang/scheme/ImplementationRestrictionTest.java",
@@ -74,7 +74,7 @@
       "id": "LIMIT-01",
       "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-8.html#node_sec_5.3",
       "quote": "Implementations must raise an exception when they are unable to continue correct execution of a correct program due to some implementation restriction.",
-      "requirement": "合法构造长度与格式化精度超出可支持范围时报告实现限制。哈希表容量提示允许大于可存条目数，按本地表容量上限预留。",
+      "requirement": "构造长度超出可表示范围时报告实现限制。格式化精度接受正精确整数。哈希表容量提示允许大于可存条目数。",
       "strength": "要求",
       "status": "已映射",
       "implementation": [
@@ -90,9 +90,9 @@
         "precision",
         "packaged"
       ],
-      "positive": "长度 1048575 可构造。超过构造长度上限和格式化精度上限的输入通过 guard 检查实现限制。容量提示 1048576、2^40 和 2^4096 有成功用例。",
+      "positive": "长度 1048575 可构造。精度和哈希表容量提示均测到 2^4096。格式化输出核对精度后缀和读回值。",
       "negative": "合法超限输入不能伪报参数断言；失败后继续调用正常过程。",
-      "rationale": "构造长度与格式化精度有各自的表示上限。表的初始容量是提示，预算不足会在变更旧表前报告，真实条目数另行限制。"
+      "rationale": "构造器按元素数量申请空间。精度后缀只需保存整数的十进制拼写。表容量提示按本地实际容量预留。"
     },
     {
       "id": "LIMIT-02",

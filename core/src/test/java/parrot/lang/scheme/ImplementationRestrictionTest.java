@@ -28,10 +28,15 @@ class ImplementationRestrictionTest {
                 "(make-hashtable symbol-hash eq? (expt 2 4096))", "(hashtable-clear! (make-eq-hashtable) 1048576)"})
             assertEquals("success", classified(form));
     }
-    @Test void legalUnsupportedFormattingPrecisionIsNotAnAssertion() {
-        for (String precision : new String[]{"1048576", "1099511627776", "(expt 2 4096)"})
-            assertEquals("restriction", classified("(number->string 1.0 10 " + precision + ")"));
-        assertEquals("success", classified("(number->string 1.0 10 1048575)"));
+    @Test void formattingUsesTheRequestedWidthWithoutAllocatingThatManyBits() {
+        for (String precision : new String[]{"1048575", "1048576", "1099511627776", "(expt 2 4096)"})
+            assertEquals("#t", eval("(let* ((p " + precision + ") (s (number->string 1.5 10 p))) "
+                + "(and (string=? s (string-append \"1.5|\" (number->string p))) (eqv? 1.5 (string->number s))))"));
+    }
+    @Test void exactDyadicInputWithHugeWidthSurvivesBothReaderAndStringConversion() {
+        assertEquals("(5/4 -5/2 0 #f 5/4)", eval("(list #e1.25|1048576 #e-2.5|2147483648 "
+            + "#e0e-2147483648|2147483648 (string->number \"#e1.1|2147483648\") "
+            + "(string->number \"#e1.25|340282366920938463463374607431768211457\"))"));
     }
     @Test void invalidLengthCapacityAndPrecisionDomainsRemainAssertions() {
         for (String invalid : new String[]{"-1", "-1099511627776", "1.0", "1/2", "#f", "'()"}) {

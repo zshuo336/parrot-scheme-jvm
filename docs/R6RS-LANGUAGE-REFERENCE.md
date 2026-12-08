@@ -1009,10 +1009,8 @@ fixnum 宽度由实现报告，不可假定一定是 Java int。`fixnum-width`�
 
 构造：`make-eq-hashtable make-eqv-hashtable make-hashtable`，最后一项形如 `(make-hashtable hash-proc equivalence-proc [capacity])`。相等键必须产生一致 hash；作为键时不要修改影响 hash/等价关系的内容。
 
-本实现的`make-vector`、`make-string`、`make-bytevector`构造长度、哈希表容量提示及
-`number->string`精度支持到1,048,575。合法的非负精确长度或正精确精度超过此值时
-抛`&implementation-restriction`；负数、非精确数或错误类型抛`&assertion`，精度零
-也非法。已有对象的越界索引始终属于断言错误，即使索引是极大的精确整数。
+本实现的 `make-vector`、`make-string`、`make-bytevector` 最多接受 1,048,575 个元素。合法长度超过此值会抛出 `&implementation-restriction`。哈希表容量提示接受非负精确整数。已有对象的访问下标越界时抛出 `&assertion`。
+`number->string` 的第三个参数接受正精确整数。例如 `(number->string 1.5 10 1048576)` 得到 `"1.5|1048576"`，该文本可读回原值。有限复数的实部和虚部分别带精度后缀。读取精确字面量 `#e1.25|2147483648` 得到 `5/4`。非精确数、错误类型、负数或零用作精度时抛出 `&assertion`。
 示例和验证见[实现限制与参数域](../testkit/r6rs/intrinsic-limits.json)。
 
 完整操作：`hashtable? hashtable-size hashtable-ref hashtable-set! hashtable-delete! hashtable-contains? hashtable-update! hashtable-copy hashtable-clear! hashtable-keys hashtable-entries hashtable-equivalence-function hashtable-hash-function hashtable-mutable?`。

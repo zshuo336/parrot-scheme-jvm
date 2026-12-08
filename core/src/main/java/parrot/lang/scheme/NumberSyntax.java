@@ -70,13 +70,10 @@ final class NumberSyntax {
             if (!decimal) result = new Value.Int(integer(token,10));
             else {
                 String normalized = (precision<0 ? token : token.substring(0,precision)).replaceAll("[sfdl]","e");
-                int width = -1;
+                BigInteger width = null;
                 if (precision>=0) {
                     RuntimeCosts.integerBits(4L * (token.length() - precision - 1));
-                    BigInteger requested = new BigInteger(token.substring(precision+1));
-                    if (Boolean.TRUE.equals(exact) && requested.bitLength() > 20)
-                        throw new Source.Error("restriction","Mantissa width limit exceeded",span);
-                    width = requested.bitLength() > 20 ? 53 : requested.intValue();
+                    width = new BigInteger(token.substring(precision+1));
                 }
                 result = decimal(normalized,width,Boolean.TRUE.equals(exact),span);
             }
@@ -85,10 +82,12 @@ final class NumberSyntax {
         return Boolean.FALSE.equals(exact) && !(result instanceof Value.Real)
             ? new Value.Real(Primitives.numerator(result).signum()==0 && token.startsWith("-") ? -0.0 : Primitives.real(result)) : result;
     }
-    private static Value decimal(String text,int width,boolean exact,Source.Span span) {
+    private static Value decimal(String text,BigInteger width,boolean exact,Source.Span span) {
         double nearest = Double.parseDouble(text);
-        if (width==0) return exact ? new Value.Int(0) : new Value.Real(Math.copySign(0.0,nearest));
-        if (!exact && (width<0 || width>=53 || !Double.isFinite(nearest) || nearest==0.0)) return new Value.Real(nearest);
+        if (width != null && width.signum() == 0)
+            return exact ? new Value.Int(0) : new Value.Real(Math.copySign(0.0,nearest));
+        if (!exact && (width == null || width.compareTo(BigInteger.valueOf(53)) >= 0 || !Double.isFinite(nearest) || nearest==0.0))
+            return new Value.Real(nearest);
         if (exact && nearest == 0.0) {
             // A zero significand is exact even if its exponent exceeds BigDecimal's scale.
             boolean zero = true;
@@ -115,13 +114,21 @@ final class NumberSyntax {
         RuntimeCosts.integerBits(4L * (text.length() + Math.abs((long)scale)));
         Value rational = scale>=0 ? Value.rational(number.unscaledValue(),BigInteger.TEN.pow(scale))
             : new Value.Int(number.unscaledValue().multiply(BigInteger.TEN.pow(-scale)));
-        if (width>=0) rational = roundSignificand(rational,width);
+        if (width != null) rational = roundSignificand(rational,width,span);
         return exact ? rational : new Value.Real(Math.copySign(Primitives.real(rational),nearest));
     }
-    private static Value roundSignificand(Value value,int width) {
+    private static Value roundSignificand(Value value,BigInteger requested,Source.Span span) {
         BigInteger signed = Primitives.numerator(value), n = signed.abs(), d = Primitives.denominator(value);
-        RuntimeCosts.integerBits((long)Math.max(n.bitLength(), d.bitLength()) + width + 1);
         if (n.signum()==0) return value;
+        if (d.bitCount() == 1 && requested.compareTo(BigInteger.valueOf(n.bitLength() - n.getLowestSetBit())) >= 0)
+            return value;
+        // Every distinct fraction with a B-bit denominator is at least 1/(d * 2^B)
+        // away from n/d. Beyond this width, rounding cannot reach a representable fraction.
+        long separationBits = (long)n.bitLength() + Primitives.MAX_EXACT_BITS + 1;
+        if (requested.compareTo(BigInteger.valueOf(separationBits)) > 0)
+            throw new Source.Error("restriction", "Exact result exceeds the supported rational size", span);
+        int width = requested.intValueExact();
+        RuntimeCosts.integerBits((long)Math.max(n.bitLength(), d.bitLength()) + width + 1);
         int exponent = n.bitLength()-d.bitLength();
         if ((exponent>=0 ? n.compareTo(d.shiftLeft(exponent)) : n.shiftLeft(-exponent).compareTo(d))<0) exponent--;
         int shift = exponent-width+1;
@@ -148,10 +155,13 @@ final class NumberSyntax {
         return (radix!=10 && !ComplexNumbers.exact(value) ? "#i" : "") + formatBody(value,radix,null);
     }
     static String format(Value value,int radix,int precision) {
+        return format(value,radix,BigInteger.valueOf(precision));
+    }
+    static String format(Value value,int radix,BigInteger precision) {
         return formatBody(value,radix,precision);
     }
     static String formatReal(double number) { return formatReal(number,null); }
-    private static String formatReal(double number,Integer precision) {
+    private static String formatReal(double number,BigInteger precision) {
         if (Double.isNaN(number)) return Double.doubleToRawLongBits(number) < 0 ? "-nan.0" : "+nan.0";
         if (number==Double.POSITIVE_INFINITY) return "+inf.0";
         if (number==Double.NEGATIVE_INFINITY) return "-inf.0";
@@ -159,16 +169,21 @@ final class NumberSyntax {
         long significand = bits & ((1L<<52)-1);
         boolean subnormal = (bits & (2047L<<52))==0 && significand!=0;
         int width = 53;
+        BigInteger printedWidth = precision;
         if (precision!=null) {
             if ((bits & (2047L<<52))!=0) significand |= 1L<<52;
-            width = Math.max(precision,significand==0 ? 1 :
-                64-Long.numberOfLeadingZeros(significand)-Long.numberOfTrailingZeros(significand));
+            int minimum = significand == 0 ? 1 :
+                64-Long.numberOfLeadingZeros(significand)-Long.numberOfTrailingZeros(significand);
+            printedWidth = precision.max(BigInteger.valueOf(minimum));
+            width = printedWidth.min(BigInteger.valueOf(53)).intValue();
         } else if (subnormal) {
             // Lost leading bits reduce the precision of the fixed binary64 subnormal grid.
             width = 64-Long.numberOfLeadingZeros(significand);
+            printedWidth = BigInteger.valueOf(width);
         }
         String body = number==0.0 ? "0.0" : decimalText(shortestDecimal(Math.abs(number),width));
-        return (bits<0 ? "-" : "")+body+(precision!=null || subnormal ? "|"+width : "");
+        if (printedWidth != null) RuntimeCosts.integers(printedWidth);
+        return (bits<0 ? "-" : "")+body+(printedWidth == null ? "" : "|"+printedWidth);
     }
     private static BigDecimal shortestDecimal(double number,int width) {
         BigDecimal exact = new BigDecimal(number);
@@ -191,7 +206,7 @@ final class NumberSyntax {
     }
     private static boolean decimalMatches(BigDecimal candidate,double number,int width) {
         String text = candidate.toString();
-        double parsed = width>=53 ? Double.parseDouble(text) : ((Value.Real)decimal(text,width,false,null)).value;
+        double parsed = width>=53 ? Double.parseDouble(text) : ((Value.Real)decimal(text,BigInteger.valueOf(width),false,null)).value;
         return Double.doubleToRawLongBits(parsed)==Double.doubleToRawLongBits(number);
     }
     private static String decimalText(BigDecimal number) {
@@ -203,7 +218,7 @@ final class NumberSyntax {
         }
         return digits.charAt(0)+"."+(digits.length()==1 ? "0" : digits.substring(1))+"E"+exponent;
     }
-    private static String formatBody(Value value,int radix,Integer precision) {
+    private static String formatBody(Value value,int radix,BigInteger precision) {
         if (value instanceof Value.Int) {
             RuntimeCosts.integers(((Value.Int)value).value);
             return ((Value.Int)value).value.toString(radix);

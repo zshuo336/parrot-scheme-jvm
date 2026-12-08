@@ -314,11 +314,11 @@ final class ComplexNumbers {
         }));
         b.put("number->string",new Primitives.Native(1,3,(a,s) -> {
             Value number = require(a.get(0),s); int radix = a.size()>=2 ? radix(a.get(1),s) : 10;
-            Integer precision = null;
+            BigInteger precision = null;
             if (a.size()==3) {
                 if (exact(number) || radix!=10) throw new Source.Error("assertion","Precision requires an inexact number and radix 10",s);
-                precision = Primitives.boundedLength(a.get(2),s);
-                if (precision==0) throw new Source.Error("assertion","Precision must be positive",s);
+                precision = Primitives.integer(a.get(2),s);
+                if (precision.signum() <= 0) throw new Source.Error("assertion","Precision must be positive",s);
             }
             if (hasUnrepresentableNaN(realPart(number)) || hasUnrepresentableNaN(imaginaryPart(number)))
                 throw new Source.Error("restriction", "NaN payload has no external number representation", s);

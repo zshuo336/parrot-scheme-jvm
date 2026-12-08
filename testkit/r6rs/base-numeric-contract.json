@@ -257,6 +257,15 @@
       "sections": [
         "11.7.4"
       ]
+    },
+    {
+      "id": "arbitrary-mantissa-width",
+      "program": "#!r6rs\n(import (rnrs))\n(define (format-number n p)\n  (guard (c ((implementation-restriction-violation? c) 'restriction)\n            ((assertion-violation? c) 'assertion))\n    (number->string n 10 p)))\n(define width (+ (expt 2 128) 1))\n(define suffix (string-append \"|\" (number->string width)))\n(define texts\n  (list (format-number 1.5 1048576) (format-number -0.0 width)\n        (format-number 1.5-2.25i width) (format-number +inf.0 width)))\n(write texts)\n(newline)\n(write (map (lambda (s n) (and (string? s) (eqv? (string->number s) n)))\n            texts (list 1.5 -0.0 1.5-2.25i +inf.0)))\n(newline)\n(write (map (lambda (s) (string->number (string-append s suffix)))\n            '(\"#e1.25\" \"#e-2.5\" \"#e0e-2147483648\")))\n(newline)\n",
+      "stdout": "(\"1.5|1048576\" \"-0.0|340282366920938463463374607431768211457\" \"1.5|340282366920938463463374607431768211457-2.25|340282366920938463463374607431768211457i\" \"+inf.0\")\n(#t #t #t #t)\n(5/4 -5/2 0)\n",
+      "sections": [
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-7.html#node_sec_4.2.8",
+        "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.7.4.4"
+      ]
     }
   ]
 }
