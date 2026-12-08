@@ -1,11 +1,24 @@
 # Java 业务嵌入
 
-最低运行环境为 Java 11。当前分支的候选坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.6-rc.1`。正式版 0.2.5 的 Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.5`。
+最低运行环境为 Java 11。本版 Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.6`。
 在独立语言源码根目录执行 `mvn install` 会安装父 POM、运行库和 CLI。另一台构建机需要安装同一源码，或者从组织的 Maven 仓库解析这些制品。运行库通过 Maven 引入 ICU4J 和 Commons Numbers Complex。
 
-Java 字符串含有未配对的 UTF-16 代理项时，候选版的 `Source.Error.span` 指向第一个非法码元之前的 UTF-8 字节边界。超过 1 MiB 源码上限时，位置指向第一个放不下的 Unicode 标量。行和列从 1 开始，列按 Unicode 标量计数。
+Java 字符串含有未配对的 UTF-16 代理项时，`Source.Error.span` 指向第一个非法码元之前的 UTF-8 字节边界。超过 1 MiB 源码上限时，位置指向第一个放不下的 Unicode 标量。行和列从 1 开始，列按 Unicode 标量计数。
 
 从发行仓库使用时间戳快照时，锁定发布目录内 `release.json` 的坐标。若多个业务项目共用 Maven 缓存，请在每个项目的 `.mvn/maven.config` 增加一行 `-Daether.artifactResolver.snapshotNormalization=false`。Maven 生成的类路径会保留版本文件名。已生成的旧类路径需要在启用选项后重新生成。直接使用二进制 SDK 的项目以各自解压目录中的 `lib/*` 运行。
+
+## 升级和回退现有 Java 业务
+
+给两个版本各建一个目录并解压 SDK。停止旧业务进程，用原业务 JAR 和新版完整的 `lib/*` 启动新进程。需要回退时，停止新进程并将运行类路径切回旧版目录。使用 Maven 的项目可以分别保存两次解析的完整运行类路径。
+
+业务可先用两个 SDK ZIP 演练上述操作。用发行介质的 SHA256SUMS 核对下载的 ZIP，再进入解压后的 0.2.6 SDK 目录运行以下命令。环境需提供 JDK 11 或以上、Bash 及 SHA-256 命令。最后一个参数是新建的证据目录。
+
+```sh
+bash tools/verify_sdk_upgrade.sh /media/old/parrot-scheme-jvm-sdk.zip \
+  /media/new/parrot-scheme-jvm-sdk.zip ./upgrade-result
+```
+
+脚本用旧版编译一次示例客户。三个 Java 进程依次用旧版、新版、旧版打开同一个数据目录。每步检查实际加载的运行库，写下一条 Scheme 数据并读回前面各阶段的记录。证据中的 `data/state-3.ss` 保存了回退后的三条记录。业务自定义的数据库迁移和外部服务状态需要使用业务自己的数据进行验收。
 
 ## 离线使用二进制包
 

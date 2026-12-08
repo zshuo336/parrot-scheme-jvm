@@ -2,11 +2,9 @@
 set -euo pipefail
 
 if [[ $# != 3 ]]; then
-    echo "用法: bash tools/verify_sdk_upgrade.sh 旧版发布目录 新版发布目录 新的证据目录" >&2
+    echo "用法: bash tools/verify_sdk_upgrade.sh 旧版SDK或发布目录 新版SDK或发布目录 新的证据目录" >&2
     exit 2
 fi
-old=$(cd "$1" && pwd -P)
-current=$(cd "$2" && pwd -P)
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 source="$root/testkit/java/parrot/lang/scheme/testkit/SdkUpgradeClient.java"
 mkdir "$3"
@@ -16,14 +14,20 @@ trap 'rm -rf "$work"' EXIT
 work=$(cd "$work" && pwd -P)
 if command -v sha256sum >/dev/null; then sum=(sha256sum); else sum=(shasum -a 256); fi
 mkdir "$out/data" "$work/classes"
+unpack_sdk() {
+    local input=$1 stage=$2
+    if [[ "$input" != /* ]]; then input="$PWD/$input"; fi
+    if [[ -d "$input" ]]; then
+        (cd "$input" && "${sum[@]}" -c SHA256SUMS) > "$out/$stage-release.txt"
+        input="$input/parrot-scheme-jvm-sdk.zip"
+    fi
+    "${sum[@]}" "$input" > "$out/$stage-zip.sha256"
+    mkdir "$work/$stage"
+    (cd "$work/$stage" && jar xf "$input" && "${sum[@]}" -c SHA256SUMS) > "$out/$stage-sdk.txt"
+}
+unpack_sdk "$1" old
+unpack_sdk "$2" current
 cd "$work"
-for version in old current; do
-    release="$old"
-    if [[ "$version" == current ]]; then release="$current"; fi
-    (cd "$release" && "${sum[@]}" -c SHA256SUMS) > "$out/$version-release.txt"
-    mkdir "$version"
-    (cd "$version" && jar xf "$release/parrot-scheme-jvm-sdk.zip" && "${sum[@]}" -c SHA256SUMS) > "$out/$version-sdk.txt"
-done
 java -version 2> "$out/java.txt"
 javac --release 11 -encoding UTF-8 -cp 'old/lib/*' -d classes "$source"
 class=parrot/lang/scheme/testkit/SdkUpgradeClient

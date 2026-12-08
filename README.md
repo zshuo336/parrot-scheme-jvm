@@ -10,6 +10,10 @@
 
 运行完整 Maven 测试、公开 R6RS 程序、Chez 差分及外部原样套件的命令见[独立验证](docs/VERIFICATION.md)。
 
+## 0.2.6 的变更
+
+Java 传入不完整的 UTF-16 代理项或超过 1 MiB 的源码时，Reader 与 Engine 报告第一个无法接收字符的字节偏移、行和列。SDK 附带升级回退脚本及 Java 示例客户，可直接使用两个版本的 SDK ZIP 演练进程重启后的数据往返。[业务接入与升级](docs/JAVA-SDK.md#升级和回退现有-java-业务)
+
 ## 0.2.5 正式版的验证范围
 
 发行版在 Linux 的 JDK 11 和 21 分别通过 1,442 项 Maven 测试，并分别完成两小时运行。发行 CLI 和两个在源码仓外编译的 Java 客户各自运行 959 个公开 Scheme 程序，全部得到预期结果。第三方套件的 25 个有效独立入口中，原样运行通过 23 个，使用可移植断言后通过全部 25 个。[构建、仓外程序与第三方套件复验](docs/VERIFICATION.md)
@@ -35,16 +39,16 @@ Linux 与 macOS 使用上述类路径。Windows 的最后一条使用 `java -cp 
 
 ## 从 GitHub 构建固定版本
 
-以下命令检出固定版本 0.2.5，构建本机 Maven 依赖并实际运行一个 Scheme 脚本。首次构建需要 JDK、Maven 和可用的依赖仓库。
+以下命令检出固定版本 0.2.6，构建本机 Maven 依赖并实际运行一个 Scheme 脚本。首次构建需要 JDK、Maven 和可用的依赖仓库。
 
 ```sh
-git clone --branch v0.2.5 --depth 1 https://github.com/zshuo336/parrot-scheme-jvm.git
+git clone --branch v0.2.6 --depth 1 https://github.com/zshuo336/parrot-scheme-jvm.git
 cd parrot-scheme-jvm
 mvn install
 bin/parrot-scheme examples/tail-sum-display.ss
 ```
 
-完成后，其它 Java 项目可从本机 Maven 仓库引用 `parrot.lang.scheme:parrot-scheme-jvm:0.2.5`。
+完成后，其它 Java 项目可从本机 Maven 仓库引用 `parrot.lang.scheme:parrot-scheme-jvm:0.2.6`。
 
 ## 构建与运行
 
@@ -53,11 +57,11 @@ mvn install
 bin/parrot-scheme examples/tail-sum-display.ss
 ```
 
-示例先输出 `Hello World`，再输出 `5000050000`。也可以将 `cli/target/parrot-scheme-jvm-cli-0.2.6-rc.1.jar` 复制到其它目录，用 `java -jar` 启动。交互终端运行 `bin/parrot-scheme --repl`。已缓存构建依赖时，`mvn -o install` 可离线运行。
+示例先输出 `Hello World`，再输出 `5000050000`。也可以将 `cli/target/parrot-scheme-jvm-cli-0.2.6.jar` 复制到其它目录，用 `java -jar` 启动。交互终端运行 `bin/parrot-scheme --repl`。已缓存构建依赖时，`mvn -o install` 可离线运行。
 
 ## 嵌入 Java
 
-从本候选分支执行 `mvn install` 时，Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.6-rc.1`。应用创建 `parrot.lang.scheme.Engine`，调用 `evaluate`，读取返回的 `Result.value`，最后关闭引擎。第三方库由 Maven 传递解析。
+从本版源码执行 `mvn install` 时，Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.6`。应用创建 `parrot.lang.scheme.Engine`，调用 `evaluate`，读取返回的 `Result.value`，最后关闭引擎。第三方库由 Maven 传递解析。
 
 ```java
 try (Engine engine = new Engine(System.out::print)) {

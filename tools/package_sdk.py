@@ -82,6 +82,8 @@ def package(out, repository, offline):
                       "examples/README.md": ROOT / "examples/README.md",
                       "examples/check.py": ROOT / "examples/check.py",
                       "tools/prepare_offline_maven.py": ROOT / "tools/prepare_offline_maven.py"})
+        for path in ("tools/verify_sdk_upgrade.sh", "testkit/java/parrot/lang/scheme/testkit/SdkUpgradeClient.java"):
+            files[path] = ROOT / path
         files["docs/R6RS-LANGUAGE-REFERENCE.md"] = ROOT / "docs/R6RS-LANGUAGE-REFERENCE.md"
         files["docs/reference/r6rs-errata.html"] = ROOT / "docs/reference/r6rs-errata.html"
         for pattern in ("docs/reference/*.md", "docs/reference/*.json", "docs/examples/**/*.sps",
