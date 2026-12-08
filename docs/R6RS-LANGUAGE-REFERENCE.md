@@ -252,7 +252,7 @@ R6RS 的 if 可以省略 alternate；此时测试为假则结果未指定。需�
   [else expr ...])
 ```
 
-cond 从前到后测试；单 test 子句返回真测试值；`=>` 把测试真值传给 receiver；else 须最后。case 先求 key 一次，用 eqv? 与各 datum 比较，datum 不求值；不要把字符串 case 误当字符串内容比较。无命中且无 else 时结果未指定。R6RS case 没有 R7RS 的 `=>` 子句。
+每个 `cond` 和 `case` 至少需要一个子句。`(cond)` 和 `(case key)` 会触发语法错误。cond 从前到后测试；单 test 子句返回真测试值；`=>` 把测试真值传给 receiver；else 须最后。case 先求 key 一次，用 eqv? 与各 datum 比较，datum 不求值；不要把字符串 case 误当字符串内容比较。无命中且无 else 时结果未指定。R6RS case 没有 R7RS 的 `=>` 子句。
 
 ### 5.5 and、or、when、unless
 

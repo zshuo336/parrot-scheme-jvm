@@ -5,7 +5,7 @@
 ```sh
 mvn clean install
 python3 -B examples/check.py
-JAR="$PWD/cli/target/parrot-scheme-jvm-cli-0.2.5-rc.8.jar"
+JAR="$PWD/cli/target/parrot-scheme-jvm-cli-0.2.5-rc.9.jar"
 python3 -B tools/run_public_r6rs_cases.py --jar "$JAR" --java "$JAVA_HOME/bin/java" --output target/public-r6rs
 ```
 
@@ -58,7 +58,7 @@ bash tools/verify_unicode.sh target/ucd-inputs /path/to/cli.jar target/ucd-resul
 在独立源码根目录指定待测 CLI 的绝对路径和一个新证据目录。驱动在临时目录准备真实文件，按 R6RS 库报告 8.2.2 核对八组选项、三种端口方向和两种文件初态。每一项都比较 Scheme 的打开结果、错误类型或初始位置，并从操作系统读取最终字节。可将 `--` 后面的命令换成其他 R6RS 实现的程序入口，运行同一份 Scheme 源码。
 
 ```sh
-python3 -B tools/verify_file_options.py --output target/file-options -- java -jar "$PWD/cli/target/parrot-scheme-jvm-cli-0.2.5-rc.8.jar"
+python3 -B tools/verify_file_options.py --output target/file-options -- java -jar "$PWD/cli/target/parrot-scheme-jvm-cli-0.2.5-rc.9.jar"
 ```
 
 ## UTF-8 与 UTF-16 的输入错误
@@ -66,7 +66,7 @@ python3 -B tools/verify_file_options.py --output target/file-options -- java -ja
 在解压或构建 CLI 后运行以下命令，输出目录使用新路径。驱动只依赖 Python 标准库。它在临时工作目录中准备字节，使用直接转换、内存端口、磁盘和每次只返回一个字节的回调读取同一输入。包装其他 Scheme 实现或容器的启动命令时，需让 Scheme 进程以探针文件所在目录为当前工作目录，以便读取 `cases.scm`。
 
 ```sh
-python3 -B tools/verify_stream_decoding.py --output target/stream-decoding -- java -jar "$PWD/cli/target/parrot-scheme-jvm-cli-0.2.5-rc.8.jar"
+python3 -B tools/verify_stream_decoding.py --output target/stream-decoding -- java -jar "$PWD/cli/target/parrot-scheme-jvm-cli-0.2.5-rc.9.jar"
 ```
 
 31 种输入覆盖起始标记和正文 U+FEFF、代理对、过长 UTF-8 序列、孤代理、截断及有效后缀。389 项观测逐项核对 Unicode 标量、错误模式以及 `raise` 后从同一端口继续读取的结果。UTF-8 使用 Python 的严格解码错误边界。UTF-16 将最后一个不完整码元作为单独错误处理，反映本 VM 的分组选择。原始输出、每一条预期与实际值以及比较失败均写入结果目录。

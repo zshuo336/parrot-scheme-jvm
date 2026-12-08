@@ -36,6 +36,22 @@
     "files": {
       "path": "core/src/main/java/parrot/lang/scheme/StreamPorts.java",
       "symbol": "static void install("
+    },
+    "predicates": {
+      "path": "core/src/main/java/parrot/lang/scheme/Primitives.java",
+      "symbol": "case \"pair?\":"
+    },
+    "quotation": {
+      "path": "core/src/main/java/parrot/lang/scheme/Datum.java",
+      "symbol": "Value toValue(boolean mutable)"
+    },
+    "definition-region": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private List<Datum> expandBody("
+    },
+    "conditional": {
+      "path": "core/src/main/java/parrot/lang/scheme/Compiler.java",
+      "symbol": "private void conditional("
     }
   },
   "tests": {
@@ -288,6 +304,51 @@
       "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
       "class": "parrot.lang.scheme.CoreSyntaxControlContractTest",
       "method": "assertionsReturnTheOnceEvaluatedValueAndDoNotCaptureBindings"
+    },
+    "BaseObjectContractTest.basePredicatesIdentifyDisjointTypesAndPermitOtherKindsOfObject": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "method": "basePredicatesIdentifyDisjointTypesAndPermitOtherKindsOfObject",
+      "class": "parrot.lang.scheme.BaseObjectContractTest"
+    },
+    "BaseObjectContractTest.predicatesAreTotalAndOnlyFalseIsFalse": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "method": "predicatesAreTotalAndOnlyFalseIsFalse",
+      "class": "parrot.lang.scheme.BaseObjectContractTest"
+    },
+    "SyntaxBodyTest.topLevelAndLibrarySplicesSupportExportedValuesAndTransformers": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxBodyTest.java",
+      "method": "topLevelAndLibrarySplicesSupportExportedValuesAndTransformers",
+      "class": "parrot.lang.scheme.SyntaxBodyTest"
+    },
+    "SyntaxBodyTest.officialLocalSyntaxDefinitionSplicesIntoItsContainingBody": {
+      "path": "core/src/test/java/parrot/lang/scheme/SyntaxBodyTest.java",
+      "method": "officialLocalSyntaxDefinitionSplicesIntoItsContainingBody",
+      "class": "parrot.lang.scheme.SyntaxBodyTest"
+    },
+    "BodyBindingRegionTest.duplicatesWithinEachRegionStillFail": {
+      "path": "core/src/test/java/parrot/lang/scheme/BodyBindingRegionTest.java",
+      "method": "duplicatesWithinEachRegionStillFail",
+      "class": "parrot.lang.scheme.BodyBindingRegionTest"
+    },
+    "PrimitiveSyntaxTest.primitiveReferencesCallsAndKeywordsHaveDistinctContexts": {
+      "path": "core/src/test/java/parrot/lang/scheme/PrimitiveSyntaxTest.java",
+      "method": "primitiveReferencesCallsAndKeywordsHaveDistinctContexts",
+      "class": "parrot.lang.scheme.PrimitiveSyntaxTest"
+    },
+    "BaseObjectContractTest.quotePreservesNestedDataAndProtectsEachMutableStorageKind": {
+      "path": "core/src/test/java/parrot/lang/scheme/BaseObjectContractTest.java",
+      "method": "quotePreservesNestedDataAndProtectsEachMutableStorageKind",
+      "class": "parrot.lang.scheme.BaseObjectContractTest"
+    },
+    "CoreSyntaxControlContractTest.derivedConditionalsRequireAClauseEvenInUncalledCode": {
+      "path": "core/src/test/java/parrot/lang/scheme/CoreSyntaxControlContractTest.java",
+      "method": "derivedConditionalsRequireAClauseEvenInUncalledCode",
+      "class": "parrot.lang.scheme.CoreSyntaxControlContractTest"
+    },
+    "EngineTest.nonTailCallsReturnToCaller": {
+      "path": "core/src/test/java/parrot/lang/scheme/EngineTest.java",
+      "method": "nonTailCallsReturnToCaller",
+      "class": "parrot.lang.scheme.EngineTest"
     }
   },
   "obligations": [
@@ -733,6 +794,162 @@
       "positive": "数字/空列表/字符串/符号、可变向量身份、副作用次数、宏及eval逐一断言。",
       "negative": "false分支仍抛assertion和message；局部if/or/临时名/异常过程绑定不得捕获编译器生成代码。",
       "rationale": "旧CORE-ASSERT映射遗漏返回值实际断言；本增补以两项旧代码红测和新候选原XML补齐，不追改历史映射快照。"
+    },
+    {
+      "id": "CORE-BASE-DISJOINT",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.1",
+      "quote": "No object satisfies more than one of the following predicates",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "九个基础谓词互斥，空表具有独立类型。其余对象可以都不满足。",
+      "implementation": [
+        "predicates",
+        "primitives"
+      ],
+      "tests": [
+        "BaseObjectContractTest.basePredicatesIdentifyDisjointTypesAndPermitOtherKindsOfObject",
+        "BaseObjectContractTest.predicatesAreTotalAndOnlyFalseIsFalse"
+      ],
+      "positive": "九类代表值逐个检查全部九个谓词并核对命中的谓词。",
+      "negative": "字节向量、端口和散列表对九个谓词均为假。",
+      "rationale": "谓词的互斥性与条件位置使用对象的真假属于两种独立性质。"
+    },
+    {
+      "id": "CORE-GROUPED-DEFINITIONS",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.2",
+      "quote": "may also appear wherever other definitions may appear.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "定义位置接受展开成定义的宏，begin、let-syntax 和 letrec-syntax 中的定义归属所在主体。",
+      "implementation": [
+        "definition-region",
+        "compiler"
+      ],
+      "tests": [
+        "SyntaxBodyTest.topLevelAndLibrarySplicesSupportExportedValuesAndTransformers",
+        "SyntaxBodyTest.officialLocalSyntaxDefinitionSplicesIntoItsContainingBody",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "BodyBindingRegionTest.duplicatesWithinEachRegionStillFail"
+      ],
+      "positive": "在库、顶层程序和内部主体创建并引用变量及关键字。",
+      "negative": "在普通表达式中使用定义及在同一主体重复绑定应触发语法错误。",
+      "rationale": "局部关键字的范围和生成的定义所在范围分别核对。"
+    },
+    {
+      "id": "CORE-BASE-EXPRESSIONS",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.4",
+      "quote": "may occur in the position of the <expression> syntactic variable",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "导入基础库后，其表达式形式可以嵌入操作数、正文及条件分支的表达式位置。",
+      "implementation": [
+        "compiler"
+      ],
+      "tests": [
+        "PrimitiveSyntaxTest.primitiveReferencesCallsAndKeywordsHaveDistinctContexts",
+        "SyntaxBodyTest.localSyntaxWorksInExpressionContextWithoutAcceptingDefinitions",
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions"
+      ],
+      "positive": "在条件分支、序列和过程实参中组合基础语法。",
+      "negative": "独立辅助关键字与定义不可代替普通表达式。",
+      "rationale": "此节规定表达式的使用位置，各表达式的求值规则由相应子节检查。"
+    },
+    {
+      "id": "CORE-QUOTE-DATUM",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.4.1",
+      "quote": "evaluates to the datum value represented by <datum>",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "quote 与引号缩写产生相应 datum，包括嵌套符号、空表、点对、向量及其他常量。",
+      "implementation": [
+        "compiler",
+        "quotation"
+      ],
+      "tests": [
+        "BaseObjectContractTest.quotePreservesNestedDataAndProtectsEachMutableStorageKind",
+        "CoreSyntaxControlContractTest.missingBodiesAndMalformedCoreFormsAreSyntaxConditions"
+      ],
+      "positive": "在同名变量可见时仍能引用符号，双引号缩写保留内层 quote 符号。",
+      "negative": "quote 的参数数目只能为一；对嵌套常量的写操作在本实现中抛出断言条件。",
+      "rationale": "报告允许共享常量位置，未以独立分配或共享作为断言。"
+    },
+    {
+      "id": "CORE-COND-CLAUSES",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.4.5",
+      "quote": "(cond <cond clause1> <cond clause2> ...)",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "cond 至少包含一个子句。仅有测试的子句合法。",
+      "implementation": [
+        "compiler",
+        "conditional"
+      ],
+      "tests": [
+        "CoreSyntaxControlContractTest.derivedConditionalsRequireAClauseEvenInUncalledCode",
+        "DerivedSyntaxTest.condEvaluatesTestOnceAndSupportsReceiverAndMultipleValues"
+      ],
+      "positive": "核对单测试、单 else、无匹配以及接收器。",
+      "negative": "直接、未执行分支、未调用的 lambda 中均拒绝空 cond。",
+      "rationale": "先完成语法检查再执行被选择的分支。"
+    },
+    {
+      "id": "CORE-CASE-CLAUSES",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.4.5",
+      "quote": "(case <key> <case clause1> <case clause2> ...)",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "case 需要键表达式和至少一个子句。子句的 datum 列表可以为空。",
+      "implementation": [
+        "compiler",
+        "conditional"
+      ],
+      "tests": [
+        "CoreSyntaxControlContractTest.derivedConditionalsRequireAClauseEvenInUncalledCode",
+        "DerivedSyntaxTest.caseUsesEqvAndEvaluatesKeyOnce"
+      ],
+      "positive": "空 datum 列表不匹配，单 else 子句可以直接命中。",
+      "negative": "缺键、仅有键以及未执行位置中的无子句 case 都应拒绝。",
+      "rationale": "区分子句列表为空与单个子句的 datum 列表为空。"
+    },
+    {
+      "id": "CORE-TAIL-CONTEXTS",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.20",
+      "quote": "Tail contexts are defined inductively.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "lambda 正文末项建立尾上下文，正文、分支、绑定与逻辑形式的相应末项继承该上下文。",
+      "implementation": [
+        "compiler",
+        "engine"
+      ],
+      "tests": [
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "EngineTest.nonTailCallsReturnToCaller"
+      ],
+      "positive": "在相应语法位置反复递归并检查活动帧上限，另核对零值、单值及多值。",
+      "negative": "非尾调用返回原调用者，继续执行待完成的计算。",
+      "rationale": "是否尾调用取决于相对于当前 lambda 的位置。"
+    },
+    {
+      "id": "CORE-TAIL-TRANSFER",
+      "section": "https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-14.html#node_sec_11.20",
+      "quote": "The first argument passed to apply and to call-with-current-continuation, and the second argument passed to call-with-values, must be called via a tail call.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "三个内建过程规定的回调及尾位置 cond 接收器必须进行尾调用。",
+      "implementation": [
+        "conditional",
+        "engine"
+      ],
+      "tests": [
+        "CoreSyntaxControlContractTest.everyRequiredTailCallContextUsesABoundedNumberOfFrames",
+        "CoreSyntaxControlContractTest.allStandardTailContextsPropagateZeroOneAndManyValues",
+        "DerivedSyntaxTest.condEvaluatesTestOnceAndSupportsReceiverAndMultipleValues"
+      ],
+      "positive": "用闭包经 apply、两种 call/cc 名称、call-with-values 的消费者及 cond 箭头连续递归。",
+      "negative": "cond 接收器表达式仍需求值，其结果再接收原测试值。",
+      "rationale": "活动帧与返回值分别核验。公开程序另在接收器表达式内捕获并恢复续体。"
     }
   ],
   "declarations": [

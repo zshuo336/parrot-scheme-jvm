@@ -102,6 +102,15 @@ class CoreSyntaxControlContractTest {
                 "(dynamic-wind #f values values)", "(dynamic-wind values #f values)", "(dynamic-wind values values #f)")) rejected(form);
         assertEquals("42", eval("(call/cc (lambda (escape) (call-with-values (lambda () (escape 42)) (lambda (x y) 0))))"));
     }
+    @Test void derivedConditionalsRequireAClauseEvenInUncalledCode() {
+        for (String form : List.of("(cond)", "(case)", "(case 1)", "(lambda () (cond))",
+                "(lambda () (case 1))", "(if #t 42 (cond))", "(if #t 42 (case 1))")) {
+            syntaxError(form);
+        }
+        yes("(and (cond (#t)) (= 42 (case 1 (else 42))) "
+            + "(begin (case 1 (() 7)) (cond (#f)) #t))");
+        assertEquals("42", eval("(guard (outer (else outer)) (guard (inner) (raise 42)))"));
+    }
     @Test void missingBodiesAndMalformedCoreFormsAreSyntaxConditions() {
         for (String form : List.of("(when #t)", "(unless #f)", "(when)", "(unless)", "(lambda ())",
                 "(lambda (x x) x)", "(lambda (x . x) x)", "(if #t)", "(if #t 1 2 3)", "(quote)", "(quote a b)",

@@ -650,7 +650,9 @@ final class Compiler {
             case "let-values": case "let*-values":
                 expression(code, valueBindings(keyword, xs, span), tail); return;
             case "and": case "or": logical(code, keyword, xs.subList(1, xs.size()), tail, span); return;
-            case "cond": conditional(code, xs.subList(1, xs.size()), null, tail, span); return;
+            case "cond":
+                if (xs.size() < 2) throw error("cond requires at least one clause", span);
+                conditional(code, xs.subList(1, xs.size()), null, tail, span); return;
             case "case": expression(code, caseForm(code, xs, span), tail); return;
             case "when": case "unless":
                 if (xs.size() < 3) throw error("Expected test and a nonempty body", span);
@@ -1113,7 +1115,7 @@ final class Compiler {
         for (int exit : exits) code.instructions.get(exit).arg = code.instructions.size();
     }
     private Datum caseForm(Code code, List<Datum> xs, Source.Span span) {
-        if (xs.size() < 2) throw error("case requires a key", span);
+        if (xs.size() < 3) throw error("case requires a key and at least one clause", span);
         Datum key = fresh(span); List<Datum> clauses = new ArrayList<>(); clauses.add(identifier("cond", span));
         for (int i = 2; i < xs.size(); i++) {
             List<Datum> clause = proper(xs.get(i));

@@ -48,6 +48,27 @@ class BaseObjectContractTest {
             +"(list pair? null? list? symbol? char? string? vector? bytevector? procedure?))))");
         for(String call:new String[]{"(boolean=? #f #t 1)","(symbol=? 'a 'b 1)","(char<? #\\z #\\a #f)","(string<? \"z\" \"a\" #f)"})rejected(call);
     }
+    @Test void basePredicatesIdentifyDisjointTypesAndPermitOtherKindsOfObject() {
+        String program = "(define predicates (list boolean? pair? symbol? number? char? string? vector? procedure? null?)) "
+                + "(define (classify x) (map (lambda (p) (p x)) predicates)) "
+                + "(define examples (list #f '(a . b) 'a 1+2i #\\x \"x\" '#(x) list '())) "
+                + "(and (for-all (lambda (p x) (and (p x) (= 1 (length (filter values (classify x)))))) "
+                + "              predicates examples) "
+                + "     (for-all (lambda (x) (not (exists values (classify x)))) "
+                + "              (list #vu8() (current-output-port) (make-eq-hashtable))))";
+        yes(program);
+    }
+    @Test void quotePreservesNestedDataAndProtectsEachMutableStorageKind() {
+        String constants = "(define root '(#(a \"xy\" #vu8(7)) . z)) "
+                + "(define v (car root)) ";
+        for (String change : new String[]{"(set-cdr! root 0)", "(vector-set! v 0 0)",
+                "(string-set! (vector-ref v 1) 0 #\\z)", "(bytevector-u8-set! (vector-ref v 2) 0 8)"}) {
+            yes(constants + "(and (guard (c ((assertion-violation? c) #t) (else #f)) " + change + " #f) "
+                    + "(equal? root (quote (#(a \"xy\" #vu8(7)) . z))))");
+        }
+        yes("(let ((x 42)) (and (eq? 'x (quote x)) (equal? ''x (list 'quote 'x)) "
+                + "(equal? '(+ 1 2) (list '+ 1 2)) (null? '())))");
+    }
     @Test void everyTypedObjectProcedureChecksItsArgumentDomain() {
         for(String call:new String[]{"(cons 1)","(car #f)","(cdr #f)","(set-car! #f 1)","(set-cdr! #f 1)",
                 "(length #f)","(reverse #f)","(list-tail #f 1)","(list-ref #f 0)","(char->integer #f)",
