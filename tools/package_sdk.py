@@ -80,7 +80,8 @@ def package(out, repository, offline):
         files = {"lib/" + jar.name: jar for jar in jars}
         files.update({"cli.jar": cli, "README.md": ROOT / "docs/JAVA-SDK.md",
                       "examples/README.md": ROOT / "examples/README.md",
-                      "examples/check.py": ROOT / "examples/check.py"})
+                      "examples/check.py": ROOT / "examples/check.py",
+                      "tools/prepare_offline_maven.py": ROOT / "tools/prepare_offline_maven.py"})
         files["docs/R6RS-LANGUAGE-REFERENCE.md"] = ROOT / "docs/R6RS-LANGUAGE-REFERENCE.md"
         for pattern in ("docs/reference/*.md", "docs/reference/*.json", "docs/examples/**/*.sps",
                         "docs/examples/**/*.sls", "testkit/r6rs/**/*.ss", "testkit/r6rs/**/*.json"):

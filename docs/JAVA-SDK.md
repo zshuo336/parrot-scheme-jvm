@@ -9,7 +9,9 @@
 
 ### 用 Maven 构建仓外 Java 项目
 
-0.2.2 和 0.2.3 的独立业务项目可以在一台没有用户 Maven 缓存的机器上编译。准备 Python 3.9 以上、Maven 3.9.16、JDK 11 或 21。将同一发行版的 `parrot-scheme-jvm-sdk.zip` 和 `parrot-scheme-jvm-offline-build.zip` 放在同一目录。使用发行目录中的 `SHA256SUMS` 核对 SDK，用 `parrot-scheme-jvm-offline-build.zip.sha256` 核对复建包。工具位于本源码仓的 `tools/prepare_offline_maven.py`。
+准备 Python 3.9 以上、Maven 3.9.16、JDK 11 或 21。将同一发行版的 `parrot-scheme-jvm-sdk.zip` 和 `parrot-scheme-jvm-offline-build.zip` 放在同一目录。使用发行目录中的 `SHA256SUMS` 核对 SDK，用 `parrot-scheme-jvm-offline-build.zip.sha256` 核对复建包。
+
+解压 SDK，在包含本说明和 `cli.jar` 的目录运行下列命令。新构建的 SDK 自带 `tools/prepare_offline_maven.py`。已发行的 0.2.2、0.2.3 和 0.2.4-rc.5 使用当前源码仓中同名的 Python 单文件工具，第一条命令指向该文件即可。
 
 ```sh
 python3 -B tools/prepare_offline_maven.py "/介质/发行包" "./业务示例"
@@ -20,7 +22,7 @@ java -cp 'target/scheme-embedding-1.0.jar:lib/*' EmbeddingContracts
 java -cp 'target/scheme-embedding-1.0.jar:lib/*' NativeCatalogExample
 ```
 
-三个程序依次输出 `(42 "strasse" #t)`、`嵌入验证通过` 和 `(250 240 unknown invalid-sku)`。Windows 请将类路径中的冒号换为分号，并使用双引号。请将第二个参数指向尚未创建的目录，其父目录须存在。
+三个程序依次输出 `(42 "strasse" #t)`、`嵌入验证通过` 和 `(250 240 unknown invalid-sku)`。Windows 请将类路径中的冒号换为分号，并使用双引号。请将第二个参数指向尚未创建的目录，其父目录须存在。Linux 上的项目路径含中文时，运行 JDK 11 的终端应使用已安装的 UTF-8 locale。例如在 Ubuntu 中可先执行 `export LC_ALL=C.UTF-8`。
 
 工具按包内清单校验全部文件，将发行版 VM、父 POM、已测试的插件和传递依赖放入项目的 `.mvn/repository`。从项目根目录执行 Maven 会读取 `.mvn/maven.config` 并离线构建。可以替换 `src/main/java` 中的业务代码。移动项目时一并复制隐藏的 `.mvn` 目录。运行时需一起分发业务 JAR 和 `lib/`，归属和许可信息在 `THIRD-PARTY.json` 和 `licenses/`。
 
