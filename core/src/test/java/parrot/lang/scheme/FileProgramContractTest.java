@@ -2,6 +2,9 @@ package parrot.lang.scheme;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.net.URI;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -49,6 +52,27 @@ class FileProgramContractTest {
         }
         assertArrayEquals(expected, out.toByteArray());
         assertArrayEquals(new byte[]{85}, err.toByteArray());
+    }
+    @Test void archiveWorkingDirectoryResolvesReadsWritesAndMissingNamesAcrossPhases() throws Exception {
+        URI archive = URI.create("jar:" + directory.resolve("resources.zip").toUri());
+        try (FileSystem fs = FileSystems.newFileSystem(archive, Map.of("create", "true"))) {
+            Path root = Files.createDirectory(fs.getPath("/project"));
+            Files.writeString(root.resolve("input"), "41");
+            try (Engine engine = new Engine(text -> {}, Map.of(), List.of(), ResourceLimits.DEFAULT, root)) {
+                String source = "(import (rnrs) (rnrs eval)) "
+                    + "(define-syntax load-input (lambda (s) (syntax-case s () ((k) "
+                    + "(datum->syntax #'k (call-with-input-file \"input\" read)))))) "
+                    + "(call-with-output-file \"sum\" (lambda (p) (write (+ 1 (load-input)) p))) "
+                    + "(list (call-with-input-file \"/project/sum\" read) "
+                    + "(eval '(file-exists? \"sum\") (environment '(rnrs))) "
+                    + "(guard (c ((i/o-file-does-not-exist-error? c) (i/o-error-filename c))) "
+                    + "(open-input-file \"absent\")))";
+                assertEquals("(42 #t \"absent\")", Engine.write(engine.evaluate("archive.ss", source).value));
+            }
+        }
+        try (FileSystem fs = FileSystems.newFileSystem(archive, Map.of())) {
+            assertEquals("42", Files.readString(fs.getPath("/project/sum")));
+        }
     }
     @Test void fileAndProgramProceduresCheckEveryPublicCallShape() {
         for (String form : List.of("(file-exists?)", "(file-exists? #f #f)", "(file-exists? #f)", "(file-exists? 'x)",

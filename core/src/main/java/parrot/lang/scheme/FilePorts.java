@@ -14,6 +14,7 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.NotDirectoryException;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
+import java.nio.file.ReadOnlyFileSystemException;
 import java.nio.file.SecureDirectoryStream;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -34,8 +35,7 @@ final class FilePorts {
 
         private Path resolve(String name) throws NoSuchFileException {
             if(name.isEmpty())throw new NoSuchFileException(name);
-            Path path=Path.of(name);
-            return workingDirectory==null ? path : workingDirectory.resolve(path);
+            return workingDirectory==null ? Path.of(name) : workingDirectory.resolve(name);
         }
         private void reserve(Source.Span span) {
             if(opened.size()>=256)throw new Source.Error("restriction","Open file port limit exceeded",span);
@@ -159,6 +159,9 @@ final class FilePorts {
         String kind=cause instanceof FileAlreadyExistsException ? "&i/o-file-already-exists"
             : missing ? "&i/o-file-does-not-exist"
             : cause instanceof AccessDeniedException||cause instanceof SecurityException ? "&i/o-file-protection" : "&i/o-filename";
+        return fileError(filename,cause,span,kind);
+    }
+    private static Source.Error fileError(String filename,Throwable cause,Source.Span span,String kind) {
         Source.Error failure=new Source.Error("i/o","File operation failed: "+filename,span,
             new Value.Condition(List.of(Conditions.simple(kind,List.of(new Value.Str(filename,false))),
                 Conditions.simple("&message",List.of(new Value.Str(cause.toString(),false))))));
@@ -179,6 +182,7 @@ final class FilePorts {
         bindings.put("delete-file",new Primitives.Native(1,1,(a,s)-> {
             String name=filename(a.get(0),s);
             try { delete(scope,name); return Value.UNSPECIFIED; }
+            catch(ReadOnlyFileSystemException cause) { throw fileError(name,cause,s,"&i/o-file-protection"); }
             catch(IOException|InvalidPathException|SecurityException cause) { throw error(name,cause,s,missing(scope,name,cause)); }
         }));
         for(String direction:List.of("input","output","input/output")) {
@@ -219,6 +223,7 @@ final class FilePorts {
             FilePort binary=new FilePort(channel,scope,name,((Value.Sym)mode).name,input,output,span);
             scope.opened.put(channel,binary);
             return Ports.converted(binary,transcoder,span);
-        } catch(IOException|InvalidPathException|SecurityException cause) { throw error(name,cause,span,missing(scope,name,cause)); }
+        } catch(ReadOnlyFileSystemException cause) { throw fileError(name,cause,span,"&i/o-file-is-read-only"); }
+        catch(IOException|InvalidPathException|SecurityException cause) { throw error(name,cause,span,missing(scope,name,cause)); }
     }
 }

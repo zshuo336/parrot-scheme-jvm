@@ -166,6 +166,11 @@
       "path": "cli/src/test/java/parrot/lang/scheme/cli/PackagedCliIT.java",
       "class": "parrot.lang.scheme.cli.PackagedCliIT",
       "method": "libraryComponentIdentityAndRepeatedImportExportsSurviveThePackagedCli"
+    },
+    "composite": {
+      "path": "core/src/test/java/parrot/lang/scheme/LibraryPhaseTest.java",
+      "class": "parrot.lang.scheme.LibraryPhaseTest",
+      "method": "compositeExportsExactlyTheComponentBindingsAtRunAndExpand"
     }
   },
   "obligations": [
@@ -506,6 +511,28 @@
         "未导入库的error不执行；同一依赖不会因多次导入重复初始化"
       ],
       "rationale": "集合修改保留Exports.units，避免空only/except或重复导出丢失初始化依赖。"
+    },
+    {
+      "id": "LIB-COMPOSITE",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-16.html",
+      "quote": "The library exports all procedures and syntactic forms provided by the component libraries.",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "组合库导出 21 个组件库的绑定，并将每个绑定同时导出到 run 和 expand。",
+      "implementation": [
+        "standard",
+        "imports"
+      ],
+      "tests": [
+        "composite"
+      ],
+      "positive": [
+        "逐项核对绑定对象、实际导入层级和键集合，并在两个阶段调用 I/O 条件构造器。"
+      ],
+      "negative": [
+        "显式排除四个独立库各自的专有绑定。"
+      ],
+      "rationale": "冻结正文第 15 章列出排除的四库及导出层级。"
     }
   ]
 }

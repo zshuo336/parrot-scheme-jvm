@@ -1,6 +1,6 @@
 # Java 业务嵌入
 
-最低运行环境为 Java 11。Maven 项目依赖 `parrot.lang.scheme:parrot-scheme-jvm:0.2.5-rc.1`。
+最低运行环境为 Java 11。Maven 项目依赖 `parrot.lang.scheme:parrot-scheme-jvm:0.2.5-rc.2`。
 在独立语言源码根目录执行 `mvn install` 会安装父 POM、运行库和 CLI。另一台构建机需要安装同一源码，或者从组织的 Maven 仓库解析这些制品。运行库通过 Maven 引入 ICU4J 和 Commons Numbers Complex。
 
 从发行仓库使用时间戳快照时，锁定发布目录内 `release.json` 的坐标。若多个业务项目共用 Maven 缓存，请在每个项目的 `.mvn/maven.config` 增加一行 `-Daether.artifactResolver.snapshotNormalization=false`。Maven 生成的类路径会保留版本文件名。已生成的旧类路径需要在启用选项后重新生成。直接使用二进制 SDK 的项目以各自解压目录中的 `lib/*` 运行。
@@ -57,7 +57,7 @@ Windows 的 Java 类路径分隔符为分号。第一个 Java 示例输出 `(42 
 ## 生命周期
 
 需要处理二进制输入输出时，使用 `new HostIO(input, output, error)` 传入三个 Java 流。
-使用 `new Engine(io, libraries, nativeLibraries, ResourceLimits.DEFAULT, workingDirectory)` 可为实例指定相对文件名的解析目录，宏展开和运行时使用同一目录。
+使用 `new Engine(io, libraries, nativeLibraries, ResourceLimits.DEFAULT, workingDirectory)` 可为实例指定相对文件名的解析目录，宏展开、运行时与 eval 通过该 Path 的文件系统解析名称。例如，传入打开的 JDK ZIP 文件系统中的目录后，脚本可以从该归档读取资源。宿主应保持文件系统打开直到引擎关闭。
 
 用 `try (Engine engine = new Engine(...))` 管理引擎。首次执行后在所属线程上求值和关闭。每次 `evaluate` 都提供来源文件名，诊断通过 `Source.Error` 返回；需要跨次保留交互定义时使用引擎的 `Interaction` 接口。Scheme 文件 I/O 使用宿主进程的权限，业务需要授权、事务和隔离时由调用方提供。
 

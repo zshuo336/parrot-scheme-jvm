@@ -124,7 +124,7 @@ REVIEWS = [
     ('r6rs-lib-Z-H-8.html', ['Chapter 7 Exceptions and conditions', '7.2 Conditions'],
      '条件模型交叉核对', ['condition-control'],
      '异常控制与条件描述分开；继承和复合组件遵循条件合同，条件继承图另行存证。'),
-    ('r6rs-lib-Z-H-9.html', ['Chapter 8 I/O', '8.1 Condition types', '8.2 Port I/O', '8.2.1 File names'],
+    ('r6rs-lib-Z-H-9.html', ['Chapter 8 I/O', '8.2 Port I/O'],
      '端口/I/O公共语义交叉核对', ['condition-control', 'port', 'file-program'],
      '输入/输出/双向与二进制/文本正交；I/O层次、实际端口/filename/position对象及读写方向由合同覆盖；文件名采用操作系统路径字符串。'),
     ('r6rs-lib-Z-H-12.html', ['Chapter 11 Arithmetic', '11.1 Bitwise operations'],
@@ -133,9 +133,6 @@ REVIEWS = [
     ('r6rs-lib-Z-H-13.html', ['Chapter 12 syntax-case', '12.2 Syntax objects'],
      '语法对象模型交叉核对', ['syntax-object', 'pattern-binding', 'retained-input'],
      '标识符始终包装；转换器接收包装对象，可返回部分/全部展开的pair/vector结构；卫生信息与来源信息分开保留。'),
-    ('r6rs-lib-Z-H-16.html', ['Chapter 15 Composite library'],
-     '组合库交叉核对', ['library-import', 'library-invocation', 'r5rs-mutable'],
-     '组合库导出分量库的run/expand绑定，排除eval、mutable-pairs、mutable-strings及r5rs；导出索引与26库身份单独校验。'),
 ]
 
 

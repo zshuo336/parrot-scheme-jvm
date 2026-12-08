@@ -1,6 +1,7 @@
 package parrot.lang.scheme;
 
 import java.math.BigInteger;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -32,6 +33,31 @@ class LibraryPhaseTest {
         assertSame(scope.get("+"),scope.get("sum"));
         assertSame(scope.get("sum"),scope.get("all:+"));
     }
+    @Test void compositeExportsExactlyTheComponentBindingsAtRunAndExpand() {
+        ImportScope composite = environment("", "(rnrs (6))");
+        Set<Object> expected = new HashSet<>();
+        Set<BigInteger> phases = Set.of(BigInteger.ZERO, BigInteger.ONE);
+        for (String library : List.of("base", "unicode", "bytevectors", "lists", "sorting", "control",
+                "records syntactic", "records procedural", "records inspection", "exceptions", "conditions",
+                "io ports", "io simple", "files", "programs", "arithmetic fixnums", "arithmetic flonums",
+                "arithmetic bitwise", "syntax-case", "hashtables", "enums")) {
+            ImportScope component = environment("", "(rnrs " + library + " (6))");
+            assertFalse(component.isEmpty(), library);
+            component.forEach((name, binding) -> {
+                assertSame(binding, composite.get(name), library + " " + name);
+                assertEquals(phases, composite.levels(name), name.toString());
+            });
+            expected.addAll(component.keySet());
+        }
+        assertEquals(expected, composite.keySet());
+        for (String excluded : List.of("eval", "set-car!", "string-set!", "scheme-report-environment"))
+            assertFalse(composite.containsKey(excluded), excluded);
+        assertEquals("(#t #t)", eval("(import (rnrs (6))) "
+            + "(define-syntax file-error (lambda (form) (syntax-case form () ((k) "
+            + "(datum->syntax #'k (i/o-error? (make-i/o-read-error))))))) "
+            + "(list (file-error) (i/o-error? (make-i/o-write-error)))"));
+    }
+
     @Test void reexportsAddAllExactIntegerLevelsThroughNestedImportTransforms() {
         String libraries="(library (source) (export n) (import (rnrs)) (define n 7)) "
             +"(library (relay) (export (rename (x public))) "

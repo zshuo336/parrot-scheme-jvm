@@ -78,6 +78,26 @@
       "path": "core/src/test/java/parrot/lang/scheme/ProgramContextTest.java",
       "class": "parrot.lang.scheme.ProgramContextTest",
       "method": "invalidContextsAreRejectedAtTheHostBoundary"
+    },
+    "native-path": {
+      "path": "core/src/test/java/parrot/lang/scheme/FileProgramContractTest.java",
+      "class": "parrot.lang.scheme.FileProgramContractTest",
+      "method": "hostWorkingDirectoryAppliesToFilesEvalAndMacroExpansion"
+    },
+    "archive": {
+      "path": "core/src/test/java/parrot/lang/scheme/FileProgramContractTest.java",
+      "class": "parrot.lang.scheme.FileProgramContractTest",
+      "method": "archiveWorkingDirectoryResolvesReadsWritesAndMissingNamesAcrossPhases"
+    },
+    "missing": {
+      "path": "core/src/test/java/parrot/lang/scheme/FilePortTest.java",
+      "class": "parrot.lang.scheme.FilePortTest",
+      "method": "inputOptionsDoNotCreateOrTruncateAndMissingConditionsCarryTheFilename"
+    },
+    "existing": {
+      "path": "core/src/test/java/parrot/lang/scheme/FilePortTest.java",
+      "class": "parrot.lang.scheme.FilePortTest",
+      "method": "defaultOutputCreatesExclusivelyAndNeverTruncatesAnExistingFile"
     }
   },
   "obligations": [
@@ -141,6 +161,51 @@
       "positive": "关联方法执行作用域、原对象身份、求值次数、返回值数或实际文件/程序状态；控制尾位置额外检查有界VM帧。",
       "negative": "非法语法/调用域关联具体反例；标准未规定的值数/退出状态只记录本地政策，不要求其它实现相同。",
       "rationale": "嵌入调用返回退出状态，CLI 将退出状态传递给操作系统。"
+    },
+    {
+      "id": "FILE-NATIVE-NAME",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.2.1",
+      "quote": "strings that name a file using the native notation of filesystem paths",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "文件名可使用宿主文件系统的路径字符串。嵌入时工作目录、运行期、eval 和宏展开使用同一提供者。",
+      "implementation": [
+        "files"
+      ],
+      "tests": [
+        "archive",
+        "native-path"
+      ],
+      "positive": [
+        "默认文件系统和 JDK ZIP 通过相对或绝对名称读写对应文件。"
+      ],
+      "negative": [
+        "不存在的归档文件引发包含输入文件名的 I/O 条件。"
+      ],
+      "rationale": "支持路径字符串属于标准要求，选择 NIO 提供者的 API 属于 Java 宿主约定。"
+    },
+    {
+      "id": "IO-FILE-CONDITIONS",
+      "section": "https://www.r6rs.org/final/html/r6rs-lib/r6rs-lib-Z-H-9.html#node_sec_8.1",
+      "quote": "The procedures described in this chapter, when they detect an exceptional situation",
+      "strength": "要求",
+      "status": "已映射",
+      "requirement": "文件不存在、独占创建遇到现有文件时报告相应的 &i/o-filename 子类型，保留提供的文件名。",
+      "implementation": [
+        "files"
+      ],
+      "tests": [
+        "missing",
+        "existing",
+        "archive"
+      ],
+      "positive": [
+        "现有输入支持读取，独占创建仅在目标不存在时成功。"
+      ],
+      "negative": [
+        "分别检查不存在和已存在的文件名、条件类型，并核对已有数据保留。"
+      ],
+      "rationale": "依据第 8.1 节的条件继承与第 8.2 节的打开方式验证。"
     }
   ],
   "declarations": [
