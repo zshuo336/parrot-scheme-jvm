@@ -109,7 +109,7 @@ REVIEWS = [
      '附录给出could/approximately的参考展开；本实现可直接编译，observable语义和尾位置按正文合同验收。'),
     ('r6rs-Z-H-17.html', None, '资料入口', [], '补充材料位置不增加语言实现义务。'),
     ('r6rs-Z-H-18.html', None, '综合例程', ['library-import', 'library-invocation', 'base-numeric', 'base-object'],
-     'Runge-Kutta及无限流例程组合已有库/闭包/列表/数值机制；例程采用的R5RS惰性接口另由兼容库专项验证。'),
+     'Runge-Kutta 例程只导入基础库。流的首项是点对的 car，cdr 是计算剩余流的零参数过程，取 tail 时调用该过程。'),
     ('r6rs-Z-H-19.html', None, '历史变更说明', ['general-semantics', 'r5rs-mutable'],
      'R5RS至R6RS的变更索引按当前规范正文执行，不把移除的旧语法或历史兼容承诺重新加入目标。'),
     ('r6rs-Z-H-20.html', None, '导航', [], '仅页面导航，无规范义务。'),
