@@ -16,6 +16,17 @@
 
 ## 大型综合示例
 
+在六库工程中，`(party)` 从栈库选择导入三个过程，给气球库的绑定加前缀，再以新名称导出。`(let-div)` 展开的代码能够调用定义库中的私有过程。`mvlet` 借助只在展开期导入的 `find-dup` 检查接收多个值的标识符。栈库已按官方勘误导入 `(rnrs mutable-pairs)`。[主报告 §7.3](https://www.r6rs.org/final/html/r6rs/r6rs-Z-H-10.html#node_sec_7.3) · [官方勘误](https://www.r6rs.org/r6rs-errata.html)
+
+```sh
+dir=examples/large/library-phases
+bin/parrot-scheme --library "$dir/stack.sls" --library "$dir/balloons.sls" \
+  --library "$dir/party.sls" --library "$dir/my-helpers/id-stuff.sls" \
+  --library "$dir/my-helpers/values-stuff.sls" --library "$dir/let-div.sls" "$dir/main.ss"
+```
+
+前两行输出 `Boom! 108` 和 `Boom! 24`。第三行 `((2 4) (-2 -4) outer outer)` 给出两次整数除法的商与余数，以及宏调用结束后同名外层变量的值。
+
 四阶 Runge–Kutta 示例使用 R6RS 附录 D 的阻尼振荡器、初始条件和步长，通过向量计算导数，以惰性流产生连续系统状态。运行下列命令可打印初始状态和随后三步的电压、电流。驱动程序在最后一次换行后显式关闭当前输出端口。
 
 ```sh
