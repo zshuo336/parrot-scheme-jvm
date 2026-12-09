@@ -16,6 +16,8 @@
 
 对于接近 1 的复数，两个不同底数也可以分别得到 0.5 和 2。候选 SDK 的公开用例覆盖两个新增程序。JDK 11、21 的 CLI 和仓外 Java 嵌入入口均通过 70 组 GNU MPC 高精度数值对照。
 
+固定版通过 Linux JDK 11、21 各 1,446 项 Maven 测试。发行 CLI 和两份仓外 Java 客户各通过 961 个公开程序。与从源码构建的冻结 Chez 对照，866 个程序的输出和退出状态严格一致。版本和使用范围见[验证方法](docs/VERIFICATION.md)。
+
 ## 0.2.6 的变更
 
 Java 传入不完整的 UTF-16 代理项或超过 1 MiB 的源码时，Reader 与 Engine 报告第一个无法接收字符的字节偏移、行和列。SDK 附带升级回退脚本及 Java 示例客户，可直接使用两个版本的 SDK ZIP 演练进程重启后的数据往返。[业务接入与升级](docs/JAVA-SDK.md#升级和回退现有-java-业务)
@@ -45,16 +47,16 @@ Linux 与 macOS 使用上述类路径。Windows 的最后一条使用 `java -cp 
 
 ## 从 GitHub 构建固定版本
 
-以下命令检出固定版本 0.2.6，构建本机 Maven 依赖并实际运行一个 Scheme 脚本。首次构建需要 JDK、Maven 和可用的依赖仓库。
+以下命令检出固定版本 0.2.7，构建本机 Maven 依赖并实际运行一个 Scheme 脚本。首次构建需要 JDK、Maven 和可用的依赖仓库。
 
 ```sh
-git clone --branch v0.2.6 --depth 1 https://github.com/zshuo336/parrot-scheme-jvm.git
+git clone --branch v0.2.7 --depth 1 https://github.com/zshuo336/parrot-scheme-jvm.git
 cd parrot-scheme-jvm
 mvn install
 bin/parrot-scheme examples/tail-sum-display.ss
 ```
 
-完成后，其它 Java 项目可从本机 Maven 仓库引用 `parrot.lang.scheme:parrot-scheme-jvm:0.2.6`。
+完成后，其它 Java 项目可从本机 Maven 仓库引用 `parrot.lang.scheme:parrot-scheme-jvm:0.2.7`。
 
 ## 构建与运行
 
