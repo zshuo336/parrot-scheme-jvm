@@ -12,6 +12,46 @@ Java 字符串含有未配对的 UTF-16 代理项时，`Source.Error.span` 指�
 
 从发行仓库使用时间戳快照时，锁定发布目录内 `release.json` 的坐标。若多个业务项目共用 Maven 缓存，请在每个项目的 `.mvn/maven.config` 增加一行 `-Daether.artifactResolver.snapshotNormalization=false`。Maven 生成的类路径会保留版本文件名。已生成的旧类路径需要在启用选项后重新生成。直接使用二进制 SDK 的项目以各自解压目录中的 `lib/*` 运行。
 
+## 从模块路径嵌入 Scheme
+
+已有 `module-info.java` 的 Java 项目可以声明 `requires parrot.scheme.jvm;`。Java 包名为 `parrot.lang.scheme`。JDK 从发行 JAR 文件名推导自动模块名，部署时保留 SDK 的 `lib/` 中三个 JAR 的原名。业务只需发布自己的模块和这三个运行库。
+
+在解压后的 SDK 目录，用 JDK 11 或以上在 Linux 运行下列命令。示例在临时目录创建一个定价模块，用 Scheme 精确有理数计算含税金额。
+
+```sh
+sdk_dir="$PWD"
+client_dir=$(mktemp -d)
+cd "$client_dir"
+mkdir -p src/example.business/example/pricing
+cat > src/example.business/module-info.java <<'JAVA'
+module example.business {
+    requires parrot.scheme.jvm;
+}
+JAVA
+cat > src/example.business/example/pricing/Quote.java <<'JAVA'
+package example.pricing;
+
+import parrot.lang.scheme.Engine;
+
+public final class Quote {
+    public static void main(String[] args) {
+        String program = "(import (rnrs)) "
+                + "(define (gross n) (* n 6/5)) "
+                + "(map gross '(20 25/2 0))";
+        try (Engine engine = new Engine(System.out::print)) {
+            System.out.println(Engine.write(engine.evaluate("price.ss", program).value));
+        }
+    }
+}
+JAVA
+javac --release 11 --module-path "$sdk_dir/lib" --module-source-path src \
+  -d classes --module example.business
+jar --create --file business.jar -C classes/example.business .
+java --module-path "$sdk_dir/lib:business.jar" --module example.business/example.pricing.Quote
+```
+
+输出为 `(24 15 0)`。升级时把启动参数中的 `$sdk_dir/lib` 切换到新版 SDK 的完整库目录。
+
 ## 升级和回退现有 Java 业务
 
 给两个版本各建一个目录并解压 SDK。停止旧业务进程，用原业务 JAR 和新版完整的 `lib/*` 启动新进程。需要回退时，停止新进程并将运行类路径切回旧版目录。使用 Maven 的项目可以分别保存两次解析的完整运行类路径。
