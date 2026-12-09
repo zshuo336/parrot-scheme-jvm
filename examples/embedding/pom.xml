@@ -11,7 +11,7 @@
     <dependency>
       <groupId>parrot.lang.scheme</groupId>
       <artifactId>parrot-scheme-jvm</artifactId>
-      <version>0.2.6</version>
+      <version>0.2.7-rc.1</version>
     </dependency>
   </dependencies>
   <build><plugins>

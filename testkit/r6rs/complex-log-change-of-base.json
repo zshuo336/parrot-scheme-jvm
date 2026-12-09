@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "standard": "R6RS",
+  "cases": [
+    {
+      "id": "complex-log-near-one-observable-ratio",
+      "sections": ["report 11.7.3.2", "report 11.7.4.3"],
+      "program": "(import (rnrs))\n(define d (expt 10 -400))\n(define x (make-rectangular 1 d))\n(define y (make-rectangular 1 (* 2 d)))\n(write (list (= (log x x) 1) (= (log x y) 1/2) (= (log y x) 2) (= (log x (+ 1 d)) +i))) (newline)\n",
+      "stdout": "(#t #t #t #t)\n"
+    },
+    {
+      "id": "complex-log-quotient-recovers-small-component",
+      "sections": ["report 11.7.4.3"],
+      "program": "(import (rnrs))\n(define d (expt 10 -200))\n(define z (log (make-rectangular 1 d) (+ 1 d)))\n(write (list (< 0.49999999999999 (/ (real-part z) d) 0.50000000000001) (= (imag-part z) 1))) (newline)\n",
+      "stdout": "(#t #t)\n"
+    }
+  ]
+}

@@ -68,4 +68,20 @@ class LogarithmBaseTest {
             + "(eqv? (log 1 z) -0.0) (= (log x 1) +inf.0) "
             + "(= (log z 1) -inf.0) (nan? (log 1 1))))").toString());
     }
+    @Test void complexLogarithmsOfNearbyPointsCanBeDividedBeforeRounding() {
+        assertEquals("(#t #t #t #t #t #t)", evaluate(
+            "(let* ((d (expt 10 -400)) (x (make-rectangular 1 d)) (y (make-rectangular 1 (* 2 d)))"
+            + " (z (make-rectangular 1 (- d))) (r (+ 1 d)))"
+            + " (list (= (log x x) 1) (= (log x y) 1/2) (= (log y x) 2)"
+            + " (= (log x r) +i) (= (log r x) -i) (= (log z x) -1)))").toString());
+    }
+    @Test void divisionRecoversTheSmallComponentAndTheSideOfTheBranchCut() {
+        assertEquals("(#t #t #t #t)", evaluate(
+            "(let* ((d (expt 10 -200)) (x (make-rectangular 1 d)) (r (+ 1 d))"
+            + " (tiny (expt 10 -400)) (base (+ 1 tiny)))"
+            + " (list (< 0.49999999999999 (/ (real-part (log x r)) d) 0.50000000000001)"
+            + " (= (imag-part (log (make-rectangular 2 tiny) base)) 0.5)"
+            + " (= (imag-part (log -2.0+0.0i base)) +inf.0)"
+            + " (= (imag-part (log -2.0-0.0i base)) -inf.0)))").toString());
+    }
 }

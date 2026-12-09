@@ -265,14 +265,17 @@ final class NumericLibrary {
         return multiplyExact(Primitives.exactReal(logPositive(positive)),exactMultiplier);
     }
     static double atan2Product(Value y, Value x, Value exactMultiplier) {
+        return Primitives.real(unroundedAtan2Product(y, x, exactMultiplier));
+    }
+    static Value unroundedAtan2Product(Value y, Value x, Value exactMultiplier) {
         if (Primitives.numerator(x).signum()>0 && Primitives.compare(
                 Value.rational(Primitives.numerator(y).abs(),Primitives.denominator(y)),x)<=0) {
             Value ratio=Value.rational(Primitives.numerator(y).multiply(Primitives.denominator(x)),
                 Primitives.denominator(y).multiply(Primitives.numerator(x)));
             double t=Primitives.real(ratio);
-            return multiplyApproximation(t==0 ? 1 : StrictMath.atan(t)/t,multiplyExact(ratio,exactMultiplier));
+            return multiplyExact(Primitives.exactReal(t==0 ? 1 : StrictMath.atan(t)/t),multiplyExact(ratio,exactMultiplier));
         }
-        return multiplyApproximation(atan2(y,x),exactMultiplier);
+        return multiplyExact(Primitives.exactReal(atan2(y,x)),exactMultiplier);
     }
     static Value scaleExact(Value value, int power) {
         BigInteger n = Primitives.numerator(value), d = Primitives.denominator(value);

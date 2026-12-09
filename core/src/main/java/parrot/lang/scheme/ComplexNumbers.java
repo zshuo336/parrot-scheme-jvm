@@ -50,6 +50,45 @@ final class ComplexNumbers {
     private static Value squaredMagnitude(Value v) {
         return squaredMagnitude(realPart(v),imaginaryPart(v));
     }
+    private static boolean nearLogOrigin(Complex log) {
+        // At this scale even the quadratic term in log(1+w) can underflow.
+        return Math.max(Math.abs(log.getReal()), Math.abs(log.getImaginary())) <= Math.sqrt(Double.MIN_NORMAL);
+    }
+    private static Value logarithmForDivision(Value input, Complex rounded) {
+        Value x = exactFinite(realPart(input)), y = exactFinite(imaginaryPart(input));
+        Value one = new Value.Int(1);
+        if (nearLogOrigin(rounded)) {
+            // Preserve both components of w - w²/2 + w³/3 until after division.
+            // For |w| of order 2^-511 the relative remainder is of order 2^-1533.
+            Value offset = Value.rectangular(Primitives.exactCalculation(x, one, '-'), y);
+            Value square = exactCartesian(offset, offset, '*');
+            Value cube = exactCartesian(offset, square, '*');
+            return Value.rectangular(logSeriesComponent(realPart(offset), realPart(square), realPart(cube)),
+                logSeriesComponent(imaginaryPart(offset), imaginaryPart(square), imaginaryPart(cube)));
+        }
+        Value radial = NumericLibrary.unroundedLogProduct(squaredMagnitude(x, y), NumericLibrary.scaleExact(one, -1));
+        // The sign of a zero imaginary input selects the side of the negative real axis.
+        Value angle = zero(y) ? Primitives.exactReal(rounded.getImaginary()) : NumericLibrary.unroundedAtan2Product(y, x, one);
+        return Value.rectangular(radial, angle);
+    }
+    private static Value logSeriesComponent(Value first, Value square, Value cube) {
+        Value secondOrder = Primitives.exactCalculation(first, NumericLibrary.scaleExact(square, -1), '-');
+        return Primitives.exactCalculation(secondOrder, Primitives.exactCalculation(cube, new Value.Int(3), '/'), '+');
+    }
+    private static Value changeLogBase(Value input, Value base, Complex top) {
+        Complex bottom = logarithm(base);
+        Complex quotient = top.divide(bottom);
+        if (!top.isFinite() || !bottom.isFinite() || !(nearLogOrigin(top) || nearLogOrigin(bottom)))
+            return value(quotient);
+        Value denominator = logarithmForDivision(base, bottom);
+        if (zero(realPart(denominator)) && zero(imaginaryPart(denominator))) return value(quotient);
+        Value ratio = exactCartesian(logarithmForDivision(input, top), denominator, '/');
+        return Value.rectangular(roundComponent(realPart(ratio), zeroSign(quotient.getReal())),
+            roundComponent(imaginaryPart(ratio), zeroSign(quotient.getImaginary())));
+    }
+    private static double zeroSign(double approximation) {
+        return Double.isNaN(approximation) ? 0.0 : Math.copySign(0.0, approximation);
+    }
     private static Value squaredMagnitude(Value re,Value im) {
         BigInteger a=Primitives.numerator(re),b=Primitives.denominator(re);
         BigInteger c=Primitives.numerator(im),d=Primitives.denominator(im);
@@ -420,7 +459,7 @@ final class ComplexNumbers {
                 Complex result = op.equals("exp") ? z.exp() : op.equals("log") ? logarithm(input) : op.equals("sin") ? z.sin()
                     : op.equals("cos") ? z.cos() : op.equals("tan") ? z.tan() : op.equals("asin") ? z.asin()
                     : op.equals("acos") ? z.acos() : op.equals("atan") ? z.atan() : z.sqrt();
-                if (a.size()==2) result = result.divide(logarithm(require(a.get(1),s)));
+                if (a.size()==2) return changeLogBase(input, a.get(1), result);
                 return value(result);
             }));
         }

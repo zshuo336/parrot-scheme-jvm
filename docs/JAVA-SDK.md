@@ -1,6 +1,6 @@
 # Java 业务嵌入
 
-最低运行环境为 Java 11。本版 Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.6`。
+最低运行环境为 Java 11。当前主线 Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.7-rc.1`，正式版坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.6`。
 在独立语言源码根目录执行 `mvn install` 会安装父 POM、运行库和 CLI。另一台构建机需要安装同一源码，或者从组织的 Maven 仓库解析这些制品。运行库通过 Maven 引入 ICU4J 和 Commons Numbers Complex。
 
 Java 字符串含有未配对的 UTF-16 代理项时，`Source.Error.span` 指向第一个非法码元之前的 UTF-8 字节边界。超过 1 MiB 源码上限时，位置指向第一个放不下的 Unicode 标量。行和列从 1 开始，列按 Unicode 标量计数。
