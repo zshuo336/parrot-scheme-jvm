@@ -10,9 +10,11 @@
 
 运行完整 Maven 测试、公开 R6RS 程序、Chez 差分及外部原样套件的命令见[独立验证](docs/VERIFICATION.md)。
 
-## 0.2.7-rc.1 候选版
+## 0.2.7 的变更
 
 修复复数换底对数在接近 1 时提前下溢的问题。令 `z` 为 `(make-rectangular 1 (expt 10 -400))`，`(log z z)` 的结果为 `1.0+0.0i`。[可运行的 R6RS 示例](testkit/r6rs/complex-log-change-of-base.json)
+
+对于接近 1 的复数，两个不同底数也可以分别得到 0.5 和 2。候选 SDK 的公开用例覆盖两个新增程序。JDK 11、21 的 CLI 和仓外 Java 嵌入入口均通过 70 组 GNU MPC 高精度数值对照。
 
 ## 0.2.6 的变更
 
@@ -61,11 +63,11 @@ mvn install
 bin/parrot-scheme examples/tail-sum-display.ss
 ```
 
-示例先输出 `Hello World`，再输出 `5000050000`。也可以将 `cli/target/parrot-scheme-jvm-cli-0.2.7-rc.1.jar` 复制到其它目录，用 `java -jar` 启动。交互终端运行 `bin/parrot-scheme --repl`。已缓存构建依赖时，`mvn -o install` 可离线运行。
+示例先输出 `Hello World`，再输出 `5000050000`。也可以将 `cli/target/parrot-scheme-jvm-cli-0.2.7.jar` 复制到其它目录，用 `java -jar` 启动。交互终端运行 `bin/parrot-scheme --repl`。已缓存构建依赖时，`mvn -o install` 可离线运行。
 
 ## 嵌入 Java
 
-从主线源码执行 `mvn install` 时，Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.7-rc.1`。应用创建 `parrot.lang.scheme.Engine`，调用 `evaluate`，读取返回的 `Result.value`，最后关闭引擎。第三方库由 Maven 传递解析。
+从主线源码执行 `mvn install` 时，Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.7`。应用创建 `parrot.lang.scheme.Engine`，调用 `evaluate`，读取返回的 `Result.value`，最后关闭引擎。第三方库由 Maven 传递解析。
 
 ```java
 try (Engine engine = new Engine(System.out::print)) {
