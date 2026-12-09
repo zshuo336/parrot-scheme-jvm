@@ -9,6 +9,9 @@ final class NumericLibrary {
     // ln(2) 的 128 位二进制定点近似用于缩放前的对数和指数运算。
     static final Value LN2 = Value.rational(new BigInteger("b17217f7d1cf79abc9e3b39803f2f6af", 16),
             BigInteger.ONE.shiftLeft(128));
+    // floor(atan(1/2) * 2^128) / 2^128，按反正切差角公式缩小余项。
+    private static final Value ATAN_HALF = Value.rational(new BigInteger("76b19c1586ed3da2b7f222f65e1d4681", 16),
+            BigInteger.ONE.shiftLeft(128));
     private NumericLibrary() {}
     private static Value real(Value value, Source.Span span) {
         if (!Primitives.number(value)) throw new Source.Error("type", "Expected real number", span);
@@ -281,6 +284,14 @@ final class NumericLibrary {
             Value ratio=Value.rational(Primitives.numerator(y).multiply(Primitives.denominator(x)),
                 Primitives.denominator(y).multiply(Primitives.numerator(x)));
             double t=Primitives.real(ratio);
+            if (Math.abs(t) >= 0.25) {
+                BigInteger n = Primitives.numerator(ratio), d = Primitives.denominator(ratio);
+                Value residual = Value.rational(n.abs().shiftLeft(1).subtract(d), d.shiftLeft(1).add(n.abs()));
+                Value angle = Primitives.exactCalculation(ATAN_HALF,
+                    Primitives.exactReal(StrictMath.atan(Primitives.real(residual))), '+');
+                if (n.signum() < 0) angle = Primitives.exactCalculation(new Value.Int(0), angle, '-');
+                return multiplyExact(angle, exactMultiplier);
+            }
             return multiplyExact(Primitives.exactReal(t==0 ? 1 : StrictMath.atan(t)/t),multiplyExact(ratio,exactMultiplier));
         }
         return multiplyExact(Primitives.exactReal(atan2(y,x)),exactMultiplier);

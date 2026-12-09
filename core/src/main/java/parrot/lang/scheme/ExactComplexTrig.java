@@ -1,10 +1,8 @@
 package parrot.lang.scheme;
 
-
 /** Circular functions of exact complex operands, with independent component scaling. */
 final class ExactComplexTrig {
     private static final Value.Int ZERO = new Value.Int(0);
-    // floor(ln(2) * 2^128) / 2^128 for cancellation-free exponential reduction.
 
     private ExactComplexTrig() {}
 
