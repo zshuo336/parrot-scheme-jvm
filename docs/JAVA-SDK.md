@@ -1,6 +1,11 @@
 # Java 业务嵌入
 
-最低运行环境为 Java 11。当前主线 Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.7`，正式版坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.6`。
+最低运行环境为 Java 11。业务依赖的 groupId 为 `parrot.lang.scheme`，artifactId 为 `parrot-scheme-jvm`。在完整发行目录中查看 `release.json` 的 `coordinate`。单独取得 SDK 时，在解压目录执行以下命令即可读取本包实际包含的 Maven 版本。
+
+```sh
+unzip -p lib/parrot-scheme-jvm-*.jar META-INF/maven/parrot.lang.scheme/parrot-scheme-jvm/pom.properties
+```
+
 在独立语言源码根目录执行 `mvn install` 会安装父 POM、运行库和 CLI。另一台构建机需要安装同一源码，或者从组织的 Maven 仓库解析这些制品。运行库通过 Maven 引入 ICU4J 和 Commons Numbers Complex。
 
 Java 字符串含有未配对的 UTF-16 代理项时，`Source.Error.span` 指向第一个非法码元之前的 UTF-8 字节边界。超过 1 MiB 源码上限时，位置指向第一个放不下的 Unicode 标量。行和列从 1 开始，列按 Unicode 标量计数。
@@ -11,7 +16,7 @@ Java 字符串含有未配对的 UTF-16 代理项时，`Source.Error.span` 指�
 
 给两个版本各建一个目录并解压 SDK。停止旧业务进程，用原业务 JAR 和新版完整的 `lib/*` 启动新进程。需要回退时，停止新进程并将运行类路径切回旧版目录。使用 Maven 的项目可以分别保存两次解析的完整运行类路径。
 
-业务可先用两个 SDK ZIP 演练上述操作。用发行介质的 SHA256SUMS 核对下载的 ZIP，再进入解压后的 0.2.6 SDK 目录运行以下命令。环境需提供 JDK 11 或以上、Bash 及 SHA-256 命令。最后一个参数是新建的证据目录。
+业务可先用两个 SDK ZIP 演练上述操作。用发行介质的 SHA256SUMS 核对下载的 ZIP，再进入解压后的新版 SDK 目录运行以下命令。环境需提供 JDK 11 或以上、Bash 及 SHA-256 命令。最后一个参数是新建的证据目录。
 
 ```sh
 bash tools/verify_sdk_upgrade.sh /media/old/parrot-scheme-jvm-sdk.zip \
