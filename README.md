@@ -10,6 +10,10 @@
 
 运行完整 Maven 测试、公开 R6RS 程序、Chez 差分及外部原样套件的命令见[独立验证](docs/VERIFICATION.md)。
 
+## 0.2.8-rc.1 的变更
+
+当复数底数接近 1 且精确指数超出双精度范围时，`expt` 会在乘以指数后对中间值舍入。例如，取 `n = 2^1050` 和 `z = 1.0 + i·2^-1050`，`(expt z n)` 的结果约为 `0.5403023058681398+0.8414709848078965i`。0.2.7 在该输入上返回 NaN。
+
 ## 0.2.7 的变更
 
 修复复数换底对数在接近 1 时提前下溢的问题。令 `z` 为 `(make-rectangular 1 (expt 10 -400))`，`(log z z)` 的结果为 `1.0+0.0i`。[可运行的 R6RS 示例](testkit/r6rs/complex-log-change-of-base.json)
@@ -65,11 +69,11 @@ mvn install
 bin/parrot-scheme examples/tail-sum-display.ss
 ```
 
-示例先输出 `Hello World`，再输出 `5000050000`。也可以将 `cli/target/parrot-scheme-jvm-cli-0.2.7.jar` 复制到其它目录，用 `java -jar` 启动。交互终端运行 `bin/parrot-scheme --repl`。已缓存构建依赖时，`mvn -o install` 可离线运行。
+示例先输出 `Hello World`，再输出 `5000050000`。也可以将 `cli/target/parrot-scheme-jvm-cli-0.2.8-rc.1.jar` 复制到其它目录，用 `java -jar` 启动。交互终端运行 `bin/parrot-scheme --repl`。已缓存构建依赖时，`mvn -o install` 可离线运行。
 
 ## 嵌入 Java
 
-从主线源码执行 `mvn install` 时，Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.7`。应用创建 `parrot.lang.scheme.Engine`，调用 `evaluate`，读取返回的 `Result.value`，最后关闭引擎。第三方库由 Maven 传递解析。
+从本候选版源码执行 `mvn install` 时，Maven 坐标为 `parrot.lang.scheme:parrot-scheme-jvm:0.2.8-rc.1`。应用创建 `parrot.lang.scheme.Engine`，调用 `evaluate`，读取返回的 `Result.value`，最后关闭引擎。第三方库由 Maven 传递解析。
 
 ```java
 try (Engine engine = new Engine(System.out::print)) {

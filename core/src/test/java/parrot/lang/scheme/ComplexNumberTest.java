@@ -48,6 +48,21 @@ class ComplexNumberTest {
                 + "(expt -1.0 (- odd)) (expt -1.0 (+ odd 1)) (expt -2.0 odd) "
                 + "(expt -0.5 odd) (expt -0.5 (- odd)) (expt -0.5 (+ odd 1)))"));
     }
+    @Test void finiteComplexPowersKeepExactExponentsOutsideBinary64() {
+        String setup = "(define n (expt 2 1050)) (define z (make-rectangular 1.0 (inexact (/ n)))) ";
+        assertEquals("(#t #t #t #t)", eval(setup
+            + "(define (near? x y) (< (magnitude (- x y)) 1e-14)) "
+            + "(list (near? (expt z n) (exp +i)) (near? (expt z (- n)) (exp -i)) "
+            + "(near? (expt z (make-rectangular 0 n)) (exp -1)) "
+            + "(near? (expt z (make-rectangular n n)) (exp -1+i)))"));
+    }
+    @Test void imaginaryPowersScaleThePhaseBeforeSubnormalRounding() {
+        String setup = "(define n (expt 2 1074)) (define d (inexact (/ n))) "
+            + "(define z (make-rectangular 1.0 (- d))) ";
+        assertEquals("(#t #t)", eval(setup
+            + "(list (eqv? (imag-part (expt z (make-rectangular 0 n))) d) "
+            + "(eqv? (imag-part (expt z (make-rectangular 0 (- n)))) -0.0))"));
+    }
     @Test void unitMagnitudePowersSurviveExponentsOutsideBinary64() {
         assertEquals("(1.0 1.0 -1.0 -1.0 1.0 -0.0)",
             eval("(define huge (expt 2 1100)) "

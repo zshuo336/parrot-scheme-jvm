@@ -238,9 +238,18 @@ final class ComplexNumbers {
             return exactAxisPower(absolute,Value.rational(BigInteger.valueOf(n.signum()),BigInteger.TWO),p,q);
         }
         Value norm=squaredMagnitude(base),halfP=NumericLibrary.scaleExact(p,-1),halfQ=NumericLibrary.scaleExact(q,-1);
-        double real=NumericLibrary.logProduct(norm,halfP)-NumericLibrary.atan2Product(imaginaryPart(base),realPart(base),q);
-        double imaginary=NumericLibrary.logProduct(norm,halfQ)+NumericLibrary.atan2Product(imaginaryPart(base),realPart(base),p);
-        return value(Complex.ofCartesian(real,imaginary).exp());
+        Value x = realPart(base), y = imaginaryPart(base);
+        Value growth = Primitives.exactCalculation(NumericLibrary.unroundedLogProduct(norm, halfP),
+            NumericLibrary.unroundedAtan2Product(y, x, q), '-');
+        Value phase = Primitives.exactCalculation(NumericLibrary.unroundedLogProduct(norm, halfQ),
+            NumericLibrary.unroundedAtan2Product(y, x, p), '+');
+        double radiusLog = Primitives.real(growth), angle = Primitives.real(phase);
+        if (Math.abs(angle) < Double.MIN_NORMAL && !zero(phase)) {
+            // 在这个范围内 sin(phase) 舍入同 phase，幅值缩放后虚部仍可能可表示。
+            return Value.rectangular(new Value.Real(StrictMath.exp(radiusLog)),
+                new Value.Real(ExactComplexTrig.expTimes(growth, phase, 0)));
+        }
+        return value(Complex.ofCartesian(radiusLog, angle).exp());
     }
     static Value calculate(Value x,Value y,char op,Source.Span s) {
         require(x,s); require(y,s);
@@ -402,6 +411,10 @@ final class ComplexNumbers {
                     Value phase = new Value.Int(Double.compare(im, -0.0) == 0 ? -1 : 1);
                     return exactAxisPower(Primitives.exactReal(-re), phase, realPart(exponent), imaginaryPart(exponent));
                 }
+                // 二进制浮点底数可以无损还原成有理数。先乘精确指数，再舍入幅值和相位。
+                if ((im != 0.0 || !(exponent instanceof Value.Int))
+                        && (exponent instanceof Value.Cpx || losesExactComponent(exponent)))
+                    return exactBasePower(convert(base, true, s), exponent);
             }
             if (exact(base) && !(exponent instanceof Value.Int)
                     && (Primitives.exact(realPart(exponent)) || Double.isFinite(Primitives.real(realPart(exponent))))

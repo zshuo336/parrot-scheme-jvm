@@ -72,7 +72,7 @@ final class ExactComplexTrig {
         return tiny == null ? Primitives.exactReal(phase.component(cosine)) : tiny;
     }
 
-    private static double expTimes(Value growth, Value factor, int binaryShift) {
+    static double expTimes(Value growth, Value factor, int binaryShift) {
         int sign = Primitives.numerator(factor).signum();
         if (sign == 0) return 0.0;
         double x = Primitives.real(growth);
