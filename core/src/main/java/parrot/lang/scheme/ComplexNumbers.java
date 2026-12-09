@@ -224,7 +224,7 @@ final class ComplexNumbers {
         double imaginary=radians+Math.PI*Primitives.real(piMultiple(turn));
         return value(Complex.ofCartesian(real,imaginary).exp());
     }
-    private static Value exactBasePower(Value base, Value exponent) {
+    private static Value exactBasePower(Value base, Value exponent, Source.Span span) {
         Value p=exactFinite(realPart(exponent)),q=exactFinite(imaginaryPart(exponent));
         if (Primitives.exact(base)) {
             BigInteger n=Primitives.numerator(base);
@@ -244,10 +244,9 @@ final class ComplexNumbers {
         Value phase = Primitives.exactCalculation(NumericLibrary.unroundedLogProduct(norm, halfQ),
             NumericLibrary.unroundedAtan2Product(y, x, p), '+');
         double radiusLog = Primitives.real(growth), angle = Primitives.real(phase);
-        if (Math.abs(angle) < Double.MIN_NORMAL && !zero(phase)) {
-            // 在这个范围内 sin(phase) 舍入同 phase，幅值缩放后虚部仍可能可表示。
-            return Value.rectangular(new Value.Real(StrictMath.exp(radiusLog)),
-                new Value.Real(ExactComplexTrig.expTimes(growth, phase, 0)));
+        if (Math.abs(angle) <= 2 * Math.PI && !zero(phase)) {
+            // 在相邻象限中保留有理相位的低位，向实部、虚部分别施加幅值再舍入。
+            return ExactComplexTrig.exponential(growth, ReducedAngle.of(phase, span));
         }
         return value(Complex.ofCartesian(radiusLog, angle).exp());
     }
@@ -414,7 +413,20 @@ final class ComplexNumbers {
                 // 二进制浮点底数可以无损还原成有理数。先乘精确指数，再舍入幅值和相位。
                 if ((im != 0.0 || !(exponent instanceof Value.Int))
                         && (exponent instanceof Value.Cpx || losesExactComponent(exponent)))
-                    return exactBasePower(convert(base, true, s), exponent);
+                    return exactBasePower(convert(base, true, s), exponent, s);
+            }
+            if (!exact(base) && exponent instanceof Value.Cpx && !exact(exponent)
+                    && finiteComponents(base) && finiteComponents(exponent) && !zero(imaginaryPart(exponent))) {
+                double x = Primitives.real(realPart(base)), y = Primitives.real(imaginaryPart(base));
+                if (x != 0.0 && y != 0.0)
+                    return exactBasePower(convert(base, true, s), exponent, s);
+                // 在四个单位轴点上 log|z| 为零，虚部的零符号由实指数和辐角决定。
+                double p = Primitives.real(realPart(exponent));
+                if (p == 0.0 && Math.max(Math.abs(x), Math.abs(y)) == 1.0) {
+                    double angle = StrictMath.atan2(y, x);
+                    double growth = -angle * Primitives.real(imaginaryPart(exponent));
+                    return value(Complex.ofCartesian(StrictMath.exp(growth), p * angle));
+                }
             }
             if (exact(base) && !(exponent instanceof Value.Int)
                     && (Primitives.exact(realPart(exponent)) || Double.isFinite(Primitives.real(realPart(exponent))))
@@ -426,7 +438,7 @@ final class ComplexNumbers {
                         catch (Source.Error failure) { if (!failure.code.equals("unsupported")) throw failure; }
                     }
                 }
-                return exactBasePower(base,exponent);
+                return exactBasePower(base,exponent,s);
             }
             if (!(base instanceof Value.Cpx) && !(exponent instanceof Value.Cpx)) {
                 try { return oldExpt.call(a,s); } catch (Source.Error failure) { if (!failure.code.equals("unsupported")) throw failure; }

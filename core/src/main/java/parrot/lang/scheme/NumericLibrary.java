@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 final class NumericLibrary {
+    // ln(2) 的 128 位二进制定点近似用于缩放前的对数和指数运算。
+    static final Value LN2 = Value.rational(new BigInteger("b17217f7d1cf79abc9e3b39803f2f6af", 16),
+            BigInteger.ONE.shiftLeft(128));
     private NumericLibrary() {}
     private static Value real(Value value, Source.Span span) {
         if (!Primitives.number(value)) throw new Source.Error("type", "Expected real number", span);
@@ -262,7 +265,12 @@ final class NumericLibrary {
             // Retain log(1+x) as x times a finite correction until after the large multiplier.
             return multiplyExact(Primitives.exactReal(x==0 ? 1 : StrictMath.log1p(x)/x), multiplyExact(offset,exactMultiplier));
         }
-        return multiplyExact(Primitives.exactReal(logPositive(positive)),exactMultiplier);
+        int shift = scaleExponent(positive);
+        Value scaled = scaleExact(positive, -shift);
+        Value offset = Primitives.exactCalculation(scaled, new Value.Int(1), '-');
+        Value mantissaLog = Primitives.exactReal(StrictMath.log1p(Primitives.real(offset)));
+        Value logarithm = Primitives.exactCalculation(mantissaLog, multiplyExact(new Value.Int(shift), LN2), '+');
+        return multiplyExact(logarithm, exactMultiplier);
     }
     static double atan2Product(Value y, Value x, Value exactMultiplier) {
         return Primitives.real(unroundedAtan2Product(y, x, exactMultiplier));

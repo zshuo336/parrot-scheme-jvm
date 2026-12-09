@@ -56,6 +56,17 @@ class ComplexNumberTest {
             + "(near? (expt z (make-rectangular 0 n)) (exp -1)) "
             + "(near? (expt z (make-rectangular n n)) (exp -1+i)))"));
     }
+    @Test void pureImaginaryPowersPreserveTheSignOfTheZeroPhaseOnTheUnitAxes() {
+        assertEquals("(#t #t #t #t)", eval("(define (neg? z p) (eqv? (imag-part (expt z p)) -0.0)) "
+            + "(list (neg? -1.0i 0.0+2.0i) (neg? +1.0i -0.0+2.0i) "
+            + "(not (neg? -1.0i -0.0+2.0i)) (not (neg? +1.0i 0.0+2.0i)))"));
+    }
+    @Test void floatingExponentKeepsTheSmallImaginaryComponentNearOne() {
+        String setup = "(define n (expt 2 900)) (define d (inexact (/ n))) "
+            + "(define z (make-rectangular 1.0 d)) (define exponent (make-rectangular 0.0 (inexact n))) ";
+        assertEquals("#t", eval(setup
+            + "(< 0.1839397205857211 (/ (imag-part (expt z exponent)) d) 0.1839397205857213)"));
+    }
     @Test void imaginaryPowersScaleThePhaseBeforeSubnormalRounding() {
         String setup = "(define n (expt 2 1074)) (define d (inexact (/ n))) "
             + "(define z (make-rectangular 1.0 (- d))) ";

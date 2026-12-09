@@ -1,21 +1,18 @@
 package parrot.lang.scheme;
 
-import java.math.BigInteger;
 
 /** Circular functions of exact complex operands, with independent component scaling. */
 final class ExactComplexTrig {
     private static final Value.Int ZERO = new Value.Int(0);
     // floor(ln(2) * 2^128) / 2^128 for cancellation-free exponential reduction.
-    private static final Value LN2 = Value.rational(new BigInteger("b17217f7d1cf79abc9e3b39803f2f6af", 16),
-            BigInteger.ONE.shiftLeft(128));
 
     private ExactComplexTrig() {}
 
     static Value evaluate(String op, Value.Cpx z, Source.Span span) {
         boolean exp = op.equals("exp");
         ReducedAngle phase = ReducedAngle.of(exp ? z.imaginary : z.real, span);
+        if (exp) return exponential(z.real, phase);
         Value sin = coefficient(phase, false), cos = coefficient(phase, true);
-        if (exp) return pair(expTimes(z.real, cos, 0), expTimes(z.real, sin, 0));
 
         Value y = z.imaginary;
         int sign = Primitives.numerator(y).signum();
@@ -72,7 +69,12 @@ final class ExactComplexTrig {
         return tiny == null ? Primitives.exactReal(phase.component(cosine)) : tiny;
     }
 
-    static double expTimes(Value growth, Value factor, int binaryShift) {
+    static Value exponential(Value growth, ReducedAngle phase) {
+        return pair(expTimes(growth, coefficient(phase, true), 0),
+                expTimes(growth, coefficient(phase, false), 0));
+    }
+
+    private static double expTimes(Value growth, Value factor, int binaryShift) {
         int sign = Primitives.numerator(factor).signum();
         if (sign == 0) return 0.0;
         double x = Primitives.real(growth);
@@ -80,7 +82,7 @@ final class ExactComplexTrig {
         if (estimate > 800) return Math.copySign(Double.POSITIVE_INFINITY, sign);
         if (estimate < -800) return Math.copySign(0.0, sign);
         int k = (int) StrictMath.rint(x / StrictMath.log(2));
-        Value residual = Primitives.exactCalculation(growth, product(new Value.Int(k), LN2), '-');
+        Value residual = Primitives.exactCalculation(growth, product(new Value.Int(k), NumericLibrary.LN2), '-');
         Value scaled = NumericLibrary.scaleExact(factor, k + binaryShift);
         return NumericLibrary.multiplyApproximation(StrictMath.exp(Primitives.real(residual)), scaled);
     }
