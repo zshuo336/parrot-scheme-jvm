@@ -77,7 +77,10 @@ final class LanguageServer {
         JsonObject experimental = new JsonObject(); experimental.addProperty("analysis", "reader-and-static-lexical-bindings");
         experimental.addProperty("executesTransformers", false); experimental.addProperty("sourceHash", "SHA-256 of exact UTF-8 source");
         capabilities.add("experimental", experimental);
-        JsonObject info = new JsonObject(); info.addProperty("name", "parrot-scheme-jvm"); info.addProperty("version", "0.1.0");
+        JsonObject info = new JsonObject();
+        info.addProperty("name", "parrot-scheme-jvm");
+        String version = LanguageServer.class.getPackage().getImplementationVersion();
+        if (version != null) info.addProperty("version", version);
         JsonObject result = new JsonObject(); result.add("capabilities", capabilities); result.add("serverInfo", info); return result;
     }
     private void open(JsonObject item) throws IOException {

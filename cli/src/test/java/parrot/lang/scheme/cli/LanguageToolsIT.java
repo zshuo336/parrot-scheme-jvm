@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.jar.JarFile;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
@@ -48,7 +49,16 @@ class LanguageToolsIT {
             frames.write(("Content-Length: " + bytes.length + "\r\n\r\n").getBytes(StandardCharsets.US_ASCII)); frames.write(bytes);
         }
         ByteArrayInputStream output = new ByteArrayInputStream(process(frames.toByteArray(), "--lsp"));
-        assertTrue(JsonIO.read(output).getAsJsonObject().getAsJsonObject("result").has("capabilities"));
+        JsonObject initialization = JsonIO.read(output).getAsJsonObject().getAsJsonObject("result");
+        assertTrue(initialization.has("capabilities"));
+        try (JarFile cli = new JarFile(System.getProperty("cli.jar"))) {
+            String metadata = "META-INF/maven/parrot.lang.scheme/parrot-scheme-jvm-cli/pom.properties";
+            Properties coordinates = new Properties();
+            try (InputStream entry = cli.getInputStream(cli.getJarEntry(metadata))) {
+                coordinates.load(entry);
+            }
+            assertEquals(coordinates.getProperty("version"), initialization.getAsJsonObject("serverInfo").get("version").getAsString());
+        }
         assertEquals("textDocument/publishDiagnostics", JsonIO.read(output).getAsJsonObject().get("method").getAsString());
         JsonObject definition = JsonIO.read(output).getAsJsonObject().getAsJsonObject("result");
         assertEquals(8, definition.getAsJsonObject("range").getAsJsonObject("start").get("character").getAsInt());
