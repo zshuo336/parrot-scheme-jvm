@@ -116,6 +116,37 @@ def condition_result(expr):
                 (list 'returned {expr}))"""
 
 
+def read_multiple_values(source, chez, output):
+    """对多值分组核对结果数量、次序、过程调用及闭包的局部状态。"""
+    start = source.index("(define mv-tests")
+    group = source[start:list_end(source, start)]
+    reader = [Path(__file__).with_name("reference_r6rs_multiple_values.ss").read_text(encoding="utf-8")]
+    inputs = []
+    for match in re.finditer(r"\(make-r6test(?:/([ve]))?\s", group):
+        kind = match[1] or "store"
+        line = source.count("\n", 0, start + match.start()) + 1
+        form = group[match.start():list_end(group, match.start())]
+        inputs.append((line, kind, form))
+        emitter = "emit-store" if kind == "store" else "emit-ordinary"
+        reader.append(f"({emitter} {line} " + group[match.end():list_end(group, match.start())])
+    terms = iter(run_reader(reader, chez, output))
+    cases, unspecified = [], []
+    for number, kind, form in inputs:
+        if next(terms, None) != str(number):
+            raise ValueError("多值组源文件行号不符")
+        tested, expected = next(terms), next(terms)
+        if kind == "store" and tested == "unknown":
+            unspecified.append(dict(line=number, form=form, outcome=expected))
+            continue
+        if kind in ("v", "e"):
+            tested, expected = observation(number, kind, tested, expected)
+        cases.append((number, kind, tested, form, expected))
+    if len(cases) != 35 or [row["line"] for row in unspecified] != [1001, 1010] or next(terms, None) is not None:
+        raise ValueError("多值组的指定终态及未指定程序与固定归档不符")
+    (output / "unspecified.json").write_text(json.dumps(unspecified, indent=2) + "\n", encoding="utf-8")
+    return cases
+
+
 def read_exceptions(source, chez, output):
     section_start = source.index("(define exn-tests")
     section = source[section_start:list_end(source, section_start)]
@@ -211,9 +242,9 @@ def observation(line, kind, expr, expected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     readers = {"values": read_values, "dynamic-wind": read_wind, "letrec": read_letrec,
-               "exceptions": read_exceptions}
+               "exceptions": read_exceptions, "multiple-values": read_multiple_values}
     parser.add_argument("--suite", choices=readers, default="values",
-                        help="选择值与异常、动态环境、递归绑定或异常处理模型")
+                        help="选择值与异常、动态环境、递归绑定、异常处理或多值模型")
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--chez-runtime", type=Path, required=True)
     parser.add_argument("--jar", type=Path, required=True)
