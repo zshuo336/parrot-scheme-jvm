@@ -239,12 +239,93 @@ def observation(line, kind, expr, expected):
     return expr, expected
 
 
+def model_inventory(source):
+    """按官方分组和构造器位置索引源程序，保留相同表达式的不同源行。"""
+    start = source.index("(define the-sets")
+    groups = re.findall(r'\(list "([^"]+)" ([\w-]+)\)', source[start:list_end(source, start)])
+    inventory = {}
+    for name, variable in groups:
+        start = source.index("(define " + variable + "\n")
+        section = source[start:list_end(source, start)]
+        for match in re.finditer(r"^[ \t]*(\(make-r6test(?:/[ve])?)(?=\s|;)", section, re.M):
+            offset = start + match.start(1)
+            number = source.count("\n", 0, offset) + 1
+            if number in inventory:
+                raise ValueError(f"重复的源行 {number}")
+            inventory[number] = (name, source[offset:list_end(source, offset)])
+    if len(groups) != 13 or len(inventory) != 338:
+        raise ValueError("模型分组或源程序数量与固定归档不符")
+    return inventory
+
+
+def read_remaining(inventory, lines, chez, output):
+    reader = [Path(__file__).with_name("reference_r6rs_store.ss").read_text(encoding="utf-8")]
+    for number in lines:
+        form = inventory[number][1]
+        if not re.match(r"\(make-r6test(?=\s|;)", form):
+            raise ValueError(f"第 {number} 行需要值或异常观测")
+        reader.append(form.replace("(make-r6test", f"(emit {number}", 1))
+    records = iter(run_reader(reader, chez, output))
+    cases = []
+    unknown = {}
+    for number in lines:
+        if next(records, None) != str(number):
+            raise ValueError("状态用例源行与模型不符")
+        outcomes, expr = next(records), next(records)
+        if expr == "unscored":
+            unknown[number] = outcomes
+        else:
+            answers = [next(records) for _ in range(int(next(records)))]
+            cases.append((number, "store", expr, outcomes, answers))
+    if next(records, None) is not None:
+        raise ValueError("状态用例读取到多余记录")
+    return cases, unknown
+
+
+def read_all(source, chez, output):
+    inventory = model_inventory(source)
+    cases = {}
+    unscored = {}
+    # 同一源行优先保留专题读者的观测（例如过程调用、返回多值或可见绑定）。
+    for label, reader in (("values", read_values), ("wind", read_wind), ("letrec", read_letrec),
+                          ("exceptions", read_exceptions), ("multiple-values", read_multiple_values)):
+        folder = output / label
+        folder.mkdir()
+        cases.update((row[0], row) for row in reader(source, chez, folder))
+        skipped = folder / "unspecified.json"
+        if skipped.exists():
+            for row in json.loads(skipped.read_bytes()):
+                unscored[row["line"]] = row.get("outcome") or row["model_expected"]
+    # read_wind 已校验此行的预期终态集合为空。
+    divergent = {1077}
+    remaining = sorted(inventory.keys() - cases.keys() - unscored.keys() - divergent)
+    folder = output / "store"
+    folder.mkdir()
+    extra, unknown = read_remaining(inventory, remaining, chez, folder)
+    cases.update((row[0], row) for row in extra)
+    unscored.update(unknown)
+    if (len(cases), len(unscored)) != (315, 22) or set(inventory) != cases.keys() | unscored.keys() | divergent:
+        raise ValueError("逐行清单没有完整覆盖固定归档")
+    coverage = []
+    for number, (group, form) in sorted(inventory.items()):
+        row = {"line": number, "group": group, "form": form}
+        if number in cases:
+            row.update(status="scored", observation=cases[number][1])
+        elif number in divergent:
+            row.update(status="diverges")
+        else:
+            row.update(status="unspecified", outcomes=unscored[number])
+        coverage.append(row)
+    (output / "coverage.json").write_text(json.dumps(coverage, indent=2) + "\n", encoding="utf-8")
+    return [cases[line] for line in sorted(cases)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     readers = {"values": read_values, "dynamic-wind": read_wind, "letrec": read_letrec,
-               "exceptions": read_exceptions, "multiple-values": read_multiple_values}
+               "exceptions": read_exceptions, "multiple-values": read_multiple_values, "all": read_all}
     parser.add_argument("--suite", choices=readers, default="values",
-                        help="选择值与异常、动态环境、递归绑定、异常处理或多值模型")
+                        help="选择一个专题，或以 all 逐行运行完整模型清单")
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--chez-runtime", type=Path, required=True)
     parser.add_argument("--jar", type=Path, required=True)
@@ -263,6 +344,10 @@ def main():
     report = {"suite": args.suite, "archive_sha256": ARCHIVE_SHA256, "jar_sha256": digest(jar), "chez_sha256": digest(runtime/"manifest.json"),
               "complete_conformance": False, "cases": len(cases), "mismatches": {key: [] for key in engines},
               "different_stdout_lines": []}
+    if args.suite == "all":
+        coverage = json.loads((output / "coverage.json").read_bytes())
+        report["source_counts"] = dict(Counter(row["status"] for row in coverage))
+        report["coverage_sha256"] = digest(output / "coverage.json")
     infrastructure_ok = True
     for line, kind, tested, expected, answer in cases:
         directory = output / str(line)

@@ -203,3 +203,11 @@ python3 -B tools/verify_r6rs_model.py --archive /path/to/r6rs-plt-redex-model.ta
 使用 `--suite exceptions` 运行异常处理分组的全部 40 个程序。21 个值用例和 6 个错误用例也收录在默认组，其余 13 个用例给出允许的终态。工具核对零个或多个返回值、处理器再次抛出的对象、不可继续异常，以及恢复续体后仍可访问的局部绑定。第 1800 行还会核对嵌套 `dynamic-wind` 前后回调的十步次序。
 
 使用 `--suite multiple-values` 检查多值分组的 37 个源程序。35 个程序给出可检验的终态，覆盖零值、单值、多值的传递、返回过程的实际调用、续体传值和返回值的次序。其中一个程序在源表达式返回后继续调用捕获局部变量的生产者，核对调用前后的计数和产生的两个值。第 1001 和 1010 行在单值位置收到多个值，模型给出的 unknown 原文单列于 `unspecified.json`。
+
+使用 `--suite all` 可一次核对官方归档中 13 个分组的 338 个源程序。工具按源行执行 315 个有可核对终态的程序，另在 `coverage.json` 逐行记录 22 个允许未指定结果的程序和 1 个发散程序。部分程序允许多种结果，匹配其中任一种即可。每个执行目录包含测试程序、模型允许的结果、CLI 和 Chez 的实际输出。汇总报告的 `source_counts` 给出三类数量，`mismatches` 给出各实现偏离模型的源行。
+
+```sh
+python3 -B tools/verify_r6rs_model.py --suite all \
+  --archive "$MODEL_ARCHIVE" --chez-runtime "$CHEZ_RUNTIME" \
+  --jar "$JAR" --java "$JAVA_HOME/bin/java" --output target/model-all
+```
