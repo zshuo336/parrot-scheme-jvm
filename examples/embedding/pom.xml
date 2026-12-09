@@ -14,7 +14,15 @@
       <version>0.2.7</version>
     </dependency>
   </dependencies>
-  <build><plugins>
-    <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version></plugin>
-  </plugins></build>
+  <build>
+    <plugins>
+      <!-- 仓外单独构建时使用发行离线仓库已有的插件。 -->
+      <plugin><artifactId>maven-clean-plugin</artifactId><version>3.4.1</version></plugin>
+      <plugin><artifactId>maven-resources-plugin</artifactId><version>3.3.1</version></plugin>
+      <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version></plugin>
+      <plugin><artifactId>maven-surefire-plugin</artifactId><version>3.5.4</version></plugin>
+      <plugin><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version></plugin>
+      <plugin><artifactId>maven-dependency-plugin</artifactId><version>3.7.0</version></plugin>
+    </plugins>
+  </build>
 </project>
