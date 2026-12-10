@@ -4,16 +4,22 @@
   <artifactId>parrot-scheme-jvm-parent</artifactId>
   <version>0.2.8</version>
   <packaging>pom</packaging>
-  <modules><module>core</module><module>cli</module></modules>
+  <modules><module>core</module><module>akka-api</module><module>akka-runtime</module><module>cli</module></modules>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <maven.compiler.release>11</maven.compiler.release>
     <project.build.outputTimestamp>2026-11-09T00:00:00Z</project.build.outputTimestamp>
     <scheme.build.directory>target</scheme.build.directory>
+    <scala.major>2.13</scala.major>
+    <scala.version>${scala.major}.16</scala.version>
+    <akka.version>2.6.20</akka.version>
   </properties>
   <dependencyManagement><dependencies>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.8.2</version></dependency>
+    <dependency><groupId>org.scala-lang</groupId><artifactId>scala-library</artifactId><version>${scala.version}</version></dependency>
+    <dependency><groupId>com.typesafe.akka</groupId><artifactId>akka-actor-typed_${scala.major}</artifactId><version>${akka.version}</version></dependency>
+    <dependency><groupId>com.typesafe.akka</groupId><artifactId>akka-actor-testkit-typed_${scala.major}</artifactId><version>${akka.version}</version></dependency>
   </dependencies></dependencyManagement>
   <build><directory>${project.basedir}/${scheme.build.directory}</directory><pluginManagement><plugins>
     <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-clean-plugin</artifactId><version>3.4.1</version></plugin>

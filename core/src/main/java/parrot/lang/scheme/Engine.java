@@ -464,6 +464,30 @@ public final class Engine implements AutoCloseable {
             }
             return result();
         }
+        /** Applies a retained procedure to host values without compiling a new source unit. */
+        public Result apply(String name,Value procedure,List<Value> arguments) {
+            check();
+            if(!(procedure instanceof Value.Procedure))
+                throw new IllegalArgumentException("Expected a Scheme procedure");
+            if(!fiber.isTerminal())throw new IllegalStateException("Finish or cancel the current expression first");
+            if(fibers.size()>=4)throw new IllegalStateException("Engine live Fiber limit exceeded");
+            if(!fiber.cleanupFailures.isEmpty())throw new IllegalStateException("Resource cleanup failed; reset the session");
+            if(ownsCancellation)fiber.cancelled.set(false);
+            Source.Span span=new Source.Span(Objects.requireNonNull(name),0,0,1,1);
+            try(ResourceBudget.Scope ignored=ResourceBudget.enter(fiber.resources,()->span)) {
+                fiber.span=span;
+                fiber.targets=new Targets(); fiber.current=null; fiber.scheduled=(Value.Procedure)procedure;
+                fiber.args=List.copyOf(arguments); fiber.delivered=null; fiber.wind=null; fiber.handlers=null;
+                fiber.result=null; fiber.failure=null; fiber.released=false; fiber.failureFrames=List.of();
+                fiber.budget=Math.addExact(fiber.steps,limit); fiber.state=FiberState.READY;
+                fibers.add(fiber); debugger.submitted();
+                while(!fiber.isTerminal()) {
+                    if(debugger.paused())throw new IllegalStateException("Debugger paused; resume using pump");
+                    if(pump(4096)==FiberState.WAITING)fiber.awaitCompletion();
+                }
+                return result();
+            }
+        }
         public Debugger.Snapshot snapshot() {
             check();
             return fiber.failure!=null && debugger.failureSnapshot()!=null ? debugger.failureSnapshot() : fiber.debugSnapshot(null);
@@ -482,6 +506,8 @@ public final class Engine implements AutoCloseable {
             }
             return Inspector.describe(value);
         }
+        /** Returns one retained binding for a trusted host adapter. */
+        public Value binding(String name) { check(); return fiber.debugValue(name,0); }
         public List<String> disassemble(String name) { check(); return fiber.disassemble(name,syntax); }
         @Override public void close() {
             NativeLibrary.checkEntry(); checkOwner(); if(disposed)return;

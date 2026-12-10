@@ -4,7 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.IdentityHashMap;
 
-final class Printer {
+public final class Printer {
     static final class LimitExceeded extends IllegalArgumentException {
         LimitExceeded(String message) { super(message); }
     }
@@ -19,7 +19,7 @@ final class Printer {
     private static final class Leave implements Work {
         final Value value; Leave(Value value) { ResourceBudget.allocate(32); this.value = value; }
     }
-    static String render(Value value, boolean display) {
+    public static String render(Value value, boolean display) {
         StringBuilder out = new StringBuilder();
         Deque<Work> work = new ArrayDeque<>(); work.push(new Item(value, false));
         IdentityHashMap<Value, Boolean> active = new IdentityHashMap<>();
