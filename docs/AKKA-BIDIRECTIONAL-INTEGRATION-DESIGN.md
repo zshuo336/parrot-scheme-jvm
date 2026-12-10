@@ -857,13 +857,17 @@ public interface SchemeParrotPort {
 
 ### 19.2 测试证据
 
-`parrot-scheme-jvm` 全量 `mvn test` 通过：core 1308 项，akka-api 3 项，akka-runtime 24 项，cli 67 项，合计 1402 项，BUILD SUCCESS。
+`parrot-scheme-jvm` 全量 `mvn test` 通过：core 1308 项，akka-api 3 项，akka-runtime 25 项，cli 67 项，合计 1403 项，BUILD SUCCESS。
 
 `parrot/interop/jvm` 相关套件 44 项通过：`SchemeInteropSpec` 10 项、`SchemeWireSpec` 4 项、`SchemePathSpec` 2 项、`RegisteredDeliverySpec` 4 项、`BridgeAdminV2Spec` 24 项。
 
 关键覆盖点：同一条消息的所有回调在同一 owner thread；启动失败不发布句柄，handler 失败后路径退休且 `onStop` 只执行一次；父 actor 停止回收自有子 actor；mailbox 满时 ask/deliver 返回 overloaded；handler 失败或 stop 会释放排队回复和 executor；scheduler 触发与取消；Receptionist 注册、查找和 `Flow.Publisher` 事件流；trace parent 到达 handler；重复 start 被拒绝；远程 ASK 的 `/reply` correlation 与 trace 前缀；远程 TELL 带 `TELL_ACK`；`REPLY_ERR` 映射；TELL completion 与 ASK reply 的帧类型互不混用；不存在的本地路径不会被伪造成远程句柄；组件 deliver 完成回执。
 
-故障补充测试 `AkkaSchemeFaultTest` 5 项通过：ASK 超时后停止、退休句柄拒绝发送并从 runtime 快照异步移除、并发 ASK 每个只完成一次且回复归属唯一、无限 Scheme 循环由 instruction budget 终止、delivery receipt 恰好完成一次。
+故障补充测试 `AkkaSchemeFaultTest` 6 项通过：ASK 超时后停止、退休句柄拒绝发送并从 runtime 快照异步移除、并发 ASK 每个只完成一次且回复归属唯一、无限 Scheme 循环由 instruction budget 终止、delivery receipt 恰好完成一次、持续 ASK 负载下每条请求都被准入。
+
+持续负载测试发现并修复了一个真实缺陷。`SchemeActorRuntime.offer` 原先连续三次读取 volatile 状态字段来判断准入，生命周期迁移期间可能读到不一致的组合，把仍在运行的 actor 判为停止，返回 `cancelled:actor stopping`。修复改为一次快照判定。修复前两万条 ASK 负载下多次出现单条误拒，修复后连续 20 轮两万条消息全部通过，`akka-runtime` 新增回归测试 `sustainedAskLoadAdmitsEveryRequest`。
+
+本地负载探针 `SchemeAkkaLoadProbe` 在 Apple M2、8 核、macOS 14.6.1、OpenJDK 21 上测量。参数为 64 字节 payload、64 个并发 ASK、2 万条消息。五轮吞吐为 32037、33752、28829、30809、32313 条每秒，p50 为 1.05 至 1.18 毫秒，p95 为 3.35 至 4.68 毫秒，p99 为 5.2 至 13.41 毫秒。该数据仅描述这一台机器、这一消息形态下的本地 Akka 边界，不能外推为网络调用或生产容量。
 
 真实 Rust 进程端到端测试通过。测试 `real_rust_process_deploys_and_calls_a_scheme_component` 由独立 Rust 进程启动生产 `ProcessGatewayFactory` 网关，经 Wire 路径部署 Scheme 组件，Rust 侧 ASK 得到 Scheme 回复，TELL/Deliver 完成回执，组件状态为 `running`，`stop_gateway` 正常停止。该测试也覆盖了 Rust `ComponentSpec.config` 以 TOML 编码传入 Scheme 源码的路径。
 
@@ -875,4 +879,4 @@ public interface SchemeParrotPort {
 
 ### 19.3 尚未验证
 
-跨进程 CausalTrace 传播、长时间性能与资源耗尽压测尚未验证。TLS 已由单次真实进程测试覆盖，包括证书身份不匹配被拒绝的负例。断线重连已由真实 Netty 连接替换测试覆盖。TLS 证书与 CRL 轮换、长时间连接保持、断线期间未完成请求的端到端语义和 TLS 下的压力表现仍属于独立工作项。
+跨进程 CausalTrace 传播与多小时资源耗尽压测尚未验证。TLS 已由单次真实进程测试覆盖，包括证书身份不匹配被拒绝的负例。断线重连已由真实 Netty 连接替换测试覆盖。本地吞吐与延迟只有单机短时基线。TLS 证书与 CRL 轮换、长时间连接保持、断线期间未完成请求的端到端语义、跨进程压力和长稳资源曲线仍属于独立工作项。
