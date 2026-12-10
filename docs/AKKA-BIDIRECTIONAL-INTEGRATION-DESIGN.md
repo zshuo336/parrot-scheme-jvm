@@ -867,8 +867,10 @@ public interface SchemeParrotPort {
 
 真实 Rust 进程端到端测试通过。测试 `real_rust_process_deploys_and_calls_a_scheme_component` 由独立 Rust 进程启动生产 `ProcessGatewayFactory` 网关，经 Wire 路径部署 Scheme 组件，Rust 侧 ASK 得到 Scheme 回复，TELL/Deliver 完成回执，组件状态为 `running`，`stop_gateway` 正常停止。该测试也覆盖了 Rust `ComponentSpec.config` 以 TOML 编码传入 Scheme 源码的路径。
 
+真实 mTLS 链路由测试 `real_rust_mtls_gateway_deploys_and_calls_a_scheme_component` 覆盖。Rust 对端使用 CA 签发的证书作为管理员与调用方，JVM 网关以 `scheme-mtls` 身份注册并完成 Scheme 组件的部署、ASK、Deliver 和停止。同一测试把网关节点改为 `other-identity` 而证书 CN 仍为 `scheme-mtls`，部署被拒绝，证明证书身份校验实际生效。网关子进程通过 `with_jvm_environment` 接收 TLS 材料路径，通过 `with_node_id` 固定节点身份，证书 CN 必须与该身份一致。
+
 `parrot/interop/jvm` 全量测试还有 12 个失败，原因统一是 Git submodule `docs` 未检出：`../../docs/vectors/*` 缺失。匿名克隆该私有 submodule 失败，这些失败没有涉及本轮代码路径。
 
 ### 19.3 尚未验证
 
-TLS peer identity、断线重连、跨进程 CausalTrace 传播、长时间性能与资源耗尽压测尚未在真实 Rust 对端上验证。JVM 回环、手写 Wire 对端与单次真实 Rust 进程测试覆盖了协议帧、生命周期和部署路径，上述边界仍属于独立工作项。
+断线重连、跨进程 CausalTrace 传播、长时间性能与资源耗尽压测尚未在真实 Rust 对端上验证。TLS 已由单次真实进程测试覆盖，包括证书身份不匹配被拒绝的负例。TLS 证书与 CRL 轮换、长时间连接保持和 TLS 下的压力表现仍属于独立工作项。
