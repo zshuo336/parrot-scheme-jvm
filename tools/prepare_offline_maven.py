@@ -60,19 +60,25 @@ def write_example(project, kit, sdk):
         raise ValueError("SDK 与复建包属于不同的制品")
 
     library_names = {"lib/" + core}
+    akka_names = set()
     for dependency in json.loads(sdk.read("THIRD-PARTY.json")):
-        if dependency["scope"] != "core-and-cli":
+        if dependency["scope"] == "cli-only":
             continue
         group_id, artifact, number = dependency["coordinate"].split(":")
         filename = f"{artifact}-{number}.jar"
-        sdk_name = "lib/" + filename
+        sdk_name = ("lib-akka/" if dependency["scope"] == "akka-and-cli" else "lib/") + filename
         maven_name = "/".join(("repository", group_id.replace(".", "/"), artifact, number, filename))
         expected_hash = dependency["sha256"]
         if sdk_files.get(sdk_name) != expected_hash or kit_files.get(maven_name) != expected_hash:
             raise ValueError("SDK 与 Maven 运行库摘要不同 " + filename)
-        library_names.add(sdk_name)
+        if dependency["scope"] == "akka-and-cli":
+            akka_names.add(sdk_name)
+        else:
+            library_names.add(sdk_name)
     if library_names != {name for name in sdk_files if name.startswith("lib/")}:
         raise ValueError("SDK 的 lib 目录与运行库清单不同")
+    if akka_names != {name for name in sdk_files if name.startswith("lib-akka/")}:
+        raise ValueError("SDK 的 lib-akka 目录与运行时依赖清单不同")
 
     cache = project / ".mvn/repository"
     for name in kit_files:
@@ -104,7 +110,7 @@ def write_example(project, kit, sdk):
     for name in sdk_files:
         if name.startswith("examples/") and name.count("/") == 1 and name.endswith(".java"):
             put_file(project / "src/main/java" / PurePosixPath(name).name, sdk.read(name))
-        if name.startswith(("lib/", "licenses/")) or name == "THIRD-PARTY.json":
+        if name.startswith(("lib/", "lib-akka/", "licenses/")) or name == "THIRD-PARTY.json":
             put_file(project / name, sdk.read(name))
     for name in kit_files:
         if name.startswith("build-notices/") or name == "BUILD-DEPENDENCIES.json":

@@ -47,3 +47,16 @@ bin/parrot-scheme \
 在 `examples/medium/include` 目录运行 `../../../bin/parrot-scheme main.ss`，SDK 用户运行 `java -jar ../../../cli.jar main.ss`。两者均输出 `50`。这个库报告 12.6 的示例在宏展开时读入两个文件的定义，使 `f` 在同一局部作用域中调用 `g`。
 
 运行 `python3 examples/check.py` 可核对尾调用求和、上述分级程序、默认文件入口和空账本。Java 嵌入示例位于源码的 `examples/embedding` 和二进制 SDK 的 `examples/*.java`。
+
+## Akka 双向集成示例
+
+`examples/akka` 是一个独立 Maven 工程。它依赖 `parrot-scheme-jvm-akka-runtime`，创建 `orders` Scheme actor，连续发送两条 `order.add.v1`，再读取 `order.total.v1`，输出 `total=42`。
+
+```sh
+cd examples/akka
+mvn package
+mvn dependency:build-classpath -Dmdep.outputFile=target/cp.txt
+java -cp "target/classes:$(cat target/cp.txt)" AkkaSchemeExample
+```
+
+脚本在 `src/main/resources/orders.ss`。`handle-message` 返回消息时回复 ASK，返回 `#t` 表示继续，返回 `#f` 表示未处理。Scheme actor 的中文完整用法见 `docs/JAVA-SDK.md` 的 Akka 小节。

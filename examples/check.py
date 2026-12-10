@@ -53,6 +53,29 @@ def main():
         empty = Path(directory) / "empty.dat"
         empty.touch()
         check("空账本", directory, [*run, empty], "((accepted 0) (balances ()) (rejected ()))")
+    if (ROOT / "lib").is_dir() and (ROOT / "lib-akka").is_dir():
+        with tempfile.TemporaryDirectory() as directory:
+            classes = Path(directory)
+            compile_akka = subprocess.run(
+                [str(JAVA), "-version"], capture_output=True)
+            if compile_akka.returncode:
+                raise SystemExit("Akka 示例需要可运行的 Java")
+            javac = str(Path(os.environ.get("JAVA_HOME", "")) / "bin/javac") \
+                if os.environ.get("JAVA_HOME") else "javac"
+            result = subprocess.run(
+                [javac, "--release", "11", "-encoding", "UTF-8", "-cp",
+                 "lib/*:lib-akka/*",
+                 "-d", str(classes), "examples/AkkaSchemeExample.java"],
+                cwd=ROOT, capture_output=True, encoding="utf-8")
+            if result.returncode:
+                raise SystemExit("Akka 示例编译失败\n" + result.stdout + result.stderr)
+            result = subprocess.run(
+                [str(JAVA), "-cp", f"{classes}:lib/*:lib-akka/*", "AkkaSchemeExample",
+                 "examples/akka/orders.ss"], cwd=ROOT, capture_output=True,
+                encoding="utf-8", timeout=30)
+            if result.returncode or result.stdout != "total=42\n":
+                raise SystemExit(f"Akka 示例未通过\n{result.stdout}{result.stderr}")
+            print("Akka Scheme 示例通过")
 
 
 if __name__ == "__main__":

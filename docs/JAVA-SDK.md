@@ -106,6 +106,24 @@ SDK 含小型语法示例、中型用法示例和大型多库程序。解压后�
 
 包内 `THIRD-PARTY.json` 列出运行依赖的 Maven 坐标、原始 JAR 的 SHA-256、使用范围和许可文件位置。Java 嵌入依赖 ICU4J 和 Commons Numbers Complex；CLI 还使用 Gson。SDK 的 `licenses/` 目录集中附上这些依赖的许可及 Commons 的 NOTICE，单独分发的 CLI 也带有对应原文。
 
+## 运行 Scheme Actor 的 Akka 示例
+
+SDK 同时在 `lib-akka/` 提供 `parrot-scheme-jvm-akka-api`、`parrot-scheme-jvm-akka-runtime`、Akka Typed 2.6.20、Scala 2.13.16 及其运行依赖。只运行纯 Scheme 业务时使用 `lib/*`。需要创建 Scheme actor、处理 Akka 消息或向 Akka actor 发消息时，把两个目录都加入类路径。
+
+解压 SDK 后执行以下命令。`orders.ss` 的 `handle-message` 在连续 ASK 之间保留总数，示例输出 `total=42`。
+
+```sh
+mkdir -p classes
+javac --release 11 -encoding UTF-8 -cp 'lib/*:lib-akka/*' -d classes examples/AkkaSchemeExample.java
+java -cp 'classes:lib/*:lib-akka/*' AkkaSchemeExample examples/akka/orders.ss
+```
+
+Windows 的类路径分隔符为分号，引号使用双引号。Maven 项目可直接依赖 `parrot.lang.scheme:parrot-scheme-jvm-akka-runtime:0.2.8`，示例工程位于源码的 `examples/akka`。`examples/akka/src/main/resources/orders.ss` 给出完整脚本，`AkkaSchemeExample.java` 负责创建 `AkkaSchemeActorSystem`、spawn、ASK、关闭。
+
+Akka actor 的消息处理由 `SchemeEngineBehavior` 在独立的 owner thread 执行。业务代码在消息回调里再发起 ASK 时使用异步宿主调用，不能阻塞 Akka dispatcher。`SpawnOptions` 当前只支持 `STOP`，`RESUME`、`RESTART` 和 `ESCALATE` 会在构造时被拒绝。
+
+SDK 的 `THIRD-PARTY.json` 把 Akka 运行依赖标为 `akka-and-cli`。升级时同时替换 `lib/` 和 `lib-akka/`，回退时切回旧 SDK 的两个目录。只替换其中一个目录会造成 Scheme 核心与 Akka runtime 版本不一致。
+
 Windows 的 Java 类路径分隔符为分号。第一个 Java 示例输出 `(42 "strasse" #t)`。第二个示例展示应用提供库源码、接收输出、读取多值、捕获带源码位置的 Scheme 条件以及出错后重新求值。CLI 脚本输出 `Hello World` 和 `5000050000`。
 
 ## Scheme 调用 Java 业务函数
