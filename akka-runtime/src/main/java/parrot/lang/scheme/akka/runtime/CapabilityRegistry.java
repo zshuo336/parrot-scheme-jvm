@@ -19,9 +19,16 @@ public final class CapabilityRegistry {
     public static final Value.HostType<parrot.lang.scheme.akka.SchemeMessage> MESSAGE =
             new Value.HostType<>("akka.message", parrot.lang.scheme.akka.SchemeMessage.class);
 
+    private final String ownerId;
     private final Map<String, ActorCapability> actors = new HashMap<>();
 
-    public synchronized Value wrapActor(ActorHandle handle, String ownerId) {
+    public CapabilityRegistry(String ownerId) {
+        if (ownerId == null || ownerId.isEmpty())
+            throw new IllegalArgumentException("capability owner must not be empty");
+        this.ownerId = ownerId;
+    }
+
+    public synchronized Value wrapActor(ActorHandle handle) {
         actors.put(key(handle), new ActorCapability(ownerId, true));
         return ACTOR.wrap(handle);
     }
@@ -33,13 +40,21 @@ public final class CapabilityRegistry {
         ActorCapability capability = actors.get(key(handle));
         if (capability == null)
             throw new SchemeActorError(SchemeActorError.Code.CAPABILITY, "unknown actor capability", false, null);
+        if (!ownerId.equals(capability.ownerId))
+            throw new SchemeActorError(SchemeActorError.Code.CAPABILITY,
+                    "actor capability belongs to another actor", false, null);
         if (!capability.live)
             throw new SchemeActorError(SchemeActorError.Code.CAPABILITY, "actor capability has retired", false, null);
         return handle;
     }
 
     public synchronized void retire(ActorHandle handle) { actors.remove(key(handle)); }
+    public synchronized void close() {
+        for (ActorCapability capability : actors.values()) capability.live = false;
+        actors.clear();
+    }
     public synchronized int liveCount() { return actors.size(); }
+    public String ownerId() { return ownerId; }
 
     public static parrot.lang.scheme.akka.SchemeMessage message(Value value)
             throws SchemeActorError {

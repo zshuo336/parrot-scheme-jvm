@@ -1,5 +1,6 @@
 package parrot.lang.scheme.akka.runtime;
 
+import java.time.Duration;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.List;
@@ -9,6 +10,8 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.locks.Condition;
+import java.util.concurrent.locks.ReentrantLock;
 import parrot.lang.scheme.akka.ActorHandle;
 import parrot.lang.scheme.akka.ActorInvocation;
 import parrot.lang.scheme.akka.BehaviorDecision;
@@ -26,9 +29,14 @@ public final class SchemeActorRuntime implements AutoCloseable {
     private final AtomicLong rejected = new AtomicLong();
     private final AtomicLong completed = new AtomicLong();
     private final AtomicLong failed = new AtomicLong();
+    private final AtomicLong deadLettered = new AtomicLong();
     private final AtomicBoolean closing = new AtomicBoolean();
     private final AtomicBoolean started = new AtomicBoolean();
     private final AtomicBoolean stopped = new AtomicBoolean();
+    private final AtomicBoolean drainRequested = new AtomicBoolean();
+    private final AtomicBoolean activeHandler = new AtomicBoolean();
+    private final ReentrantLock drainLock = new ReentrantLock();
+    private final Condition drainProgress = drainLock.newCondition();
     private volatile ActorRuntimeState state = ActorRuntimeState.CREATED;
     private volatile CompletableFuture<Void> processor;
     private volatile Runnable onRetired = () -> { };
@@ -90,6 +98,7 @@ public final class SchemeActorRuntime implements AutoCloseable {
                 catch (InterruptedException error) { Thread.currentThread().interrupt(); return; }
                 if (next.isEmpty()) return;
                 InboundEnvelope envelope = next.get();
+                activeHandler.set(true);
                 state = ActorRuntimeState.BUSY;
                 CompletionStage<BehaviorDecision> decision;
                 try {
@@ -108,6 +117,8 @@ public final class SchemeActorRuntime implements AutoCloseable {
                         return;
                     }
                     state = ActorRuntimeState.RUNNING;
+                    if (drainRequested.get()) state = ActorRuntimeState.DRAINING;
+                    signalDrainProgress();
                 } catch (Throwable error) {
                     failed.incrementAndGet();
                     state = ActorRuntimeState.FAILED;
@@ -115,16 +126,72 @@ public final class SchemeActorRuntime implements AutoCloseable {
                     failDelivery(envelope, asActorError(error));
                     close();
                     return;
+                } finally {
+                    activeHandler.set(false);
+                    signalDrainProgress();
                 }
             }
         } finally {
             if (state != ActorRuntimeState.FAILED) state = ActorRuntimeState.STOPPED;
+            signalDrainProgress();
         }
+    }
+
+    /** Rejects new work immediately and closes once the active handler and queue are empty. */
+    public CompletionStage<Void> drain(Duration timeout) {
+        Objects.requireNonNull(timeout, "timeout");
+        if (timeout.isZero() || timeout.isNegative())
+            return failedFuture(new IllegalArgumentException("drain timeout must be positive"));
+        if (!drainRequested.compareAndSet(false, true))
+            return failedFuture(new SchemeActorError(SchemeActorError.Code.ASSERTION,
+                    "drain is already in progress", false, null));
+        state = ActorRuntimeState.DRAINING;
+        long deadline = System.nanoTime() + timeout.toNanos();
+        CompletableFuture<Void> result = new CompletableFuture<>();
+        CompletableFuture.runAsync(() -> {
+            drainLock.lock();
+            try {
+                while (!drainComplete()) {
+                    long remaining = deadline - System.nanoTime();
+                    if (remaining <= 0) {
+                        result.completeExceptionally(new SchemeActorError(
+                                SchemeActorError.Code.TIMEOUT, "drain deadline elapsed", false, null));
+                        return;
+                    }
+                    try { drainProgress.awaitNanos(remaining); }
+                    catch (InterruptedException error) {
+                        Thread.currentThread().interrupt();
+                        result.completeExceptionally(new SchemeActorError(
+                                SchemeActorError.Code.CANCELLED, "drain interrupted", false, error));
+                        return;
+                    }
+                }
+            } finally { drainLock.unlock(); }
+            result.complete(null);
+            CompletableFuture.runAsync(this::close);
+        });
+        return result;
+    }
+
+    private boolean drainComplete() {
+        return stopped.get() || (!activeHandler.get() && mailbox.size() == 0
+                && (state == ActorRuntimeState.RUNNING || state == ActorRuntimeState.DRAINING
+                    || state == ActorRuntimeState.STOPPED || state == ActorRuntimeState.FAILED));
+    }
+
+    private void signalDrainProgress() {
+        drainLock.lock();
+        try { drainProgress.signalAll(); } finally { drainLock.unlock(); }
+    }
+
+    /** Records a TELL that the bounded mailbox could not admit. */
+    public void deadLetter(ActorMailbox.Offer offer) {
+        deadLettered.incrementAndGet();
     }
 
     public RuntimeStats stats() {
         return new RuntimeStats(self.path(), state, mailbox.size(), mailbox.capacity(),
-                accepted.get(), rejected.get(), completed.get(), failed.get());
+                accepted.get(), rejected.get(), completed.get(), failed.get(), deadLettered.get());
     }
 
     public ActorHandle self() { return self; }
@@ -186,9 +253,13 @@ public final class SchemeActorRuntime implements AutoCloseable {
     }
 
     private static CompletionStage<Void> failedStart() {
-        CompletableFuture<Void> result = new CompletableFuture<>();
-        result.completeExceptionally(new SchemeActorError(SchemeActorError.Code.SUPERVISION,
+        return failedFuture(new SchemeActorError(SchemeActorError.Code.SUPERVISION,
                 "Scheme actor is already starting, running or closed", false, null));
+    }
+
+    private static <T> CompletionStage<T> failedFuture(Throwable error) {
+        CompletableFuture<T> result = new CompletableFuture<>();
+        result.completeExceptionally(error);
         return result;
     }
 

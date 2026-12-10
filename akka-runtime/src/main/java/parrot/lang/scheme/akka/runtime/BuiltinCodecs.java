@@ -66,7 +66,12 @@ public final class BuiltinCodecs {
         } catch (CharacterCodingException error) {
             throw new IllegalArgumentException("datum payload is not valid UTF-8", error);
         }
-        return Reader.readDatum("akka-datum", text, ResourceLimits.DEFAULT);
+        try {
+            return Reader.readDatum("akka-datum", text, ResourceLimits.DEFAULT);
+        } catch (RuntimeException error) {
+            if (error instanceof IllegalArgumentException) throw error;
+            throw new IllegalArgumentException("datum payload is not one valid Scheme datum", error);
+        }
     }
 
     public static CodecRegistry defaultRegistry() {

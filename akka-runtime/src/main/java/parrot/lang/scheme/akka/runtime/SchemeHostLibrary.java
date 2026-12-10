@@ -39,6 +39,12 @@ public final class SchemeHostLibrary {
                 List.of(new Value.Str(scope.message(arguments.get(0)).typeKey(), false))));
         functions.put("message-payload", new NativeLibrary.Function(1, 1, (arguments, source) ->
                 List.of(new Value.Bytes(scope.message(arguments.get(0)).payload(), false))));
+        functions.put("message-trace-id", new NativeLibrary.Function(1, 1, (arguments, source) ->
+                List.of(scope.message(arguments.get(0)).traceParent()
+                        .<Value>map(trace -> new Value.Str(trace.traceId(), false)).orElse(Value.FALSE))));
+        functions.put("message-trace-span-id", new NativeLibrary.Function(1, 1, (arguments, source) ->
+                List.of(scope.message(arguments.get(0)).traceParent()
+                        .<Value>map(trace -> new Value.Str(trace.spanId(), false)).orElse(Value.FALSE))));
         functions.put("current-message", new NativeLibrary.Function(0, 0, (arguments, source) ->
                 List.of(CapabilityRegistry.MESSAGE.wrap(scope.currentMessage()))));
         functions.put("actor-tell", new NativeLibrary.Function(2, 2, (arguments, source) -> {
@@ -46,11 +52,11 @@ public final class SchemeHostLibrary {
             return List.of(Value.UNSPECIFIED);
         }));
         functions.put("actor-self", new NativeLibrary.Function(0, 0, (arguments, source) ->
-                List.of(CapabilityRegistry.ACTOR.wrap(scope.self()))));
+                List.of(scope.capabilities().wrapActor(scope.self()))));
         functions.put("actor-spawn", new NativeLibrary.Function(2, 2, (arguments, source) -> {
             if (!(arguments.get(0) instanceof Value.Str) || !(arguments.get(1) instanceof Value.Str))
                 throw new IllegalArgumentException("actor-spawn requires a name and Scheme source string");
-            return List.of(CapabilityRegistry.ACTOR.wrap(scope.spawn(
+            return List.of(scope.capabilities().wrapActor(scope.spawn(
                     ((Value.Str) arguments.get(0)).text(), ((Value.Str) arguments.get(1)).text())));
         }));
         functions.put("actor-stop", new NativeLibrary.Function(1, 1, (arguments, source) -> {
@@ -60,7 +66,8 @@ public final class SchemeHostLibrary {
         functions.put("actor-lookup", new NativeLibrary.Function(1, 1, (arguments, source) -> {
             if (!(arguments.get(0) instanceof Value.Str)) throw new IllegalArgumentException("path must be a string");
             Optional<ActorHandle> found = scope.lookup(((Value.Str) arguments.get(0)).text());
-            return List.of(found.<Value>map(CapabilityRegistry.ACTOR::wrap).orElse(Value.FALSE));
+            return List.of(found.<Value>map(handle -> scope.capabilities().wrapActor(handle))
+                    .orElse(Value.FALSE));
         }));
         functions.put("actor-register", new NativeLibrary.Function(2, 2, (arguments, source) -> {
             scope.register(path(arguments.get(0)), scope.handle(arguments.get(1)));
@@ -84,7 +91,8 @@ public final class SchemeHostLibrary {
                         SchemeValueBridge.timeout(arguments.get(2), context.source))));
         functions.put("parrot-lookup", new NativeLibrary.Function(1, 1, (arguments, source) ->
                 List.of(scope.parrotLookup(path(arguments.get(0)))
-                        .<Value>map(CapabilityRegistry.ACTOR::wrap).orElse(Value.FALSE))));
+                        .<Value>map(handle -> scope.capabilities().wrapActor(handle))
+                        .orElse(Value.FALSE))));
         functions.put("actor-reply", new NativeLibrary.Function(1, 1, (arguments, source) ->
                 List.of(Value.bool(scope.reply(scope.message(arguments.get(0)))))));
         functions.put("actor-schedule", new NativeLibrary.Function(3, 3, (arguments, source) -> {
@@ -103,6 +111,7 @@ public final class SchemeHostLibrary {
     }
 
     public interface InvocationScope {
+        CapabilityRegistry capabilities();
         SchemeActorSystem system();
         ActorHandle handle(Value value);
         SchemeMessage message(Value value);

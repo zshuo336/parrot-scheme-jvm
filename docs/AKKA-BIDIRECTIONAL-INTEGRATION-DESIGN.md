@@ -852,14 +852,22 @@ public interface SchemeParrotPort {
 | 路径分类与本地/远程路由 | `parrot/interop/jvm/.../SchemePath.scala`、`SchemeParrotPort.scala` |
 | Wire 出站 ASK/TELL 回执 | `RegisteredDelivery.scala`、`ParrotTransportExtension.scala` |
 | AdminPort 组件部署 | `SchemeComponentSpi.scala`、`SchemeGatewayBridge.scala` |
+| 每个 actor 的 capability 所有权 | `CapabilityRegistry.java`、`SchemeEngineBehavior.java` |
+| actor 容量与 VM 资源额度 | `RuntimeSettings.java`、`AkkaSchemeActorSystem.java` |
+| 受控排空与在途 handler 等待 | `SchemeActorRuntime.java`、`SchemeActorSystem.java` |
+| Scheme 侧 trace 读取 | `SchemeHostLibrary.java` 的 `message-trace-id`、`message-trace-span-id` |
 
 组件内 Scheme actor 的注册路径就是 AdminPort 发布的 `/user/<component>` 路由，Akka envelope 使用独立的内部名字。嵌套子 actor 路径（例如 `/user/service/worker`）不会把斜杠混入 Akka actor 名字。
 
 ### 19.2 测试证据
 
-`parrot-scheme-jvm` 全量 `mvn test` 通过：core 1308 项，akka-api 3 项，akka-runtime 25 项，cli 67 项，合计 1403 项，BUILD SUCCESS。
+`parrot-scheme-jvm` 全量 `mvn test` 通过：core 1308 项，akka-api 6 项，akka-runtime 47 项，cli 67 项，合计 1428 项，BUILD SUCCESS。
 
-`parrot/interop/jvm` 相关套件 44 项通过：`SchemeInteropSpec` 10 项、`SchemeWireSpec` 4 项、`SchemePathSpec` 2 项、`RegisteredDeliverySpec` 4 项、`BridgeAdminV2Spec` 24 项。
+`parrot/interop/jvm` 相关套件 50 项通过：`SchemeInteropSpec` 13 项、`SchemeWireSpec` 6 项、`SchemePathSpec` 2 项、`RegisteredDeliverySpec` 4 项、`BridgeAdminV2Spec` 24 项。
+
+本轮补强的边界测试如下。`SchemeMessageBoundaryTest` 3 项固定消息大小、type key 和 trace 身份的精确边界。`BuiltinCodecBoundaryTest` 5 项固定 raw bytevector、UTF-8、未知 type key、canonical datum 和尾随数据行为。`CapabilityLifecycleTest` 4 项验证每 actor 独立的所有权，外来句柄、手写假句柄、registry 关闭和子 actor 退休都会失败。`SchemeResourceLimitTest` 5 项验证 actor 容量、失败启动不占额度、满载 TELL 进入 dead letter、ASK 返回 overloaded，以及 VM 分配额度与消息上限。`AkkaMailboxContractTest` 4 项验证阻塞 handler 不占用 Akka dispatcher、定时器随 actor 取消、Receptionist 注销和重复 stop 只执行一次 `onStop`。`SchemeDrainContractTest` 3 项验证排空期间新请求被拒绝、队列内工作完成、超时返回 TIMEOUT 且运行时退休。`SchemeActorScaleTest` 1 项验证 1、16、256 个 actor 的独立 mailbox。
+
+Parrot 端新增的动态子路径、trace 身份对照、Receptionist 注销、drain 后再次 ASK 得到 `ActorNotFound`、断线时 ASK 与 delivery 只得到 `ConnectionLost`、断线后立即拒绝、ASK 超时后迟到回复不改变终态，均已纳入上述 50 项。
 
 关键覆盖点：同一条消息的所有回调在同一 owner thread；启动失败不发布句柄，handler 失败后路径退休且 `onStop` 只执行一次；父 actor 停止回收自有子 actor；mailbox 满时 ask/deliver 返回 overloaded；handler 失败或 stop 会释放排队回复和 executor；scheduler 触发与取消；Receptionist 注册、查找和 `Flow.Publisher` 事件流；trace parent 到达 handler；重复 start 被拒绝；远程 ASK 的 `/reply` correlation 与 trace 前缀；远程 TELL 带 `TELL_ACK`；`REPLY_ERR` 映射；TELL completion 与 ASK reply 的帧类型互不混用；不存在的本地路径不会被伪造成远程句柄；组件 deliver 完成回执。
 
@@ -867,7 +875,11 @@ public interface SchemeParrotPort {
 
 持续负载测试发现并修复了一个真实缺陷。`SchemeActorRuntime.offer` 原先连续三次读取 volatile 状态字段来判断准入，生命周期迁移期间可能读到不一致的组合，把仍在运行的 actor 判为停止，返回 `cancelled:actor stopping`。修复改为一次快照判定。修复前两万条 ASK 负载下多次出现单条误拒，修复后连续 20 轮两万条消息全部通过，`akka-runtime` 新增回归测试 `sustainedAskLoadAdmitsEveryRequest`。
 
+排空测试也暴露了一处超时收尾缺陷。drain 超时原先仍在 `whenComplete` 回调里继续等待卡住的 handler，导致 runtime 和 route 残留。现在成功路径停止 actor，超时路径异步关闭 runtime，并新增 `a timed-out drain must not leave a live runtime behind` 断言。
+
 本地负载探针 `SchemeAkkaLoadProbe` 在 Apple M2、8 核、macOS 14.6.1、OpenJDK 21 上测量。参数为 64 字节 payload、64 个并发 ASK、2 万条消息。五轮吞吐为 32037、33752、28829、30809、32313 条每秒，p50 为 1.05 至 1.18 毫秒，p95 为 3.35 至 4.68 毫秒，p99 为 5.2 至 13.41 毫秒。该数据仅描述这一台机器、这一消息形态下的本地 Akka 边界，不能外推为网络调用或生产容量。
+
+本轮新增 `SchemeFanOutProbe`，在同一台机器、64 字节 payload、64 并发窗口和每种 3000 条消息下测量 actor 群体。1 个 actor 为 9683 条每秒，p50 3.32 毫秒。16 个 actor 为 12564 条每秒，p50 1.0 毫秒。256 个 actor 为 31379 条每秒，p50 1.57 毫秒，p99 2.59 毫秒。三种规模都保持独立 mailbox。
 
 真实 Rust 进程端到端测试通过。测试 `real_rust_process_deploys_and_calls_a_scheme_component` 由独立 Rust 进程启动生产 `ProcessGatewayFactory` 网关，经 Wire 路径部署 Scheme 组件，Rust 侧 ASK 得到 Scheme 回复，TELL/Deliver 完成回执，组件状态为 `running`，`stop_gateway` 正常停止。该测试也覆盖了 Rust `ComponentSpec.config` 以 TOML 编码传入 Scheme 源码的路径。
 
@@ -879,4 +891,4 @@ public interface SchemeParrotPort {
 
 ### 19.3 尚未验证
 
-跨进程 CausalTrace 传播与多小时资源耗尽压测尚未验证。TLS 已由单次真实进程测试覆盖，包括证书身份不匹配被拒绝的负例。断线重连已由真实 Netty 连接替换测试覆盖。本地吞吐与延迟只有单机短时基线。TLS 证书与 CRL 轮换、长时间连接保持、断线期间未完成请求的端到端语义、跨进程压力和长稳资源曲线仍属于独立工作项。
+4096 actor 规模未运行，本轮最大规模为 256。多小时资源耗尽压测尚未验证。TLS 已由单次真实进程测试覆盖，包括证书身份不匹配被拒绝的负例。断线重连已由真实 Netty 连接替换测试覆盖，断线时 pending ASK 与 delivery 的终态也已在 Scheme 端口层验证。TLS 证书与 CRL 热轮换、长时间连接保持和长稳资源曲线仍属于独立工作项。跨独立 OS 进程的 trace 连续性只覆盖到真实 Wire 与 Scheme handler 的身份对照，未接入外部 collector 验证。

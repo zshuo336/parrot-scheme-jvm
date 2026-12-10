@@ -48,8 +48,10 @@ public final class AkkaSchemeActorSystem implements SchemeActorSystem {
     private final Map<String, ActorRef<AkkaInbound>> refs = new ConcurrentHashMap<>();
     private final Map<String, LocalActorHandle> handlesByRef = new ConcurrentHashMap<>();
     private final Map<String, String> refPaths = new ConcurrentHashMap<>();
+    private final java.util.Set<String> countedPaths = ConcurrentHashMap.newKeySet();
     private final AtomicLong generation = new AtomicLong();
     private final AtomicLong envelopeSequence = new AtomicLong();
+    private final AtomicLong liveActors = new AtomicLong();
     private final AtomicBoolean closed = new AtomicBoolean();
 
     private AkkaSchemeActorSystem(ActorSystem<?> system, boolean ownsSystem, RuntimeSettings settings,
@@ -128,11 +130,18 @@ public final class AkkaSchemeActorSystem implements SchemeActorSystem {
     public void register(ActorHandle handle, ActorRef<AkkaInbound> ref) {
         requireOpenStage();
         String path = normalize(handle.path());
+        if (liveActors.incrementAndGet() > settings.maxActors()) {
+            liveActors.decrementAndGet();
+            throw new IllegalArgumentException("actor capacity exhausted: " + settings.maxActors());
+        }
         if (refs.putIfAbsent(path, ref) != null)
+        { liveActors.decrementAndGet();
             throw new IllegalArgumentException("actor path is already registered: " + path);
+        }
         handles.put(path, (LocalActorHandle) handle);
         handlesByRef.put(ref.path().toStringWithoutAddress(), (LocalActorHandle) handle);
         refPaths.put(path, ref.path().toStringWithoutAddress());
+        countedPaths.add(path);
     }
 
     @Override public ActorHandle spawn(String name, SchemeBehavior behavior, SpawnOptions options)
@@ -170,28 +179,42 @@ public final class AkkaSchemeActorSystem implements SchemeActorSystem {
             throw new SchemeActorError(SchemeActorError.Code.ASSERTION,
                     "actor name is already in use: " + path, false, null);
         LocalActorHandle handle = new LocalActorHandle(path, system.name(), generation.incrementAndGet());
+        if (liveActors.incrementAndGet() > settings.maxActors()) {
+            liveActors.decrementAndGet();
+            throw new SchemeActorError(SchemeActorError.Code.RESOURCE,
+                    "actor capacity exhausted: " + settings.maxActors(), false, null);
+        }
         RuntimeSettings actorSettings = new RuntimeSettings(options.mailboxCapacity(), options.instructionBudget(),
-                settings.askTimeout(), settings.shutdownTimeout());
+                settings.askTimeout(), settings.shutdownTimeout(), settings.resourceLimits(), settings.maxActors());
         SpawnRequest request = new SpawnRequest(handle, spawnName, new ActorSpec(spawnName, behavior, actorSettings));
         guardian.tell(request);
         try { request.started.await(settings.shutdownTimeout().toMillis(), TimeUnit.MILLISECONDS); }
         catch (InterruptedException error) {
             Thread.currentThread().interrupt();
+            liveActors.decrementAndGet();
             throw new SchemeActorError(SchemeActorError.Code.CANCELLED,
                     "actor spawn interrupted", false, error);
         }
-        if (request.failure.get() != null) throw request.failure.get();
-        if (request.runtime.get() == null)
+        if (request.failure.get() != null) {
+            liveActors.decrementAndGet();
+            throw request.failure.get();
+        }
+        if (request.runtime.get() == null) {
+            liveActors.decrementAndGet();
             throw new SchemeActorError(SchemeActorError.Code.SUPERVISION,
                     "Scheme behavior did not initialize", true, null);
-        if (request.ref.get() == null)
+        }
+        if (request.ref.get() == null) {
+            liveActors.decrementAndGet();
             throw new SchemeActorError(SchemeActorError.Code.SUPERVISION,
                     "Akka actor reference was not created", true, null);
+        }
         handles.put(path, handle);
         runtimes.put(path, request.runtime.get());
         refs.put(path, request.ref.get());
         handlesByRef.put(request.ref.get().path().toStringWithoutAddress(), handle);
         refPaths.put(path, request.ref.get().path().toStringWithoutAddress());
+        countedPaths.add(path);
         return handle;
     }
 
@@ -212,8 +235,36 @@ public final class AkkaSchemeActorSystem implements SchemeActorSystem {
         guardian.tell(new StopRequest(ref));
         handles.remove(path);
         refs.remove(path);
+        if (countedPaths.remove(path)) liveActors.decrementAndGet();
         String refPath = refPaths.remove(path);
         if (refPath != null) handlesByRef.remove(refPath);
+    }
+
+    @Override public CompletionStage<Void> drain(ActorHandle target, Duration timeout) {
+        try {
+            requireOpen();
+            Objects.requireNonNull(timeout, "timeout");
+            String path = normalize(target.path());
+            ActorRef<AkkaInbound> ref = ref(target);
+            SchemeActorRuntime runtime = runtimes.get(path);
+            if (runtime == null)
+                throw new SchemeActorError(SchemeActorError.Code.ACTOR_NOT_FOUND,
+                        "unknown local Scheme actor: " + path, false, null);
+            // The route disappears before draining so no new caller can enter.
+            handles.remove(path);
+            refs.remove(path);
+            if (countedPaths.remove(path)) liveActors.decrementAndGet();
+            String refPath = refPaths.remove(path);
+            if (refPath != null) handlesByRef.remove(refPath);
+            return runtime.drain(timeout).whenComplete((ignored, error) -> {
+                if (error == null) guardian.tell(new StopRequest(ref));
+                else CompletableFuture.runAsync(runtime::close);
+            });
+        } catch (SchemeActorError error) {
+            CompletableFuture<Void> failed = new CompletableFuture<>();
+            failed.completeExceptionally(error);
+            return failed;
+        }
     }
 
     @Override public CompletionStage<SchemeMessage> ask(ActorHandle target, SchemeMessage message,
@@ -284,6 +335,8 @@ public final class AkkaSchemeActorSystem implements SchemeActorSystem {
         refs.clear();
         handlesByRef.clear();
         refPaths.clear();
+        countedPaths.clear();
+        liveActors.set(0);
         if (ownsSystem) system.terminate();
         else guardian.tell(Shutdown.INSTANCE);
     }
@@ -348,7 +401,8 @@ public final class AkkaSchemeActorSystem implements SchemeActorSystem {
                         return Behaviors.same();
                     })
                     .onMessage(AkkaInbound.Tell.class, tell -> {
-                        runtime.offer(tell.message(), Optional.empty());
+                        ActorMailbox.Offer offered = runtime.offer(tell.message(), Optional.empty());
+                        if (offered != ActorMailbox.Offer.ACCEPTED) runtime.deadLetter(offered);
                         return Behaviors.same();
                     })
                     .onMessage(AkkaInbound.Deliver.class, deliver -> {
@@ -411,6 +465,7 @@ public final class AkkaSchemeActorSystem implements SchemeActorSystem {
         String refPath = refPaths.remove(path);
         if (refPath != null) handlesByRef.remove(refPath);
         runtimes.remove(path);
+        if (countedPaths.remove(path)) liveActors.decrementAndGet();
     }
 
     private void requireOpen() throws SchemeActorError {

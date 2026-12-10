@@ -44,6 +44,7 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
     private ActorHandle self;
     private SchemeParrotPort parrotPort;
     private String localNodeId = "";
+    private CapabilityRegistry capabilities;
 
     public SchemeEngineBehavior(String sourceName, String source, RuntimeSettings settings) {
         this.sourceName = Objects.requireNonNull(sourceName, "sourceName");
@@ -76,9 +77,11 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
             if (system == null)
                 throw new IllegalStateException("SchemeEngineBehavior must be bound to its actor system");
             self = context.self();
+            capabilities = new CapabilityRegistry(self.path());
             invocation = context;
             engine = new Engine(text -> { }, java.util.Map.of(
-                    "<akka-host>", actorLibrarySource()), List.of(hostLibrary()));
+                    "<akka-host>", actorLibrarySource()), List.of(hostLibrary()),
+                    settings.resourceLimits());
             interaction = engine.interaction();
             interaction.budget(settings.instructionBudget());
             interaction.evaluate(sourceName, source);
@@ -140,10 +143,13 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
 
     private NativeLibrary hostLibrary() {
         return SchemeHostLibrary.create(new SchemeHostLibrary.InvocationScope() {
+            @Override public CapabilityRegistry capabilities() { return capabilities; }
             @Override public SchemeActorSystem system() { return system; }
             @Override public ActorHandle handle(Value value) {
-                try { return CapabilityRegistry.ACTOR.unwrap(value); }
-                catch (IllegalArgumentException error) { throw new IllegalArgumentException("expected actor handle", error); }
+                try { return capabilities.actor(value); }
+                catch (SchemeActorError error) {
+                    throw new IllegalArgumentException(error.code().wireName() + ": " + error.detail(), error);
+                }
             }
             @Override public SchemeMessage message(Value value) {
                 if (!CapabilityRegistry.MESSAGE.accepts(value))
@@ -167,7 +173,10 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
                 }
             }
             @Override public void stop(ActorHandle target) {
-                try { system.stop(target); }
+                try {
+                    system.stop(target);
+                    capabilities.retire(target);
+                }
                 catch (SchemeActorError error) { throw new IllegalStateException(error.getMessage(), error); }
             }
             @Override public Optional<ActorHandle> lookup(String path) {
@@ -184,7 +193,7 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
                 result.whenComplete((handles, error) -> {
                     if (error == null) {
                         List<Value> values = new java.util.ArrayList<>(handles.size());
-                        for (ActorHandle handle : handles) values.add(CapabilityRegistry.ACTOR.wrap(handle));
+                        for (ActorHandle handle : handles) values.add(capabilities.wrapActor(handle));
                         token.succeed(List.of(Value.list(values, false)));
                     } else token.fail(hostFailure(error, context.source));
                 });
@@ -258,6 +267,7 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
     private String actorLibrarySource() {
         return "(library (parrot actor (1))\n"
                 + "  (export actor-path actor-local? message message-type-key message-payload\n"
+                + "          message-trace-id message-trace-span-id\n"
                 + "          current-message actor-tell actor-ask actor-reply actor-schedule\n"
                 + "          actor-cancel actor-self actor-spawn actor-stop actor-lookup\n"
                 + "          actor-register actor-find\n"
@@ -281,6 +291,7 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
 
     @Override public void close() {
         if (!closing.compareAndSet(false, true)) return;
+        if (capabilities != null) capabilities.close();
         for (ActorHandle child : children)
             try { system.stop(child); } catch (RuntimeException | SchemeActorError ignored) { }
         children.clear();

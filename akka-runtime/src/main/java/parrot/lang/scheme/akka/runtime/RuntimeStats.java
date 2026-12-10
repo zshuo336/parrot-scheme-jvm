@@ -10,6 +10,7 @@ public final class RuntimeStats {
     public final long rejected;
     public final long completed;
     public final long failed;
+    public final long deadLettered;
 
     RuntimeStats(String actorPath, ActorRuntimeState state, int mailboxDepth, int mailboxCapacity,
                  long accepted, long rejected, long completed, long failed) {
@@ -21,5 +22,19 @@ public final class RuntimeStats {
         this.rejected = rejected;
         this.completed = completed;
         this.failed = failed;
+        this.deadLettered = 0;
+    }
+
+    RuntimeStats(String actorPath, ActorRuntimeState state, int mailboxDepth, int mailboxCapacity,
+                 long accepted, long rejected, long completed, long failed, long deadLettered) {
+        this.actorPath = actorPath;
+        this.state = state;
+        this.mailboxDepth = mailboxDepth;
+        this.mailboxCapacity = mailboxCapacity;
+        this.accepted = accepted;
+        this.rejected = rejected;
+        this.completed = completed;
+        this.failed = failed;
+        this.deadLettered = deadLettered;
     }
 }
