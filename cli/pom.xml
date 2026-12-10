@@ -13,7 +13,10 @@
     <resource><directory>../docs/reference</directory><targetPath>parrot/lang/scheme/cli</targetPath><includes><include>r6rs-declarations.json</include></includes></resource>
   </resources><plugins><plugin>
     <groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version>
-    <configuration><forceCreation>true</forceCreation></configuration>
+    <configuration>
+      <forceCreation>true</forceCreation>
+      <archive><manifestEntries><Implementation-Version>${project.version}</Implementation-Version></manifestEntries></archive>
+    </configuration>
   </plugin><plugin>
     <groupId>org.apache.maven.plugins</groupId><artifactId>maven-shade-plugin</artifactId><version>3.6.0</version>
     <executions><execution><phase>package</phase><goals><goal>shade</goal></goals><configuration>
