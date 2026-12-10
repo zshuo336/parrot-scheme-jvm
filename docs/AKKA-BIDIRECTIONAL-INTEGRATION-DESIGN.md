@@ -819,7 +819,7 @@ public interface SchemeParrotPort {
 
 ### 阶段四，Receptionist 和运维能力
 
-接入 `ReceptionistBridge`、metrics、status、诊断、限流和故障注入。完成压力、重连、TLS 和资源耗尽测试。
+接入 `ReceptionistBridge`、metrics、status、诊断、限流和故障注入。重连、TLS 身份校验、持续负载准入和故障矩阵已在第 19 节记录。多小时资源曲线与跨进程 trace 属于后续增强。
 
 ### 阶段五，SDK 和兼容性
 
