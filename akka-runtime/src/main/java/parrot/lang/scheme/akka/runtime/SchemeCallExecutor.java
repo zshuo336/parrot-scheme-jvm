@@ -23,7 +23,7 @@ public final class SchemeCallExecutor implements AutoCloseable {
 
     public SchemeCallExecutor(String actorPath) {
         this.actorPath = Objects.requireNonNull(actorPath, "actorPath");
-        this.owner = Executors.newSingleThreadExecutor(new NamedOwnerThread(actorPath));
+        this.owner = Executors.newSingleThreadExecutor(NamedOwnerThread.create(actorPath));
         CompletableFuture<Void> ready = new CompletableFuture<>();
         owner.execute(() -> {
             ownerThread = Thread.currentThread();

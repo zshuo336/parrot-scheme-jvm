@@ -34,7 +34,7 @@ import parrot.lang.scheme.akka.SchemeBehavior;
 import parrot.lang.scheme.akka.SchemeMessage;
 import parrot.lang.scheme.akka.SpawnOptions;
 
-/** Akka Typed host for Scheme behaviors with one owner-thread runtime per actor. */
+/** Akka Typed host for Scheme behaviors with one owner executor per actor. */
 public final class AkkaSchemeActorSystem implements SchemeActorSystem {
     private static final String ERROR_TYPE_KEY = "err:scheme.actor#v1";
 

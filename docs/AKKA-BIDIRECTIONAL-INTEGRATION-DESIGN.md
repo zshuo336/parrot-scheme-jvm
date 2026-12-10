@@ -828,7 +828,8 @@ public interface SchemeParrotPort {
 ## 18. 关键设计决策
 
 * VM 与 Akka 之间使用单 actor 单 owner thread，避免违反 `Engine` 的线程归属约束。
-* 当前版本以每 actor 一个 owner 线程作为隔离边界。该模型把线程成本限定为每个活跃 Scheme actor 一条，适合数百到数千的实际常驻 actor，并在 runtime-06 探针中验证到 4000 个空载 actor。海量短生命周期 actor 更适合引入共享 worker 池和一个 actor 至多一个可迁移调度单元的改造。
+* 当前版本以每 actor 一个 owner 执行器作为隔离边界。JDK 21 及以上使用虚拟线程作为 owner，JDK 11 通过运行时探测回退到平台线程，Java 11 字节码不引用虚拟线程 API。虚拟线程把停放等待的线程成本降到接近零，实测 1 万个 Scheme actor 只占 25 条平台线程。
+* 虚拟线程并未降低每个 actor 的 VM 内存成本。实测每个注入 Scheme 行为的 actor 约占 170 KB 堆内存，5000 个约 839 MB，1 万个约 1.8 GB。5 万个在 6 GB 堆下停在老年代和元空间饱和，当前瓶颈已经转移到每 actor 独立的 Engine 与 Interaction。
 * mailbox 循环必须在该 actor 的 owner 线程上阻塞等待，不能占用 `ForkJoinPool.commonPool`。公共池线程被 mailbox 的 `take()` 阻塞会让池耗尽，造成其他 actor 无法获得空闲 worker。
 * 以 typed capability handle 替代 Scheme 直接反射 Java 对象，保证 API 可审计和可限权。
 * 使用显式 `typeKey + byte[]` 消息边界，兼容现有 BridgeActor 和 Wire 1.0。
@@ -863,7 +864,7 @@ public interface SchemeParrotPort {
 
 ### 19.2 测试证据
 
-`parrot-scheme-jvm` 全量 `mvn test` 通过：core 1308 项，akka-api 6 项，akka-runtime 48 项，cli 67 项，合计 1429 项，BUILD SUCCESS。
+`parrot-scheme-jvm` 全量 `mvn test` 通过：core 1308 项，akka-api 6 项，akka-runtime 48 项，cli 67 项，合计 1429 项，BUILD SUCCESS。该结果在 JDK 21 虚拟线程 owner 下取得，JDK 11 示例在同一候选上输出 `total=42`。
 
 `parrot/interop/jvm` 相关套件 50 项通过：`SchemeInteropSpec` 13 项、`SchemeWireSpec` 6 项、`SchemePathSpec` 2 项、`RegisteredDeliverySpec` 4 项、`BridgeAdminV2Spec` 24 项。
 
@@ -881,6 +882,10 @@ Parrot 端新增的动态子路径、trace 身份对照、Receptionist 注销、
 
 线程规模探针还发现 mailbox 循环原先通过 `CompletableFuture.runAsync` 运行，会在公共 `ForkJoinPool` 上永久阻塞一条线程。300 个 actor 时出现 300 条 owner 线程加 263 条公共池停放线程，只有 263 个 actor 完成。改为在 owner executor 上执行 mailbox 循环后，公共池阻塞消失，300、500、1000、2000、4000 个 actor 均全部完成，线程组只剩 owner 线程和 17 条 Akka、JVM 基础线程。
 
+owner executor 现在优先创建虚拟线程。对比探针在相同的 `Condition.await` 停放路径下测得，2000 条平台线程占 65 MB 堆和 201 MB RSS，2000 条虚拟线程只占 10 MB 堆和 48 MB RSS。1 万条虚拟线程占 252 MB 堆和 352 MB RSS。`Object.wait`、`Condition.await` 与 `Thread.sleep` 在 JDK 21 都会卸载虚拟线程，只有持锁执行 CPU 代码会占用载体线程，`jdk.tracePinnedThreads` 没有报告 pin。
+
+真实 Scheme actor 探针使用 `-Xmx4g`，1 万个 actor 全部完成，平台线程为 25，峰值线程为 25，堆占用约 1.85 GB。5000 个 actor 全部完成，堆占用约 1.07 GB。1 万个已经接近 4 GB 堆的可用上限，说明线程不再是大规模 actor 的主要限制，每个 actor 的 Engine 与 Interaction 内存才是。
+
 本地负载探针 `SchemeAkkaLoadProbe` 在 Apple M2、8 核、macOS 14.6.1、OpenJDK 21 上测量。参数为 64 字节 payload、64 个并发 ASK、2 万条消息。五轮吞吐为 32037、33752、28829、30809、32313 条每秒，p50 为 1.05 至 1.18 毫秒，p95 为 3.35 至 4.68 毫秒，p99 为 5.2 至 13.41 毫秒。该数据仅描述这一台机器、这一消息形态下的本地 Akka 边界，不能外推为网络调用或生产容量。
 
 本轮新增 `SchemeFanOutProbe`，在同一台机器、64 字节 payload、64 并发窗口和每种 3000 条消息下测量 actor 群体。1 个 actor 为 9683 条每秒，p50 3.32 毫秒。16 个 actor 为 12564 条每秒，p50 1.0 毫秒。256 个 actor 为 31379 条每秒，p50 1.57 毫秒，p99 2.59 毫秒。三种规模都保持独立 mailbox。
@@ -895,4 +900,4 @@ Parrot 端新增的动态子路径、trace 身份对照、Receptionist 注销、
 
 ### 19.3 尚未验证
 
-4096 actor 规模未运行，本轮最大规模为 256。多小时资源耗尽压测尚未验证。TLS 已由单次真实进程测试覆盖，包括证书身份不匹配被拒绝的负例。断线重连已由真实 Netty 连接替换测试覆盖，断线时 pending ASK 与 delivery 的终态也已在 Scheme 端口层验证。TLS 证书与 CRL 热轮换、长时间连接保持和长稳资源曲线仍属于独立工作项。跨独立 OS 进程的 trace 连续性只覆盖到真实 Wire 与 Scheme handler 的身份对照，未接入外部 collector 验证。
+1 万个空载 Scheme actor 已完成，5 万个在 6 GB 堆下因老年代与元空间饱和未完成。并发活跃负载未覆盖到 1 万规模。多小时资源耗尽压测尚未验证。TLS 已由单次真实进程测试覆盖，包括证书身份不匹配被拒绝的负例。断线重连已由真实 Netty 连接替换测试覆盖，断线时 pending ASK 与 delivery 的终态也已在 Scheme 端口层验证。TLS 证书与 CRL 热轮换、长时间连接保持和长稳资源曲线仍属于独立工作项。跨独立 OS 进程的 trace 连续性只覆盖到真实 Wire 与 Scheme handler 的身份对照，未接入外部 collector 验证。

@@ -48,22 +48,37 @@ class AkkaMailboxContractTest {
 
     @Test void theMailboxLoopRunsOnTheOwnerThreadRatherThanAPublicPoolThread() throws Exception {
         system = AkkaSchemeActorSystem.create("scheme-mailbox-thread");
-        ActorHandle actor = system.spawn("owner", behavior(), new SpawnOptions());
+        java.util.concurrent.atomic.AtomicReference<Thread> handlerThread =
+                new java.util.concurrent.atomic.AtomicReference<>();
+        ActorHandle actor = system.spawn("owner", new parrot.lang.scheme.akka.SchemeBehavior() {
+            @Override public java.util.concurrent.CompletionStage<Void> onStart(
+                    parrot.lang.scheme.akka.ActorInvocation context) {
+                return java.util.concurrent.CompletableFuture.completedFuture(null);
+            }
+            @Override public java.util.concurrent.CompletionStage<parrot.lang.scheme.akka.BehaviorDecision> onMessage(
+                    parrot.lang.scheme.akka.ActorInvocation context, SchemeMessage message) {
+                handlerThread.set(Thread.currentThread());
+                return java.util.concurrent.CompletableFuture.completedFuture(
+                        parrot.lang.scheme.akka.BehaviorDecision.same());
+            }
+            @Override public java.util.concurrent.CompletionStage<Void> onStop(
+                    parrot.lang.scheme.akka.ActorInvocation context) {
+                return java.util.concurrent.CompletableFuture.completedFuture(null);
+            }
+        }, new SpawnOptions());
         system.tell(actor, new SchemeMessage("test.v1", new byte[]{1}));
         awaitCompleted("/user/owner", 1);
-        long ownerLoops = Thread.getAllStackTraces().entrySet().stream()
-                .filter(entry -> entry.getKey().getName().startsWith("scheme-actor-"))
-                .filter(entry -> java.util.Arrays.stream(entry.getValue())
-                        .anyMatch(frame -> frame.getClassName().endsWith("ActorMailbox")
-                                && frame.getMethodName().equals("take")))
-                .count();
+        assertTrue(handlerThread.get() != null);
+        assertTrue(handlerThread.get().getName().startsWith("scheme-actor-"),
+                "the handler must run on the actor owner: " + handlerThread.get().getName());
+        assertEquals(NamedOwnerThread.virtualThreadsAvailable(), NamedOwnerThread.isVirtual(handlerThread.get()),
+                "the owner must be a virtual thread where the JDK supports it");
         long poolLoops = Thread.getAllStackTraces().entrySet().stream()
                 .filter(entry -> entry.getKey().getName().startsWith("ForkJoinPool.commonPool"))
                 .filter(entry -> java.util.Arrays.stream(entry.getValue())
                         .anyMatch(frame -> frame.getClassName().endsWith("ActorMailbox")
                                 && frame.getMethodName().equals("take")))
                 .count();
-        assertEquals(1, ownerLoops, "the actor mailbox loop must park on its owner thread");
         assertEquals(0, poolLoops, "no common-pool thread may block on an actor mailbox");
     }
 
