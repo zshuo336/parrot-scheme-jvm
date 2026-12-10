@@ -282,54 +282,44 @@ flowchart LR
 
 ### 5.3 消息处理脚本
 
-推荐脚本结构如下。
+推荐脚本结构如下。`handle-message` 是固定入口。返回值 `#t` 表示继续运行，`#f` 表示未处理，消息对象表示回复当前 ASK。`actor-reply` 和 `actor-started!`、`actor-stopped!` 是可选过程，分别用于显式回复、启动初始化和停止清理。
 
 ```scheme
-(library (orders actor)
-  (export make-behavior)
-  (import (rnrs) (akka actor) (parrot actor))
+(import (parrot actor))
 
-  (define (make-behavior)
-    (let ((total 0))
-      (lambda (message)
-        (cond
-          ((string=? (message-type-key message) "order.add.v1")
-           (set! total (+ total (message-int message)))
-           (actor-reply (message-reply-to message)
-                        "order.total.v1"
-                        (integer->payload total)))
-          ((string=? (message-type-key message) "order.snapshot.v1")
-           (actor-reply (message-reply-to message)
-                        "order.total.v1"
-                        (integer->payload total)))
-          (else
-           (raise-unsupported-message message)))))))
+(define total 0)
+
+(define (handle-message msg)
+  (cond
+    ((string=? (message-type-key msg) "order.add.v1")
+     (set! total (+ total (payload->integer (message-payload msg))))
+     (message "order.total.v1" (integer->payload total)))
+    ((string=? (message-type-key msg) "order.snapshot.v1")
+     (message "order.total.v1" (integer->payload total)))
+    (else #f)))
 ```
 
-运行时在启动阶段加载库、执行初始化并验证导出过程。每次消息到达时，runtime 将当前 envelope 放入 invocation context，再执行固定入口 `(dispatch (actor-current-message))`。Scheme 的 lexical state 保留在同一个 `Interaction` 中，因此 `total` 在多个消息之间持续存在。
+运行时在启动阶段执行源码并校验 `handle-message` 是过程。每次消息到达时，runtime 将消息 capability 作为参数执行该过程。`total` 保存在同一个 `Interaction` 中，因此多个消息之间持续存在。`payload->integer` 和 `integer->payload` 是业务提供的编解码过程，可直接使用内置 raw、text、datum codec，也可以由业务 artifact 注册其他 codec。
 
 ### 5.4 Scheme 创建 Akka actor
 
 ```scheme
-(import (rnrs) (akka actor))
+(import (parrot actor))
 
 (define worker
   (actor-spawn
     "worker"
-    (lambda (message)
-      (cond
-        ((string=? (message-type-key message) "echo.v1")
-         (actor-reply (message-reply-to message)
-                      "echoed.v1"
-                      (message-payload message)))
-        (else (actor-ignore message))))
-    '((mailbox-capacity . 1024)
-      (supervision . resume))))
+    (string-append
+      "(import (parrot actor))\n"
+      "(define (handle-message msg)\n"
+      "  (if (string=? (message-type-key msg) \"echo.v1\")\n"
+      "      (message \"echoed.v1\" (message-payload msg))\n"
+      "      #f))\n")))
 
-(actor-tell worker "echo.v1" (string->utf8 "hello"))
+(actor-tell worker (message "echo.v1" (string->utf8 "hello")))
 ```
 
-`actor-spawn` 返回的 actor 必须登记在 `ActorSupervisor` 中。Scheme 不能构造一个脱离父 actor 和组件生命周期的裸 `ActorRef`。
+`actor-spawn` 的第二个参数是包含 `handle-message` 的完整 Scheme 源码字符串，返回的 actor 由当前 runtime 管理。当前 `SpawnOptions` 默认 mailbox 容量 1024、指令预算 10,000,000，监督策略只支持 STOP，其他策略在构造时被拒绝。
 
 ## 6. Akka Typed 适配实现
 
