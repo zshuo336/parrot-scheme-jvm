@@ -123,6 +123,41 @@ class AkkaSchemeFaultTest {
         assertEquals(1, receipts.get(), "delivery must not be completed twice");
     }
 
+    /**
+     * A sustained ask workload crosses many lifecycle transitions of the
+     * runtime state field. Admission must decide from one snapshot, so a
+     * request is never reported as "actor stopping" while the actor runs.
+     */
+    @Test void sustainedAskLoadAdmitsEveryRequest() throws Exception {
+        system = AkkaSchemeActorSystem.create("scheme-load-admission");
+        ActorHandle actor = system.spawn("echo", behavior(
+                        "(lambda (msg) (message \"test.ok#v1\" (message-payload msg)))"),
+                new SpawnOptions(65_536, SpawnOptions.Supervision.STOP, 1_000_000_000L));
+        byte[] payload = new byte[64];
+        java.util.Arrays.fill(payload, (byte) 7);
+        java.util.ArrayDeque<CompletionStage<SchemeMessage>> window = new java.util.ArrayDeque<>();
+        int messages = 20_000;
+        for (int index = 0; index < messages; index++) {
+            window.add(system.ask(actor, new SchemeMessage("test.in#v1", payload),
+                    Duration.ofSeconds(30)));
+            if (window.size() == 64)
+                assertReply(window.remove().toCompletableFuture().get(30, TimeUnit.SECONDS), payload);
+        }
+        while (!window.isEmpty())
+            assertReply(window.remove().toCompletableFuture().get(30, TimeUnit.SECONDS), payload);
+        RuntimeStats stats = system.runtimeStats("/user/echo");
+        assertEquals(messages, stats.completed);
+        assertEquals(0, stats.rejected);
+        assertEquals(0, stats.failed);
+    }
+
+    private static void assertReply(SchemeMessage reply, byte[] payload) {
+        assertEquals("test.ok#v1", reply.typeKey(),
+                () -> "unexpected reply: " + new String(reply.payload(),
+                        java.nio.charset.StandardCharsets.UTF_8));
+        assertArrayEquals(payload, reply.payload());
+    }
+
     private SchemeBehavior behavior(String handler) {
         return new SchemeEngineBehavior("fault.scm",
                 "(import (parrot actor))\n(define handle-message " + handler + ")\n",

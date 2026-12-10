@@ -70,7 +70,11 @@ public final class SchemeActorRuntime implements AutoCloseable {
 
     public ActorMailbox.Offer offer(SchemeMessage message, Optional<ReplyTarget> replyTarget,
                                     Optional<InboundEnvelope.DeliveryReceipt> deliveryReceipt) {
-        if (state != ActorRuntimeState.RUNNING && state != ActorRuntimeState.BUSY && state != ActorRuntimeState.WAITING)
+        // One snapshot decides admission. Reading the volatile field three
+        // times let a concurrent lifecycle transition mix values.
+        ActorRuntimeState observed = state;
+        if (observed != ActorRuntimeState.RUNNING && observed != ActorRuntimeState.BUSY
+                && observed != ActorRuntimeState.WAITING)
             return ActorMailbox.Offer.CLOSED;
         ActorMailbox.Offer result = mailbox.offer(new InboundEnvelope(message, replyTarget, deliveryReceipt));
         if (result == ActorMailbox.Offer.ACCEPTED) accepted.incrementAndGet();
