@@ -1,0 +1,26 @@
+flowchart LR
+    P[Parrot Rust actor system]
+    W[Parrot Wire 1.0]
+    T[ParrotTransportExtension]
+    B[BridgeActor]
+    A[Akka Typed ActorSystem]
+    S[Scheme Actor Runtime]
+    E[Scheme Engine / Interaction]
+    H[Capability Host Libraries]
+    R[Scheme source and libraries]
+    D[AdminPort and ComponentSpi]
+    Q[ReceptionistBridge]
+    O[CausalTrace and metrics]
+
+    P <--> W <--> T
+    T <--> B
+    B <--> A
+    A <--> S
+    S --> E
+    E --> H
+    R --> E
+    D --> S
+    Q <--> A
+    O -.-> T
+    O -.-> B
+    O -.-> S

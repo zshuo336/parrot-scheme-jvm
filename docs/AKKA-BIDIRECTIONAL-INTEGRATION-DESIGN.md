@@ -1,5 +1,7 @@
 # parrot-scheme-jvm 与 Akka Typed 双向集成设计
 
+静态 SVG 图位于 `docs/design-diagrams`，每个 Mermaid 源码块旁都保留可编辑的 `.mmd` 文件。以下各节的 Mermaid 源码来自同一设计文档，已由 Mermaid 11 解析并由 mermaid-cli 渲染为 SVG 和 PNG。
+
 ## 1. 目标和当前基线
 
 目标是让 `parrot-scheme-jvm` 同时具备以下能力。
@@ -63,21 +65,16 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    subgraph scheme_repo[parrot-scheme-jvm]
-      core[core
-      Engine Interaction Fiber NativeLibrary]
-      akka_api[akka-api
-      Java stable API and handles]
-      akka_runtime[akka-runtime
-      SchemeActorRuntime and codec]
+    subgraph scheme_repo["parrot-scheme-jvm"]
+      core["core<br/>Engine Interaction Fiber NativeLibrary"]
+      akka_api["akka-api<br/>Java stable API and handles"]
+      akka_runtime["akka-runtime<br/>SchemeActorRuntime and codec"]
     end
-    subgraph parrot_repo[parrot]
-      protocol[parrot-protocol-jvm
-      BridgeActor Wire Transport]
-      scheme_parrot[scheme-parrot-interop
-      path receptionist tracing deployment]
+    subgraph parrot_repo["parrot"]
+      protocol["parrot-protocol-jvm<br/>BridgeActor Wire Transport"]
+      scheme_parrot["scheme-parrot-interop<br/>path receptionist tracing deployment"]
     end
-    app[Application or Parrot JVM gateway]
+    app["Application or Parrot JVM gateway"]
 
     akka_api --> core
     akka_runtime --> akka_api
@@ -415,7 +412,7 @@ sequenceDiagram
     participant T as Target actor
     participant P as PendingToken
 
-    S->>R: (actor-ask ref key payload timeout)
+    S->>R: (actor-ask ref msg timeout-ms)
     R->>A: AskPattern.ask
     A->>T: SchemeAsk
     T-->>A: reply message
@@ -436,7 +433,7 @@ sequenceDiagram
     participant T as ParrotTransportExtension
     participant P as Parrot actor system
 
-    S->>R: parrot-ask(path, typeKey, payload)
+    S->>R: (parrot-ask path msg timeout-ms)
     R->>T: route outbound request or local bridge
     alt local JVM route
         T->>B: BridgeActor.Ask
@@ -454,7 +451,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     participant W as Wire or Akka mailbox
-    participant A as Scheme Behavior[Any]
+    participant A as Scheme Behavior of Any
     participant Q as Runtime mailbox
     participant E as Engine Interaction
     participant H as Scheme host library
@@ -462,15 +459,15 @@ sequenceDiagram
 
     W->>A: BridgeAsk or domain message
     A->>Q: offer envelope and trace parent
-    Q->>E: start dispatch expression
-    E->>H: actor-current-message
-    E->>E: run Scheme handler
+    Q->>E: invoke handle-message(msg)
+    E->>H: message-type-key, message-payload
+    E->>E: run Scheme body
     alt handler replies
-        E->>H: actor-reply
+        E->>H: return message or actor-reply
         H->>R: BridgeReplyOk or domain reply
     else handler fails
         E->>A: failure classification
-        A->>A: resume, restart, stop or escalate
+        A->>A: STOP and retire route
     end
 ```
 
@@ -481,7 +478,7 @@ flowchart LR
     X[parrot://node/jvm/user/orders] --> P{route parser}
     P -->|local JVM path| L[ComponentRoutes or targets]
     P -->|remote Parrot path| N[Wire connection]
-    L --> A[ActorRef[Any]]
+    L --> A["ActorRef of Any"]
     N --> R[Parrot actor endpoint]
     A --> S[SchemeActorRuntime]
 ```

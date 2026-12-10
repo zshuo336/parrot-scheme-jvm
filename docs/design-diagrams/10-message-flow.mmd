@@ -1,0 +1,14 @@
+flowchart TD
+    A[Akka or Wire message] --> B[validate path type key payload]
+    B -->|invalid| C[reply codec or dialect error]
+    B -->|valid| D[attach trace parent]
+    D --> E{mailbox capacity}
+    E -->|full| F[reply overloaded or dead letter]
+    E -->|available| G[enqueue]
+    G --> H[pump Interaction]
+    H --> I{Fiber state}
+    I -->|WAITING| J[register completion callback]
+    J --> H
+    I -->|SUCCEEDED| K[send reply and release envelope]
+    I -->|FAILED| L[classify and supervise]
+    L --> M[resume, restart, stop or escalate]

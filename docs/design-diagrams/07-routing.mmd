@@ -1,0 +1,7 @@
+flowchart LR
+    X[parrot://node/jvm/user/orders] --> P{route parser}
+    P -->|local JVM path| L[ComponentRoutes or targets]
+    P -->|remote Parrot path| N[Wire connection]
+    L --> A["ActorRef of Any"]
+    N --> R[Parrot actor endpoint]
+    A --> S[SchemeActorRuntime]

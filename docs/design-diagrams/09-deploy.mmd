@@ -1,0 +1,10 @@
+flowchart TD
+    A[读取配置和 artifact manifest] --> B[创建 ActorSystem binding]
+    B --> C[创建 CodecRegistry and capability registry]
+    C --> D[建立 SchemeActorRuntime]
+    D --> E[Engine load libraries]
+    E --> F[Interaction evaluate init]
+    F --> G{readiness succeeded?}
+    G -->|yes| H[publish ComponentRoutes]
+    G -->|no| I[close Engine and classloader]
+    H --> J[accept mailbox messages]

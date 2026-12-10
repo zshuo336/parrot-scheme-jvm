@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant S as Scheme code
+    participant R as SchemeActorRuntime
+    participant A as Akka ActorRef
+    participant T as Target actor
+    participant P as PendingToken
+
+    S->>R: (actor-ask ref msg timeout-ms)
+    R->>A: AskPattern.ask
+    A->>T: SchemeAsk
+    T-->>A: reply message
+    A-->>R: CompletionStage
+    R->>P: succeed(values)
+    P-->>R: owner thread wake
+    R->>S: resume Fiber
+    S-->>R: result or error

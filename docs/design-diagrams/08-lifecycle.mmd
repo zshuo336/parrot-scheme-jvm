@@ -1,0 +1,19 @@
+stateDiagram-v2
+    [*] --> Creating
+    Creating --> Starting: actor spawned
+    Starting --> Running: script initialized and ready
+    Starting --> Failed: compile or init error
+    Running --> Busy: message accepted
+    Busy --> Waiting: async ask or timer
+    Waiting --> Busy: pending completed
+    Busy --> Running: handler returned
+    Busy --> Restarting: restart policy
+    Busy --> Stopping: stop policy
+    Waiting --> Stopping: canceled by lifecycle
+    Restarting --> Starting: new Engine session
+    Running --> Draining: component drain
+    Draining --> Stopping: pending empty or deadline
+    Draining --> Aborted: deadline exceeded
+    Stopping --> Stopped: PostStop completed
+    Failed --> Stopped
+    Aborted --> Stopped

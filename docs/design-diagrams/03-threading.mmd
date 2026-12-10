@@ -1,0 +1,11 @@
+flowchart LR
+    M[Akka mailbox callback] --> Q[Bounded Scheme mailbox]
+    Q --> X[Single Scheme executor]
+    X --> I[Engine Interaction]
+    I --> P{Fiber state}
+    P -->|READY| X
+    P -->|WAITING| K[PendingToken and async operation]
+    K --> C[completion signal]
+    C --> X
+    P -->|SUCCEEDED| R[reply or next mailbox message]
+    P -->|FAILED| F[supervision decision]

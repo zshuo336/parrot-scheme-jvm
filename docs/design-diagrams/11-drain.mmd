@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Admin as AdminPort
+    participant Route as ComponentRoutes
+    participant Runtime as SchemeActorRuntime
+    participant Engine as Engine
+    participant Akka as Actor subtree
+    participant Loader as URLClassLoader
+
+    Admin->>Route: remove route
+    Route-->>Admin: new requests rejected
+    Admin->>Runtime: drain deadline
+    Runtime->>Runtime: stop accepting new mailbox entries
+    Runtime->>Engine: cancel pending fibers
+    Runtime->>Akka: stop owned children
+    Runtime->>Engine: close Interaction and Engine
+    Runtime->>Loader: close classloader
+    Runtime-->>Admin: drained or aborted

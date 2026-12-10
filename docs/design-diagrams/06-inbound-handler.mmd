@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant W as Wire or Akka mailbox
+    participant A as Scheme Behavior of Any
+    participant Q as Runtime mailbox
+    participant E as Engine Interaction
+    participant H as Scheme host library
+    participant R as reply ActorRef
+
+    W->>A: BridgeAsk or domain message
+    A->>Q: offer envelope and trace parent
+    Q->>E: invoke handle-message(msg)
+    E->>H: message-type-key, message-payload
+    E->>E: run Scheme body
+    alt handler replies
+        E->>H: return message or actor-reply
+        H->>R: BridgeReplyOk or domain reply
+    else handler fails
+        E->>A: failure classification
+        A->>A: STOP and retire route
+    end

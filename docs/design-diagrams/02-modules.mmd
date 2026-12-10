@@ -1,0 +1,18 @@
+flowchart TB
+    subgraph scheme_repo["parrot-scheme-jvm"]
+      core["core<br/>Engine Interaction Fiber NativeLibrary"]
+      akka_api["akka-api<br/>Java stable API and handles"]
+      akka_runtime["akka-runtime<br/>SchemeActorRuntime and codec"]
+    end
+    subgraph parrot_repo["parrot"]
+      protocol["parrot-protocol-jvm<br/>BridgeActor Wire Transport"]
+      scheme_parrot["scheme-parrot-interop<br/>path receptionist tracing deployment"]
+    end
+    app["Application or Parrot JVM gateway"]
+
+    akka_api --> core
+    akka_runtime --> akka_api
+    akka_runtime --> core
+    scheme_parrot --> akka_runtime
+    scheme_parrot --> protocol
+    app --> scheme_parrot

@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant S as Scheme actor
+    participant R as SchemeActorRuntime
+    participant B as BridgeActor
+    participant T as ParrotTransportExtension
+    participant P as Parrot actor system
+
+    S->>R: (parrot-ask path msg timeout-ms)
+    R->>T: route outbound request or local bridge
+    alt local JVM route
+        T->>B: BridgeActor.Ask
+        B->>B: resolve actor path
+    else remote Parrot route
+        T->>P: Wire ASK with correlation id
+    end
+    P-->>T: REPLY or REPLY_ERR
+    T-->>R: complete PendingToken
+    R-->>S: resume Scheme Fiber
