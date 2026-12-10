@@ -859,7 +859,7 @@ public interface SchemeParrotPort {
 
 `parrot-scheme-jvm` 全量 `mvn test` 通过：core 1308 项，akka-api 3 项，akka-runtime 24 项，cli 67 项，合计 1402 项，BUILD SUCCESS。
 
-`parrot/interop/jvm` 相关套件 43 项通过：`SchemeInteropSpec` 10 项、`SchemeWireSpec` 3 项、`SchemePathSpec` 2 项、`RegisteredDeliverySpec` 4 项、`BridgeAdminV2Spec` 24 项。
+`parrot/interop/jvm` 相关套件 44 项通过：`SchemeInteropSpec` 10 项、`SchemeWireSpec` 4 项、`SchemePathSpec` 2 项、`RegisteredDeliverySpec` 4 项、`BridgeAdminV2Spec` 24 项。
 
 关键覆盖点：同一条消息的所有回调在同一 owner thread；启动失败不发布句柄，handler 失败后路径退休且 `onStop` 只执行一次；父 actor 停止回收自有子 actor；mailbox 满时 ask/deliver 返回 overloaded；handler 失败或 stop 会释放排队回复和 executor；scheduler 触发与取消；Receptionist 注册、查找和 `Flow.Publisher` 事件流；trace parent 到达 handler；重复 start 被拒绝；远程 ASK 的 `/reply` correlation 与 trace 前缀；远程 TELL 带 `TELL_ACK`；`REPLY_ERR` 映射；TELL completion 与 ASK reply 的帧类型互不混用；不存在的本地路径不会被伪造成远程句柄；组件 deliver 完成回执。
 
@@ -869,8 +869,10 @@ public interface SchemeParrotPort {
 
 真实 mTLS 链路由测试 `real_rust_mtls_gateway_deploys_and_calls_a_scheme_component` 覆盖。Rust 对端使用 CA 签发的证书作为管理员与调用方，JVM 网关以 `scheme-mtls` 身份注册并完成 Scheme 组件的部署、ASK、Deliver 和停止。同一测试把网关节点改为 `other-identity` 而证书 CN 仍为 `scheme-mtls`，部署被拒绝，证明证书身份校验实际生效。网关子进程通过 `with_jvm_environment` 接收 TLS 材料路径，通过 `with_node_id` 固定节点身份，证书 CN 必须与该身份一致。
 
+断线恢复由 `SchemeWireSpec` 的 `the Scheme port recovers remote ASK after the peer connection is replaced` 覆盖。对端关闭第一条已握手的连接后，`ParrotTransportExtension` 的单一 owned reconnect chain 重新拨号并完成新握手，`ParrotSchemePort` 在替换后的连接上再次发出 ASK 并收到关联回复。
+
 `parrot/interop/jvm` 全量测试还有 12 个失败，原因统一是 Git submodule `docs` 未检出：`../../docs/vectors/*` 缺失。匿名克隆该私有 submodule 失败，这些失败没有涉及本轮代码路径。
 
 ### 19.3 尚未验证
 
-断线重连、跨进程 CausalTrace 传播、长时间性能与资源耗尽压测尚未在真实 Rust 对端上验证。TLS 已由单次真实进程测试覆盖，包括证书身份不匹配被拒绝的负例。TLS 证书与 CRL 轮换、长时间连接保持和 TLS 下的压力表现仍属于独立工作项。
+跨进程 CausalTrace 传播、长时间性能与资源耗尽压测尚未验证。TLS 已由单次真实进程测试覆盖，包括证书身份不匹配被拒绝的负例。断线重连已由真实 Netty 连接替换测试覆盖。TLS 证书与 CRL 轮换、长时间连接保持、断线期间未完成请求的端到端语义和 TLS 下的压力表现仍属于独立工作项。
