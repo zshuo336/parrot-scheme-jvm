@@ -857,14 +857,18 @@ public interface SchemeParrotPort {
 
 ### 19.2 测试证据
 
-`parrot-scheme-jvm` 全量 `mvn test` 通过：core 1308 项，akka-api 3 项，akka-runtime 19 项，cli 67 项，BUILD SUCCESS。
+`parrot-scheme-jvm` 全量 `mvn test` 通过：core 1308 项，akka-api 3 项，akka-runtime 24 项，cli 67 项，合计 1402 项，BUILD SUCCESS。
 
-`parrot/interop/jvm` 相关套件 42 项通过：`SchemeInteropSpec` 9 项、`SchemeWireSpec` 3 项、`SchemePathSpec` 2 项、`RegisteredDeliverySpec` 4 项、`BridgeAdminV2Spec` 24 项。
+`parrot/interop/jvm` 相关套件 43 项通过：`SchemeInteropSpec` 10 项、`SchemeWireSpec` 3 项、`SchemePathSpec` 2 项、`RegisteredDeliverySpec` 4 项、`BridgeAdminV2Spec` 24 项。
 
 关键覆盖点：同一条消息的所有回调在同一 owner thread；启动失败不发布句柄，handler 失败后路径退休且 `onStop` 只执行一次；父 actor 停止回收自有子 actor；mailbox 满时 ask/deliver 返回 overloaded；handler 失败或 stop 会释放排队回复和 executor；scheduler 触发与取消；Receptionist 注册、查找和 `Flow.Publisher` 事件流；trace parent 到达 handler；重复 start 被拒绝；远程 ASK 的 `/reply` correlation 与 trace 前缀；远程 TELL 带 `TELL_ACK`；`REPLY_ERR` 映射；TELL completion 与 ASK reply 的帧类型互不混用；不存在的本地路径不会被伪造成远程句柄；组件 deliver 完成回执。
+
+故障补充测试 `AkkaSchemeFaultTest` 5 项通过：ASK 超时后停止、退休句柄拒绝发送并从 runtime 快照异步移除、并发 ASK 每个只完成一次且回复归属唯一、无限 Scheme 循环由 instruction budget 终止、delivery receipt 恰好完成一次。
+
+真实 Rust 进程端到端测试通过。测试 `real_rust_process_deploys_and_calls_a_scheme_component` 由独立 Rust 进程启动生产 `ProcessGatewayFactory` 网关，经 Wire 路径部署 Scheme 组件，Rust 侧 ASK 得到 Scheme 回复，TELL/Deliver 完成回执，组件状态为 `running`，`stop_gateway` 正常停止。该测试也覆盖了 Rust `ComponentSpec.config` 以 TOML 编码传入 Scheme 源码的路径。
 
 `parrot/interop/jvm` 全量测试还有 12 个失败，原因统一是 Git submodule `docs` 未检出：`../../docs/vectors/*` 缺失。匿名克隆该私有 submodule 失败，这些失败没有涉及本轮代码路径。
 
 ### 19.3 尚未验证
 
-真实 Rust Parrot 进程作为对端的双向 ASK/TELL、TLS、重连、跨进程 CausalTrace、性能与资源耗尽压测。当前证据是 JVM 内真实 Netty 回环与手写 Wire 对端，不是 Rust 端到端。
+TLS peer identity、断线重连、跨进程 CausalTrace 传播、长时间性能与资源耗尽压测尚未在真实 Rust 对端上验证。JVM 回环、手写 Wire 对端与单次真实 Rust 进程测试覆盖了协议帧、生命周期和部署路径，上述边界仍属于独立工作项。
