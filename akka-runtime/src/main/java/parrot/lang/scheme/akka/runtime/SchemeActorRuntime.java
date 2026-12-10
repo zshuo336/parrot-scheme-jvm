@@ -58,7 +58,7 @@ public final class SchemeActorRuntime implements AutoCloseable {
         }).whenComplete((ignored, error) -> {
             if (error == null) {
                 state = ActorRuntimeState.RUNNING;
-                processor = CompletableFuture.runAsync(this::processLoop);
+                executor.execute(this::processLoop);
                 result.complete(null);
             } else {
                 state = ActorRuntimeState.FAILED;
@@ -102,10 +102,8 @@ public final class SchemeActorRuntime implements AutoCloseable {
                 state = ActorRuntimeState.BUSY;
                 CompletionStage<BehaviorDecision> decision;
                 try {
-                    decision = executor.message(envelope.message, () -> {
-                        ActorInvocation invocation = invocation(Optional.of(envelope.message), envelope.replyTarget);
-                        return spec.behavior().onMessage(invocation, envelope.message);
-                    });
+                    ActorInvocation invocation = invocation(Optional.of(envelope.message), envelope.replyTarget);
+                    decision = spec.behavior().onMessage(invocation, envelope.message);
                     BehaviorDecision result = decision.toCompletableFuture().join();
                     if (result != null && result.reply() != null)
                         reply(envelope.replyTarget, result.reply());

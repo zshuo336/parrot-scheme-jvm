@@ -46,6 +46,19 @@ public final class SchemeCallExecutor implements AutoCloseable {
         return submit(work);
     }
 
+    /** Runs a long-lived mailbox loop on the actor's owner thread. */
+    public void execute(Runnable task) {
+        Objects.requireNonNull(task, "task");
+        try {
+            owner.execute(() -> {
+                if (closed) return;
+                task.run();
+            });
+        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            // Retirement already closed the owner; there is no loop left to run.
+        }
+    }
+
     private <T> CompletionStage<T> submit(Supplier<CompletionStage<T>> work) {
         Objects.requireNonNull(work, "work");
         CompletableFuture<T> result = new CompletableFuture<>();

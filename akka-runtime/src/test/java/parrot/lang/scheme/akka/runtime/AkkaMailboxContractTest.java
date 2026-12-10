@@ -46,6 +46,27 @@ class AkkaMailboxContractTest {
         awaitCompleted("/user/blocked", 2);
     }
 
+    @Test void theMailboxLoopRunsOnTheOwnerThreadRatherThanAPublicPoolThread() throws Exception {
+        system = AkkaSchemeActorSystem.create("scheme-mailbox-thread");
+        ActorHandle actor = system.spawn("owner", behavior(), new SpawnOptions());
+        system.tell(actor, new SchemeMessage("test.v1", new byte[]{1}));
+        awaitCompleted("/user/owner", 1);
+        long ownerLoops = Thread.getAllStackTraces().entrySet().stream()
+                .filter(entry -> entry.getKey().getName().startsWith("scheme-actor-"))
+                .filter(entry -> java.util.Arrays.stream(entry.getValue())
+                        .anyMatch(frame -> frame.getClassName().endsWith("ActorMailbox")
+                                && frame.getMethodName().equals("take")))
+                .count();
+        long poolLoops = Thread.getAllStackTraces().entrySet().stream()
+                .filter(entry -> entry.getKey().getName().startsWith("ForkJoinPool.commonPool"))
+                .filter(entry -> java.util.Arrays.stream(entry.getValue())
+                        .anyMatch(frame -> frame.getClassName().endsWith("ActorMailbox")
+                                && frame.getMethodName().equals("take")))
+                .count();
+        assertEquals(1, ownerLoops, "the actor mailbox loop must park on its owner thread");
+        assertEquals(0, poolLoops, "no common-pool thread may block on an actor mailbox");
+    }
+
     @Test void aScheduledTimerIsCancelledWhenItsActorStops() throws Exception {
         system = AkkaSchemeActorSystem.create("scheme-scheduler-stop");
         ActorHandle actor = system.spawn("sink", behavior(), new SpawnOptions());

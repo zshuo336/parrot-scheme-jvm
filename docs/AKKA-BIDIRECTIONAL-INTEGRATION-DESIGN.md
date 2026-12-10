@@ -828,6 +828,8 @@ public interface SchemeParrotPort {
 ## 18. 关键设计决策
 
 * VM 与 Akka 之间使用单 actor 单 owner thread，避免违反 `Engine` 的线程归属约束。
+* 当前版本以每 actor 一个 owner 线程作为隔离边界。该模型把线程成本限定为每个活跃 Scheme actor 一条，适合数百到数千的实际常驻 actor，并在 runtime-06 探针中验证到 4000 个空载 actor。海量短生命周期 actor 更适合引入共享 worker 池和一个 actor 至多一个可迁移调度单元的改造。
+* mailbox 循环必须在该 actor 的 owner 线程上阻塞等待，不能占用 `ForkJoinPool.commonPool`。公共池线程被 mailbox 的 `take()` 阻塞会让池耗尽，造成其他 actor 无法获得空闲 worker。
 * 以 typed capability handle 替代 Scheme 直接反射 Java 对象，保证 API 可审计和可限权。
 * 使用显式 `typeKey + byte[]` 消息边界，兼容现有 BridgeActor 和 Wire 1.0。
 * 将异步 Akka 和 Parrot 调用映射到 `PendingToken`，保证超时、取消和 late completion 的一致性。
@@ -861,11 +863,11 @@ public interface SchemeParrotPort {
 
 ### 19.2 测试证据
 
-`parrot-scheme-jvm` 全量 `mvn test` 通过：core 1308 项，akka-api 6 项，akka-runtime 47 项，cli 67 项，合计 1428 项，BUILD SUCCESS。
+`parrot-scheme-jvm` 全量 `mvn test` 通过：core 1308 项，akka-api 6 项，akka-runtime 48 项，cli 67 项，合计 1429 项，BUILD SUCCESS。
 
 `parrot/interop/jvm` 相关套件 50 项通过：`SchemeInteropSpec` 13 项、`SchemeWireSpec` 6 项、`SchemePathSpec` 2 项、`RegisteredDeliverySpec` 4 项、`BridgeAdminV2Spec` 24 项。
 
-本轮补强的边界测试如下。`SchemeMessageBoundaryTest` 3 项固定消息大小、type key 和 trace 身份的精确边界。`BuiltinCodecBoundaryTest` 5 项固定 raw bytevector、UTF-8、未知 type key、canonical datum 和尾随数据行为。`CapabilityLifecycleTest` 4 项验证每 actor 独立的所有权，外来句柄、手写假句柄、registry 关闭和子 actor 退休都会失败。`SchemeResourceLimitTest` 5 项验证 actor 容量、失败启动不占额度、满载 TELL 进入 dead letter、ASK 返回 overloaded，以及 VM 分配额度与消息上限。`AkkaMailboxContractTest` 4 项验证阻塞 handler 不占用 Akka dispatcher、定时器随 actor 取消、Receptionist 注销和重复 stop 只执行一次 `onStop`。`SchemeDrainContractTest` 3 项验证排空期间新请求被拒绝、队列内工作完成、超时返回 TIMEOUT 且运行时退休。`SchemeActorScaleTest` 1 项验证 1、16、256 个 actor 的独立 mailbox。
+本轮补强的边界测试如下。`SchemeMessageBoundaryTest` 3 项固定消息大小、type key 和 trace 身份的精确边界。`BuiltinCodecBoundaryTest` 5 项固定 raw bytevector、UTF-8、未知 type key、canonical datum 和尾随数据行为。`CapabilityLifecycleTest` 4 项验证每 actor 独立的所有权，外来句柄、手写假句柄、registry 关闭和子 actor 退休都会失败。`SchemeResourceLimitTest` 5 项验证 actor 容量、失败启动不占额度、满载 TELL 进入 dead letter、ASK 返回 overloaded，以及 VM 分配额度与消息上限。`AkkaMailboxContractTest` 5 项验证阻塞 handler 不占用 Akka dispatcher、mailbox 循环停在 owner 线程而不占公共池、定时器随 actor 取消、Receptionist 注销和重复 stop 只执行一次 `onStop`。`SchemeDrainContractTest` 3 项验证排空期间新请求被拒绝、队列内工作完成、超时返回 TIMEOUT 且运行时退休。`SchemeActorScaleTest` 1 项验证 1、16、256 个 actor 的独立 mailbox。
 
 Parrot 端新增的动态子路径、trace 身份对照、Receptionist 注销、drain 后再次 ASK 得到 `ActorNotFound`、断线时 ASK 与 delivery 只得到 `ConnectionLost`、断线后立即拒绝、ASK 超时后迟到回复不改变终态，均已纳入上述 50 项。
 
@@ -876,6 +878,8 @@ Parrot 端新增的动态子路径、trace 身份对照、Receptionist 注销、
 持续负载测试发现并修复了一个真实缺陷。`SchemeActorRuntime.offer` 原先连续三次读取 volatile 状态字段来判断准入，生命周期迁移期间可能读到不一致的组合，把仍在运行的 actor 判为停止，返回 `cancelled:actor stopping`。修复改为一次快照判定。修复前两万条 ASK 负载下多次出现单条误拒，修复后连续 20 轮两万条消息全部通过，`akka-runtime` 新增回归测试 `sustainedAskLoadAdmitsEveryRequest`。
 
 排空测试也暴露了一处超时收尾缺陷。drain 超时原先仍在 `whenComplete` 回调里继续等待卡住的 handler，导致 runtime 和 route 残留。现在成功路径停止 actor，超时路径异步关闭 runtime，并新增 `a timed-out drain must not leave a live runtime behind` 断言。
+
+线程规模探针还发现 mailbox 循环原先通过 `CompletableFuture.runAsync` 运行，会在公共 `ForkJoinPool` 上永久阻塞一条线程。300 个 actor 时出现 300 条 owner 线程加 263 条公共池停放线程，只有 263 个 actor 完成。改为在 owner executor 上执行 mailbox 循环后，公共池阻塞消失，300、500、1000、2000、4000 个 actor 均全部完成，线程组只剩 owner 线程和 17 条 Akka、JVM 基础线程。
 
 本地负载探针 `SchemeAkkaLoadProbe` 在 Apple M2、8 核、macOS 14.6.1、OpenJDK 21 上测量。参数为 64 字节 payload、64 个并发 ASK、2 万条消息。五轮吞吐为 32037、33752、28829、30809、32313 条每秒，p50 为 1.05 至 1.18 毫秒，p95 为 3.35 至 4.68 毫秒，p99 为 5.2 至 13.41 毫秒。该数据仅描述这一台机器、这一消息形态下的本地 Akka 边界，不能外推为网络调用或生产容量。
 
