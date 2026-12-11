@@ -43,47 +43,24 @@ final class Records {
         final Value[] fields;
         Instance(Type type, List<Value> fields) { ResourceBudget.array(fields.size(),8); this.type = type; this.fields = fields.toArray(new Value[0]); }
     }
-    private final Map<String, Type> identities = new HashMap<>();
-    static void install(Map<String, Value.Procedure> bindings) { new Records().installInto(bindings); }
-    private void installInto(Map<String, Value.Procedure> b) {
-        put(b, "make-record-type-descriptor", 6, (a,s) -> {
-            Value.Sym name = symbol(a.get(0),s); Type parent = a.get(1) == Value.FALSE ? null : type(a.get(1),s);
-            Value uid = a.get(2); if (uid != Value.FALSE) symbol(uid,s);
-            boolean sealed = bool(a.get(3),s), opaque = bool(a.get(4),s);
-            if (parent != null && parent.sealed) throw assertion("Cannot extend a sealed record type",s);
-            if (!(a.get(5) instanceof Value.Vec)) throw assertion("Expected field specifier vector",s);
-            Value.Vec fields = (Value.Vec) a.get(5);
-            List<Value.Sym> names = new ArrayList<>(); List<Boolean> mutable = new ArrayList<>();
-            for (int i = 0; i < fields.length(); i++) {
-                List<Value> field = Value.properList(fields.ref(i),s);
-                if (field.size() != 2) throw assertion("Expected (mutable name) or (immutable name)",s);
-                String mode = symbol(field.get(0),s).name;
-                if (!mode.equals("mutable") && !mode.equals("immutable")) throw assertion("Invalid record field mode",s);
-                names.add(symbol(field.get(1),s)); mutable.add(mode.equals("mutable"));
-            }
-            Type previous = null;
-            if (uid != Value.FALSE) {
-                String key = ((Value.Sym)uid).name;
-                previous = identities.getOrDefault(key, Conditions.TYPES_BY_UID.get(key));
-            }
-            if (previous != null) {
-                if (previous.parent != parent || previous.sealed != sealed || previous.declaredOpaque != opaque
-                        || !previous.mutable.equals(mutable) || previous.names.size() != names.size())
-                    throw assertion("Incompatible nongenerative record declaration",s);
-                for (int i = 0; i < names.size(); i++) if (!previous.names.get(i).name.equals(names.get(i).name))
-                    throw assertion("Incompatible nongenerative record fields",s);
-                return previous;
-            }
-            Type result = new Type(name,parent,uid,sealed,opaque,names,mutable);
-            if (result.depth > 128 || result.total > 65536)
-                throw new Source.Error("restriction","Record descriptor limit exceeded",s);
-            if (uid != Value.FALSE) {
-                if (identities.size() >= MAX_REGISTERED_UIDS)
-                    throw new Source.Error("restriction", "Record UID registry limit exceeded", s);
-                identities.put(((Value.Sym) uid).name, result);
-            }
-            return result;
-        });
+    static final class Registry {
+        private Map<String, Type> identities;
+        Type find(String key) {
+            Type found = identities != null ? identities.get(key) : null;
+            return found != null ? found : Conditions.TYPES_BY_UID.get(key);
+        }
+        void register(String key, Type result, Source.Span span) {
+            if (identities == null) identities = new HashMap<>(4);
+            if (identities.size() >= MAX_REGISTERED_UIDS)
+                throw new Source.Error("restriction", "Record UID registry limit exceeded", span);
+            identities.put(key, result);
+        }
+    }
+    static void install(Map<String, Value.Procedure> bindings) {
+        installStateless(bindings);
+        installPerFiber(bindings);
+    }
+    static void installStateless(Map<String, Value.Procedure> b) {
         put(b, "record-type-descriptor?",1,(a,s) -> Value.bool(a.get(0) instanceof Type));
         put(b, "make-record-constructor-descriptor",3,(a,s) -> constructor(type(a.get(0),s),a.get(1),a.get(2),s));
         put(b, "%record-require-protocol",1,(a,s) -> Primitives.procedure(a.get(0),s));
@@ -135,7 +112,44 @@ final class Records {
             return new Instance(type,fields);
         });
     }
-    private Constructor constructor(Type type, Value parentValue, Value protocol, Source.Span s) {
+    static void installPerFiber(Map<String, Value.Procedure> bindings) {
+        Registry registry = new Registry();
+        installDynamic(bindings, () -> registry);
+    }
+    static void installDynamic(Map<String, Value.Procedure> b, java.util.function.Supplier<Registry> registrySupplier) {
+        put(b, "make-record-type-descriptor", 6, (a,s) -> {
+            Value.Sym name = symbol(a.get(0),s); Type parent = a.get(1) == Value.FALSE ? null : type(a.get(1),s);
+            Value uid = a.get(2); if (uid != Value.FALSE) symbol(uid,s);
+            boolean sealed = bool(a.get(3),s), opaque = bool(a.get(4),s);
+            if (parent != null && parent.sealed) throw assertion("Cannot extend a sealed record type",s);
+            if (!(a.get(5) instanceof Value.Vec)) throw assertion("Expected field specifier vector",s);
+            Value.Vec fields = (Value.Vec) a.get(5);
+            List<Value.Sym> names = new ArrayList<>(); List<Boolean> mutable = new ArrayList<>();
+            for (int i = 0; i < fields.length(); i++) {
+                List<Value> field = Value.properList(fields.ref(i),s);
+                if (field.size() != 2) throw assertion("Expected (mutable name) or (immutable name)",s);
+                String mode = symbol(field.get(0),s).name;
+                if (!mode.equals("mutable") && !mode.equals("immutable")) throw assertion("Invalid record field mode",s);
+                names.add(symbol(field.get(1),s)); mutable.add(mode.equals("mutable"));
+            }
+            Registry registry = registrySupplier.get();
+            Type previous = uid != Value.FALSE ? registry.find(((Value.Sym) uid).name) : null;
+            if (previous != null) {
+                if (previous.parent != parent || previous.sealed != sealed || previous.declaredOpaque != opaque
+                        || !previous.mutable.equals(mutable) || previous.names.size() != names.size())
+                    throw assertion("Incompatible nongenerative record declaration",s);
+                for (int i = 0; i < names.size(); i++) if (!previous.names.get(i).name.equals(names.get(i).name))
+                    throw assertion("Incompatible nongenerative record fields",s);
+                return previous;
+            }
+            Type result = new Type(name,parent,uid,sealed,opaque,names,mutable);
+            if (result.depth > 128 || result.total > 65536)
+                throw new Source.Error("restriction","Record descriptor limit exceeded",s);
+            if (uid != Value.FALSE) registry.register(((Value.Sym) uid).name, result, s);
+            return result;
+        });
+    }
+    private static Constructor constructor(Type type, Value parentValue, Value protocol, Source.Span s) {
         if (protocol != Value.FALSE) Primitives.procedure(protocol,s);
         if (parentValue != Value.FALSE && !(parentValue instanceof Constructor)) throw assertion("Expected parent constructor descriptor",s);
         Constructor parent = parentValue == Value.FALSE ? null : (Constructor)parentValue;

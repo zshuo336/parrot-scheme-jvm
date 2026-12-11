@@ -14,6 +14,50 @@ import java.util.function.Consumer;
 
 /** Each evaluation owns its state. Native code never calls Scheme recursively. */
 public final class Engine implements AutoCloseable {
+    private static final ThreadLocal<Fiber> ACTIVE_FIBER = new ThreadLocal<>();
+
+    static Fiber activeFiber() {
+        Fiber fiber = ACTIVE_FIBER.get();
+        if (fiber == null) throw new IllegalStateException("No active Scheme Fiber on this thread");
+        return fiber;
+    }
+    static Ports.Session activeSession() { return activeFiber().session(); }
+    static Records.Registry activeRecords() { return activeFiber().records(); }
+    static List<String> activeCommandLine() { return activeFiber().commandLine; }
+
+    /** Reusable compiled interaction bytecode shared read-only across independent Engines/actors. */
+    public static final class CompiledProgram {
+        final Libraries.Program base;
+        final Compiler.Code code;
+        final List<Compiler.Code> units;
+        final List<NativeLibrary> nativeLibraries;
+        final boolean shareable;
+        CompiledProgram(Libraries.Program base, Compiler.Code code, List<Compiler.Code> units,
+                        List<NativeLibrary> nativeLibraries) {
+            this.base = base;
+            this.code = code;
+            this.units = units;
+            this.nativeLibraries = nativeLibraries;
+            this.shareable = code.expansionVMs.isEmpty() && base.code.expansionVMs.isEmpty()
+                    && base.resolver.isShareable();
+        }
+        public boolean isShareable() { return shareable; }
+    }
+
+    /** Compiles an interactive Scheme script once so many actors can instantiate isolated Fibers from it. */
+    public static CompiledProgram compile(String name, String source, Map<String, String> librarySources,
+                                          List<NativeLibrary> nativeLibraries) {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(source, "source");
+        List<NativeLibrary> checked = NativeLibrary.checked(nativeLibraries);
+        Libraries.Program base = Libraries.compile("<repl-init>", "(values)", Map.copyOf(librarySources), checked,
+                text -> { }, null, new AtomicBoolean(), null);
+        Compiler.Code code = base.resolver.interaction(name, source, base.code);
+        List<Compiler.Code> units = new ArrayList<>(base.resolver.unitsFor(code));
+        units.add(code);
+        return new CompiledProgram(base, code, List.copyOf(units), checked);
+    }
+
     private final Consumer<String> output;
     private final HostIO io;
     private final Map<String, String> librarySources;
@@ -115,46 +159,96 @@ public final class Engine implements AutoCloseable {
             return values.get(0);
         }
     }
-    private static final class Cell {
+    static final class Cell {
         Value value = Value.UNSPECIFIED;
         boolean initialized;
-        Cell() { ResourceBudget.allocate(32); }
+        final boolean readOnly;
+        Cell() { ResourceBudget.allocate(32); this.readOnly = false; }
         Cell(Value value) { this(); this.value = value; initialized = true; }
+        private Cell(Value value, boolean readOnly) {
+            this.value = Objects.requireNonNull(value);
+            this.initialized = true;
+            this.readOnly = readOnly;
+        }
+        static Cell readOnly(Value value) { return new Cell(value, true); }
         Value get(Source.Span span) {
             if (!initialized) throw new Source.Error("uninitialized", "Binding used before initialization", span);
             return value;
         }
-        void set(Value value) { this.value = Objects.requireNonNull(value); initialized = true; }
+        void set(Value value) {
+            if (readOnly) throw new IllegalStateException("Cannot mutate shared read-only cell");
+            this.value = Objects.requireNonNull(value);
+            initialized = true;
+        }
     }
     /**
-     * A global environment with an immutable shared bootstrap and a per-evaluation
-     * overlay. Reads fall through to the shared bootstrap. Writes copy the cell
-     * into the overlay first, so one evaluation can never mutate another one.
+     * A global environment with an immutable shared table, optional fallback layer,
+     * and a per-evaluation copy-on-write overlay. Reads fall through
+     * local -> shared -> fallback -> primitiveScope. Writes always target local,
+     * promoting inherited cells before mutation so evaluations stay isolated.
      */
     static final class Globals extends java.util.AbstractMap<Object, Cell> {
-        private final Map<Object, Cell> shared;
+        private Map<Object, Cell> shared;
+        private final Map<Object, Cell> extraShared;
         private final Globals primitiveScope;
-        private final Map<Object, Cell> local = new HashMap<>();
+        private final Globals fallback;
+        private final boolean hideInternal;
+        private Map<Object, Cell> local;
 
-        Globals(Map<Object, Cell> shared) { this(shared, null); }
+        Globals(Map<Object, Cell> shared) { this(shared, null, null, false); }
 
         Globals(Map<Object, Cell> shared, Globals primitiveScope) {
+            this(shared, primitiveScope, null, false);
+        }
+
+        Globals(Map<Object, Cell> shared, Globals primitiveScope, Globals fallback, boolean hideInternal) {
+            this(shared, Map.of(), primitiveScope, fallback, hideInternal, null);
+        }
+
+        private Globals(Map<Object, Cell> shared, Map<Object, Cell> extraShared, Globals primitiveScope,
+                        Globals fallback, boolean hideInternal, Map<Object, Cell> local) {
             this.shared = shared;
+            this.extraShared = extraShared;
             this.primitiveScope = primitiveScope;
+            this.fallback = fallback;
+            this.hideInternal = hideInternal;
+            this.local = local;
+        }
+
+        void freezeShared(Map<Object, Cell> immutable) {
+            this.shared = immutable;
+        }
+
+        private Map<Object, Cell> writableLocal() {
+            if (local == null) local = new HashMap<>(4);
+            return local;
         }
 
         /** Copies the alias table while sharing every cell, as eval environments require. */
         Globals snapshot() {
-            Globals copy = new Globals(shared, primitiveScope);
-            copy.local.putAll(local);
-            return copy;
+            Map<Object, Cell> copiedLocal = (local == null || local.isEmpty()) ? null : new HashMap<>(local);
+            return new Globals(shared, extraShared, primitiveScope, fallback, hideInternal, copiedLocal);
+        }
+
+        private static boolean isInternalName(Object key) {
+            return key instanceof String && ((String) key).startsWith("%");
         }
 
         @Override public Cell get(Object key) {
-            Cell cell = local.get(key);
+            Cell cell = local != null ? local.get(key) : null;
             if (cell != null) return cell;
-            cell = shared.get(key);
-            if (cell != null) return cell;
+            if (!hideInternal || !isInternalName(key)) {
+                if (!extraShared.isEmpty()) {
+                    cell = extraShared.get(key);
+                    if (cell != null) return cell;
+                }
+                cell = shared.get(key);
+                if (cell != null) return cell;
+                if (fallback != null) {
+                    cell = fallback.get(key);
+                    if (cell != null) return cell;
+                }
+            }
             if (primitiveScope != null && key instanceof Binding) {
                 String primitive = ((Binding) key).primitive;
                 if (primitive != null) return primitiveScope.get(primitive);
@@ -163,35 +257,56 @@ public final class Engine implements AutoCloseable {
         }
 
         @Override public boolean containsKey(Object key) { return get(key) != null; }
-        @Override public Cell put(Object key, Cell value) { return local.put(key, value); }
+        @Override public Cell put(Object key, Cell value) { return writableLocal().put(key, value); }
 
         @Override public Cell putIfAbsent(Object key, Cell value) {
             Cell existing = get(key);
-            return existing != null ? existing : local.put(key, value);
+            return existing != null ? existing : writableLocal().put(key, value);
         }
 
-        @Override public Cell computeIfAbsent(Object key, java.util.function.Function<Object, Cell> mapping) {
+        @Override public Cell computeIfAbsent(
+                Object key, java.util.function.Function<? super Object, ? extends Cell> mapping) {
             Cell existing = get(key);
-            return existing != null ? existing : local.computeIfAbsent(key, mapping);
+            return existing != null ? existing : writableLocal().computeIfAbsent(key, mapping);
         }
 
-        /** Returns the overlay cell a definition or assignment must create or mutate. */
-        Cell define(Object key) { return local.computeIfAbsent(key, unused -> new Cell()); }
+        /** Returns the overlay cell a definition must create or update. */
+        Cell define(Object key) { return writableLocal().computeIfAbsent(key, unused -> new Cell()); }
 
-        /** Promotes a shared cell into this overlay before a set! mutates it. */
+        /** Promotes an inherited cell into this overlay before a set! mutates it. */
         Cell writable(Object key) {
-            Cell cell = local.get(key);
+            Cell cell = local != null ? local.get(key) : null;
             if (cell != null) return cell;
             Cell inherited = get(key);
             if (inherited == null) return null;
             Cell promoted = inherited.initialized ? new Cell(inherited.value) : new Cell();
-            local.put(key, promoted);
+            writableLocal().put(key, promoted);
             return promoted;
         }
 
+        private void collect(Map<Object, Cell> into, boolean skipInternal) {
+            if (fallback != null) fallback.collect(into, skipInternal || hideInternal);
+            for (Map.Entry<Object, Cell> entry : shared.entrySet()) {
+                if (!(skipInternal || hideInternal) || !isInternalName(entry.getKey()))
+                    into.put(entry.getKey(), entry.getValue());
+            }
+            if (!extraShared.isEmpty()) {
+                for (Map.Entry<Object, Cell> entry : extraShared.entrySet()) {
+                    if (!(skipInternal || hideInternal) || !isInternalName(entry.getKey()))
+                        into.put(entry.getKey(), entry.getValue());
+                }
+            }
+            if (local != null) {
+                for (Map.Entry<Object, Cell> entry : local.entrySet()) {
+                    if (!skipInternal || !isInternalName(entry.getKey()))
+                        into.put(entry.getKey(), entry.getValue());
+                }
+            }
+        }
+
         @Override public java.util.Set<Entry<Object, Cell>> entrySet() {
-            Map<Object, Cell> merged = new java.util.LinkedHashMap<>(shared);
-            merged.putAll(local);
+            Map<Object, Cell> merged = new java.util.LinkedHashMap<>();
+            collect(merged, false);
             return merged.entrySet();
         }
     }
@@ -281,20 +396,14 @@ public final class Engine implements AutoCloseable {
     }
     private static final class StartUser implements Target {
         final Libraries.Program program;
-        final Map<Object, Cell> bootstrap;
-        final java.util.Set<String> visible;
-        StartUser(Libraries.Program program, Map<Object, Cell> bootstrap) {
-            this.program = program; this.bootstrap = bootstrap; visible = new java.util.HashSet<>();
-            for (Object key : bootstrap.keySet()) if (!((String)key).startsWith("%")) visible.add((String) key);
-            visible.addAll(Bootstrap.EXPORTS);
-        }
+        StartUser(Libraries.Program program) { this.program = program; }
     }
     private static final class StartCode implements Target {
         final Compiler.Code code;
-        final Map<Object, Cell> globals;
+        final Globals globals;
         final boolean library;
-        StartCode(Compiler.Code code, Map<Object, Cell> globals) { this(code,globals,false); }
-        StartCode(Compiler.Code code,Map<Object,Cell> globals,boolean library) { this.code=code; this.globals=globals; this.library=library; }
+        StartCode(Compiler.Code code, Globals globals) { this(code,globals,false); }
+        StartCode(Compiler.Code code,Globals globals,boolean library) { this.code=code; this.globals=globals; this.library=library; }
     }
     private static final class UnitReady implements Target {
         final Compiler.Code code;
@@ -389,6 +498,70 @@ public final class Engine implements AutoCloseable {
         final Control control;
         ControlProcedure(Control control) { this.control = control; }
     }
+    static final Map<Object, Cell> STATIC_GLOBALS = buildStaticGlobals();
+    static final Globals STATIC_ROOT_GLOBALS = new Globals(STATIC_GLOBALS, Map.of(), null, null, false, null);
+    private static Map<Object, Cell> buildStaticGlobals() {
+        try (ResourceBudget.Scope ignored = ResourceBudget.suspend()) {
+            Map<Object, Cell> result = new HashMap<>(1024);
+            Primitives.shared().forEach((key, proc) -> result.put(key, Cell.readOnly(proc)));
+            Map<String, Value.Procedure> dynamic = new HashMap<>(32);
+            Ports.installSession(dynamic, Engine::activeSession);
+            Records.installDynamic(dynamic, Engine::activeRecords);
+            dynamic.put("command-line", new Primitives.Native(0, 0, (a, s) -> {
+                List<String> arguments = Engine.activeCommandLine();
+                List<Value> strings = new ArrayList<>(arguments.size());
+                for (String arg : arguments) strings.add(new Value.Str(arg, true));
+                return Value.list(strings, true);
+            }));
+            dynamic.forEach((key, proc) -> result.put(key, Cell.readOnly(proc)));
+            result.put("apply", Cell.readOnly(new ControlProcedure(Control.APPLY)));
+            result.put("values", Cell.readOnly(new ControlProcedure(Control.VALUES)));
+            result.put("call-with-values", Cell.readOnly(new ControlProcedure(Control.CALL_WITH_VALUES)));
+            Cell cc = Cell.readOnly(new ControlProcedure(Control.CALL_CC));
+            result.put("call/cc", cc);
+            result.put("call-with-current-continuation", cc);
+            result.put("dynamic-wind", Cell.readOnly(new ControlProcedure(Control.DYNAMIC_WIND)));
+            result.put("with-exception-handler", Cell.readOnly(new ControlProcedure(Control.WITH_HANDLER)));
+            result.put("raise", Cell.readOnly(new ControlProcedure(Control.RAISE)));
+            result.put("raise-continuable", Cell.readOnly(new ControlProcedure(Control.RAISE_CONTINUABLE)));
+            result.put("error", Cell.readOnly(new ControlProcedure(Control.ERROR)));
+            result.put("assertion-violation", Cell.readOnly(new ControlProcedure(Control.ASSERTION_VIOLATION)));
+            result.put("environment", Cell.readOnly(new ControlProcedure(Control.ENVIRONMENT)));
+            result.put("eval", Cell.readOnly(new ControlProcedure(Control.EVAL)));
+            result.put("null-environment", Cell.readOnly(new ControlProcedure(Control.NULL_ENVIRONMENT)));
+            result.put("scheme-report-environment", Cell.readOnly(new ControlProcedure(Control.REPORT_ENVIRONMENT)));
+
+            Globals staticScope = new Globals(result, Map.of(), null, null, false, null);
+            Env staticEnv = new Env(staticScope);
+            List<Value> stack = new ArrayList<>(8);
+            for (Compiler.Instruction instruction : Bootstrap.CODE.instructions) {
+                switch (instruction.op) {
+                    case CONST: stack.add((Value) instruction.arg); break;
+                    case CLOSURE: stack.add(new Closure((Compiler.Code) instruction.arg, staticEnv)); break;
+                    case CASE_LAMBDA: {
+                        int count = (Integer) instruction.arg;
+                        List<Closure> clauses = new ArrayList<>(count);
+                        for (int i = 0; i < count; i++) clauses.add((Closure) stack.remove(stack.size() - 1));
+                        Collections.reverse(clauses);
+                        stack.add(new CaseClosure(clauses));
+                        break;
+                    }
+                    case DEFINE: {
+                        Value value = stack.remove(stack.size() - 1);
+                        result.put(instruction.arg, Cell.readOnly(value));
+                        stack.add(Value.UNSPECIFIED);
+                        break;
+                    }
+                    case POP: stack.remove(stack.size() - 1); break;
+                    case RETURN: break;
+                    default: throw new IllegalStateException("Unsupported static bootstrap op: " + instruction.op);
+                }
+            }
+            Map<Object, Cell> frozen = Map.copyOf(result);
+            staticScope.freezeShared(frozen);
+            return frozen;
+        }
+    }
 
     public Result evaluate(String name, String text) {
         return evaluate(name, text, 10_000_000, new AtomicBoolean());
@@ -425,13 +598,43 @@ public final class Engine implements AutoCloseable {
         if(closed || dispatching || interactions.size()>=4 || fibers.size()>=4)throw new IllegalStateException("Interaction unavailable");
         Interaction interaction=new Interaction(cancelled); interactions.add(interaction); return interaction;
     }
+    /** Creates an interaction initialized directly from a shared compiled program. */
+    public Interaction interaction(CompiledProgram initial, long instructionBudget) {
+        Objects.requireNonNull(initial, "initial");
+        NativeLibrary.checkEntry(); checkOwner();
+        if(closed || dispatching || interactions.size()>=4 || fibers.size()>=4)throw new IllegalStateException("Interaction unavailable");
+        Interaction interaction=new Interaction(initial, instructionBudget); interactions.add(interaction); return interaction;
+    }
     public final class Interaction implements AutoCloseable {
         private final Fiber fiber;
         private Compiler.Code syntax;
         private boolean disposed;
         private long limit=10_000_000;
-        private final Debugger debugger=new Debugger();
+        private Debugger debugger;
         private final boolean ownsCancellation;
+        private Interaction(CompiledProgram initial, long instructionBudget) {
+            if(instructionBudget<1 || instructionBudget>1_000_000_000L)
+                throw new IllegalArgumentException("Budget must be 1..1000000000");
+            ownsCancellation=true;
+            limit=instructionBudget;
+            ResourceBudget resources=new ResourceBudget(resourceLimits,new Source.Span("<actor>",0,0,1,1));
+            try(ResourceBudget.Scope ignored=ResourceBudget.enter(resources,()->resources.fallback())) {
+                AtomicBoolean cancellation=new AtomicBoolean();
+                fiber=new Fiber(initial.base,initial.units,initial.code,limit,cancellation,List.of("<actor>"),System::nanoTime,false,true,initial.shareable);
+                fibers.add(fiber);
+                while(!fiber.isTerminal()) {
+                    if(fiber.runSlice(4096)==FiberState.WAITING)fiber.awaitCompletion();
+                }
+                try { fiber.result(); }
+                catch(RuntimeException|Error error) {
+                    try { fiber.closeSession(); } catch(RuntimeException|Error cleanup) { error.addSuppressed(cleanup); }
+                    try { fiber.closeExpansions(); } catch(RuntimeException|Error cleanup) { error.addSuppressed(cleanup); }
+                    throw error;
+                }
+                syntax=initial.code;
+                fiber.interactionCode=initial.code;
+            }
+        }
         private Interaction(AtomicBoolean externalCancellation) {
             ownsCancellation=externalCancellation==null;
             ResourceBudget resources=new ResourceBudget(resourceLimits,new Source.Span("<repl>",0,0,1,1));
@@ -439,23 +642,27 @@ public final class Engine implements AutoCloseable {
             AtomicBoolean cancellation=ownsCancellation ? new AtomicBoolean() : externalCancellation;
             List<String> arguments=checkedArguments(List.of("<repl>"));
             Libraries.Program program=compileProgram("<repl-init>","(values)",limit,cancellation);
-            fiber=new Fiber(program,limit,cancellation,arguments,System::nanoTime,false,true);
+            fiber=new Fiber(program,limit,cancellation,arguments,System::nanoTime,false,true,false);
             fibers.add(fiber);
             while(!fiber.isTerminal())fiber.runSlice(4096);
             try { fiber.result(); }
             catch(RuntimeException|Error error) {
-                try { fiber.session.close(); } catch(RuntimeException|Error cleanup) { error.addSuppressed(cleanup); }
+                try { fiber.closeSession(); } catch(RuntimeException|Error cleanup) { error.addSuppressed(cleanup); }
                 try { fiber.closeExpansions(); } catch(RuntimeException|Error cleanup) { error.addSuppressed(cleanup); }
                 throw error;
             }
-            syntax=program.code; fiber.debugger=debugger;
+            syntax=program.code;
             }
         }
         private void check() {
             NativeLibrary.checkEntry(); checkOwner();
             if(disposed || closed || dispatching)throw new IllegalStateException("Interaction is closed or dispatching");
         }
-        public Debugger debugger() { check(); return debugger; }
+        public Debugger debugger() {
+            check();
+            if(debugger==null) { debugger=new Debugger(); fiber.debugger=debugger; }
+            return debugger;
+        }
         public FiberState state() { check(); return fiber.state(); }
         public boolean isTerminal() { check(); return fiber.isTerminal(); }
         public void budget(long instructions) {
@@ -478,7 +685,7 @@ public final class Engine implements AutoCloseable {
             }
         }
         public String readLine() {
-            check(); StringBuilder line=new StringBuilder(); Ports.Port input=fiber.session.consoleInput;
+            check(); StringBuilder line=new StringBuilder(); Ports.Port input=fiber.session().consoleInput();
             while(true) {
                 int scalar=input.take(fiber.span);
                 if(scalar<0)return line.length()==0 ? null : line.toString();
@@ -526,7 +733,7 @@ public final class Engine implements AutoCloseable {
             fiber.budget=Math.addExact(fiber.steps,limit); fiber.state=FiberState.READY;
             for(int i=units.size()-1;i>=1;i--)fiber.targets.push(new StartCode(units.get(i),fiber.userGlobals,i<units.size()-1));
             fiber.enterCode(new StartCode(units.get(0),fiber.userGlobals,units.size()>1));
-            fibers.add(fiber); debugger.submitted();
+            fibers.add(fiber); if(debugger!=null)debugger.submitted();
             }
         }
         public FiberState pump(long instructions) { check(); return fiber.runSlice(instructions); }
@@ -535,7 +742,7 @@ public final class Engine implements AutoCloseable {
         public Result evaluate(String name,String source) {
             start(name,source);
             while(!fiber.isTerminal()) {
-                if(debugger.paused())throw new IllegalStateException("Debugger paused; resume using pump");
+                if(debugger!=null && debugger.paused())throw new IllegalStateException("Debugger paused; resume using pump");
                 if(pump(4096)==FiberState.WAITING)fiber.awaitCompletion();
             }
             return result();
@@ -556,9 +763,9 @@ public final class Engine implements AutoCloseable {
                 fiber.args=List.copyOf(arguments); fiber.delivered=null; fiber.wind=null; fiber.handlers=null;
                 fiber.result=null; fiber.failure=null; fiber.released=false; fiber.failureFrames=List.of();
                 fiber.budget=Math.addExact(fiber.steps,limit); fiber.state=FiberState.READY;
-                fibers.add(fiber); debugger.submitted();
+                fibers.add(fiber); if(debugger!=null)debugger.submitted();
                 while(!fiber.isTerminal()) {
-                    if(debugger.paused())throw new IllegalStateException("Debugger paused; resume using pump");
+                    if(debugger!=null && debugger.paused())throw new IllegalStateException("Debugger paused; resume using pump");
                     if(pump(4096)==FiberState.WAITING)fiber.awaitCompletion();
                 }
                 return result();
@@ -566,7 +773,7 @@ public final class Engine implements AutoCloseable {
         }
         public Debugger.Snapshot snapshot() {
             check();
-            return fiber.failure!=null && debugger.failureSnapshot()!=null ? debugger.failureSnapshot() : fiber.debugSnapshot(null);
+            return fiber.failure!=null && debugger!=null && debugger.failureSnapshot()!=null ? debugger.failureSnapshot() : fiber.debugSnapshot(null);
         }
         public Debugger.Event event() { check(); return fiber.debugEvent(); }
         public String inspect(String name,int frame) {
@@ -590,7 +797,7 @@ public final class Engine implements AutoCloseable {
             if(dispatching)throw new IllegalStateException("Cannot close an interaction during dispatch");
             disposed=true; Throwable error=null;
             try { fiber.close(); } catch(RuntimeException|Error failure) { error=failure; }
-            try { fiber.session.close(); } catch(RuntimeException|Error failure) { error=mergeFailure(error,failure); }
+            try { fiber.closeSession(); } catch(RuntimeException|Error failure) { error=mergeFailure(error,failure); }
             try { fiber.closeExpansions(); } catch(RuntimeException|Error failure) { error=mergeFailure(error,failure); }
             interactions.remove(this);
             if(error!=null)throwFailure(error);
@@ -778,7 +985,7 @@ public final class Engine implements AutoCloseable {
         private void closeOwned() {
             if(closed)return; closed=true; Throwable failure=null;
             try { engine.close(); } catch(RuntimeException|Error error) { failure=error; }
-            try { fiber.session.close(); } catch(RuntimeException|Error error) { failure=mergeFailure(failure,error); }
+            try { fiber.closeSession(); } catch(RuntimeException|Error error) { failure=mergeFailure(failure,error); }
             try { fiber.closeExpansions(); } catch(RuntimeException|Error error) { failure=mergeFailure(failure,error); }
             if(failure!=null)throwFailure(failure);
         }
@@ -793,19 +1000,23 @@ public final class Engine implements AutoCloseable {
         private final Libraries.Program program;
         private final ResourceBudget resources;
         private final Compiler.Code code;
-        private final Ports.Session session;
+        private Ports.Session session;
+        private Records.Registry records;
+        private final List<String> commandLine;
         private final boolean retainExpansionResources;
         private final boolean interactive;
+        private final boolean sharedProgram;
         private Compiler.Code interactionCode;
         private Debugger debugger;
         private List<Frame> failureFrames=List.of();
-        private final Map<Object,Cell> globals=new HashMap<>(), userGlobals=new HashMap<>();
+        private final Globals globals;
+        private final Globals userGlobals;
         private final Object owner=new Object();
         private Object activation;
-        private final Deque<Expansion.Activation> expansionActivations=new ArrayDeque<>();
-        private final java.util.Set<Compiler.Code> knownUnits=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-        private final Map<Compiler.Code,Boolean> invocations=new java.util.IdentityHashMap<>();
-        private final List<Throwable> cleanupFailures=new ArrayList<>();
+        private final Deque<Expansion.Activation> expansionActivations=new ArrayDeque<>(2);
+        private final java.util.Set<Compiler.Code> knownUnits=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>(4));
+        private final Map<Compiler.Code,Boolean> invocations=new java.util.IdentityHashMap<>(4);
+        private final List<Throwable> cleanupFailures=new ArrayList<>(0);
         private Targets targets=new Targets();
         private Frame current;
         private Value.Procedure scheduled;
@@ -824,53 +1035,73 @@ public final class Engine implements AutoCloseable {
 
         private Fiber(Libraries.Program program,long budget,AtomicBoolean cancelled,List<String> commandLine,java.util.function.LongSupplier clock,
                 boolean retainExpansionResources) {
-            this(program,budget,cancelled,commandLine,clock,retainExpansionResources,false);
+            this(program,budget,cancelled,commandLine,clock,retainExpansionResources,false,false);
         }
         private Fiber(Libraries.Program program,long budget,AtomicBoolean cancelled,List<String> commandLine,java.util.function.LongSupplier clock,
-                boolean retainExpansionResources,boolean interactive) {
+                boolean retainExpansionResources,boolean interactive,boolean sharedProgram) {
+            this(program, null, program.code, budget, cancelled, commandLine, clock, retainExpansionResources, interactive, sharedProgram);
+        }
+        private Fiber(Libraries.Program program,List<Compiler.Code> precompiledUnits,Compiler.Code entryCode,long budget,AtomicBoolean cancelled,List<String> commandLine,java.util.function.LongSupplier clock,
+                boolean retainExpansionResources,boolean interactive,boolean sharedProgram) {
         if (budget <= 0) throw new IllegalArgumentException("Instruction budget must be positive");
         this.resources=ResourceBudget.current()==null
             ? new ResourceBudget(resourceLimits,new Source.Span("<expansion>",0,0,1,1)) : ResourceBudget.current();
         this.budget=budget; this.cancelled=Objects.requireNonNull(cancelled); this.clock=Objects.requireNonNull(clock);
         // Public entry points validate and freeze arguments before acquiring expansion resources.
-        List<String> arguments=commandLine;
-        this.program=program; this.retainExpansionResources=retainExpansionResources; this.interactive=interactive;
-        code = program.code;
-        try { session=new Ports.Session(output,io,program.resolver.workingDirectory); }
-        catch(RuntimeException|Error failure) {
-            try { closeExpansions(); } catch(RuntimeException|Error cleanup) { throwFailure(mergeFailure(failure,cleanup)); }
-            throw failure;
+        this.commandLine=commandLine;
+        this.program=program; this.retainExpansionResources=retainExpansionResources;
+        this.interactive=interactive; this.sharedProgram=sharedProgram;
+        code = entryCode;
+        if (io != null) {
+            try { session=new Ports.Session(output,io,program.resolver.workingDirectory); }
+            catch(RuntimeException|Error failure) {
+                try { closeExpansions(); } catch(RuntimeException|Error cleanup) { throwFailure(mergeFailure(failure,cleanup)); }
+                throw failure;
+            }
         }
         try {
-        Primitives.create(session).forEach((key, proc) -> globals.put(key, new Cell(proc)));
-        for(NativeLibrary library:nativeLibraries)library.procedures(cancelled).forEach((key,proc)->globals.put(key,new Cell(proc)));
-        globals.put("apply", new Cell(new ControlProcedure(Control.APPLY)));
-        globals.put("values", new Cell(new ControlProcedure(Control.VALUES)));
-        globals.put("call-with-values", new Cell(new ControlProcedure(Control.CALL_WITH_VALUES)));
-        Value cc = new ControlProcedure(Control.CALL_CC);
-        globals.put("call/cc", new Cell(cc)); globals.put("call-with-current-continuation", new Cell(cc));
-        globals.put("dynamic-wind", new Cell(new ControlProcedure(Control.DYNAMIC_WIND)));
-        globals.put("with-exception-handler", new Cell(new ControlProcedure(Control.WITH_HANDLER)));
-        globals.put("raise", new Cell(new ControlProcedure(Control.RAISE)));
-        globals.put("raise-continuable", new Cell(new ControlProcedure(Control.RAISE_CONTINUABLE)));
-        globals.put("error", new Cell(new ControlProcedure(Control.ERROR)));
-        globals.put("assertion-violation", new Cell(new ControlProcedure(Control.ASSERTION_VIOLATION)));
-        globals.put("environment",new Cell(new ControlProcedure(Control.ENVIRONMENT)));
-        globals.put("eval",new Cell(new ControlProcedure(Control.EVAL)));
-        globals.put("null-environment",new Cell(new ControlProcedure(Control.NULL_ENVIRONMENT)));
-        globals.put("scheme-report-environment",new Cell(new ControlProcedure(Control.REPORT_ENVIRONMENT)));
-        globals.put("command-line",new Cell(new Primitives.Native(0,0,(a,s)-> {
-            List<Value> strings=new ArrayList<>(); for(String arg:arguments)strings.add(new Value.Str(arg,true));
-            return Value.list(strings,true);
-        })));
-        targets.push(new StartUser(program, globals));
-        current = new Frame(Bootstrap.CODE, new Env(globals));
-        span = code.instructions.get(0).span;
+            if (nativeLibraries.isEmpty()) {
+                this.globals = STATIC_ROOT_GLOBALS;
+            } else if (nativeLibraries.size() == 1) {
+                this.globals = new Globals(STATIC_GLOBALS, nativeLibraries.get(0).cells(), null, null, false, null);
+            } else {
+                Map<Object, Cell> merged = new HashMap<>();
+                for (NativeLibrary library : nativeLibraries) merged.putAll(library.cells());
+                this.globals = new Globals(STATIC_GLOBALS, Map.copyOf(merged), null, null, false, null);
+            }
+            this.userGlobals = program.code.strict
+                    ? new Globals(Map.of(), this.globals, null, false)
+                    : new Globals(Map.of(), this.globals, this.globals, true);
+            List<Compiler.Code> units;
+            if (precompiledUnits != null) {
+                units = precompiledUnits;
+            } else {
+                units = new ArrayList<>(program.initializers.size() + 1);
+                units.addAll(program.initializers);
+                units.add(program.code);
+            }
+            knownUnits.addAll(units);
+            span = code.instructions.get(0).span;
+            installGlobals(units, userGlobals, globals, span);
+            for (int i = units.size() - 1; i >= 1; i--)
+                targets.push(new StartCode(units.get(i), userGlobals, i < units.size() - 1));
+            enterCode(new StartCode(units.get(0), userGlobals, units.size() > 1));
         } catch(RuntimeException|Error error) {
-            try { session.close(); } catch(RuntimeException|Error cleanup) { error.addSuppressed(cleanup); }
+            try { closeSession(); } catch(RuntimeException|Error cleanup) { error.addSuppressed(cleanup); }
             try { closeExpansions(); } catch(RuntimeException|Error cleanup) { error.addSuppressed(cleanup); }
             throw error;
         }
+        }
+        Ports.Session session() {
+            if (session == null) session = new Ports.Session(output, io, program.resolver.workingDirectory);
+            return session;
+        }
+        void closeSession() {
+            if (session != null) session.close();
+        }
+        Records.Registry records() {
+            if (records == null) records = new Records.Registry();
+            return records;
         }
 
         public FiberState state() { return state; }
@@ -1090,6 +1321,8 @@ public final class Engine implements AutoCloseable {
         if(isTerminal())return state;
         dispatching=true; state=FiberState.RUNNING;
         long sliceSteps=0;
+        Fiber previousFiber = ACTIVE_FIBER.get();
+        ACTIVE_FIBER.set(this);
         try {
             while (true) {
                 if (cancelled.get()) throw new Source.Error("cancelled", "Execution cancelled", span);
@@ -1119,12 +1352,10 @@ public final class Engine implements AutoCloseable {
                     if (targets.isEmpty()) { finish(new Result(delivered.values,steps,maxFrames,null,resources.usage()),null); return state; }
                     Target target = targets.pop();
                     if (target instanceof StartUser) {
-                        StartUser start = (StartUser) target; Map<Object, Cell> user = userGlobals;
+                        StartUser start = (StartUser) target; Globals user = userGlobals;
                         List<Compiler.Code> units = new ArrayList<>(start.program.initializers); units.add(start.program.code);
                         knownUnits.addAll(units);
-                        if (!start.program.code.strict)
-                            for (String nameToCopy : start.visible) user.put(nameToCopy, new Cell(start.bootstrap.get(nameToCopy).get(span)));
-                        installGlobals(units,user,start.bootstrap,span);
+                        installGlobals(units, user, globals, span);
                         for (int i = units.size() - 1; i >= 1; i--) targets.push(new StartCode(units.get(i), user,i<units.size()-1));
                         enterCode(new StartCode(units.get(0),user,units.size()>1));
                     } else if (target instanceof StartCode) {
@@ -1233,6 +1464,8 @@ public final class Engine implements AutoCloseable {
                             }
                             throw error;
                         } finally { context.seal(); }
+                    } else if (procedure instanceof NativeLibrary.SyncProcedure) {
+                        delivered = new Bundle(((NativeLibrary.SyncProcedure) procedure).call(args, span, cancelled));
                     } else if (procedure instanceof Primitives.Multiple) {
                         try(RuntimeChecks.Scope checks=RuntimeChecks.enter(cancelled::get,()->span)) {
                             RuntimeChecks.check(); delivered = new Bundle(((Primitives.Multiple) procedure).call(args, span)); RuntimeChecks.check();
@@ -1302,7 +1535,7 @@ public final class Engine implements AutoCloseable {
                                 List<Compiler.Code> dependencies=uninitialized(program.resolver.unitsFor(evaluated));
                                 knownUnits.addAll(dependencies);
                                 installGlobals(dependencies,userGlobals,globals,span);
-                                Map<Object,Cell> evaluationGlobals=new HashMap<>(userGlobals);
+                                Globals evaluationGlobals = userGlobals.snapshot();
                                 // Frames, escaped closures and continuations retain the code they use.
                                 // The resolver owns its macro expansion resources.
                                 installGlobals(List.of(evaluated),evaluationGlobals,globals,span);
@@ -1385,14 +1618,14 @@ public final class Engine implements AutoCloseable {
                     }
                     case DEFINE: {
                         Value value = current.single(span);
-                        Cell cell = current.env.globals.computeIfAbsent(instruction.arg, key -> new Cell());
+                        Cell cell = current.env.globals.define(instruction.arg);
                         if (instruction.arg instanceof Binding && cell.initialized)
                             throw new Source.Error("assertion", "Library or program initializer invoked more than once", span);
                         cell.set(value);
                         current.push(Value.UNSPECIFIED); break;
                     }
                     case SET: {
-                        Cell cell = current.env.global(instruction.arg, span);
+                        Cell cell = current.env.writable(instruction.arg, span);
                         cell.get(span);
                         cell.set(current.single(span));
                         current.push(Value.UNSPECIFIED); break;
@@ -1448,11 +1681,16 @@ public final class Engine implements AutoCloseable {
                 Throwable failure=error;
                 if(debugger!=null)try { failureFrames=List.copyOf(debugFrames()); debugger.failed(this,error); }
                 catch(RuntimeException|Error diagnostic) { failure=mergeFailure(failure,diagnostic); }
+                else if(interactive && !sharedProgram)failureFrames=List.copyOf(debugFrames());
                 finish(null,failure);
             }
         }
         catch(Error error) { finish(null,error); throw error; }
-        finally { dispatching=false; }
+        finally {
+            dispatching=false;
+            if (previousFiber == null) ACTIVE_FIBER.remove();
+            else ACTIVE_FIBER.set(previousFiber);
+        }
         return state;
         }
 
@@ -1501,7 +1739,7 @@ public final class Engine implements AutoCloseable {
                 catch(RuntimeException|Error cleanup) { error=mergeFailure(error,cleanup); }
                 finally { pending=null; }
             }
-            try { if(!retainExpansionResources && !interactive)session.close(); }
+            try { if(!retainExpansionResources && !interactive)closeSession(); }
             catch(RuntimeException|Error cleanup) {
                 if(cleanupFailures.size()<64)cleanupFailures.add(cleanup);
                 error=mergeFailure(error,cleanup);
@@ -1518,6 +1756,7 @@ public final class Engine implements AutoCloseable {
             if(error instanceof Error)throw (Error)error;
         }
         private void closeExpansions() {
+            if(sharedProgram)return;
             Throwable failure=null; java.util.Set<Compiler.Code> units=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
             units.add(code); units.addAll(program.resolver.initializers()); units.addAll(knownUnits);
             for(Compiler.Code unit:units)try { unit.closeExpansions(); }
@@ -1565,12 +1804,10 @@ public final class Engine implements AutoCloseable {
             }
         }
     }
-    private static void installGlobals(List<Compiler.Code> units,Map<Object,Cell> user,Map<Object,Cell> bootstrap,Source.Span span) {
+    private static void installGlobals(List<Compiler.Code> units,Globals user,Globals bootstrap,Source.Span span) {
         for(Compiler.Code unit:units)for(Binding binding:unit.globals.values()) {
-            if(binding.primitive!=null) {
-                Cell primitive=bootstrap.get(binding.primitive);
-                if(primitive!=null)user.putIfAbsent(binding,new Cell(primitive.get(span)));
-            } else if(binding.syntax==null&&binding.transformer==null)user.putIfAbsent(binding,new Cell());
+            if(binding.primitive==null&&binding.syntax==null&&binding.transformer==null&&!user.containsKey(binding))
+                user.put(binding,new Cell());
         }
     }
     public static String write(Object value) { return Printer.render(Value.fromJava(value), false); }

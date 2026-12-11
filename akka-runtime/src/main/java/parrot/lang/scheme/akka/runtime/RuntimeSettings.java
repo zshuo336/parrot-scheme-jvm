@@ -26,8 +26,8 @@ public final class RuntimeSettings {
             throw new IllegalArgumentException("mailbox capacity must be between 1 and 65536");
         if (instructionBudget < 1 || instructionBudget > 1_000_000_000L)
             throw new IllegalArgumentException("instruction budget is outside the supported range");
-        if (maxActors < 1 || maxActors > 65_536)
-            throw new IllegalArgumentException("maximum actors must be between 1 and 65536");
+        if (maxActors < 1 || maxActors > 1_000_000)
+            throw new IllegalArgumentException("maximum actors must be between 1 and 1000000");
         this.mailboxCapacity = mailboxCapacity;
         this.instructionBudget = instructionBudget;
         this.askTimeout = positive(askTimeout, "ask timeout");

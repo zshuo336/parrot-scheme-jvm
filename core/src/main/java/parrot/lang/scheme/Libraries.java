@@ -168,6 +168,11 @@ final class Libraries {
             throw failure;
         }
     }
+    boolean isShareable() {
+        if (expansion != null || !declarations.isEmpty()) return false;
+        for (Compiler.Code code : initializers) if (!code.expansionVMs.isEmpty()) return false;
+        return true;
+    }
     void closeExpansions() {
         Throwable failure=null;
         if(expansion!=null)try { expansion.close(); }

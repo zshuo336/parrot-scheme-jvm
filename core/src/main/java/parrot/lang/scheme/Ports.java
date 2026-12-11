@@ -11,7 +11,8 @@ final class Ports {
         final FilePorts.Scope files;
         final HostIO host;
         final AsyncStreamPorts.Scope channels;
-        Port consoleInput;
+        private Port[] current;
+        private Port consoleInput;
         Session(Consumer<String> output,HostIO host) {
             this(output,host,null);
         }
@@ -20,6 +21,25 @@ final class Ports {
             this.host=host==null ? HostIO.callback(output) : host;
             try { channels=this.host.channelFactory==null ? null : AsyncStreamPorts.Scope.open(this.host); }
             catch(java.io.IOException|RuntimeException cause) { throw hostFailure("Host channel acquisition failed",cause); }
+        }
+        Port currentPort(int slot) {
+            if(current==null)current=new Port[3];
+            Port port=current[slot];
+            if(port==null) {
+                port=transcode(standard(slot),TextCodecs.NATIVE);
+                current[slot]=port;
+                if(slot==0 && consoleInput==null)consoleInput=port;
+            }
+            return port;
+        }
+        Port replaceCurrentPort(int slot,Port next) {
+            Port previous=currentPort(slot);
+            current[slot]=next;
+            return previous;
+        }
+        Port consoleInput() {
+            if(consoleInput==null)consoleInput=currentPort(0);
+            return consoleInput;
         }
         Port standard(int slot) {
             if(channels!=null)return new AsyncStreamPorts(channels,slot);
@@ -211,11 +231,7 @@ final class Ports {
     private static Port transcode(Port binary,TextCodecs.Transcoder transcoder) {
         return binary.callbacks() ? new CallbackTranscoded(binary,transcoder) : new Transcoded(binary,transcoder);
     }
-    static void install(Map<String,Value.Procedure> b,Session session) {
-        Port[] current={transcode(session.standard(0),TextCodecs.NATIVE),
-            transcode(session.standard(1),TextCodecs.NATIVE),transcode(session.standard(2),TextCodecs.NATIVE)};
-        session.consoleInput=current[0];
-        FilePorts.install(b,session.files); StreamPorts.install(b,session);
+    static void installStateless(Map<String,Value.Procedure> b) {
         put(b,"eof-object",0,(a,s)->Value.EOF);
         put(b,"eof-object?",1,(a,s)->Value.bool(a.get(0)==Value.EOF));
         put(b,"port?",1,(a,s)->Value.bool(a.get(0) instanceof Port));
@@ -224,18 +240,6 @@ final class Ports {
         put(b,"textual-port?",1,(a,s)->Value.bool(port(a.get(0),s).textual));
         put(b,"binary-port?",1,(a,s)->Value.bool(!port(a.get(0),s).textual));
         put(b,"port-transcoder",1,(a,s)-> { Port p=port(a.get(0),s); return p.transcoder==null ? Value.FALSE : p.transcoder; });
-        for(int i=0;i<3;i++) {
-            final int slot=i;
-            String name=i==0 ? "input" : i==1 ? "output" : "error";
-            put(b,"current-"+name+"-port",0,(a,s)->current[slot]);
-            put(b,"%set-current-"+name+"-port!",1,(a,s)-> {
-                // Dynamic exit must restore the saved object even if the thunk closed it.
-                Port next=port(a.get(0),s), previous=current[slot];
-                if(!next.textual || (slot==0 ? !next.input : !next.output))
-                    throw assertion("Expected textual "+name+" port",s);
-                current[slot]=next; return previous;
-            });
-        }
         put(b,"buffer-mode?",1,(a,s)->Value.bool(a.get(0) instanceof Value.Sym && List.of("none","line","block").contains(((Value.Sym)a.get(0)).name)));
         put(b,"output-port-buffer-mode",1,(a,s)->new Value.Sym(direction(a.get(0),false,s).bufferMode()));
         put(b,"port-has-port-position?",1,(a,s)->Value.bool(port(a.get(0),s).positioned()));
@@ -256,7 +260,27 @@ final class Ports {
             return transcode(p.transfer(s),tx);
         });
         CustomPorts.install(b);
-        PortOperations.install(b,current);
+        PortOperations.installStateless(b);
+    }
+    static void installSession(Map<String,Value.Procedure> b,Session session) {
+        installSession(b, () -> session);
+    }
+    static void installSession(Map<String,Value.Procedure> b,java.util.function.Supplier<Session> sessionSupplier) {
+        FilePorts.install(b, () -> sessionSupplier.get().files);
+        StreamPorts.install(b, sessionSupplier);
+        for(int i=0;i<3;i++) {
+            final int slot=i;
+            String name=i==0 ? "input" : i==1 ? "output" : "error";
+            put(b,"current-"+name+"-port",0,(a,s)->sessionSupplier.get().currentPort(slot));
+            put(b,"%set-current-"+name+"-port!",1,(a,s)-> {
+                // Dynamic exit must restore the saved object even if the thunk closed it.
+                Port next=port(a.get(0),s);
+                if(!next.textual || (slot==0 ? !next.input : !next.output))
+                    throw assertion("Expected textual "+name+" port",s);
+                return sessionSupplier.get().replaceCurrentPort(slot,next);
+            });
+        }
+        PortOperations.installSession(b, sessionSupplier);
     }
     static int character(Value value,Source.Span span) {
         if(!(value instanceof Value.Chr))throw assertion("Expected character",span); return ((Value.Chr)value).scalar;

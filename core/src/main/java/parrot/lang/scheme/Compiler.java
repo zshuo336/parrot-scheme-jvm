@@ -25,12 +25,10 @@ final class Compiler {
     }
     private static final java.util.Map<String, Value.Procedure> INTRINSICS = intrinsicProcedures();
     private static java.util.Map<String,Value.Procedure> intrinsicProcedures() {
-        try(Ports.Session io=new Ports.Session(text->{},null)) {
-            java.util.Map<String,Value.Procedure> all=Primitives.create(io);
-            java.util.Map<String,Value.Procedure> selected=new java.util.HashMap<>();
-            for(String name:List.of("cons","append","list","list->vector","memv"))selected.put(name,all.get(name));
-            return java.util.Map.copyOf(selected);
-        }
+        java.util.Map<String,Value.Procedure> all=Primitives.shared();
+        java.util.Map<String,Value.Procedure> selected=new java.util.HashMap<>();
+        for(String name:List.of("cons","append","list","list->vector","memv"))selected.put(name,all.get(name));
+        return java.util.Map.copyOf(selected);
     }
     private int expansions;
     private int nesting;
@@ -77,15 +75,15 @@ final class Compiler {
     }
     static final class Code {
         final List<Object> parameters;
-        final List<Object> locals = new ArrayList<>();
-        final java.util.Map<Object,Object> boundBindings=new java.util.HashMap<>();
+        final List<Object> locals = new ArrayList<>(4);
+        final java.util.Map<Object,Object> boundBindings=new java.util.HashMap<>(0);
         final Code parent;
-        final java.util.Map<Object, Transformer> macros = new java.util.HashMap<>();
-        final java.util.Map<Object,PatternBinding> patterns=new java.util.HashMap<>();
-        final java.util.Map<Object, RecordSyntax> records = new java.util.HashMap<>();
+        final java.util.Map<Object, Transformer> macros = new java.util.HashMap<>(0);
+        final java.util.Map<Object,PatternBinding> patterns=new java.util.HashMap<>(0);
+        final java.util.Map<Object, RecordSyntax> records = new java.util.HashMap<>(0);
         final java.util.Map<Object, Binding> globals;
-        final List<Engine.Expansion> expansionVMs=new ArrayList<>();
-        final Set<Code> dependencies=new java.util.LinkedHashSet<>();
+        final List<Engine.Expansion> expansionVMs=new ArrayList<>(0);
+        final Set<Code> dependencies=new java.util.LinkedHashSet<>(0);
         Libraries libraries;
         java.math.BigInteger phase=java.math.BigInteger.ZERO;
         Code syntaxDefinition;

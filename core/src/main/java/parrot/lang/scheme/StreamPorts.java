@@ -61,8 +61,11 @@ final class StreamPorts extends Ports.Port {
         failure.initCause(cause); return failure;
     }
     static void install(Map<String,Value.Procedure> bindings,Ports.Session session) {
-        bindings.put("standard-input-port",new Primitives.Native(0,0,(a,s)->session.standard(0)));
-        bindings.put("standard-output-port",new Primitives.Native(0,0,(a,s)->session.standard(1)));
-        bindings.put("standard-error-port",new Primitives.Native(0,0,(a,s)->session.standard(2)));
+        install(bindings, () -> session);
+    }
+    static void install(Map<String,Value.Procedure> bindings,java.util.function.Supplier<Ports.Session> sessionSupplier) {
+        bindings.put("standard-input-port",new Primitives.Native(0,0,(a,s)->sessionSupplier.get().standard(0)));
+        bindings.put("standard-output-port",new Primitives.Native(0,0,(a,s)->sessionSupplier.get().standard(1)));
+        bindings.put("standard-error-port",new Primitives.Native(0,0,(a,s)->sessionSupplier.get().standard(2)));
     }
 }

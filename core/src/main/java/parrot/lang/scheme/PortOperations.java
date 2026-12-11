@@ -12,7 +12,7 @@ final class PortOperations {
     private PortOperations() {}
     private static int unit(Value value) { return ((Value.Int)value).intValueExact(); }
     private static void put(Map<String,Value.Procedure> b,String name,int min,int max,Body body) { b.put(name,new Procedure(min,max,body)); }
-    static void install(Map<String,Value.Procedure> b,Port[] current) {
+    static void installStateless(Map<String,Value.Procedure> b) {
         put(b,"close-port",1,1,(a,s)->port(a.get(0),s).closeStep(s));
         for(boolean input:List.of(true,false))put(b,input ? "close-input-port" : "close-output-port",1,1,(a,s)-> {
             Port p=port(a.get(0),s);
@@ -71,14 +71,19 @@ final class PortOperations {
         });
         put(b,"put-char",2,2,(a,s)->channel(a.get(0),false,true,s).putStep(character(a.get(1),s),s));
         put(b,"put-datum",2,2,(a,s)->render(channel(a.get(0),false,true,s),a.get(1),false,s));
-        for(boolean display:List.of(true,false))put(b,display ? "display" : "write",1,2,(a,s)->render(channel(a.size()==2 ? a.get(1) : current[1],false,true,s),a.get(0),display,s));
-        put(b,"newline",0,1,(a,s)->channel(a.isEmpty() ? current[1] : a.get(0),false,true,s).putStep('\n',s));
-        put(b,"write-char",1,2,(a,s)->channel(a.size()==2 ? a.get(1) : current[1],false,true,s).putStep(character(a.get(0),s),s));
+    }
+    static void installSession(Map<String,Value.Procedure> b,Ports.Session session) {
+        installSession(b, () -> session);
+    }
+    static void installSession(Map<String,Value.Procedure> b,java.util.function.Supplier<Ports.Session> sessionSupplier) {
+        for(boolean display:List.of(true,false))put(b,display ? "display" : "write",1,2,(a,s)->render(channel(a.size()==2 ? a.get(1) : sessionSupplier.get().currentPort(1),false,true,s),a.get(0),display,s));
+        put(b,"newline",0,1,(a,s)->channel(a.isEmpty() ? sessionSupplier.get().currentPort(1) : a.get(0),false,true,s).putStep('\n',s));
+        put(b,"write-char",1,2,(a,s)->channel(a.size()==2 ? a.get(1) : sessionSupplier.get().currentPort(1),false,true,s).putStep(character(a.get(0),s),s));
         for(boolean look:List.of(true,false))put(b,look ? "peek-char" : "read-char",0,1,(a,s)-> {
-            Port p=channel(a.isEmpty() ? current[0] : a.get(0),true,true,s);
+            Port p=channel(a.isEmpty() ? sessionSupplier.get().currentPort(0) : a.get(0),true,true,s);
             return (look ? p.peekStep(0,s) : p.takeStep(s)).then(v->done(unit(v)<0 ? Value.EOF : new Value.Chr(unit(v))));
         });
-        put(b,"read",0,1,(a,s)->datum(channel(a.isEmpty() ? current[0] : a.get(0),true,true,s),s));
+        put(b,"read",0,1,(a,s)->datum(channel(a.isEmpty() ? sessionSupplier.get().currentPort(0) : a.get(0),true,true,s),s));
     }
     private static Step render(Port p,Value value,boolean display,Source.Span span) {
         String rendered;

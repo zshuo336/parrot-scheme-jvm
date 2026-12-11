@@ -34,7 +34,7 @@ final class Primitives {
     private void def(String name, int min, int max, Body body) { bindings.put(name, new Native(min, max, body)); }
     private void fixed(String name, int count, Body body) { def(name, count, count, body); }
     private void predicate(String name, Predicate<Value> test) { fixed(name, 1, (a,s) -> Value.bool(test.test(a.get(0)))); }
-    private static final Map<String, Value.Procedure> SHARED = new Primitives().bindings;
+    private static final Map<String, Value.Procedure> SHARED = Map.copyOf(new Primitives().bindings);
 
     /**
      * Procedures whose behavior depends only on their arguments. One immutable
@@ -42,10 +42,18 @@ final class Primitives {
      */
     static Map<String, Value.Procedure> shared() { return SHARED; }
 
-    /** Session-bound port procedures layered over the shared table. */
+    /** Per-Fiber stateful procedures (session ports and nongenerative record UIDs). */
+    static Map<String, Value.Procedure> createSessionBindings(Ports.Session io) {
+        Map<String, Value.Procedure> result = new HashMap<>(32);
+        Ports.installSession(result, io);
+        Records.installPerFiber(result);
+        return result;
+    }
+
+    /** Combined view for direct unit tests that inspect all primitive procedures. */
     static Map<String, Value.Procedure> create(Ports.Session io) {
         Map<String, Value.Procedure> result = new HashMap<>(SHARED);
-        Ports.install(result, io);
+        result.putAll(createSessionBindings(io));
         return result;
     }
     static void arity(List<?> args, int count, Source.Span span) {
@@ -355,9 +363,10 @@ final class Primitives {
         SyntaxObjects.install(bindings);
         NumericLibrary.install(bindings);
         BytevectorLibrary.install(bindings);
-        Records.install(bindings);
+        Records.installStateless(bindings);
         Enumerations.install(bindings);
         LazyPromises.install(bindings);
+        Ports.installStateless(bindings);
         TextCodecs.install(bindings);
         def("exit", 0, 1, (a,s) -> {
             Value status = a.isEmpty() ? Value.TRUE : a.get(0);

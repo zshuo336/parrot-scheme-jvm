@@ -10,9 +10,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /** Trusted embedding API. Invocation bodies must be bounded and must not reenter Scheme. */
 public final class NativeLibrary {
     private static final ThreadLocal<Boolean> IN_CALL = ThreadLocal.withInitial(() -> false);
+    private static final java.util.Set<String> VALID_EXPORTS = java.util.concurrent.ConcurrentHashMap.newKeySet();
     public final String name;
     public final List<BigInteger> version;
     private final Map<String, Function> functions;
+    private volatile Map<String, Binding> cachedBindings;
+    private volatile Map<Object, Engine.Cell> cachedCells;
 
     @FunctionalInterface
     public interface Body {
@@ -38,6 +41,37 @@ public final class NativeLibrary {
         }
         public static Function asynchronous(int minimumArguments,int maximumArguments,AsyncBody body) {
             return new Function(minimumArguments,maximumArguments,null,Objects.requireNonNull(body));
+        }
+    }
+    static final class SyncProcedure extends Value.Procedure {
+        final String name;
+        final Function function;
+        SyncProcedure(String name, Function function) { this.name = name; this.function = function; }
+        List<Value> call(List<Value> arguments, Source.Span source, AtomicBoolean cancelled) {
+            if (arguments.size() < function.minimumArguments || arguments.size() > function.maximumArguments)
+                throw new Source.Error("arity", "Primitive argument count mismatch", source);
+            checkCancelled(cancelled, source);
+            checkEntry();
+            IN_CALL.set(true);
+            try {
+                List<Value> values = function.body.apply(List.copyOf(arguments), source);
+                checkCancelled(cancelled, source);
+                if (values == null || values.size() > 4096)
+                    throw new Source.Error("host", "Invalid native result count: " + name, source);
+                return List.copyOf(values);
+            } catch (Source.Error error) {
+                throw error;
+            } catch (InterruptedException error) {
+                Thread.currentThread().interrupt();
+                cancelled.set(true);
+                throw new Source.Error("cancelled", "Native operation interrupted", source);
+            } catch (Exception error) {
+                Source.Error failure = new Source.Error("host", "Native operation failed: " + name, source);
+                failure.initCause(error);
+                throw failure;
+            } finally {
+                IN_CALL.remove();
+            }
         }
     }
     static final class AsyncProcedure extends Value.Procedure {
@@ -76,12 +110,15 @@ public final class NativeLibrary {
         functions.forEach((identifier, function) -> {
             if (identifier == null || identifier.length() > 256 || identifier.startsWith("%"))
                 throw new IllegalArgumentException("Invalid native export identifier");
-            List<Datum> parsed;
-            try { parsed = new Reader("<native-export>", identifier).readAll(); }
-            catch(Source.Error error) { throw new IllegalArgumentException("Native export must be a literal Scheme identifier",error); }
-            if (parsed.size() != 1 || !(parsed.get(0).value instanceof Datum.Symbol)
-                    || !((Datum.Symbol) parsed.get(0).value).name.equals(identifier))
-                throw new IllegalArgumentException("Native export must be a literal Scheme identifier");
+            if (!VALID_EXPORTS.contains(identifier)) {
+                List<Datum> parsed;
+                try { parsed = new Reader("<native-export>", identifier).readAll(); }
+                catch(Source.Error error) { throw new IllegalArgumentException("Native export must be a literal Scheme identifier",error); }
+                if (parsed.size() != 1 || !(parsed.get(0).value instanceof Datum.Symbol)
+                        || !((Datum.Symbol) parsed.get(0).value).name.equals(identifier))
+                    throw new IllegalArgumentException("Native export must be a literal Scheme identifier");
+                if (VALID_EXPORTS.size() < 4096) VALID_EXPORTS.add(identifier);
+            }
             checked.put(identifier, Objects.requireNonNull(function));
         });
         this.functions = Map.copyOf(checked);
@@ -109,40 +146,28 @@ public final class NativeLibrary {
     private String key(String identifier) { return "%native:" + name + ":" + identifier; }
 
     Map<String, Binding> bindings() {
+        Map<String, Binding> existing = cachedBindings;
+        if (existing != null) return existing;
         Map<String, Binding> result = new LinkedHashMap<>();
         functions.forEach((identifier, function) -> result.put(identifier, new Binding(identifier, key(identifier), null, null)));
-        return result;
+        Map<String, Binding> frozen = Map.copyOf(result);
+        cachedBindings = frozen;
+        return frozen;
     }
 
-    Map<String, Value.Procedure> procedures(AtomicBoolean cancelled) {
-        Map<String, Value.Procedure> result = new LinkedHashMap<>();
+    Map<Object, Engine.Cell> cells() {
+        Map<Object, Engine.Cell> existing = cachedCells;
+        if (existing != null) return existing;
+        Map<Object, Engine.Cell> result = new LinkedHashMap<>();
         functions.forEach((identifier, function) -> {
-            if(function.async!=null) { result.put(key(identifier),new AsyncProcedure(name+"/"+identifier,function)); return; }
-            result.put(key(identifier),
-            new Primitives.Multiple(function.minimumArguments, function.maximumArguments, (arguments, source) -> {
-                checkCancelled(cancelled, source);
-                checkEntry();
-                IN_CALL.set(true);
-                try {
-                    List<Value> values = function.body.apply(List.copyOf(arguments), source);
-                    checkCancelled(cancelled, source);
-                    if (values == null || values.size() > 4096)
-                        throw new Source.Error("host", "Invalid native result count: " + name + "/" + identifier, source);
-                    return List.copyOf(values);
-                } catch (Source.Error error) {
-                    throw error;
-                } catch (InterruptedException error) {
-                    Thread.currentThread().interrupt(); cancelled.set(true);
-                    throw new Source.Error("cancelled", "Native operation interrupted", source);
-                } catch (Exception error) {
-                    Source.Error failure = new Source.Error("host", "Native operation failed: " + name + "/" + identifier, source);
-                    failure.initCause(error); throw failure;
-                } finally {
-                    IN_CALL.remove();
-                }
-            }));
+            Value.Procedure proc = function.async != null
+                    ? new AsyncProcedure(name + "/" + identifier, function)
+                    : new SyncProcedure(name + "/" + identifier, function);
+            result.put(key(identifier), Engine.Cell.readOnly(proc));
         });
-        return result;
+        Map<Object, Engine.Cell> frozen = Map.copyOf(result);
+        cachedCells = frozen;
+        return frozen;
     }
 
     private static void checkCancelled(AtomicBoolean cancelled, Source.Span source) {

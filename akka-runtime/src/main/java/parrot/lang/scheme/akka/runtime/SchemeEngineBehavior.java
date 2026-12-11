@@ -30,6 +30,11 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
     public static final String START_BINDING = "actor-started!";
     public static final String STOP_BINDING = "actor-stopped!";
 
+    private static final java.util.concurrent.ConcurrentHashMap<String, Engine.CompiledProgram> COMPILED_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final int MAX_COMPILED_CACHE = 256;
+    private static final List<NativeLibrary> SHARED_NATIVE_LIBRARIES = List.of(SchemeHostLibrary.SHARED_ACTOR_LIBRARY);
+
     private final String sourceName;
     private final String source;
     private final RuntimeSettings settings;
@@ -37,14 +42,15 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
     private Engine engine;
     private Engine.Interaction interaction;
     private Value handler;
-    private final List<parrot.lang.scheme.akka.ReceptionSubscription> registrations = new java.util.ArrayList<>();
-    private final List<ActorHandle> children = new java.util.ArrayList<>();
+    private List<parrot.lang.scheme.akka.ReceptionSubscription> registrations;
+    private List<ActorHandle> children;
     private ActorInvocation invocation;
     private SchemeActorSystem system;
     private ActorHandle self;
     private SchemeParrotPort parrotPort;
     private String localNodeId = "";
     private CapabilityRegistry capabilities;
+    private SchemeHostLibrary.InvocationScope scope;
 
     public SchemeEngineBehavior(String sourceName, String source, RuntimeSettings settings) {
         this.sourceName = Objects.requireNonNull(sourceName, "sourceName");
@@ -73,18 +79,27 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
     }
 
     @Override public CompletionStage<Void> onStart(ActorInvocation context) {
+        SchemeHostLibrary.InvocationScope previous = null;
+        boolean entered = false;
         try {
             if (system == null)
                 throw new IllegalStateException("SchemeEngineBehavior must be bound to its actor system");
             self = context.self();
             capabilities = new CapabilityRegistry(self.path());
             invocation = context;
-            engine = new Engine(text -> { }, java.util.Map.of(
-                    "<akka-host>", actorLibrarySource()), List.of(hostLibrary()),
+            scope = createScope();
+            previous = SchemeHostLibrary.enterScope(scope);
+            entered = true;
+            engine = new Engine(text -> { }, java.util.Map.of(), SHARED_NATIVE_LIBRARIES,
                     settings.resourceLimits());
-            interaction = engine.interaction();
-            interaction.budget(settings.instructionBudget());
-            interaction.evaluate(sourceName, source);
+            Engine.CompiledProgram cached = cachedProgram();
+            if (cached != null) {
+                interaction = engine.interaction(cached, settings.instructionBudget());
+            } else {
+                interaction = engine.interaction();
+                interaction.budget(settings.instructionBudget());
+                interaction.evaluate(sourceName, source);
+            }
             handler = retainedBinding(HANDLER_BINDING);
             Optional<Value> started = optionalBinding(START_BINDING);
             if (started.isPresent() && started.get() instanceof Value.Procedure)
@@ -93,10 +108,31 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
         } catch (Throwable error) {
             close();
             return failed(error);
+        } finally {
+            if (entered) SchemeHostLibrary.exitScope(previous);
         }
     }
 
+    private Engine.CompiledProgram cachedProgram() {
+        if (!settings.resourceLimits().equals(parrot.lang.scheme.ResourceLimits.DEFAULT)) return null;
+        Engine.CompiledProgram existing = COMPILED_CACHE.get(source);
+        if (existing != null) return existing;
+        try {
+            Engine.CompiledProgram compiled = Engine.compile(
+                    sourceName, source, java.util.Map.of(), SHARED_NATIVE_LIBRARIES);
+            if (compiled.isShareable()) {
+                if (COMPILED_CACHE.size() < MAX_COMPILED_CACHE)
+                    COMPILED_CACHE.putIfAbsent(source, compiled);
+                return compiled;
+            }
+        } catch (RuntimeException ignored) {
+            // Fall back to fresh per-actor compilation so errors surface through the normal path.
+        }
+        return null;
+    }
+
     @Override public CompletionStage<BehaviorDecision> onMessage(ActorInvocation context, SchemeMessage message) {
+        SchemeHostLibrary.InvocationScope previous = SchemeHostLibrary.enterScope(scope);
         try {
             invocation = context;
             Value dispatched = interaction.apply(sourceName + "@message", handler,
@@ -109,10 +145,13 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
             return CompletableFuture.completedFuture(BehaviorDecision.same());
         } catch (Throwable error) {
             return failed(error);
+        } finally {
+            SchemeHostLibrary.exitScope(previous);
         }
     }
 
     @Override public CompletionStage<Void> onStop(ActorInvocation context) {
+        SchemeHostLibrary.InvocationScope previous = scope != null ? SchemeHostLibrary.enterScope(scope) : null;
         try {
             invocation = context;
             Optional<Value> stopped = optionalBinding(STOP_BINDING);
@@ -122,6 +161,7 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
         } catch (Throwable error) {
             return failed(error);
         } finally {
+            if (scope != null) SchemeHostLibrary.exitScope(previous);
             close();
         }
     }
@@ -141,8 +181,8 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
         }
     }
 
-    private NativeLibrary hostLibrary() {
-        return SchemeHostLibrary.create(new SchemeHostLibrary.InvocationScope() {
+    private SchemeHostLibrary.InvocationScope createScope() {
+        return new SchemeHostLibrary.InvocationScope() {
             @Override public CapabilityRegistry capabilities() { return capabilities; }
             @Override public SchemeActorSystem system() { return system; }
             @Override public ActorHandle handle(Value value) {
@@ -166,6 +206,7 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
                 try {
                     ActorHandle child = system.spawn(name, new SchemeEngineBehavior(sourceName + "/" + name, source, settings)
                             .withSystem(system), new SpawnOptions());
+                    if (children == null) children = new java.util.ArrayList<>(2);
                     children.add(child);
                     return child;
                 } catch (SchemeActorError error) {
@@ -183,7 +224,10 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
                 return system.lookup(path);
             }
             @Override public void register(String key, ActorHandle target) {
-                try { registrations.add(system.register(key, target)); }
+                try {
+                    if (registrations == null) registrations = new java.util.ArrayList<>(2);
+                    registrations.add(system.register(key, target));
+                }
                 catch (SchemeActorError error) { throw new IllegalStateException(error.getMessage(), error); }
             }
             @Override public HostOutcome find(HostCallContext context, String key, java.time.Duration timeout) {
@@ -249,7 +293,7 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
                     return local;
                 return Optional.of(new RemoteActorHandle(path, localNodeId));
             }
-        });
+        };
     }
 
     private static HostOutcome pending(HostCallContext context, CompletionStage<SchemeMessage> operation,
@@ -292,12 +336,16 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
     @Override public void close() {
         if (!closing.compareAndSet(false, true)) return;
         if (capabilities != null) capabilities.close();
-        for (ActorHandle child : children)
-            try { system.stop(child); } catch (RuntimeException | SchemeActorError ignored) { }
-        children.clear();
-        for (parrot.lang.scheme.akka.ReceptionSubscription registration : registrations)
-            try { registration.close(); } catch (RuntimeException ignored) { }
-        registrations.clear();
+        if (children != null) {
+            for (ActorHandle child : children)
+                try { system.stop(child); } catch (RuntimeException | SchemeActorError ignored) { }
+            children.clear();
+        }
+        if (registrations != null) {
+            for (parrot.lang.scheme.akka.ReceptionSubscription registration : registrations)
+                try { registration.close(); } catch (RuntimeException ignored) { }
+            registrations.clear();
+        }
         try { if (interaction != null) interaction.close(); } catch (RuntimeException ignored) { }
         try { if (engine != null) engine.close(); } catch (RuntimeException ignored) { }
         interaction = null;

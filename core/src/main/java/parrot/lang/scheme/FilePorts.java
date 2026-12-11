@@ -169,7 +169,11 @@ final class FilePorts {
         failure.initCause(cause); return failure;
     }
     static void install(Map<String,Value.Procedure> bindings,Scope scope) {
+        install(bindings, () -> scope);
+    }
+    static void install(Map<String,Value.Procedure> bindings,java.util.function.Supplier<Scope> scopeSupplier) {
         bindings.put("file-exists?",new Primitives.Native(1,1,(a,s)-> {
+            Scope scope=scopeSupplier.get();
             String name=filename(a.get(0),s);
             try {
                 BasicFileAttributes info=Files.readAttributes(scope.resolve(name),BasicFileAttributes.class);
@@ -181,6 +185,7 @@ final class FilePorts {
             }
         }));
         bindings.put("delete-file",new Primitives.Native(1,1,(a,s)-> {
+            Scope scope=scopeSupplier.get();
             String name=filename(a.get(0),s);
             try { delete(scope,name); return Value.UNSPECIFIED; }
             catch(ReadOnlyFileSystemException cause) { throw fileError(name,cause,s,"&i/o-file-protection"); }
@@ -189,9 +194,9 @@ final class FilePorts {
         for(String direction:List.of("input","output","input/output")) {
             boolean input=!direction.equals("output"), output=!direction.equals("input");
             bindings.put("open-file-"+direction+"-port",new Primitives.Native(1,4,(a,s)->
-                open(scope,a,input,output,false,s)));
+                open(scopeSupplier.get(),a,input,output,false,s)));
             if(!direction.equals("input/output"))bindings.put("open-"+direction+"-file",new Primitives.Native(1,1,(a,s)->
-                open(scope,a,input,output,true,s)));
+                open(scopeSupplier.get(),a,input,output,true,s)));
         }
     }
     private static Ports.Port open(Scope scope,List<Value> args,boolean input,boolean output,boolean simple,Source.Span span) {
