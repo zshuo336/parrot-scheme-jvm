@@ -126,11 +126,80 @@ public final class Engine implements AutoCloseable {
         }
         void set(Value value) { this.value = Objects.requireNonNull(value); initialized = true; }
     }
+    /**
+     * A global environment with an immutable shared bootstrap and a per-evaluation
+     * overlay. Reads fall through to the shared bootstrap. Writes copy the cell
+     * into the overlay first, so one evaluation can never mutate another one.
+     */
+    static final class Globals extends java.util.AbstractMap<Object, Cell> {
+        private final Map<Object, Cell> shared;
+        private final Globals primitiveScope;
+        private final Map<Object, Cell> local = new HashMap<>();
+
+        Globals(Map<Object, Cell> shared) { this(shared, null); }
+
+        Globals(Map<Object, Cell> shared, Globals primitiveScope) {
+            this.shared = shared;
+            this.primitiveScope = primitiveScope;
+        }
+
+        /** Copies the alias table while sharing every cell, as eval environments require. */
+        Globals snapshot() {
+            Globals copy = new Globals(shared, primitiveScope);
+            copy.local.putAll(local);
+            return copy;
+        }
+
+        @Override public Cell get(Object key) {
+            Cell cell = local.get(key);
+            if (cell != null) return cell;
+            cell = shared.get(key);
+            if (cell != null) return cell;
+            if (primitiveScope != null && key instanceof Binding) {
+                String primitive = ((Binding) key).primitive;
+                if (primitive != null) return primitiveScope.get(primitive);
+            }
+            return null;
+        }
+
+        @Override public boolean containsKey(Object key) { return get(key) != null; }
+        @Override public Cell put(Object key, Cell value) { return local.put(key, value); }
+
+        @Override public Cell putIfAbsent(Object key, Cell value) {
+            Cell existing = get(key);
+            return existing != null ? existing : local.put(key, value);
+        }
+
+        @Override public Cell computeIfAbsent(Object key, java.util.function.Function<Object, Cell> mapping) {
+            Cell existing = get(key);
+            return existing != null ? existing : local.computeIfAbsent(key, mapping);
+        }
+
+        /** Returns the overlay cell a definition or assignment must create or mutate. */
+        Cell define(Object key) { return local.computeIfAbsent(key, unused -> new Cell()); }
+
+        /** Promotes a shared cell into this overlay before a set! mutates it. */
+        Cell writable(Object key) {
+            Cell cell = local.get(key);
+            if (cell != null) return cell;
+            Cell inherited = get(key);
+            if (inherited == null) return null;
+            Cell promoted = inherited.initialized ? new Cell(inherited.value) : new Cell();
+            local.put(key, promoted);
+            return promoted;
+        }
+
+        @Override public java.util.Set<Entry<Object, Cell>> entrySet() {
+            Map<Object, Cell> merged = new java.util.LinkedHashMap<>(shared);
+            merged.putAll(local);
+            return merged.entrySet();
+        }
+    }
     private static final class Env {
         final Cell[] locals;
         final Env parent;
-        final Map<Object, Cell> globals;
-        Env(Map<Object, Cell> globals) { this.parent = null; this.globals = globals; locals = new Cell[0]; }
+        final Globals globals;
+        Env(Globals globals) { this.parent = null; this.globals = globals; locals = new Cell[0]; }
         Env(Env parent, int count) {
             ResourceBudget.allocate(32); ResourceBudget.array(count,8);
             this.parent = parent; globals = parent.globals; locals = new Cell[count];
@@ -143,6 +212,13 @@ public final class Engine implements AutoCloseable {
         }
         Cell global(Object name, Source.Span span) {
             Cell cell = globals.get(name);
+            if (cell == null && name instanceof Binding && ((Binding) name).primitive != null)
+                throw new Source.Error("unsupported", "Standard procedure is not implemented yet: " + name, span);
+            if (cell == null) throw new Source.Error("unbound", "Unbound identifier: " + name, span);
+            return cell;
+        }
+        Cell writable(Object name, Source.Span span) {
+            Cell cell = globals.writable(name);
             if (cell == null && name instanceof Binding && ((Binding) name).primitive != null)
                 throw new Source.Error("unsupported", "Standard procedure is not implemented yet: " + name, span);
             if (cell == null) throw new Source.Error("unbound", "Unbound identifier: " + name, span);

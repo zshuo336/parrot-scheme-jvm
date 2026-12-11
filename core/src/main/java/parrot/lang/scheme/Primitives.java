@@ -34,7 +34,20 @@ final class Primitives {
     private void def(String name, int min, int max, Body body) { bindings.put(name, new Native(min, max, body)); }
     private void fixed(String name, int count, Body body) { def(name, count, count, body); }
     private void predicate(String name, Predicate<Value> test) { fixed(name, 1, (a,s) -> Value.bool(test.test(a.get(0)))); }
-    static Map<String, Value.Procedure> create(Ports.Session io) { return new Primitives(io).bindings; }
+    private static final Map<String, Value.Procedure> SHARED = new Primitives().bindings;
+
+    /**
+     * Procedures whose behavior depends only on their arguments. One immutable
+     * table is shared by every evaluation, which keeps idle Scheme actors small.
+     */
+    static Map<String, Value.Procedure> shared() { return SHARED; }
+
+    /** Session-bound port procedures layered over the shared table. */
+    static Map<String, Value.Procedure> create(Ports.Session io) {
+        Map<String, Value.Procedure> result = new HashMap<>(SHARED);
+        Ports.install(result, io);
+        return result;
+    }
     static void arity(List<?> args, int count, Source.Span span) {
         if (args.size() != count) throw new Source.Error("arity", "Expected " + count + " arguments", span);
     }
@@ -337,7 +350,7 @@ final class Primitives {
         }
         return true;
     }
-    private Primitives(Ports.Session io) {
+    private Primitives() {
         Conditions.install(bindings);
         SyntaxObjects.install(bindings);
         NumericLibrary.install(bindings);
@@ -345,7 +358,6 @@ final class Primitives {
         Records.install(bindings);
         Enumerations.install(bindings);
         LazyPromises.install(bindings);
-        Ports.install(bindings,io);
         TextCodecs.install(bindings);
         def("exit", 0, 1, (a,s) -> {
             Value status = a.isEmpty() ? Value.TRUE : a.get(0);
