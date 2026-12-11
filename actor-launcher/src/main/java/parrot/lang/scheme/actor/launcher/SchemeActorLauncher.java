@@ -11,8 +11,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -20,6 +22,7 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import parrot.lang.scheme.NativeLibrary;
 import parrot.lang.scheme.ResourceLimits;
 import parrot.lang.scheme.akka.ActorHandle;
 import parrot.lang.scheme.akka.LocalActorHandle;
@@ -57,6 +60,7 @@ public final class SchemeActorLauncher {
         private RuntimeSettings runtimeSettings = RuntimeSettings.defaults();
         private Duration shutdownTimeout = Duration.ofSeconds(5);
         private final Map<String, Behavior<AkkaInbound>> javaActors = new LinkedHashMap<>();
+        private final List<NativeLibrary> nativeLibraries = new ArrayList<>();
 
         public Builder systemName(String systemName) {
             this.systemName = requireNonBlank(systemName, "systemName");
@@ -114,6 +118,21 @@ public final class SchemeActorLauncher {
             return this;
         }
 
+        /** Registers an additional Scheme {@link NativeLibrary} (e.g. {@code (merak)}, {@code (merak fsm)}). */
+        public Builder nativeLibrary(NativeLibrary library) {
+            nativeLibraries.add(Objects.requireNonNull(library, "library"));
+            return this;
+        }
+
+        /** Registers additional Scheme {@link NativeLibrary} bindings. */
+        public Builder nativeLibraries(List<NativeLibrary> libraries) {
+            Objects.requireNonNull(libraries, "libraries");
+            for (NativeLibrary library : libraries) {
+                nativeLibraries.add(Objects.requireNonNull(library, "library"));
+            }
+            return this;
+        }
+
         public LaunchedSystem start() throws IOException, SchemeActorError {
             String resolvedSource = entrySource;
             if (resolvedSource == null) {
@@ -157,9 +176,14 @@ public final class SchemeActorLauncher {
                     schemeSystem.register(handle, entry.getValue());
                     javaHandles.put(entry.getKey(), handle);
                 }
+                SchemeEngineBehavior rootBehavior =
+                        new SchemeEngineBehavior(sourceName, resolvedSource, runtimeSettings).withSystem(schemeSystem);
+                if (!nativeLibraries.isEmpty()) {
+                    rootBehavior.withNativeLibraries(nativeLibraries);
+                }
                 ActorHandle rootHandle = schemeSystem.spawn(
                         rootActorName,
-                        new SchemeEngineBehavior(sourceName, resolvedSource, runtimeSettings).withSystem(schemeSystem),
+                        rootBehavior,
                         new SpawnOptions());
                 return new LaunchedSystem(
                         actorSystem,

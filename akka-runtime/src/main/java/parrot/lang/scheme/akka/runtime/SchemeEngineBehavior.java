@@ -30,7 +30,7 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
     public static final String START_BINDING = "actor-started!";
     public static final String STOP_BINDING = "actor-stopped!";
 
-    private static final java.util.concurrent.ConcurrentHashMap<String, Engine.CompiledProgram> COMPILED_CACHE =
+    private static final java.util.concurrent.ConcurrentHashMap<Object, Engine.CompiledProgram> COMPILED_CACHE =
             new java.util.concurrent.ConcurrentHashMap<>();
     private static final int MAX_COMPILED_CACHE = 256;
     private static final List<NativeLibrary> SHARED_NATIVE_LIBRARIES = List.of(SchemeHostLibrary.SHARED_ACTOR_LIBRARY);
@@ -39,6 +39,7 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
     private final String source;
     private final RuntimeSettings settings;
     private final AtomicBoolean closing = new AtomicBoolean();
+    private List<NativeLibrary> extraNativeLibraries = List.of();
     private Engine engine;
     private Engine.Interaction interaction;
     private Value handler;
@@ -78,6 +79,28 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
         return this;
     }
 
+    /**
+     * Attaches additional Scheme {@link NativeLibrary} bindings (e.g. {@code (merak)},
+     * {@code (merak fsm)}, {@code (merak json)}) alongside {@code (parrot actor)}.
+     * Prefer stateless, shared {@link NativeLibrary} instances to preserve compiled program caching.
+     */
+    public SchemeEngineBehavior withNativeLibraries(List<NativeLibrary> libraries) {
+        Objects.requireNonNull(libraries, "libraries");
+        for (NativeLibrary library : libraries) {
+            Objects.requireNonNull(library, "library");
+        }
+        this.extraNativeLibraries = List.copyOf(libraries);
+        return this;
+    }
+
+    private List<NativeLibrary> effectiveNativeLibraries() {
+        if (extraNativeLibraries.isEmpty()) return SHARED_NATIVE_LIBRARIES;
+        java.util.ArrayList<NativeLibrary> all = new java.util.ArrayList<>(1 + extraNativeLibraries.size());
+        all.add(SchemeHostLibrary.SHARED_ACTOR_LIBRARY);
+        all.addAll(extraNativeLibraries);
+        return List.copyOf(all);
+    }
+
     @Override public CompletionStage<Void> onStart(ActorInvocation context) {
         SchemeHostLibrary.InvocationScope previous = null;
         boolean entered = false;
@@ -90,9 +113,10 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
             scope = createScope();
             previous = SchemeHostLibrary.enterScope(scope);
             entered = true;
-            engine = new Engine(text -> { }, java.util.Map.of(), SHARED_NATIVE_LIBRARIES,
+            List<NativeLibrary> libraries = effectiveNativeLibraries();
+            engine = new Engine(text -> { }, java.util.Map.of(), libraries,
                     settings.resourceLimits());
-            Engine.CompiledProgram cached = cachedProgram();
+            Engine.CompiledProgram cached = cachedProgram(libraries);
             if (cached != null) {
                 interaction = engine.interaction(cached, settings.instructionBudget());
             } else {
@@ -113,22 +137,44 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
         }
     }
 
-    private Engine.CompiledProgram cachedProgram() {
+    private Engine.CompiledProgram cachedProgram(List<NativeLibrary> libraries) {
         if (!settings.resourceLimits().equals(parrot.lang.scheme.ResourceLimits.DEFAULT)) return null;
-        Engine.CompiledProgram existing = COMPILED_CACHE.get(source);
+        Object cacheKey = extraNativeLibraries.isEmpty() ? source : new CacheKey(source, extraNativeLibraries);
+        Engine.CompiledProgram existing = COMPILED_CACHE.get(cacheKey);
         if (existing != null) return existing;
         try {
             Engine.CompiledProgram compiled = Engine.compile(
-                    sourceName, source, java.util.Map.of(), SHARED_NATIVE_LIBRARIES);
+                    sourceName, source, java.util.Map.of(), libraries);
             if (compiled.isShareable()) {
                 if (COMPILED_CACHE.size() < MAX_COMPILED_CACHE)
-                    COMPILED_CACHE.putIfAbsent(source, compiled);
+                    COMPILED_CACHE.putIfAbsent(cacheKey, compiled);
                 return compiled;
             }
         } catch (RuntimeException ignored) {
             // Fall back to fresh per-actor compilation so errors surface through the normal path.
         }
         return null;
+    }
+
+    private static final class CacheKey {
+        private final String source;
+        private final List<NativeLibrary> extras;
+
+        CacheKey(String source, List<NativeLibrary> extras) {
+            this.source = source;
+            this.extras = extras;
+        }
+
+        @Override public boolean equals(Object other) {
+            if (this == other) return true;
+            if (!(other instanceof CacheKey)) return false;
+            CacheKey that = (CacheKey) other;
+            return source.equals(that.source) && extras.equals(that.extras);
+        }
+
+        @Override public int hashCode() {
+            return 31 * source.hashCode() + extras.hashCode();
+        }
     }
 
     @Override public CompletionStage<BehaviorDecision> onMessage(ActorInvocation context, SchemeMessage message) {
@@ -204,8 +250,12 @@ public final class SchemeEngineBehavior implements SchemeBehavior, AutoCloseable
             @Override public ActorHandle self() { return self; }
             @Override public ActorHandle spawn(String name, String source) {
                 try {
-                    ActorHandle child = system.spawn(name, new SchemeEngineBehavior(sourceName + "/" + name, source, settings)
-                            .withSystem(system), new SpawnOptions());
+                    SchemeEngineBehavior childBehavior = new SchemeEngineBehavior(sourceName + "/" + name, source, settings)
+                            .withSystem(system);
+                    if (!extraNativeLibraries.isEmpty()) {
+                        childBehavior.withNativeLibraries(extraNativeLibraries);
+                    }
+                    ActorHandle child = system.spawn(name, childBehavior, new SpawnOptions());
                     if (children == null) children = new java.util.ArrayList<>(2);
                     children.add(child);
                     return child;

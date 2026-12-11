@@ -6,16 +6,25 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import akka.actor.typed.Behavior;
 import akka.actor.typed.javadsl.Behaviors;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import parrot.lang.scheme.NativeLibrary;
+import parrot.lang.scheme.Value;
 import parrot.lang.scheme.akka.ActorHandle;
 import parrot.lang.scheme.akka.SchemeMessage;
 import parrot.lang.scheme.akka.runtime.AkkaInbound;
 import parrot.lang.scheme.akka.runtime.AkkaSchemeActorSystem;
+import parrot.lang.scheme.akka.runtime.RuntimeSettings;
 
 class SchemeActorLauncherTest {
 
@@ -168,5 +177,109 @@ class SchemeActorLauncherTest {
         assertTrue(help.help);
 
         assertThrows(IllegalArgumentException.class, () -> ActorLauncherMain.CliOptions.parse(new String[] {}));
+    }
+
+    @Test
+    void customNativeLibraryWorksInRootAndChildActorsWithoutCacheCollision() throws Exception {
+        NativeLibrary libA = new NativeLibrary("demo ext", List.of(BigInteger.ONE), Map.of(
+                "ext-tag", new NativeLibrary.Function(0, 0, (args, span) -> List.of(new Value.Str("A", false)))));
+        NativeLibrary libB = new NativeLibrary("demo ext", List.of(BigInteger.ONE), Map.of(
+                "ext-tag", new NativeLibrary.Function(0, 0, (args, span) -> List.of(new Value.Str("B", false)))));
+
+        String source = ""
+                + "(import (rnrs) (parrot actor) (demo ext))\n"
+                + "(define child #f)\n"
+                + "(define (actor-started!)\n"
+                + "  (set! child (actor-spawn \"child\"\n"
+                + "    \"(import (rnrs) (parrot actor) (demo ext))\n"
+                + "     (define (handle-message msg)\n"
+                + "       (message \\\"bin:parrot.text#v1\\\" (string->utf8 (ext-tag))))\")))\n"
+                + "(define (handle-message msg)\n"
+                + "  (let ((c (actor-ask child msg 3000)))\n"
+                + "    (message \"bin:parrot.text#v1\"\n"
+                + "      (string->utf8 (string-append (ext-tag) \":\" (utf8->string (message-payload c)))))))\n";
+
+        try (SchemeActorLauncher.LaunchedSystem launchedA = SchemeActorLauncher.builder()
+                .systemName("ext-lib-a")
+                .nativeLibrary(libA)
+                .entrySource("ext.ss", source)
+                .start()) {
+            SchemeMessage reply = launchedA.askRoot(text("go"), Duration.ofSeconds(3))
+                    .toCompletableFuture().get(5, TimeUnit.SECONDS);
+            assertEquals("A:A", utf8(reply));
+        }
+        try (SchemeActorLauncher.LaunchedSystem launchedB = SchemeActorLauncher.builder()
+                .systemName("ext-lib-b")
+                .nativeLibrary(libB)
+                .entrySource("ext.ss", source)
+                .start()) {
+            SchemeMessage reply = launchedB.askRoot(text("go"), Duration.ofSeconds(3))
+                    .toCompletableFuture().get(5, TimeUnit.SECONDS);
+            assertEquals("B:B", utf8(reply));
+        }
+    }
+
+    @Test
+    void cliMainExecutesEntryFileWithAskAndHelpAndCoversAllOptionBranches(@TempDir Path tempDir) throws Exception {
+        Path entry = tempDir.resolve("echo.ss");
+        Files.writeString(
+                entry,
+                "(import (rnrs) (parrot actor))\n"
+                        + "(define (handle-message msg)\n"
+                        + "  (message \"bin:parrot.text#v1\"\n"
+                        + "    (string->utf8 (string-append \"cli:\" (utf8->string (message-payload msg))))))\n",
+                StandardCharsets.UTF_8);
+        Path conf = tempDir.resolve("custom.conf");
+        Files.writeString(conf, "akka.loglevel = \"WARNING\"\n", StandardCharsets.UTF_8);
+
+        // Exercise ActorLauncherMain.main directly (both --help and --entry + --config + --ask)
+        ActorLauncherMain.main(new String[] {"--help"});
+        ActorLauncherMain.main(new String[] {
+            "--entry", entry.toString(),
+            "--config", conf.toString(),
+            "--system", "cli-main-sys",
+            "--name", "echo",
+            "--max-actors", "64",
+            "--mailbox-capacity", "128",
+            "--instruction-budget", "500000",
+            "--shutdown-timeout-ms", "2000",
+            "--ask-type", "bin:parrot.text#v1",
+            "--ask-timeout-ms", "3000",
+            "--ask", "ping"
+        });
+
+        // CLI error branches
+        assertThrows(IllegalArgumentException.class, () -> ActorLauncherMain.CliOptions.parse(new String[] {"--unknown"}));
+        assertThrows(IllegalArgumentException.class, () -> ActorLauncherMain.CliOptions.parse(new String[] {"--entry"}));
+        assertThrows(IllegalArgumentException.class, () -> ActorLauncherMain.CliOptions.parse(new String[] {"a.ss", "b.ss"}));
+
+        // Builder validation, tellRoot, registerJavaActor, nativeLibraries, and idempotent close
+        assertThrows(IllegalArgumentException.class, () -> SchemeActorLauncher.builder().systemName(" "));
+        assertThrows(IllegalArgumentException.class, () -> SchemeActorLauncher.builder().shutdownTimeout(Duration.ZERO));
+        assertThrows(IllegalArgumentException.class, () -> SchemeActorLauncher.builder().javaActor("a/b", Behaviors.empty()));
+        assertThrows(IllegalStateException.class, () -> SchemeActorLauncher.builder().start());
+
+        CountDownLatch told = new CountDownLatch(1);
+        Behavior<AkkaInbound> sink = Behaviors.receiveMessage(msg -> {
+            if (msg instanceof AkkaInbound.Tell) told.countDown();
+            return Behaviors.same();
+        });
+        SchemeActorLauncher.LaunchedSystem launched = SchemeActorLauncher.builder()
+                .entryFile(entry)
+                .configFile(conf)
+                .runtimeSettings(RuntimeSettings.defaults())
+                .shutdownTimeout(Duration.ofSeconds(2))
+                .nativeLibraries(List.of())
+                .start();
+        try {
+            var sinkRef = launched.actorSystem().systemActorOf(sink, "sink", akka.actor.typed.Props.empty());
+            ActorHandle sinkHandle = launched.registerJavaActor("/user/sink", sinkRef);
+            launched.schemeSystem().tell(sinkHandle, text("hi"));
+            assertTrue(told.await(3, TimeUnit.SECONDS));
+            launched.tellRoot(text("fire-and-forget"));
+        } finally {
+            launched.close();
+            launched.close(); // idempotent second close
+        }
     }
 }
