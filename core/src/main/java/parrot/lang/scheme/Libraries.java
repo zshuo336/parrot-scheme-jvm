@@ -64,14 +64,17 @@ final class Libraries {
     private final HostIO io;
     final java.nio.file.Path workingDirectory;
     private final java.util.concurrent.atomic.AtomicBoolean cancelled;
+    private final EngineSecurityPolicy policy;
     private Engine.Expansion expansion;
-    private Libraries(java.util.function.Consumer<String> output,HostIO io) { this(output,io,new java.util.concurrent.atomic.AtomicBoolean(),null); }
+    private Libraries(java.util.function.Consumer<String> output,HostIO io) { this(output,io,new java.util.concurrent.atomic.AtomicBoolean(),null,null); }
     private Libraries(java.util.function.Consumer<String> output,HostIO io,java.util.concurrent.atomic.AtomicBoolean cancelled,
-                      java.nio.file.Path workingDirectory) {
+                      java.nio.file.Path workingDirectory,EngineSecurityPolicy policy) {
         ResourceBudget.allocate(512);
         this.workingDirectory=workingDirectory;
         this.output=output; this.io=io; this.cancelled=java.util.Objects.requireNonNull(cancelled);
+        this.policy=policy;
     }
+    EngineSecurityPolicy securityPolicy() { return policy; }
     java.util.concurrent.atomic.AtomicBoolean cancellation() { return cancelled; }
     void checkCancelled(Source.Span span) {
         if(cancelled.get())throw new Source.Error("cancelled","Compilation cancelled",span);
@@ -128,9 +131,18 @@ final class Libraries {
     static Program compile(String name,String source,Map<String,String> sources,List<NativeLibrary> nativeLibraries,
             java.util.function.Consumer<String> output,HostIO io,java.util.concurrent.atomic.AtomicBoolean cancelled,
             java.nio.file.Path workingDirectory) {
-        Libraries resolver = new Libraries(output,io,cancelled,workingDirectory);
+        return compile(name,source,sources,nativeLibraries,output,io,cancelled,workingDirectory,null);
+    }
+    static Program compile(String name,String source,Map<String,String> sources,List<NativeLibrary> nativeLibraries,
+            java.util.function.Consumer<String> output,HostIO io,java.util.concurrent.atomic.AtomicBoolean cancelled,
+            java.nio.file.Path workingDirectory,EngineSecurityPolicy policy) {
+        Libraries resolver = new Libraries(output,io,cancelled,workingDirectory,policy);
+        int maxDepth = policy == null ? 128 : policy.maxAstDepth();
         try {
         resolver.checkCancelled(new Source.Span(name,0,0,1,1));
+        if (policy != null && source.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > policy.resourceLimits().sourceBytes) {
+            throw new Source.Error("restriction", "Source exceeds security policy sourceBytes limit", new Source.Span(name,0,0,1,1));
+        }
         for(NativeLibrary library:NativeLibrary.checked(nativeLibraries)) {
             List<String> identity=List.of(library.name.split(" "));
             resolver.nativeLibraries.put(identity,library);
@@ -142,14 +154,16 @@ final class Libraries {
             String librarySource = sources.get(sourceName);
             size += librarySource.length();
             if (size > 16_777_216) throw new IllegalArgumentException("Total library source size limit exceeded");
-            for (Datum datum : new Reader(sourceName, librarySource,cancelled).readAll()) resolver.register(datum);
+            for (Datum datum : new Reader(sourceName, librarySource,cancelled,maxDepth).readAll()) resolver.register(datum);
         }
-        List<Datum> input = new Reader(name, source,cancelled).readAll();
+        List<Datum> input = new Reader(name, source,cancelled,maxDepth).readAll();
         ResourceBudget.array(input.size(),16);
         List<Datum> program = new ArrayList<>(); boolean declarationEnded = false;
         for (Datum datum : input) {
             resolver.checkCancelled(datum.span);
             if (headed(datum, "library")) {
+                if (policy != null && !policy.allowUserLibraries())
+                    throw new Source.Error("security:library-denied", "User library declarations are denied by security policy", datum.span);
                 if (declarationEnded) fail("Library declarations must precede program forms", datum.span);
                 resolver.register(datum);
             } else { declarationEnded = true; program.add(datum); }
@@ -158,11 +172,16 @@ final class Libraries {
             List<Datum> spec = proper(program.get(0));
             Map<Object, Binding> imports = resolver.imports(spec.subList(1, spec.size()));
             Compiler.Code code = resolver.compiler().compileProgram(program.subList(1, program.size()), imports);
+            BytecodeVerifier.verify(code, policy);
+            BytecodeVerifier.verifyAll(resolver.initializers, policy);
             return new Program(code, resolver);
         }
         if (!resolver.libraries.isEmpty() && !input.isEmpty() && headed(input.get(0), "library"))
             fail("Program following library declarations requires import", input.get(0).span);
-        return new Program(resolver.compiler().compile(program), resolver);
+        Compiler.Code top = resolver.compiler().compile(program);
+        BytecodeVerifier.verify(top, policy);
+        BytecodeVerifier.verifyAll(resolver.initializers, policy);
+        return new Program(top, resolver);
         } catch(RuntimeException|Error failure) {
             try { resolver.closeExpansions(); } catch(RuntimeException|Error cleanup) { failure.addSuppressed(cleanup); }
             throw failure;
@@ -208,18 +227,29 @@ final class Libraries {
         }
     }
     Compiler.Code interaction(String name, String source, Compiler.Code previous) {
-        List<Datum> forms = new Reader(name, source, cancelled).readAll();
+        int maxDepth = policy == null ? 128 : policy.maxAstDepth();
+        if (policy != null && source.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > policy.resourceLimits().sourceBytes) {
+            throw new Source.Error("restriction", "Source exceeds security policy sourceBytes limit", new Source.Span(name,0,0,1,1));
+        }
+        List<Datum> forms = new Reader(name, source, cancelled, maxDepth).readAll();
         ResourceBudget.array(forms.size(),24);
         List<Datum> body = new ArrayList<>(), specifications = new ArrayList<>();
         boolean declarations = true;
         for (Datum form : forms) {
-            if (declarations && headed(form, "library")) register(form);
+            if (declarations && headed(form, "library")) {
+                if (policy != null && !policy.allowUserLibraries())
+                    throw new Source.Error("security:library-denied", "User library declarations are denied by security policy", form.span);
+                register(form);
+            }
             else if (declarations && headed(form, "import")) {
                 List<Datum> declaration = proper(form);
                 specifications.addAll(declaration.subList(1, declaration.size()));
             } else { declarations = false; body.add(form); }
         }
-        return compiler().compileInteraction(body, previous, imports(specifications));
+        Compiler.Code compiled = compiler().compileInteraction(body, previous, imports(specifications));
+        BytecodeVerifier.verify(compiled, policy);
+        BytecodeVerifier.verifyAll(initializers, policy);
+        return compiled;
     }
     List<Compiler.Code> initializers() { ResourceBudget.array(initializers.size(),8); return List.copyOf(initializers); }
     private void register(Datum datum) {
@@ -336,16 +366,19 @@ final class Libraries {
     }
     private Exports reference(Datum datum, Resolution resolution) {
         List<Datum> reference = proper(datum); List<String> name = name(reference, datum.span);
+        if (policy != null) policy.checkLibraryAllowed(name, datum.span);
         Datum version = reference.get(reference.size() - 1).value instanceof Datum.Form ? reference.get(reference.size() - 1) : null;
         NativeLibrary nativeLibrary=nativeLibraries.get(name);
         if(nativeLibrary!=null) {
             if(version!=null&&!versionMatches(nativeLibrary.version,version,0))fail("No matching native library version: "+name,datum.span);
-            return exports(nativeBindings.get(name),nativeLibrary.name);
+            Map<String, Binding> nb = policy == null ? nativeBindings.get(name) : policy.filterExports(name, nativeBindings.get(name));
+            return exports(nb,nativeLibrary.name);
         }
         Map<String, Binding> standard = StandardLibraries.find(name);
         if (standard != null) {
             if (version != null && !versionMatches(List.of(BigInteger.valueOf(6)), version, 0)) fail("No matching standard library version: " + name, datum.span);
-            return exports(standard,String.join(" ",name));
+            Map<String, Binding> filtered = policy == null ? standard : policy.filterExports(name, standard);
+            return exports(filtered,String.join(" ",name));
         }
         List<Library> available=libraries.getOrDefault(name,List.of());
         ResourceBudget.array(available.size(),16);

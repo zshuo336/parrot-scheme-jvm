@@ -48,6 +48,10 @@ public final class HostIO {
         this.input=Objects.requireNonNull(input); this.output=Objects.requireNonNull(output); this.error=Objects.requireNonNull(error);
         channelFactory=null; operationTimeout=null;
     }
+    /** Silent, empty host I/O used by restricted security profiles to cut off stdin/stdout/stderr. */
+    public static HostIO discard() {
+        return new HostIO(new ByteArrayInputStream(new byte[0]), OutputStream.nullOutputStream(), OutputStream.nullOutputStream());
+    }
     static HostIO callback(Consumer<String> output) {
         CallbackStream sink=new CallbackStream(output);
         return new HostIO(new ByteArrayInputStream(new byte[0]),sink,sink);

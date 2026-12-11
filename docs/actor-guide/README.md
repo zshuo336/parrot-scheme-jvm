@@ -17,7 +17,8 @@
 | **第 4 步：动手编排 Actor**（15 分钟） | [04 场景篇（二）：在 Scheme 中调用与编排 Actor](04-scheme-calling-actors.md) | `(parrot actor)` 23 个原语全表、`lookup`/`tell`/`ask`、父子 `spawn`/`stop`、定时器、Receptionist 服务发现、聚合编排与 `guard` 异常处理 |
 | **第 5 步：接入 Parrot 集群**（10 分钟） | [05 场景篇（三）：与 Parrot 双向集成与网关部署](05-parrot-bidirectional-and-deployment.md) | 本地/远端 `parrot://` 路径规则、`parrot-ask`/`tell`/`deliver`、`.withParrot(...)` 配置、`SchemeComponentSpi` 动态部署（原始源码/JSON/TOML） |
 | **第 6 步：零 Java 启动与 Java 互调**（10 分钟） | [07 通用引导壳与 Java ↔ Scheme 双向互调](07-launcher-and-java-interop.md) | 零 Java 命令行 `bin/parrot-scheme-actor` 启动纯 Scheme 树、Scheme 调用 Java Actor、Java↔Scheme 双向互调闭环（配套可运行示例 [examples/actor/](../../examples/actor/README.md)） |
-| **第 7 步：排错速查**（随时查阅） | [06 常见问题与避坑指南](06-faq-and-troubleshooting.md) | 新手高频 12 坑（毫秒超时、`string->utf8`、无回复目标、句柄越权、`STOP` 监督等）与全仓文档导航 |
+| **第 7 步：安全沙箱与同像性协议**（15 分钟） | [08 安全沙箱、字节码白名单、`+datum` 双协议与 Scheme 配置化](08-security-datum-and-config-dsl.md) | L0–L3 分层安全模型、`EngineSecurityPolicy` 字节码/库白名单、防宏走私、`+datum` 双协议与远程受限求值（配套可运行示例 [examples/security/](../../examples/security/README.md)） |
+| **第 8 步：排错速查**（随时查阅） | [06 常见问题与避坑指南](06-faq-and-troubleshooting.md) | 新手高频 12 坑（毫秒超时、`string->utf8`、无回复目标、句柄越权、`STOP` 监督等）与全仓文档导航 |
 
 ---
 

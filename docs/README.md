@@ -12,6 +12,7 @@
 | 在 Akka Actor 中嵌入 Scheme 处理消息 | [第 3 章：在 Actor 中用 Scheme 处理消息](actor-guide/03-scheme-in-actor-handlers.md) |
 | 从 Scheme 调用 / 编排 Akka Actor（`tell`/`ask`/`spawn`/定时器/服务发现） | [第 4 章：从 Scheme 调用与编排 Actor](actor-guide/04-scheme-calling-actors.md) |
 | 通过 Parrot 跨节点双向互调与动态部署 Scheme 组件 | [第 5 章：Parrot 跨节点双向互调与动态部署](actor-guide/05-parrot-bidirectional-and-deployment.md) |
+| 配置 L0–L3 安全沙箱、字节码白名单、`+datum` 协议与安全远程求值 | [第 8 章：安全沙箱、`+datum` 与配置化](actor-guide/08-security-datum-and-config-dsl.md) · [Engine 安全规范](ENGINE-SECURITY-AND-DATA-PROTOCOL.md) |
 | 查询 R6RS 语法、标准库与过程声明 | [R6RS 中文手册](R6RS-LANGUAGE-REFERENCE.md) · [官方声明索引](reference/R6RS-DECLARATIONS.md) |
 | 作为普通 Java 嵌入式脚本引擎接入 / 离线打包 | [Java SDK 接入指南](JAVA-SDK.md) · [离线源码构建](OFFLINE-BUILD.md) |
 | 深入了解架构设计与线程/内存模型 | [Akka 双向集成架构设计](AKKA-BIDIRECTIONAL-INTEGRATION-DESIGN.md) · [设计图谱（11 张图）](design-diagrams/README.md) |
@@ -34,6 +35,7 @@
 - [05-parrot-bidirectional-and-deployment.md](actor-guide/05-parrot-bidirectional-and-deployment.md) — `SchemePath` 路由、`.withParrot(...)` 宿主装配、JSON/TOML/Raw Scheme 动态部署与 Wire 错误映射
 - [06-faq-and-troubleshooting.md](actor-guide/06-faq-and-troubleshooting.md) — 12 个高频踩坑排错清单与完整文档速查
 - [07-launcher-and-java-interop.md](actor-guide/07-launcher-and-java-interop.md) — 通用引导壳 `bin/parrot-scheme-actor`（零 Java 启动纯 Scheme）与 Java ↔ Scheme 双向互调闭环（配套可运行示例：[examples/actor/README.md](../examples/actor/README.md)）
+- [08-security-datum-and-config-dsl.md](actor-guide/08-security-datum-and-config-dsl.md) — L0–L3 分级安全模式、`EngineSecurityPolicy` 字节码/库白名单防宏走私、`+datum` 双协议与 Scheme 配置化实战（配套可运行示例：[examples/security/README.md](../examples/security/README.md)）
 
 ### 2. R6RS 语言手册与参考（`reference/`、`examples/`）
 
@@ -51,6 +53,7 @@
 
 ### 4. 架构设计与可视化图谱（`design-diagrams/`）
 
+- [ENGINE-SECURITY-AND-DATA-PROTOCOL.md](ENGINE-SECURITY-AND-DATA-PROTOCOL.md) — **语言与 VM 级安全架构**：L0–L3 分级安全模式、可配置白名单 `EngineSecurityPolicy`（字节码指令 Verifier + 库/原语白名单）与 Parrot S-Expr 1.0 Datum 数据协议
 - [AKKA-BIDIRECTIONAL-INTEGRATION-DESIGN.md](AKKA-BIDIRECTIONAL-INTEGRATION-DESIGN.md) — Scheme 与 Akka/Parrot 双向集成完整架构规格书
 - [design-diagrams/README.md](design-diagrams/README.md) — 11 张架构与时序图总览（均提供 `.mmd` / `.svg` / `.png` 三种格式：总体架构、模块依赖、线程模型、本地/Parrot `ask`、入站处理、路由、生命周期、动态部署、消息流、优雅排空）
 

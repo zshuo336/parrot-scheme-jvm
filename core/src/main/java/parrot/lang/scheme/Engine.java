@@ -47,11 +47,21 @@ public final class Engine implements AutoCloseable {
     /** Compiles an interactive Scheme script once so many actors can instantiate isolated Fibers from it. */
     public static CompiledProgram compile(String name, String source, Map<String, String> librarySources,
                                           List<NativeLibrary> nativeLibraries) {
+        return compile(name, source, librarySources, nativeLibraries, null);
+    }
+
+    /** Compiles an interactive Scheme script once under an explicit {@link EngineSecurityPolicy}. */
+    public static CompiledProgram compile(String name, String source, Map<String, String> librarySources,
+                                          List<NativeLibrary> nativeLibraries, EngineSecurityPolicy policy) {
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(source, "source");
+        if (policy != null && policy.mode() == EngineSecurityPolicy.Mode.DATA_ONLY) {
+            throw new Source.Error("security:eval-denied", "Evaluation is disabled in DATA_ONLY mode", new Source.Span(name, 0, 0, 1, 1));
+        }
         List<NativeLibrary> checked = NativeLibrary.checked(nativeLibraries);
         Libraries.Program base = Libraries.compile("<repl-init>", "(values)", Map.copyOf(librarySources), checked,
-                text -> { }, null, new AtomicBoolean(), null);
+                text -> { }, policy != null && !policy.allowHostIO() ? HostIO.discard() : null,
+                new AtomicBoolean(), null, policy);
         Compiler.Code code = base.resolver.interaction(name, source, base.code);
         List<Compiler.Code> units = new ArrayList<>(base.resolver.unitsFor(code));
         units.add(code);
@@ -64,6 +74,7 @@ public final class Engine implements AutoCloseable {
     private final List<NativeLibrary> nativeLibraries;
     private final ResourceLimits resourceLimits;
     private final Path workingDirectory;
+    private final EngineSecurityPolicy securityPolicy;
     private final String engineId=java.util.UUID.randomUUID().toString();
     private final java.util.Set<Fiber> fibers=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
     private final java.util.Set<Interaction> interactions=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
@@ -109,6 +120,14 @@ public final class Engine implements AutoCloseable {
         this.workingDirectory=workingDirectory==null ? null : workingDirectory.toAbsolutePath();
         this.output = Objects.requireNonNull(output); this.librarySources = Map.copyOf(librarySources); this.io=null;
         this.nativeLibraries=NativeLibrary.checked(nativeLibraries);
+        this.securityPolicy=EngineSecurityPolicy.trustedHost();
+    }
+    public Engine(EngineSecurityPolicy policy) {
+        this(policy, List.of());
+    }
+    public Engine(EngineSecurityPolicy policy, List<NativeLibrary> nativeLibraries) {
+        this(Objects.requireNonNull(policy, "policy").allowHostIO() ? HostIO.callback(text -> {}) : HostIO.discard(),
+                Map.of(), nativeLibraries, policy.resourceLimits(), null, policy);
     }
     public Engine(HostIO io,Map<String,String> librarySources) {
         this(io,librarySources,List.of());
@@ -122,11 +141,20 @@ public final class Engine implements AutoCloseable {
     /** Use the supplied host streams and resolve relative Scheme files against the host directory. */
     public Engine(HostIO io,Map<String,String> librarySources,List<NativeLibrary> nativeLibraries,
                   ResourceLimits limits,Path workingDirectory) {
-        warmRuntime(); this.resourceLimits=Objects.requireNonNull(limits);
+        this(io, librarySources, nativeLibraries, limits, workingDirectory, EngineSecurityPolicy.trustedHost());
+    }
+    /** Full constructor with explicit {@link EngineSecurityPolicy} enforcement. */
+    public Engine(HostIO io,Map<String,String> librarySources,List<NativeLibrary> nativeLibraries,
+                  ResourceLimits limits,Path workingDirectory,EngineSecurityPolicy policy) {
+        warmRuntime();
+        this.securityPolicy=Objects.requireNonNull(policy, "policy");
+        this.resourceLimits=Objects.requireNonNull(limits);
         this.workingDirectory=workingDirectory==null ? null : workingDirectory.toAbsolutePath();
-        this.io=Objects.requireNonNull(io); this.librarySources=Map.copyOf(librarySources); this.output=text->{};
+        this.io=policy.allowHostIO() ? Objects.requireNonNull(io) : HostIO.discard();
+        this.librarySources=Map.copyOf(librarySources); this.output=text->{};
         this.nativeLibraries=NativeLibrary.checked(nativeLibraries);
     }
+    public EngineSecurityPolicy securityPolicy() { return securityPolicy; }
 
     private static void warmRuntime() {
         try(ResourceBudget.Scope ignored=ResourceBudget.suspend()) { Objects.requireNonNull(Bootstrap.CODE); }
@@ -573,9 +601,47 @@ public final class Engine implements AutoCloseable {
         return evaluate(name,text,10_000_000,new AtomicBoolean(),commandLine);
     }
     public Result evaluate(String name,String text,long budget,AtomicBoolean cancelled,List<String> commandLine) {
-        try(Fiber fiber=start(name,text,budget,cancelled,commandLine)) {
+        long effectiveBudget = securityPolicy.isUnrestricted() ? budget : Math.min(budget, securityPolicy.maxInstructionBudget());
+        try(Fiber fiber=start(name,text,effectiveBudget,cancelled,commandLine)) {
             while(!fiber.isTerminal())if(fiber.runSlice(4096)==FiberState.WAITING)fiber.awaitCompletion();
-            return fiber.result();
+            Result res = fiber.result();
+            if (securityPolicy.requirePureDataResult()) {
+                for (Value v : res.values) DatumVerifier.requirePureData(v, securityPolicy.maxAstDepth(), new Source.Span(name,0,0,1,1));
+            }
+            return res;
+        }
+    }
+
+    /**
+     * One-shot restricted evaluation enforcing {@link EngineSecurityPolicy} opcodes, library/binding
+     * whitelists, logical resource limits, instruction budget, wall-clock timeout, and pure-data result check.
+     */
+    public static Result evaluateRestricted(String name, String source, EngineSecurityPolicy policy) {
+        return evaluateRestricted(name, source, policy, List.of());
+    }
+
+    public static Result evaluateRestricted(String name, String source, EngineSecurityPolicy policy,
+                                            List<NativeLibrary> nativeLibraries) {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(source, "source");
+        Objects.requireNonNull(policy, "policy");
+        if (policy.mode() == EngineSecurityPolicy.Mode.DATA_ONLY) {
+            throw new Source.Error("security:eval-denied", "Evaluation is disabled in DATA_ONLY mode", new Source.Span(name, 0, 0, 1, 1));
+        }
+        AtomicBoolean cancelled = new AtomicBoolean(false);
+        java.util.concurrent.ScheduledExecutorService watchdog =
+                java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+                    Thread t = new Thread(r, "scheme-restricted-watchdog");
+                    t.setDaemon(true);
+                    return t;
+                });
+        java.util.concurrent.ScheduledFuture<?> timeoutTask = watchdog.schedule(
+                () -> cancelled.set(true), policy.maxWallTime().toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS);
+        try (Engine engine = new Engine(policy, nativeLibraries)) {
+            return engine.evaluate(name, source, policy.maxInstructionBudget(), cancelled);
+        } finally {
+            timeoutTask.cancel(false);
+            watchdog.shutdownNow();
         }
     }
     public Fiber start(String name,String text) {
@@ -850,7 +916,11 @@ public final class Engine implements AutoCloseable {
     private Libraries.Program compileProgram(String name,String text,long budget,AtomicBoolean cancelled) {
         if(budget<=0)throw new IllegalArgumentException("Instruction budget must be positive");
         Objects.requireNonNull(cancelled);
-        return Libraries.compile(name,text,librarySources,nativeLibraries,output,io,cancelled,workingDirectory);
+        if (securityPolicy.mode() == EngineSecurityPolicy.Mode.DATA_ONLY) {
+            throw new Source.Error("security:eval-denied", "Evaluation is disabled in DATA_ONLY mode", new Source.Span(name,0,0,1,1));
+        }
+        EngineSecurityPolicy activePolicy = securityPolicy.isUnrestricted() ? null : securityPolicy;
+        return Libraries.compile(name,text,librarySources,nativeLibraries,output,io,cancelled,workingDirectory,activePolicy);
     }
     private static List<String> checkedArguments(List<String> commandLine) {
         List<String> arguments=List.copyOf(commandLine);
@@ -1497,6 +1567,8 @@ public final class Engine implements AutoCloseable {
                     } else {
                         switch (((ControlProcedure) procedure).control) {
                             case NULL_ENVIRONMENT: case REPORT_ENVIRONMENT: {
+                                if (!securityPolicy.allowDynamicEval())
+                                    throw new Source.Error("security:eval-denied", "Dynamic eval environments are denied by security policy", span);
                                 Primitives.arity(args,1,span);
                                 if(!Primitives.integer(args.get(0),span).equals(java.math.BigInteger.valueOf(5)))
                                     throw new Source.Error("assertion","Report environment version must be exact integer 5",span);
@@ -1504,6 +1576,8 @@ public final class Engine implements AutoCloseable {
                                     ((ControlProcedure)procedure).control==Control.NULL_ENVIRONMENT))); break;
                             }
                             case ENVIRONMENT: {
+                                if (!securityPolicy.allowDynamicEval())
+                                    throw new Source.Error("security:eval-denied", "Dynamic environment is denied by security policy", span);
                                 DynamicEval conversion=new DynamicEval(span,cancelled); List<Datum> specs=new ArrayList<>();
                                 for(Value arg:args)specs.add(conversion.datum(arg));
                                 DynamicEval.Environment environment=new DynamicEval.Environment(owner,program.resolver.environment(specs));
@@ -1519,6 +1593,8 @@ public final class Engine implements AutoCloseable {
                                 break;
                             }
                             case EVAL: {
+                                if (!securityPolicy.allowDynamicEval())
+                                    throw new Source.Error("security:eval-denied", "Dynamic eval is denied by security policy", span);
                                 Primitives.arity(args,2,span);
                                 if(!(args.get(1) instanceof DynamicEval.Environment))throw new Source.Error("assertion","Expected eval environment",span);
                                 DynamicEval.Environment environment=(DynamicEval.Environment)args.get(1);
@@ -1532,6 +1608,7 @@ public final class Engine implements AutoCloseable {
                                         Conditions.simple("&message",List.of(new Value.Str(failure.getMessage(),false)))));
                                     throw new Source.Error("syntax",failure.getMessage(),failure.span,condition);
                                 }
+                                BytecodeVerifier.verify(evaluated, securityPolicy.isUnrestricted() ? null : securityPolicy);
                                 List<Compiler.Code> dependencies=uninitialized(program.resolver.unitsFor(evaluated));
                                 knownUnits.addAll(dependencies);
                                 installGlobals(dependencies,userGlobals,globals,span);
@@ -1562,10 +1639,14 @@ public final class Engine implements AutoCloseable {
                                 targets.push(new Receiver(Primitives.procedure(args.get(1), span)));
                                 args = List.of(); break;
                             case CALL_CC:
+                                if (!securityPolicy.allowCallCC())
+                                    throw new Source.Error("security:opcode-denied", "call/cc is denied by security policy", span);
                                 Primitives.arity(args, 1, span);
                                 scheduled = Primitives.procedure(args.get(0), span);
                                 args = List.of(new Continuation(owner,activation,targets,wind,handlers)); break;
                             case DYNAMIC_WIND: {
+                                if (!securityPolicy.allowCallCC())
+                                    throw new Source.Error("security:opcode-denied", "dynamic-wind is denied by security policy", span);
                                 Primitives.arity(args, 3, span);
                                 Value.Procedure before = Primitives.procedure(args.get(0), span);
                                 // R6RS delays thunk/after restrictions until their actual calls.

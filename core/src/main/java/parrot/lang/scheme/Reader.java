@@ -35,14 +35,20 @@ public final class Reader {
     private Source.Identity identity;
     private final Input input;
     private final java.util.concurrent.atomic.AtomicBoolean cancelled;
+    private final int maxDepth;
     private int bytes, previous = -1;
     private int line = 1, column = 1;
     public Reader(String name, String text) {
-        this(name,text,new java.util.concurrent.atomic.AtomicBoolean());
+        this(name,text,new java.util.concurrent.atomic.AtomicBoolean(),MAX_DEPTH);
     }
     public Reader(String name,String text,java.util.concurrent.atomic.AtomicBoolean cancelled) {
+        this(name,text,cancelled,MAX_DEPTH);
+    }
+    Reader(String name,String text,java.util.concurrent.atomic.AtomicBoolean cancelled,int maxDepth) {
         this.name = name; this.input = new StringInput(text);
-        this.cancelled=java.util.Objects.requireNonNull(cancelled); checkCancelled();
+        this.cancelled=java.util.Objects.requireNonNull(cancelled);
+        this.maxDepth = Math.min(MAX_DEPTH, Math.max(1, maxDepth));
+        checkCancelled();
         for (int i = 0; i < text.length();) {
             checkCancelled();
             char c = text.charAt(i);
@@ -63,6 +69,7 @@ public final class Reader {
     Reader(String name, Input input) { this(name,input,new java.util.concurrent.atomic.AtomicBoolean()); }
     Reader(String name,Input input,java.util.concurrent.atomic.AtomicBoolean cancelled) {
         this.name=name; this.input=input; this.cancelled=java.util.Objects.requireNonNull(cancelled);
+        this.maxDepth=MAX_DEPTH;
     }
     private ResourceBudget.Scope standaloneScope() {
         if (ResourceBudget.current() != null) return null;
@@ -101,7 +108,7 @@ public final class Reader {
         return parsed.get(0).toValue(false);
     }
     private Datum read(int depth) {
-        if (depth > MAX_DEPTH) throw error("restriction","Datum nesting limit exceeded");
+        if (depth > maxDepth) throw error("restriction","Datum nesting limit exceeded");
         skipSpace(depth);
         int start=bytes, row=line, col=column;
         if (end()) throw incomplete("Expected datum");
