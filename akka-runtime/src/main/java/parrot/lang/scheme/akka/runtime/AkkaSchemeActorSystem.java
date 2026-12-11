@@ -381,6 +381,7 @@ public final class AkkaSchemeActorSystem implements SchemeActorSystem {
     private static Behavior<AkkaInbound> schemeActorBehavior(SchemeActorRuntime runtime,
                                                               SpawnRequest request) {
         return Behaviors.setup(context -> {
+            request.ref.compareAndSet(null, context.getSelf());
             try {
                 runtime.start().toCompletableFuture().join();
             } catch (RuntimeException error) {
