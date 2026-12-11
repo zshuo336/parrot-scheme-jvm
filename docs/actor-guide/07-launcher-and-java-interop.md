@@ -171,7 +171,91 @@ java -cp "target/example-classes:actor-launcher/target/parrot-scheme-jvm-actor-l
 
 ---
 
-## 五、章节关联导航
+## 五、重要认知与工程组织规范（避免共享内存误解）
+
+初学者在第一次使用 `bin/parrot-scheme-actor` 启动纯 Scheme 应用，并在 `app.ss` 中调用 `(actor-spawn "worker" ...)` 时，最容易掉进以下 **三个认知误区**：
+
+| 常见误区 | 真实情况 | 正确做法 |
+|---|---|---|
+| **误区 1**："我把子 Actor 写在 `app.ss` 同一个文件里，能不能直接把父作用域的 `lambda` 传给 `actor-spawn`？" | **不能。** `actor-spawn` 接收的是源码字符串，子 Actor 会在**独立的 Scheme 运行时实例与独立的 Owner 线程**中求值，完全看不到父作用域的闭包或局部变量。 | 把每个 Actor 视作独立的微进程（Share-Nothing），只通过 `SchemeMessage` 传递数据。 |
+| **误区 2**："我在顶层 `(define cache (make-eq-hashtable))`，父子 Actor 能不能一起读写？" | **不能。** 每个 Actor 拥有各自独立的 `userGlobals.local` 可变状态空间（底层仅共享只读 R6RS 标准库与字节码）。父子对同名变量的 `set!` 互不可见。 | 共享状态必须收口到专门的**状态 Actor** 或 **Java 存储 Actor** 中，通过 `actor-ask`/`actor-tell` 访问。 |
+| **误区 3**："那子 Actor 代码只能写成一大段带转义双引号的字符串吗？太难维护了！" | **不需要！** Demo 中写成字符串只是为了单文件演示方便。真实工程应采用**「一 Actor 一文件」**，启动时读取 `.ss` 文件内容传给 `actor-spawn`。 | 按目录拆分独立 `.ss` 文件，由根 Actor 在 `actor-started!` 中读取并加载。 |
+
+> 关于 Share-Nothing 隔离模型背后的线程安全、故障隔离、位置透明与 `CapabilityRegistry` 原理，详见 [第 1 章 · 第 7 节](01-architecture-and-principles.md#7-share-nothing-执行隔离模型为什么父子-scheme-actor-不能共享内存)。
+
+### 5.1 推荐工程目录：「一 Actor 一文件」
+
+真实项目建议将入口编排、各个业务 Actor 与公共纯函数库清晰分层：
+
+```text
+my-app/
+├── app.ss                  # 根编排 Actor（由 bin/parrot-scheme-actor --entry app.ss 启动）
+├── actors/
+│   ├── order-worker.ss     # 订单处理 Actor（独立文件，无需任何字符串转义）
+│   ├── pricing-worker.ss   # 计价 Actor
+│   └── audit-worker.ss     # 审计日志 Actor
+└── shared/
+    └── protocol.ss         # 公共协议编解码与纯函数工具（只读代码复用，不含可变状态）
+```
+
+在 `app.ss` 中编写一个 4 行的 `read-file-utf8` 辅助函数，即可优雅加载所有子 Actor：
+
+```scheme
+(import (rnrs)
+        (parrot actor))
+
+(define order-worker #f)
+(define audit-worker #f)
+
+(define (read-file-utf8 path)
+  (call-with-port
+    (open-file-input-port path (file-options) (buffer-mode block) (native-transcoder))
+    get-string-all))
+
+(define (actor-started!)
+  (set! order-worker (actor-spawn "order-worker" (read-file-utf8 "actors/order-worker.ss")))
+  (set! audit-worker (actor-spawn "audit-worker" (read-file-utf8 "actors/audit-worker.ss"))))
+
+(define (handle-message msg)
+  ;; 异步记录审计日志，同步等待订单处理结果
+  (actor-tell audit-worker msg)
+  (actor-ask order-worker msg 3000))
+```
+
+### 5.2 多 Actor 需要「共享状态」时的两种标准架构模式
+
+当多个 Scheme Actor 确实需要读写同一份共享数据时，**绝对不要试图绕过隔离去共享内存**，而应按并发规模选择以下两种标准模式：
+
+```mermaid
+flowchart TB
+    W1["Scheme Worker 1"]
+    W2["Scheme Worker 2"]
+    W3["Scheme Worker N"]
+
+    subgraph Mode1["模式 A：纯 Scheme 状态 Actor（中小并发 / 逻辑内聚）"]
+        SStore["/user/session-store<br/>(Scheme Actor)<br/>单线程串行读写 hashtable<br/>天然无锁、零 Java 代码"]
+    end
+
+    subgraph Mode2["模式 B：Java 存储 Actor（高并发 / 外部 I/O）"]
+        JStore["/user/java-store<br/>(Java Actor)<br/>封装 ConcurrentHashMap /<br/>Redis / JDBC 连接池"]
+    end
+
+    W1 & W2 & W3 -->|"actor-ask / actor-tell"| SStore
+    W1 & W2 & W3 -->|"actor-ask / actor-tell"| JStore
+```
+
+| 选型维度 | 模式 A：纯 Scheme 状态 Actor | 模式 B：Java 存储 Actor（通过 `SchemeActorLauncher#javaActor` 注册） |
+|---|---|---|
+| **适用场景** | 会话状态机、内存计数器、规则表、轻量聚合缓存 | 极高并发共享缓存、数据库连接池、Redis/Kafka/RPC 外部 I/O |
+| **并发安全** | 单 Owner 线程天然串行，零锁竞争 | 由 Java 侧并发容器或异步 I/O 保证 |
+| **调用方式** | `(actor-ask (actor-lookup "/user/session-store") ...)` | `(actor-ask (actor-lookup "/user/java-store") ...)` |
+| **代码形态** | 纯 `.ss` 零 Java | 少量 Java 适配器 + 纯 Scheme 业务编排 |
+
+> **黄金法则**：**只读代码可以复用，可变状态严禁跨 Actor 共享；所有跨 Actor 的状态协作，一律收敛为显式的消息协议。**
+
+---
+
+## 六、章节关联导航
 
 - 想了解底层线程模型、`PendingToken` 挂起恢复与 7.18 KB/Actor 内存优化 → [第 1 章：总体架构与核心原理](01-architecture-and-principles.md)
 - 想了解 `BuiltinCodecs`、生命周期返回值语义、预算与错误码 → [第 2 章：方法论与最佳实践](02-methodology-and-best-practices.md)

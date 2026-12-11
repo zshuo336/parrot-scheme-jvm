@@ -146,4 +146,54 @@ sequenceDiagram
 
 ---
 
+## 7. Share-Nothing 执行隔离模型：为什么父子 Scheme Actor 不能共享内存？
+
+> [!IMPORTANT]
+> **初学者最关键的心智转变**：不要把 `(actor-spawn "worker" source)` 理解成「在当前 VM 里开一个共享内存的线程或协程」，而要把它理解成**「在同一台 JVM 进程内拉起一个极轻量（7.18 KB）的独立微进程（类似 Erlang Process）」**——代码可以复用，但内存不共享，只靠消息通信。
+
+### 7.1 核心事实：它们运行在同一个 VM 状态空间里吗？
+
+**不是。** 哪怕父 Actor（例如入口脚本 `app.ss`）用纯 Scheme 代码通过 `(actor-spawn "worker" source)` 启动了子 Actor `worker`，两者在执行模型上也是**完全隔离的两个 Scheme 运行时实例**：
+
+| 维度 | 底层实现（物理层） | 编程语义（逻辑层） |
+|---|---|---|
+| **JVM 进程** | 运行在同一个 JVM 进程内 | 各自拥有独立的 `ActorMailbox` 与 Owner 线程 |
+| **只读标准库 & 字节码** | 全进程共享一份只读对象（T04 优化） | 对业务透明，不可修改 |
+| **顶层变量 / 闭包 / 哈希表 / 向量** | 各自独立的 `userGlobals.local` 与堆对象 | **绝对隔离，无法互相直接读写或传递闭包** |
+| **通信方式** | 同进程内通过 Akka `ActorRef` / `ActorMailbox` 投递 | **只能通过 `SchemeMessage`（`typeKey` + `byte[]`）经 `actor-tell` / `actor-ask` 通信** |
+
+```mermaid
+flowchart LR
+    subgraph JVM["同一个 JVM 进程"]
+        RO["只读共享层（R6RS 原语 + 编译后字节码）"]
+        subgraph A1["父 Actor: /user/app（独立 Engine / Owner 线程）"]
+            G1["独立可变状态<br/>(define cache ...)<br/>独立 CapabilityRegistry"]
+        end
+        subgraph A2["子 Actor: /user/app/worker（独立 Engine / Owner 线程）"]
+            G2["独立可变状态<br/>(define count 0)<br/>独立 CapabilityRegistry"]
+        end
+        RO -.->|"只读共享"| A1
+        RO -.->|"只读共享"| A2
+        A1 <==>|"唯一互通渠道：<br/>actor-tell / actor-ask<br/>(SchemeMessage 字节载荷)"| A2
+    end
+```
+
+因此：
+- 父 Actor 中 `(define shared-map (make-eq-hashtable))`，子 Actor **完全看不到**，也无法对其 `hashtable-set!`；
+- `(actor-spawn "worker" source)` 接收的是**源码字符串**，而不是父作用域里的 `lambda` 闭包；
+- 即使把某个 Scheme 对象序列化后通过 `SchemeMessage` 发给子 Actor，子 Actor 收到的也是**值拷贝（新的字节/Datum）**，而非原对象引用。
+
+### 7.2 为什么不能强行让它们"互通"（共享可变内存）？
+
+如果为了图省事，强行让多个 Scheme Actor 共享同一个 VM 环境或共享可变对象，会立刻摧毁整个 Actor 架构的四大根基：
+
+1. **线程安全与数据完整性崩塌**：Scheme VM 内部的 `pair`、`vector`、`hashtable`、`bytevector` 以及词法环境帧都是**无锁单线程结构**（依赖"单 Actor 单 Owner 线程串行执行"这一不变量）。一旦两个 Actor 并发读写同一个可变对象，就会出现静默数据损坏、死循环或 JVM 级不可预期崩溃。
+2. **故障隔离与资源预算失效**：`instructionBudget`、`ResourceLimits` 与 `STOP` 监督策略均以单个 Actor 为边界。如果允许共享内存，A Actor 往共享表里塞入海量数据可能导致 B Actor 触发 OOM 或 GC 停顿，单 Actor 配额与故障隔离将形同虚设。
+3. **彻底破坏位置透明（Location Transparency）**：因为本地 Actor 与远端 Parrot 节点（`parrot://node-b/...`）的通信都走同一套 `SchemeMessage` 字节契约，业务代码可以无痛从单机演进到跨节点集群。一旦代码依赖共享内存，就再也无法透明迁移到远端节点。
+4. **违背 Capability 最小权限原则**：`CapabilityRegistry` 保证每个 Actor 只能接触到宿主或父 Actor 显式授予的句柄，不能越权窥探或篡改其他 Actor 的内部状态。
+
+> 关于如何在这种 Share-Nothing 模型下优雅组织纯 Scheme 工程目录（**「一 Actor 一文件」**）以及多 Actor 需要共享状态时的两种标准架构模式（**状态 Actor / Java 存储 Actor**），详见 [07 通用引导壳与 Java ↔ Scheme 双向互调 · 第五节](07-launcher-and-java-interop.md#五重要认知与工程组织规范避免共享内存误解)。
+
+---
+
 下一步：[02 整体使用方法论](02-methodology-and-best-practices.md) — 学习如何系统化设计、编码、调试和运维 Scheme Actor。
