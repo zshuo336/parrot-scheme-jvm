@@ -1,0 +1,689 @@
+{
+  "schema_version": 1,
+  "project_name": "parrot-scheme-jvm 与 Parrot Akka 双向集成",
+  "phases": {
+    "T00": "范围与基线",
+    "T01": "Scheme Akka 实现",
+    "T02": "Parrot JVM 集成",
+    "T03": "验证与交付"
+  },
+  "all_states": [
+    "未开始",
+    "进行中",
+    "已实现待验证",
+    "已验证",
+    "受外部条件阻塞",
+    "延期",
+    "不支持"
+  ],
+  "total": 16,
+  "states": {
+    "已验证": 13,
+    "进行中": 3
+  },
+  "tasks": [
+    {
+      "id": "T00-01",
+      "title": "需求、仓库和分支基线",
+      "status": "已验证",
+      "remaining_person_days": [
+        0,
+        0
+      ],
+      "dependencies": [],
+      "implemented": "将四项用户需求映射为 Scheme API、Akka actor runtime、Parrot 双向桥和交付验收范围。分别在两个仓库建立独立功能分支。",
+      "remaining": "无。",
+      "acceptance": "两个仓库路径、当前分支、目标 artifact、需求范围、分支边界和不在本阶段交付的内容均已记录，并可由命令复核。",
+      "evidence_ids": [
+        "plan-01"
+      ],
+      "evidence": "plan-01"
+    },
+    {
+      "id": "T00-02",
+      "title": "现有代码合同和技术约束盘点",
+      "status": "已验证",
+      "remaining_person_days": [
+        0,
+        0
+      ],
+      "dependencies": [
+        "T00-01"
+      ],
+      "implemented": "盘点 `Engine`、`Interaction`、`Fiber`、`NativeLibrary`、`HostCallContext`、`PendingToken`、`BridgeActor`、`ParrotTransportExtension`、`ComponentSpi`、`AdminPort`、`ReceptionistBridge` 和 `CausalTrace`。",
+      "remaining": "无。",
+      "acceptance": "线程归属、异步完成、Wire 路径、组件生命周期、版本和构建约束已形成实现依据，并与架构设计文档一致。",
+      "evidence_ids": [
+        "plan-01"
+      ],
+      "evidence": "plan-01"
+    },
+    {
+      "id": "T01-01",
+      "title": "Scheme Akka API 和 Maven 模块",
+      "status": "已验证",
+      "remaining_person_days": [
+        0,
+        0
+      ],
+      "dependencies": [
+        "T00-02"
+      ],
+      "implemented": "新增 Java 11 兼容的 `akka-api` 和 `akka-runtime` 模块，定义 `ActorHandle`、`SchemeMessage`、`SchemeActorSystem`、`SchemeBehavior`、`SchemeParrotPort`、`SpawnOptions` 和运行时限制对象。`parrot/interop/jvm` 作为独立消费方依赖 0.2.8 制品完成编译和运行。",
+      "remaining": "无。",
+      "acceptance": "模块可以独立编译，公共 API 不暴露内部 Scala case class，依赖版本由父 POM 统一管理，普通 Java 应用可以创建和关闭绑定。",
+      "evidence_ids": [
+        "runtime-01",
+        "parrot-01"
+      ],
+      "evidence": "runtime-01,parrot-01"
+    },
+    {
+      "id": "T01-02",
+      "title": "消息模型、codec 和 capability",
+      "status": "已验证",
+      "remaining_person_days": [
+        0,
+        0
+      ],
+      "dependencies": [
+        "T01-01"
+      ],
+      "implemented": "实现 `SchemeMessage`、codec registry、raw、text 和 canonical Scheme datum codec、`Value.HostType` capability、消息和 actor 句柄转换，以及 type key 和 payload 边界检查。datum payload 经同一 R6RS reader 重新解析，拒绝空载荷、多 datum 和非法 UTF-8。",
+      "remaining": "无。跨加载器 capability 由 Parrot 父优先加载规则和组件 ASK 回归覆盖。",
+      "acceptance": "合法消息可往返编解码，非法 type key、payload、UTF-8、超限数据、错误类型句柄和退休句柄均得到确定错误。",
+      "evidence_ids": [
+        "runtime-01"
+      ],
+      "evidence": "runtime-01"
+    },
+    {
+      "id": "T01-03",
+      "title": "SchemeActorRuntime 线程、mailbox 和 Fiber 驱动",
+      "status": "已验证",
+      "remaining_person_days": [
+        0,
+        0
+      ],
+      "dependencies": [
+        "T01-02"
+      ],
+      "implemented": "实现单 actor 单 owner thread、有界 mailbox、持久 `Interaction`、消息顺序、启动和停止状态、失败清理、停止时放弃排队回复，以及避免 owner 线程等待自身退出的退休路径。`onStop` 改为在 owner thread 排队执行，不再直接跑在 Akka dispatcher 上。",
+      "remaining": "无。",
+      "acceptance": "Akka dispatcher 在线程迁移时，所有 VM 操作仍只在 owner thread 执行。mailbox 满时不阻塞 Akka dispatcher，并产生可识别的 admission 结果。",
+      "evidence_ids": [
+        "runtime-01"
+      ],
+      "evidence": "runtime-01"
+    },
+    {
+      "id": "T01-04",
+      "title": "本地 Akka tell、ask、reply 和 scheduler",
+      "status": "已验证",
+      "remaining_person_days": [
+        0,
+        0
+      ],
+      "dependencies": [
+        "T01-03"
+      ],
+      "implemented": "实现 `(actor-tell)`、`(actor-ask)`、`(actor-reply)`、`(actor-schedule)`、`(actor-cancel)`、当前消息和 self 的 native bindings，并通过 `PendingToken` 映射异步完成。",
+      "remaining": "无。",
+      "acceptance": "Scheme 可以向 Java actor 和 Scheme actor 发送消息、等待回复、处理超时和取消，并且每个 pending operation 只完成一次。",
+      "evidence_ids": [
+        "runtime-01",
+        "parrot-01"
+      ],
+      "evidence": "runtime-01,parrot-01"
+    },
+    {
+      "id": "T01-05",
+      "title": "本地 actor 创建和监督",
+      "status": "已验证",
+      "remaining_person_days": [
+        0,
+        0
+      ],
+      "dependencies": [
+        "T01-04"
+      ],
+      "implemented": "实现 `(actor-spawn)`、`(actor-lookup)`、`(actor-stop)`、启动和停止回调、runtime 回收和 `(actor-register)`、`(actor-find)`。父 actor 停止会回收自有的 Scheme 子 actor。启动失败会作为 SUPERVISION 错误从 spawn 返回且不留下句柄。`SpawnOptions` 对未实现的 RESUME、RESTART、ESCALATE 在构造时明确拒绝，避免静默退化为 STOP。",
+      "remaining": "无。",
+      "acceptance": "Scheme 创建的 actor 能处理消息并返回结果，父 actor 或 runtime 停止后子 actor、句柄、pending ask 和 scheduler 均被回收。",
+      "evidence_ids": [
+        "runtime-01",
+        "parrot-01"
+      ],
+      "evidence": "runtime-01,parrot-01"
+    },
+    {
+      "id": "T02-01",
+      "title": "Parrot adapter contract 和路径模型",
+      "status": "已验证",
+      "remaining_person_days": [
+        0,
+        0
+      ],
+      "dependencies": [
+        "T01-02"
+      ],
+      "implemented": "在 `parrot/interop/jvm` 实现 `ParrotSchemePort`、`SchemePath`、local/remote 分类、本地 BridgeActor ASK/TELL 和远程注册连接的 ASK/TELL。",
+      "remaining": "无。",
+      "acceptance": "`parrot://{node}/jvm/user/{path}`、本地 `/user/...` 和远程 Parrot path 的分类规则稳定，Java API 不依赖内部 Scala 类型。",
+      "evidence_ids": [
+        "parrot-01"
+      ],
+      "evidence": "parrot-01"
+    },
+    {
+      "id": "T02-02",
+      "title": "BridgeActor 和 Wire 双向消息桥",
+      "status": "已验证",
+      "remaining_person_days": [
+        0,
+        0
+      ],
+      "dependencies": [
+        "T01-04",
+        "T02-01"
+      ],
+      "implemented": "接入 BridgeActor ASK/TELL、BridgeAsk/BridgeTell/BridgeDeliver、注册连接的出站 ASK correlation、REPLY/REPLY_ERR、delivery completion 和资源记账。补上 ASK 与 TELL 终帧类型的严格匹配、超时和取消的单一终态，以及在 `ParrotGatewayMain` 中创建并配置运行期 Scheme port。",
+      "remaining": "无。真实 Rust 进程、TLS、重连、跨进程 trace 和压力验证属于 T03-03 的范围。",
+      "acceptance": "Parrot 可以 ASK/TELL Scheme actor，Scheme 可以 ASK/TELL Parrot actor。actor-not-found、codec error、timeout、connection loss 和 overloaded 都能得到确定结果。",
+      "evidence_ids": [
+        "parrot-01",
+        "parrot-02"
+      ],
+      "evidence": "parrot-01,parrot-02"
+    },
+    {
+      "id": "T02-03",
+      "title": "ComponentSpi、AdminPort 和组件生命周期",
+      "status": "已验证",
+      "remaining_person_days": [
+        0,
+        0
+      ],
+      "dependencies": [
+        "T01-05",
+        "T02-01"
+      ],
+      "implemented": "实现 `SchemeComponentSpi`、`SchemeGatewayBridge`、Scheme runtime 接入、readiness、AdminPort deploy/drain、组件 ASK/TELL/Deliver 和父加载器类型身份规则。组件内 Scheme actor 注册路径与 AdminPort 发布的 `/user/<component>` 路由一致。",
+      "remaining": "无。",
+      "acceptance": "组件只有 readiness 成功后才发布路由。drain 摘除新请求，旧请求按 deadline 完成或变为 aborted，停止后 classloader 和 VM 都已关闭。",
+      "evidence_ids": [
+        "parrot-01",
+        "parrot-02"
+      ],
+      "evidence": "parrot-01,parrot-02"
+    },
+    {
+      "id": "T02-04",
+      "title": "Receptionist、CausalTrace 和运行指标",
+      "status": "已验证",
+      "remaining_person_days": [
+        0,
+        0
+      ],
+      "dependencies": [
+        "T02-02",
+        "T02-03"
+      ],
+      "implemented": "`ParrotSchemePort` 已接入 ReceptionistBridge 的 `Flow.Publisher` 事件流和 CausalTrace parent 转换，Akka runtime 已有 mailbox、ask、完成和失败计数。",
+      "remaining": "无。跨进程 trace 和压力指标属于 T03-03。",
+      "acceptance": "注册快照和增量事件可被 Scheme 订阅，trace parent 在跨 actor 和跨 Wire 调用中保持一致，指标维度有界且无 payload 泄露。",
+      "evidence_ids": [
+        "parrot-02",
+        "runtime-02"
+      ],
+      "evidence": "parrot-02,runtime-02"
+    },
+    {
+      "id": "T03-01",
+      "title": "Core、Akka API 和 runtime 测试",
+      "status": "已验证",
+      "remaining_person_days": [
+        0,
+        0
+      ],
+      "dependencies": [
+        "T01-05"
+      ],
+      "implemented": "core 1308 项、Akka API 3 项、Akka runtime 19 项和 cli 67 项全部通过。覆盖 owner thread、mailbox 满、handler 失败清理与路径退休、启动失败不发布句柄、父 actor 停止回收子 actor、重复 start、ask 超时、scheduler、Receptionist、deliver 回执和 trace 透传。",
+      "remaining": "无。",
+      "acceptance": "约定单元测试和 Akka TestKit 测试全部通过，保留原始报告、候选身份和覆盖范围。",
+      "evidence_ids": [
+        "runtime-01",
+        "runtime-02"
+      ],
+      "evidence": "runtime-01,runtime-02"
+    },
+    {
+      "id": "T03-02",
+      "title": "Parrot JVM 双向互操作测试",
+      "status": "已验证",
+      "remaining_person_days": [
+        0,
+        0
+      ],
+      "dependencies": [
+        "T02-04",
+        "T03-01"
+      ],
+      "implemented": "42 项相关套件通过。`SchemeInteropSpec` 覆盖本地 ASK/TELL、组件 ASK、Admin deploy/drain/status/stop、组件 deliver 回执、Receptionist 事件流和缺失本地路径边界；`SchemeWireSpec` 用真实 Netty 连接验证远程 ASK 的 `/reply` correlation、trace 前缀、TELL 回执和 `REPLY_ERR`；`RegisteredDeliverySpec` 验证 ASK 与 TELL 的终帧类型隔离。",
+      "remaining": "无。真实 Rust 进程、TLS 和重连属于 T03-03 的范围。",
+      "acceptance": "同一候选版本下完成 Parrot 到 Scheme、Scheme 到 Parrot、本地 route、远程 route 和管理生命周期的实际运行证据。",
+      "evidence_ids": [
+        "parrot-01",
+        "parrot-02"
+      ],
+      "evidence": "parrot-01,parrot-02"
+    },
+    {
+      "id": "T03-03",
+      "title": "故障、资源、重连和性能验证",
+      "status": "进行中",
+      "remaining_person_days": [
+        3,
+        7
+      ],
+      "dependencies": [
+        "T03-02"
+      ],
+      "implemented": "停止时清理排队回复、失败时释放 executor、出站请求取消和断开时失败传播；启动失败不重复执行 stop，handler 失败也执行一次 onStop，退休时移除 runtime registry；已覆盖 ASK/TELL 错误终帧与 mailbox overload。",
+      "remaining": "验证无限循环、资源耗尽、重复 reply、late completion、mailbox overflow、连接断开、actor restart、drain 和多 actor 负载。",
+      "acceptance": "每个故障场景均有预期状态、错误码、资源回收和报告。未覆盖的环境明确列出，不以局部测试替代端到端验收。",
+      "evidence_ids": [],
+      "evidence": "无"
+    },
+    {
+      "id": "T03-04",
+      "title": "SDK、示例、安装和升级回滚",
+      "status": "进行中",
+      "remaining_person_days": [
+        2,
+        4
+      ],
+      "dependencies": [
+        "T03-02"
+      ],
+      "implemented": "架构文档已经列出 API、模块、配置和分阶段计划；父 POM 和 interop POM 已统一 Akka、Scala 和 Scheme runtime 版本。",
+      "remaining": "补充可运行示例、Maven 使用说明、兼容矩阵和升级回滚验证。",
+      "acceptance": "干净环境可以按文档构建和运行示例，升级和回滚路径至少各完成一次实际验证，制品摘要可追踪。",
+      "evidence_ids": [],
+      "evidence": "无"
+    },
+    {
+      "id": "T03-05",
+      "title": "最终需求审计和发布收口",
+      "status": "进行中",
+      "remaining_person_days": [
+        1,
+        3
+      ],
+      "dependencies": [
+        "T03-03",
+        "T03-04"
+      ],
+      "implemented": "需求和架构映射已经写入架构文档和任务清单。",
+      "remaining": "逐条审计四项用户需求、分支提交、测试批次、已知限制、运行手册和发布快照。",
+      "acceptance": "全部必需任务已验证，原始报告和 SHA-256 固定，剩余风险、未支持能力和后续增强明确记录。",
+      "evidence_ids": [],
+      "evidence": "无"
+    }
+  ],
+  "remaining_person_days": [
+    6,
+    14
+  ],
+  "effort_is_uncalibrated": true,
+  "completed_scope_receipts": 1,
+  "optional_enhancements": 2,
+  "scope_revision": "2026-12-10-plan-01",
+  "removed_tasks": [],
+  "generated_at": "2026-12-10T11:28:31.297622+00:00",
+  "notes": {
+    "schema_version": 1,
+    "updated": "2026-12-10",
+    "scope_change": "将初始模板替换为两个独立仓库的 Scheme Akka 双向集成计划，保留用户四项必需需求和跨仓库验收范围。",
+    "headline": "两仓库双向集成已提交，JVM 本地与真实 Wire 回环验证通过，等待 Rust 对端和发布收口",
+    "current_task_id": "T03-03",
+    "current_detail": "Scheme Akka API、owner-thread runtime、Parrot BridgeActor/组件适配、出站 Wire ASK/TELL 和 AdminPort 生命周期均已完成并提交。剩余工作集中在真实 Rust 对端、TLS、重连、跨进程 trace、压力与资源故障、示例和发布制品。",
+    "boundary": "当前证据覆盖两个仓库的单元、组件、本地路由、真实 Netty 回环和 Admin 生命周期。真实 Rust Parrot 进程、生产 TLS、重连、跨进程因果链、性能与资源耗尽、SDK 示例和发布回滚仍保持进行中。",
+    "queue": [
+      {
+        "title": "Scheme Akka API 和 Maven 模块",
+        "status": "已验证",
+        "detail": "无。"
+      },
+      {
+        "title": "消息模型、codec 和 capability",
+        "status": "已验证",
+        "detail": "无。跨加载器 capability 由 Parrot 父优先加载规则和组件 ASK 回归覆盖。"
+      },
+      {
+        "title": "SchemeActorRuntime 线程、mailbox 和 Fiber 驱动",
+        "status": "已验证",
+        "detail": "无。"
+      },
+      {
+        "title": "本地 Akka tell、ask、reply 和 scheduler",
+        "status": "已验证",
+        "detail": "无。"
+      },
+      {
+        "title": "本地 actor 创建和监督",
+        "status": "已验证",
+        "detail": "无。"
+      },
+      {
+        "title": "Parrot adapter contract 和路径模型",
+        "status": "已验证",
+        "detail": "无。"
+      },
+      {
+        "title": "BridgeActor 和 Wire 双向消息桥",
+        "status": "已验证",
+        "detail": "无。真实 Rust 进程、TLS、重连、跨进程 trace 和压力验证属于 T03-03 的范围。"
+      },
+      {
+        "title": "ComponentSpi、AdminPort 和组件生命周期",
+        "status": "已验证",
+        "detail": "无。"
+      },
+      {
+        "title": "Receptionist、CausalTrace 和运行指标",
+        "status": "已验证",
+        "detail": "无。跨进程 trace 和压力指标属于 T03-03。"
+      },
+      {
+        "title": "Core、Akka API 和 runtime 测试",
+        "status": "已验证",
+        "detail": "无。"
+      },
+      {
+        "title": "Parrot JVM 双向互操作测试",
+        "status": "已验证",
+        "detail": "无。真实 Rust 进程、TLS 和重连属于 T03-03 的范围。"
+      },
+      {
+        "title": "故障、资源、重连和性能验证",
+        "status": "进行中",
+        "detail": "验证无限循环、资源耗尽、重复 reply、late completion、mailbox overflow、连接断开、actor restart、drain 和多 actor 负载。"
+      },
+      {
+        "title": "SDK、示例、安装和升级回滚",
+        "status": "进行中",
+        "detail": "补充可运行示例、Maven 使用说明、兼容矩阵和升级回滚验证。"
+      },
+      {
+        "title": "最终需求审计和发布收口",
+        "status": "进行中",
+        "detail": "逐条审计四项用户需求、分支提交、测试批次、已知限制、运行手册和发布快照。"
+      }
+    ],
+    "delivery_groups": [
+      {
+        "name": "基线",
+        "task_ids": [
+          "T00-01",
+          "T00-02"
+        ]
+      },
+      {
+        "name": "Scheme Akka 实现",
+        "task_ids": [
+          "T01-01",
+          "T01-02",
+          "T01-03",
+          "T01-04",
+          "T01-05"
+        ]
+      },
+      {
+        "name": "Parrot JVM 集成",
+        "task_ids": [
+          "T02-01",
+          "T02-02",
+          "T02-03",
+          "T02-04"
+        ]
+      },
+      {
+        "name": "验证与交付",
+        "task_ids": [
+          "T03-01",
+          "T03-02",
+          "T03-03",
+          "T03-04",
+          "T03-05"
+        ]
+      }
+    ],
+    "batches": [
+      {
+        "id": "plan-01",
+        "title": "跨仓库需求、分支和架构计划基线",
+        "detail": "2026-12-10 在两个仓库完成分支建立，盘点现有 Scheme Engine、Akka Bridge、Wire、Admin、Receptionist 和 tracing 合同，写入任务清单、执行计划和架构设计文档。该批次只裁定计划基线，不裁定运行时代码实现。",
+        "repository": "main",
+        "report": "docs/evidence/plan-01/report.json",
+        "document": "tasks",
+        "task_ids": [
+          "T00-01",
+          "T00-02"
+        ],
+        "verified_task_ids": [
+          "T00-01",
+          "T00-02"
+        ],
+        "sha256": "70de7efdc181c16554f350e68afb4fb27ad271643163fec39d6a7e5ded6496fd",
+        "report_exists": true,
+        "passed": true,
+        "failed_stages": [],
+        "check_count": 5,
+        "report_sha256": "70de7efdc181c16554f350e68afb4fb27ad271643163fec39d6a7e5ded6496fd",
+        "report_updated_at": "2026-12-10T05:55:00.869165+00:00"
+      },
+      {
+        "id": "runtime-01",
+        "title": "Scheme Akka runtime owner-thread、生命周期和 Receptionist 回归",
+        "detail": "2026-12-10 在 parrot-scheme-jvm 分支执行全量 Maven 测试，验证 owner thread、mailbox 溢出、stop/失败清理、scheduler、Receptionist、ask 超时、deliver 回执、trace 透传和重复 start；同时修正 onStop 跑在 Akka dispatcher 上的线程归属缺陷。",
+        "repository": "main",
+        "report": "docs/evidence/runtime-01/report.json",
+        "document": "tasks",
+        "task_ids": [
+          "T01-01",
+          "T01-02",
+          "T01-03",
+          "T01-04",
+          "T01-05",
+          "T03-01"
+        ],
+        "verified_task_ids": [
+          "T01-01",
+          "T01-02",
+          "T01-03",
+          "T01-04",
+          "T01-05",
+          "T03-01"
+        ],
+        "sha256": "ad2caaf7f6fdaffd189d486ec2c6e040b1356ac2807b8b3cd4b744ac2c965501",
+        "report_exists": true,
+        "passed": true,
+        "failed_stages": [],
+        "check_count": 8,
+        "report_sha256": "ad2caaf7f6fdaffd189d486ec2c6e040b1356ac2807b8b3cd4b744ac2c965501",
+        "report_updated_at": "2026-12-10T11:15:22.013537+00:00"
+      },
+      {
+        "id": "parrot-01",
+        "title": "Parrot JVM 本地、组件与真实 Wire 回环互操作",
+        "detail": "2026-12-10 在 parrot 分支执行 38 项相关套件，验证 BridgeActor 本地 ASK/TELL、SchemeComponentSpi 组件 ASK/TELL/Deliver、AdminPort deploy/drain、SchemePath、真实 Netty 连接上的远程 ASK/TELL 回执和 Receptionist Flow.Publisher。",
+        "repository": "main",
+        "report": "docs/evidence/parrot-01/report.json",
+        "document": "tasks",
+        "task_ids": [
+          "T01-01",
+          "T01-02",
+          "T01-04",
+          "T01-05",
+          "T02-01",
+          "T02-02",
+          "T02-03",
+          "T02-04",
+          "T03-02"
+        ],
+        "verified_task_ids": [
+          "T01-01",
+          "T01-02",
+          "T01-04",
+          "T01-05",
+          "T02-01"
+        ],
+        "sha256": "e25dcf9135474548d4ad417fec5fdd3860356b06522fae3629df2179f14640ef",
+        "report_exists": true,
+        "passed": true,
+        "failed_stages": [],
+        "check_count": 10,
+        "report_sha256": "e25dcf9135474548d4ad417fec5fdd3860356b06522fae3629df2179f14640ef",
+        "report_updated_at": "2026-12-10T11:12:23.092170+00:00"
+      },
+      {
+        "id": "runtime-02",
+        "title": "Scheme Akka runtime 修复复验与最终提交",
+        "detail": "2026-12-10 在 scheme head 934d346cbf50362b644b6b50024050ef97ce4a4b 上执行全量 Maven 测试。验证 owner thread、mailbox、启动与 handler 失败清理、stop 幂等、registry 退休、scheduler、Receptionist、ask 超时、deliver 回执、trace 和 lookup 边界。",
+        "repository": "main",
+        "report": "docs/evidence/runtime-02/report.json",
+        "document": "tasks",
+        "task_ids": [
+          "T01-01",
+          "T01-02",
+          "T01-03",
+          "T01-04",
+          "T01-05",
+          "T03-01"
+        ],
+        "verified_task_ids": [
+          "T01-01",
+          "T01-02",
+          "T01-03",
+          "T01-04",
+          "T01-05",
+          "T03-01"
+        ],
+        "sha256": "efb7e350e888a73b7889bdba0bf7e0273d60a6cf59a14410ae1e8eb39a0f32dc",
+        "report_exists": true,
+        "passed": true,
+        "failed_stages": [],
+        "check_count": 9,
+        "report_sha256": "efb7e350e888a73b7889bdba0bf7e0273d60a6cf59a14410ae1e8eb39a0f32dc",
+        "report_updated_at": "2026-12-10T11:27:11.035566+00:00"
+      },
+      {
+        "id": "parrot-02",
+        "title": "Parrot Scheme 双向桥最终互操作回归",
+        "detail": "2026-12-10 在 parrot head ecccc5d2d5a27791d2270448058fdbe2e21b86e7 上执行 42 项相关套件，覆盖本地 BridgeActor、组件 ASK/TELL/Deliver、Admin deploy/drain/stop、真实 Netty Wire 回环、reply 帧合同、lookup 边界、Receptionist 和 gateway binding。",
+        "repository": "main",
+        "report": "docs/evidence/parrot-02/report.json",
+        "document": "tasks",
+        "task_ids": [
+          "T01-01",
+          "T01-02",
+          "T01-04",
+          "T02-01",
+          "T02-02",
+          "T02-03",
+          "T02-04",
+          "T03-02"
+        ],
+        "verified_task_ids": [
+          "T01-01",
+          "T01-02",
+          "T01-04",
+          "T02-01",
+          "T02-02",
+          "T02-03",
+          "T02-04",
+          "T03-02"
+        ],
+        "sha256": "88377c5a17f1370f99827d5dcce14dadeb1d79a467a045948bfbb6d796331f57",
+        "report_exists": true,
+        "passed": true,
+        "failed_stages": [],
+        "check_count": 10,
+        "report_sha256": "88377c5a17f1370f99827d5dcce14dadeb1d79a467a045948bfbb6d796331f57",
+        "report_updated_at": "2026-12-10T11:27:20.425521+00:00"
+      }
+    ],
+    "limits": [
+      "两个仓库分别位于 codex/scheme-akka-bidirectional 和 codex/parrot-scheme-akka-interop 分支，跨仓库候选必须同时记录两个 HEAD。",
+      "真实 Rust Parrot 进程、生产 TLS、重连、跨进程 trace、性能与资源耗尽仍未验证。",
+      "parrot-scheme-jvm core 的 Engine 所有权线程约束由 runtime 单线程 executor 满足。",
+      "远程消息复用现有 BridgeActor、ParrotTransportExtension、Wire 和 Admin 语义。",
+      "剩余人日为未校准区间，不是日历工期或交付承诺。",
+      "失败报告保留，修复复验使用新批次 runtime-02 和 parrot-02。",
+      "parrot/interop/jvm 全量测试的 12 个失败来自未检出的私有 docs submodule，所缺 vector 不在本轮 Scheme 代码路径。"
+    ],
+    "scope": "两个独立仓库的 Scheme Akka runtime、Parrot JVM 双向桥、测试、交付和运行收口",
+    "current_status": "进行中",
+    "delivery": [
+      {
+        "name": "基线",
+        "value": "2 / 2"
+      },
+      {
+        "name": "Scheme Akka 实现",
+        "value": "5 / 5"
+      },
+      {
+        "name": "Parrot JVM 集成",
+        "value": "4 / 4"
+      },
+      {
+        "name": "验证与交付",
+        "value": "2 / 5"
+      }
+    ]
+  },
+  "source_updated_at": "2026-12-10T11:27:37.122648+00:00",
+  "current_title": "Akka runtime 与 Parrot 本地双向桥已实现，进入完整回归和远程链路验证",
+  "current_text": "两个仓库的功能分支都已落地 Akka API、owner-thread runtime、显式 host library、Parrot 路径与 BridgeActor 适配、ComponentSpi 包装，以及注册连接上的出站 ASK/TELL。下一步补齐完整互操作回归、故障与资源验收，再收口文档和发布。",
+  "warnings": [],
+  "documents": [
+    {
+      "id": "tasks",
+      "name": "总任务清单",
+      "available": true
+    },
+    {
+      "id": "plan",
+      "name": "完整执行计划",
+      "available": true
+    },
+    {
+      "id": "index",
+      "name": "跨文档入口",
+      "available": true
+    },
+    {
+      "id": "scope",
+      "name": "范围与移除记录",
+      "available": true
+    },
+    {
+      "id": "scheme-design",
+      "name": "Scheme Akka 双向集成架构",
+      "available": true
+    },
+    {
+      "id": "parrot-interop",
+      "name": "Parrot JVM 互操作说明",
+      "available": true
+    },
+    {
+      "id": "parrot-concepts",
+      "name": "Parrot 概念说明",
+      "available": true
+    }
+  ]
+}

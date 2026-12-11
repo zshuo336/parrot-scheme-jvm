@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+jar=${PARROT_ACTOR_LAUNCHER_JAR:-"$root/actor-launcher/target/parrot-scheme-jvm-actor-launcher-0.2.8.jar"}
+lib_dir=${PARROT_ACTOR_LAUNCHER_LIB:-"$root/actor-launcher/target/lib"}
+if [ ! -r "$jar" ] || [ ! -d "$lib_dir" ]; then
+    printf '缺少 actor-launcher 产物，请先在 %s 运行 mvn package\n' "$root" >&2
+    exit 1
+fi
+exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" "-Xmx${PARROT_SCHEME_HEAP:-512m}" \
+    -cp "$jar:$lib_dir/*" \
+    parrot.lang.scheme.actor.launcher.ActorLauncherMain "$@"

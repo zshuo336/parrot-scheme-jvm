@@ -1,0 +1,22 @@
+host: Apple M2, 8 cores, 24 GB RAM, macOS 14.6.1
+jdk: OpenJDK 21.0 (virtual threads enabled by reflection only; bytecode target remains Java 11)
+
+parking comparison, 2000 parked threads, Condition.await, -Xmx512m
+platform: 2007 platform threads, used 65 MB, RSS 201216 KB, spawn 1641 ms
+virtual:    15 platform threads, used 10 MB, RSS 47792 KB, spawn 1554 ms
+virtual 100000 parked: 15 platform threads, used 252 MB, RSS 352480 KB, spawn 2073 ms
+
+pin behaviour with jdk.virtualThreadScheduler.parallelism=1
+4 virtual threads x 500 ms Thread.sleep:         total 512 ms
+4 virtual threads x 500 ms Condition.await:      total 514 ms
+4 virtual threads x 500 ms synchronized+wait:    total 514 ms
+tracePinnedThreads=sleep:   no pin report
+tracePinnedThreads=monitor: no pin report
+CPU-bound 2 x 500 ms with parallelism=1:        508 ms and 1011 ms (no parallelism gain)
+
+Scheme actors with virtual owners, -Xmx6g
+1000: 1000 completed, 171 MB delta, 175 KB per actor
+5000: 5000 completed, 839 MB delta, 171 KB per actor
+10000, -Xmx4g: 10000 completed, 25 platform threads, 25 peak threads, used 1846 MB
+5000,  -Xmx4g: 5000 completed, 25 platform threads, 25 peak threads, used 1067 MB
+50000, -Xmx6g: did not complete; old generation 100%, metaspace 97.91%, RSS 4.17 GB after 5 minutes

@@ -1,6 +1,10 @@
 # parrot-scheme-jvm
 
-独立 JVM Scheme 解释器。最低运行环境为 Java 11，构建使用 JDK 和 Maven。根项目包含 `core` 和 `cli` 两个模块。
+独立 JVM Scheme 解释器与 Akka/Parrot 双向 Actor 运行时。最低运行环境为 Java 11（推荐 JDK 21 以启用虚拟线程承载高并发 Scheme Actor），构建使用 JDK 和 Maven。根项目包含 `core`、`akka-api`、`akka-runtime`、`actor-launcher` 和 `cli` 五个模块。
+
+- **文档总入口**：[文档中心](docs/README.md)（已整合原顶层 `docs/` 与本仓库 `docs/`）
+- **Actor 双向集成教程**：[Scheme × Akka/Parrot 使用指南](docs/actor-guide/README.md)（含总体原理、方法论、零 Java 启动 `bin/parrot-scheme-actor`、Java↔Scheme 双向互调与可运行示例 [examples/actor/](examples/actor/README.md)）
+- **架构与性能**：[Akka 双向集成架构设计](docs/AKKA-BIDIRECTIONAL-INTEGRATION-DESIGN.md) · [设计图谱](docs/design-diagrams/README.md) · [百万级 Scheme Actor 性能报告](docs/PERFORMANCE-REPORT-T04-SCHEME-ACTOR-SCALE.md) · [跨仓库任务总览](docs/TODO-MASTER.md)
 
 从闭包、宏和多值入手，再运行词频统计、表达式求值器和多库账本。[分级示例与运行方式](examples/README.md)
 

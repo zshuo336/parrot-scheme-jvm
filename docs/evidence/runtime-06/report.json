@@ -1,0 +1,142 @@
+{
+  "passed": true,
+  "success": true,
+  "candidate": {
+    "scheme_repository": "/Users/error.d/work/parrot/parrot-scheme-jvm",
+    "scheme_branch": "codex/scheme-akka-bidirectional",
+    "scheme_head": "fb9b336eba36cd4efbdfff5bbbbcbc9ab9698e44",
+    "scheme_worktree": "clean except the untracked local Maven mirror settings file .mvn-central-settings.xml",
+    "jdk": "OpenJDK 21 and Corretto 11.0.20.1"
+  },
+  "command": "cd parrot-scheme-jvm && mvn -B -s .mvn-central-settings.xml test; java 11 examples/akka/AkkaSchemeExample; SchemeFanOutProbe 1/16/256 3000",
+  "checks": [
+    {
+      "name": "final full reactor regression",
+      "detail": "core 1308, akka-api 6, akka-runtime 48, cli 67; 1429 tests, 0 failures, 0 errors, 0 skipped; BUILD SUCCESS with JDK 21 virtual-thread owners and Java 11 bytecode"
+    },
+    {
+      "name": "new boundary suites",
+      "detail": "SchemeMessageBoundaryTest 3, BuiltinCodecBoundaryTest 5, CapabilityLifecycleTest 4, SchemeResourceLimitTest 5, AkkaMailboxContractTest 5, SchemeDrainContractTest 3, SchemeActorScaleTest 1"
+    },
+    {
+      "name": "capability ownership",
+      "detail": "Each actor owns a CapabilityRegistry keyed by actor path. Unknown, foreign, retired and hand-written actor values fail. Stopping a child retires its capability, and closing a behavior invalidates every issued handle."
+    },
+    {
+      "name": "resource limits",
+      "detail": "RuntimeSettings carries ResourceLimits and maxActors while keeping the four-argument constructor. Failed starts and retirement return capacity. A full mailbox dead-letters TELL and returns overloaded to ASK."
+    },
+    {
+      "name": "drain",
+      "detail": "Drain withdraws the route immediately, lets admitted work finish, rejects new work, returns TIMEOUT at the deadline and retires the runtime asynchronously after a timeout."
+    },
+    {
+      "name": "trace bindings",
+      "detail": "message-trace-id and message-trace-span-id are exported from the parser actor library and return #f when a message has no trace parent."
+    },
+    {
+      "name": "codec boundary",
+      "detail": "Builtin codecs validate raw bytes, UTF-8, type keys and canonical output; an internal Source.Error is converted to IllegalArgumentException at the Java boundary."
+    },
+    {
+      "name": "jdk 11 consumer",
+      "detail": "Corretto 11.0.20.1 runs examples/akka/AkkaSchemeExample and prints total=42 from the submitted snapshot."
+    },
+    {
+      "name": "actor scale",
+      "detail": "Apple M2, 8 cores, macOS 14.6.1, OpenJDK 21; 64-byte payload, 64 concurrent window, 3000 messages. 1 actor 9683/s p50 3.32ms; 16 actors 12564/s p50 1.0ms; 256 actors 31379/s p50 1.57ms p99 2.59ms."
+    },
+    {
+      "name": "mailbox thread ownership",
+      "detail": "The mailbox loop runs on the actor owner thread. A 300-actor probe before the fix created 300 owner threads, blocked 263 ForkJoinPool.commonPool threads on ActorMailbox.take and completed only 263 actors. After the fix, 300, 500, 1000, 2000 and 4000 actors all completed with one owner thread each and no common-pool thread in the mailbox loop."
+    },
+    {
+      "name": "thread scaling",
+      "detail": "On this host, 4000 active Scheme actors completed with 4000 owner threads plus 17 JVM and Akka threads under -Xmx3g. A 1:1 owner-thread model remains the current design, and a shared worker pool requires an Engine owner-migration change."
+    },
+    {
+      "name": "virtual thread owners",
+      "detail": "NamedOwnerThread.create resolves Thread.ofVirtual through reflection. JDK 21 runs every Scheme actor callback on a virtual owner thread. JDK 11 falls back to a platform thread because the classes target Java 11."
+    },
+    {
+      "name": "virtual thread parking",
+      "detail": "2000 parked threads: platform 2007 threads, 65 MB heap, 201 MB RSS; virtual 15 platform threads, 10 MB heap, 48 MB RSS. 100000 parked virtual threads used 252 MB heap and 352 MB RSS. Thread.sleep, Condition.await and synchronized+wait released the carrier; no pin report at parallelism 1."
+    },
+    {
+      "name": "virtual actor scale",
+      "detail": "10000 Scheme actors completed with 25 platform threads and 1846 MB used heap under -Xmx4g. 5000 completed with 1067 MB. 1000 and 5000 memory probes measured 171-175 KB per actor."
+    },
+    {
+      "name": "large actor memory limit",
+      "detail": "50000 Scheme actors under -Xmx6g did not complete; old generation reached 100%, metaspace 97.91%, RSS 4.17 GB. Per-actor Engine and Interaction instances, not threads, are the limiting factor."
+    }
+  ],
+  "stages": [
+    {
+      "name": "core regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "akka api regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "akka runtime regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "cli regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "jdk 11 example",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "fan-out probe",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    }
+  ],
+  "scope": [
+    "T01-01",
+    "T01-02",
+    "T01-03",
+    "T01-04",
+    "T01-05",
+    "T02-03",
+    "T02-04",
+    "T03-01",
+    "T03-03",
+    "T03-05"
+  ],
+  "covered_contracts": [
+    "Scheme code can obtain, pass and use actor capabilities that belong to its own actor and no other actor.",
+    "A stopped or closed actor leaves no usable capability handle behind.",
+    "Actor population and VM resource budgets fail before an unusable actor is published.",
+    "A bounded mailbox turns TELL into a counted dead letter and ASK into an overloaded reply.",
+    "Drain withdraws the route before waiting, completes admitted work or returns TIMEOUT, and does not leave a live runtime after a deadline.",
+    "Scheme handlers can read the trace id and span id of the current message.",
+    "The Java 11 example runs on a real JDK 11 runtime.",
+    "One, sixteen and 256 Scheme actors keep independent mailboxes under a concurrent ask load.",
+    "The per-actor mailbox loop parks on its owner thread and never blocks a common-pool worker thread."
+  ],
+  "limitations": [
+    "Current owners are virtual threads on JDK 21 and platform threads on JDK 11. The Java 11 ABI is preserved.",
+    "Virtual threads remove the parking cost but do not share Engine or Interaction instances. Each Scheme actor still costs roughly 170 KB of heap.",
+    "10000 idle Scheme actors completed. 50000 did not fit in a 6 GB heap. A concurrent active workload at 10000 actors was not run.",
+    "A shared Engine or compiled-program cache that reduces per-actor memory was not implemented.",
+    "Supervision supports STOP only. RESUME, RESTART and ESCALATE are rejected when SpawnOptions is constructed."
+  ]
+}

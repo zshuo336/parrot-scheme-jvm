@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-10",
+  "scope_change": "将初始模板替换为两个独立仓库的 Scheme Akka 双向集成计划，保留用户四项必需需求和跨仓库验收范围。",
+  "headline": "两仓库双向集成已提交，JVM 本地与真实 Wire 回环验证通过，等待 Rust 对端和发布收口",
+  "current_task_id": "T03-03",
+  "current_detail": "Scheme Akka API、owner-thread runtime、Parrot BridgeActor/组件适配、出站 Wire ASK/TELL 和 AdminPort 生命周期均已完成并提交。剩余工作集中在真实 Rust 对端、TLS、重连、跨进程 trace、压力与资源故障、示例和发布制品。",
+  "boundary": "当前证据覆盖两个仓库的单元、组件、本地路由、真实 Netty 回环和 Admin 生命周期。真实 Rust Parrot 进程、生产 TLS、重连、跨进程因果链、性能与资源耗尽、SDK 示例和发布回滚仍保持进行中。",
+  "queue": [
+    "T01-01",
+    "T01-02",
+    "T01-03",
+    "T01-04",
+    "T01-05",
+    "T02-01",
+    "T02-02",
+    "T02-03",
+    "T02-04",
+    "T03-01",
+    "T03-02",
+    "T03-03",
+    "T03-04",
+    "T03-05"
+  ],
+  "delivery_groups": [
+    {
+      "name": "基线",
+      "task_ids": [
+        "T00-01",
+        "T00-02"
+      ]
+    },
+    {
+      "name": "Scheme Akka 实现",
+      "task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T01-05"
+      ]
+    },
+    {
+      "name": "Parrot JVM 集成",
+      "task_ids": [
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04"
+      ]
+    },
+    {
+      "name": "验证与交付",
+      "task_ids": [
+        "T03-01",
+        "T03-02",
+        "T03-03",
+        "T03-04",
+        "T03-05"
+      ]
+    }
+  ],
+  "batches": [
+    {
+      "id": "plan-01",
+      "title": "跨仓库需求、分支和架构计划基线",
+      "detail": "2026-12-10 在两个仓库完成分支建立，盘点现有 Scheme Engine、Akka Bridge、Wire、Admin、Receptionist 和 tracing 合同，写入任务清单、执行计划和架构设计文档。该批次只裁定计划基线，不裁定运行时代码实现。",
+      "repository": "main",
+      "report": "docs/evidence/plan-01/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T00-01",
+        "T00-02"
+      ],
+      "verified_task_ids": [
+        "T00-01",
+        "T00-02"
+      ],
+      "sha256": "70de7efdc181c16554f350e68afb4fb27ad271643163fec39d6a7e5ded6496fd"
+    },
+    {
+      "id": "runtime-01",
+      "title": "Scheme Akka runtime owner-thread、生命周期和 Receptionist 回归",
+      "detail": "2026-12-10 在 parrot-scheme-jvm 分支执行全量 Maven 测试，验证 owner thread、mailbox 溢出、stop/失败清理、scheduler、Receptionist、ask 超时、deliver 回执、trace 透传和重复 start；同时修正 onStop 跑在 Akka dispatcher 上的线程归属缺陷。",
+      "repository": "main",
+      "report": "docs/evidence/runtime-01/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T01-05",
+        "T03-01"
+      ],
+      "verified_task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T01-05",
+        "T03-01"
+      ],
+      "sha256": "ad2caaf7f6fdaffd189d486ec2c6e040b1356ac2807b8b3cd4b744ac2c965501"
+    },
+    {
+      "id": "parrot-01",
+      "title": "Parrot JVM 本地、组件与真实 Wire 回环互操作",
+      "detail": "2026-12-10 在 parrot 分支执行 38 项相关套件，验证 BridgeActor 本地 ASK/TELL、SchemeComponentSpi 组件 ASK/TELL/Deliver、AdminPort deploy/drain、SchemePath、真实 Netty 连接上的远程 ASK/TELL 回执和 Receptionist Flow.Publisher。",
+      "repository": "main",
+      "report": "docs/evidence/parrot-01/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-04",
+        "T01-05",
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04",
+        "T03-02"
+      ],
+      "verified_task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-04",
+        "T01-05",
+        "T02-01"
+      ],
+      "sha256": "e25dcf9135474548d4ad417fec5fdd3860356b06522fae3629df2179f14640ef"
+    },
+    {
+      "id": "runtime-02",
+      "title": "Scheme Akka runtime 修复复验与最终提交",
+      "detail": "2026-12-10 在 scheme head 934d346cbf50362b644b6b50024050ef97ce4a4b 上执行全量 Maven 测试。验证 owner thread、mailbox、启动与 handler 失败清理、stop 幂等、registry 退休、scheduler、Receptionist、ask 超时、deliver 回执、trace 和 lookup 边界。",
+      "repository": "main",
+      "report": "docs/evidence/runtime-02/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T01-05",
+        "T03-01"
+      ],
+      "verified_task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T01-05",
+        "T03-01"
+      ],
+      "sha256": "efb7e350e888a73b7889bdba0bf7e0273d60a6cf59a14410ae1e8eb39a0f32dc"
+    },
+    {
+      "id": "parrot-02",
+      "title": "Parrot Scheme 双向桥最终互操作回归",
+      "detail": "2026-12-10 在 parrot head ecccc5d2d5a27791d2270448058fdbe2e21b86e7 上执行 42 项相关套件，覆盖本地 BridgeActor、组件 ASK/TELL/Deliver、Admin deploy/drain/stop、真实 Netty Wire 回环、reply 帧合同、lookup 边界、Receptionist 和 gateway binding。",
+      "repository": "main",
+      "report": "docs/evidence/parrot-02/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-04",
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04",
+        "T03-02"
+      ],
+      "verified_task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-04",
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04",
+        "T03-02"
+      ],
+      "sha256": "88377c5a17f1370f99827d5dcce14dadeb1d79a467a045948bfbb6d796331f57"
+    },
+    {
+      "id": "runtime-03",
+      "title": "Scheme Akka runtime 最终文档头全量回归",
+      "detail": "2026-12-10 在 scheme head e80c3a0ca9bc0321d5ead0c78e538b086d8a115a 上重新执行全量 Maven 测试。运行时代码自 934d346 后未变化，本轮只验证文档和静态图提交没有破坏构建。",
+      "repository": "main",
+      "report": "docs/evidence/runtime-03/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T01-05",
+        "T03-01"
+      ],
+      "verified_task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T01-05",
+        "T03-01"
+      ],
+      "sha256": "cdfdba93057014f101db903cf13acc49a5faf951ee8c8b9c2e84dbbaca447a80"
+    },
+    {
+      "id": "parrot-03",
+      "title": "Parrot Scheme 双向桥最终互操作复跑",
+      "detail": "2026-12-10 在 parrot head ecccc5d2d5a27791d2270448058fdbe2e21b86e7 上复跑 42 项 Scheme 相关互操作套件，确认最终 JVM 文档头与 Parrot 桥仍兼容。",
+      "repository": "main",
+      "report": "docs/evidence/parrot-03/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-04",
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04",
+        "T03-02"
+      ],
+      "verified_task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-04",
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04",
+        "T03-02"
+      ],
+      "sha256": "b26055fd4d3b2c046c2366d8989c8105208ae4697c728fc3e48808403cda7b92"
+    }
+  ],
+  "limits": [
+    "两个仓库分别位于 codex/scheme-akka-bidirectional 和 codex/parrot-scheme-akka-interop 分支，跨仓库候选必须同时记录两个 HEAD。",
+    "真实 Rust Parrot 进程、生产 TLS、重连、跨进程 trace、性能与资源耗尽仍未验证。",
+    "parrot-scheme-jvm core 的 Engine 所有权线程约束由 runtime 单线程 executor 满足。",
+    "远程消息复用现有 BridgeActor、ParrotTransportExtension、Wire 和 Admin 语义。",
+    "剩余人日为未校准区间，不是日历工期或交付承诺。",
+    "失败报告保留，修复复验使用新批次 runtime-02 和 parrot-02。",
+    "parrot/interop/jvm 全量测试的 12 个失败来自未检出的私有 docs submodule，所缺 vector 不在本轮 Scheme 代码路径。"
+  ]
+}

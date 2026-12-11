@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "project_name": "parrot-scheme-jvm 与 Parrot Akka 双向集成",
+  "scope": "两个独立仓库的 Scheme Akka runtime、Parrot JVM 双向桥、测试、交付和运行收口",
+  "port": 8782,
+  "repositories": {
+    "main": ".",
+    "scheme": ".",
+    "parrot": "../parrot"
+  },
+  "phases": {
+    "T00": "范围与基线",
+    "T01": "Scheme Akka 实现",
+    "T02": "Parrot JVM 集成",
+    "T03": "验证与交付",
+    "T04": "Scheme Actor 内存改造与规模验证"
+  },
+  "documents": {
+    "docs-index": {"name": "文档中心总览", "repository": "main", "path": "docs/README.md"},
+    "actor-guide": {"name": "Scheme Actor 双向集成使用指南", "repository": "main", "path": "docs/actor-guide/README.md"},
+    "tasks": {"name": "总任务清单", "repository": "main", "path": "docs/TASKS.md"},
+    "plan": {"name": "完整执行计划", "repository": "main", "path": "docs/EXECUTION-PLAN.md"},
+    "index": {"name": "跨文档入口", "repository": "main", "path": "docs/TODO-MASTER.md"},
+    "scope": {"name": "范围与移除记录", "repository": "main", "path": "docs/progress/scope.json"},
+    "perf-t04": {"name": "T04 性能报告（100 万规模）", "repository": "main", "path": "docs/PERFORMANCE-REPORT-T04-SCHEME-ACTOR-SCALE.md"},
+    "scheme-design": {"name": "Scheme Akka 双向集成架构", "repository": "scheme", "path": "docs/AKKA-BIDIRECTIONAL-INTEGRATION-DESIGN.md"},
+    "parrot-interop": {"name": "Parrot JVM 互操作说明", "repository": "parrot", "path": "interop/README.md"},
+    "parrot-concepts": {"name": "Parrot 概念说明", "repository": "parrot", "path": "documents/02-parrot-concepts.md"}
+  }
+}

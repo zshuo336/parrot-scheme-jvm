@@ -1,0 +1,118 @@
+{
+  "passed": true,
+  "success": true,
+  "candidate": {
+    "scheme_repository": "/Users/error.d/work/parrot/parrot-scheme-jvm",
+    "scheme_branch": "codex/scheme-akka-bidirectional",
+    "scheme_head": "d4a78e55b23b813c103fa9b28558184320c5eece",
+    "scheme_worktree": "clean except the untracked local Maven mirror settings file .mvn-central-settings.xml",
+    "parrot_repository": "/Users/error.d/work/parrot/parrot",
+    "parrot_branch": "codex/parrot-scheme-akka-interop",
+    "parrot_head": "79c1f9a516b6cac3a1c20e1459040b3e107a8114",
+    "jdk": "OpenJDK 21.0 (JAVA_HOME=/opt/homebrew/Cellar/openjdk/21/libexec/openjdk.jdk/Contents/Home)",
+    "sdk_zip_sha256": "1b3a34930654cf3c785e1f036bd7ed2a4d12e0d9dc757fe9fe04692c228f9a3d",
+    "previous_sdk_zip_sha256": "02262126ec48b84c5ecfb279b51de277e80a76bcea654c223810997b2d6f2faf",
+    "sdk_build_head": "e7f9dd14185811cb70ebcf613f6ff80b5f587ec1"
+  },
+  "command": "cd parrot-scheme-jvm && mvn -B -s .mvn-central-settings.xml test; python3 -B tools/package_sdk.py; bash tools/verify_sdk_upgrade.sh old.zip new.zip out",
+  "checks": [
+    {
+      "name": "full reactor regression",
+      "detail": "core 1308, akka-api 3, akka-runtime 24, cli 67; 1402 tests, 0 failures, 0 errors; BUILD SUCCESS"
+    },
+    {
+      "name": "akka-runtime fault suite",
+      "detail": "AkkaSchemeFaultTest 5 tests: ask timeout then stop, retired handle rejection with async registry removal, concurrent ask single completion, instruction budget termination of infinite loop, delivery receipt exactly once"
+    },
+    {
+      "name": "akka-runtime total",
+      "detail": "24 tests: 14 AkkaSchemeActorSystemTest, 5 AkkaSchemeFaultTest, 3 BuiltinCodecsTest, 1 ActorMailboxTest, 1 TraceParentCodecTest"
+    },
+    {
+      "name": "sdk packaging",
+      "detail": "SDK zip rebuilt from scheme head e7f9dd1 and verified with SHA256SUMS after extraction; lib/ holds the VM and core dependencies, lib-akka/ holds the Akka API, runtime and Akka/Scala dependencies"
+    },
+    {
+      "name": "sdk examples",
+      "detail": "All 14 checks in examples/check.py pass from the extracted SDK, including the Akka Scheme example printing total=42"
+    },
+    {
+      "name": "sdk upgrade and rollback",
+      "detail": "Real 0.2.7 SDK built from tag v0.2.7, then new 0.2.8 SDK, then back to 0.2.7. Data stage-1 has 1 record, stage-2 has 2, stage-3 has 3; the client class hash stays identical across stages"
+    },
+    {
+      "name": "third party inventory",
+      "detail": "THIRD-PARTY.json scopes are core-and-cli, akka-and-cli and cli-only; Akka, config, scala-java8-compat and slf4j licence files are bundled"
+    }
+  ],
+  "stages": [
+    {
+      "name": "core regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "akka api regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "akka runtime regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "cli regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "sdk package and extract check",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "sdk examples",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "sdk upgrade and rollback",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    }
+  ],
+  "scope": [
+    "T01-01",
+    "T01-02",
+    "T01-03",
+    "T01-04",
+    "T01-05",
+    "T03-01",
+    "T03-03",
+    "T03-04"
+  ],
+  "covered_contracts": [
+    "Every Scheme callback runs on the actor's single owner thread, and no Akka dispatcher thread executes Scheme code.",
+    "A bounded mailbox rejects ask with overloaded and deliver with an OVERLOADED receipt without blocking Akka.",
+    "Ask timeout, stop, handler failure and concurrent asks each produce exactly one terminal completion with unique reply ownership.",
+    "An infinite Scheme loop is terminated by the instruction budget instead of hanging the owner thread.",
+    "Delivery receipts complete exactly once for accepted messages.",
+    "The extracted SDK runs every bundled example, including Akka actor creation and Scheme message handling.",
+    "A business process can move from 0.2.7 to 0.2.8 and back to 0.2.7 while reading all data written by each stage."
+  ],
+  "limitations": [
+    "The actor supervision policy is STOP only. RESUME, RESTART and ESCALATE are rejected when SpawnOptions is constructed.",
+    "No performance, throughput or long-running resource exhaustion benchmark ran in this batch.",
+    "The SDK example check runs on the local macOS host with JDK 21. Other platforms and JDKs were not exercised here.",
+    "Akka runtime unit tests cover the local runtime only. Cross-process behaviour is covered by the parrot-04 report.",
+    "The SDK archive was packaged from head e7f9dd1. Later scheme commits d4a78e5 changed design documentation only."
+  ]
+}

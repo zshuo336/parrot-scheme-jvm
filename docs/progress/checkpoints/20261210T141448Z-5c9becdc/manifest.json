@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-10T14:14:48.484001+00:00",
+  "note": "最终证据对应当前 HEAD：scheme 5eea177 全量 1403 项通过，parrot 466ee39 相关套件 44 项与真实 Rust 明文/mTLS 进程测试 2 项通过。runtime-05 摘要 bdb990c，parrot-05 摘要 bc64d0a。",
+  "source_backup": false,
+  "files": {
+    "docs/TASKS.md": "fc8fc0facca048ee74b9e01797c225aaac4027d27ef249084c5194a3882968f7",
+    "docs/EXECUTION-PLAN.md": "88fefe1778122f8a6d0400fd7763280dc606822f067bf17e6eb3b3eecee738ea",
+    "docs/TODO-MASTER.md": "fbf48037f0e1afe940fc79e8a9807699fefc5f09d303a7815ac6245e4299218b",
+    "docs/progress/config.json": "3d3ebeac34c607afd51a065693aa585fb35f5245ba5e9c30434f9c50d1587460",
+    "docs/progress/current.json": "40f46adb66b46e7a05092083100dfe933d9145e13f77902ca15e1e345879be5a",
+    "docs/progress/scope.json": "6a0f487d73bb9ea2540bd281812131db882707e6f193a24e7bf6c1e85dd35bbe",
+    "status.json": "98f18e81bf471b28b43b8a69cc2353877fd1cdd16b3ff626fd160040ecbf2ff6"
+  },
+  "evidence": [
+    {
+      "id": "plan-01",
+      "repository": "main",
+      "report": "docs/evidence/plan-01/report.json",
+      "report_sha256": "70de7efdc181c16554f350e68afb4fb27ad271643163fec39d6a7e5ded6496fd",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "runtime-01",
+      "repository": "main",
+      "report": "docs/evidence/runtime-01/report.json",
+      "report_sha256": "ad2caaf7f6fdaffd189d486ec2c6e040b1356ac2807b8b3cd4b744ac2c965501",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "parrot-01",
+      "repository": "main",
+      "report": "docs/evidence/parrot-01/report.json",
+      "report_sha256": "e25dcf9135474548d4ad417fec5fdd3860356b06522fae3629df2179f14640ef",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "runtime-02",
+      "repository": "main",
+      "report": "docs/evidence/runtime-02/report.json",
+      "report_sha256": "efb7e350e888a73b7889bdba0bf7e0273d60a6cf59a14410ae1e8eb39a0f32dc",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "parrot-02",
+      "repository": "main",
+      "report": "docs/evidence/parrot-02/report.json",
+      "report_sha256": "88377c5a17f1370f99827d5dcce14dadeb1d79a467a045948bfbb6d796331f57",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "runtime-03",
+      "repository": "main",
+      "report": "docs/evidence/runtime-03/report.json",
+      "report_sha256": "cdfdba93057014f101db903cf13acc49a5faf951ee8c8b9c2e84dbbaca447a80",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "parrot-03",
+      "repository": "main",
+      "report": "docs/evidence/parrot-03/report.json",
+      "report_sha256": "b26055fd4d3b2c046c2366d8989c8105208ae4697c728fc3e48808403cda7b92",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "runtime-04",
+      "repository": "main",
+      "report": "docs/evidence/runtime-04/report.json",
+      "report_sha256": "13111b337f1f1e3199bdbccd46283059fa5dc1982e040db1fa2130b17fe265c1",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "parrot-04",
+      "repository": "main",
+      "report": "docs/evidence/parrot-04/report.json",
+      "report_sha256": "edc7b1d0643aa61553a13efc669de2a61b53c32a934b208beaedfe1d4197799c",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "runtime-05",
+      "repository": "main",
+      "report": "docs/evidence/runtime-05/report.json",
+      "report_sha256": "bdb990c0e123a3ae22a78ab8cc5c16e7b3404e1bb6de010f513b3a05984a297b",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "parrot-05",
+      "repository": "main",
+      "report": "docs/evidence/parrot-05/report.json",
+      "report_sha256": "bc64d0ac8b6ddf03842bce1ef04f201464c4d01b2347fa0e54a8cf7748e57984",
+      "report_exists": true,
+      "passed": true
+    }
+  ]
+}

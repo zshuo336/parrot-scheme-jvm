@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "success": true,
+  "candidate": {
+    "scheme_repository": "parrot-scheme-jvm",
+    "scheme_branch": "codex/scheme-akka-bidirectional",
+    "parrot_repository": "parrot",
+    "parrot_branch": "codex/parrot-scheme-akka-interop",
+    "parrot_head": "7d933b4a",
+    "jdk": "Temurin OpenJDK 21.0.9+10-LTS",
+    "host": "Apple M5 Pro, 15 cores, 24 GB RAM, macOS 26.7.1"
+  },
+  "command": "mvn -f parrot-scheme-jvm/pom.xml -B -o -s parrot-scheme-jvm/.mvn-central-settings.xml install; mvn -f parrot/interop/jvm/pom.xml ... scalatest:test; SchemeActivePopulationProbe 1000/100000/200000/300000/400000/500000/1000000 10 10 64 64",
+  "checks": [
+    {
+      "name": "phase 3 deep memory optimizations and spawn race fix",
+      "detail": "Moved all 48 bootstrap.scm procedures, session ports, Records.Registry, and command-line into immutable Engine.STATIC_GLOBALS backed by ThreadLocal ACTIVE_FIBER. Lazily allocated Ports.Session (when io == null) and Debugger. Shared SchemeHostLibrary.SHARED_ACTOR_LIBRARY and cached NativeLibrary bindings/cells. Added Engine.compile interactive CompiledProgram cache for SchemeEngineBehavior. Raised RuntimeSettings.maxActors ceiling to 1,000,000. Fixed spawn race in AkkaSchemeActorSystem.schemeActorBehavior by publishing context.getSelf() to request.ref before request.started.countDown()."
+    },
+    {
+      "name": "scheme full reactor unit and cli integration regression",
+      "detail": "core 1317 (including V1-V9 SharedGlobalsIsolationTest), akka-api 6, akka-runtime 48, cli 67 unit + 75 integration (PackagedCliIT 70, LanguageToolsIT 4, ReplInterruptIT 1); total 1513 tests, 0 failures, 0 errors, 0 skipped; BUILD SUCCESS."
+    },
+    {
+      "name": "parrot jvm bidirectional interop regression",
+      "detail": "SchemeInteropSpec, SchemeWireSpec, SchemePathSpec, RegisteredDeliverySpec, BridgeAdminV2Spec: 5 suites, 50 tests succeeded, 0 failed against locally installed 0.2.8 artifact."
+    },
+    {
+      "name": "1000-actor phase 3 idle heap histogram",
+      "detail": "Idle used heap 17.9 MB (12.6 KB/actor including fixed baseline; HashMap$Node down 99.43% to 8,079; Engine$Cell, Primitives, Binding, Compiler$Code, LinkedHashMap$Entry all out of top 30; top item is jdk.internal.vm.StackChunk at 4.29 KB/actor)."
+    },
+    {
+      "name": "100k to 1M 10%-active population scale matrix (-Xmx14g/-Xmx16g)",
+      "detail": "64-byte payload, 64 concurrency, 10 msgs/active actor: (1) 100k/10k active (-Xmx14g): create 5650 ms, idle 775 MB (7.52 KB/actor), 171706 msg/s, p50 0.13 ms, p99 0.82 ms, 55 platform threads, 0 GC, 0 fail; (2) 200k/20k active (-Xmx14g): create 12007 ms, idle 1.51 GB (7.36 KB/actor), 214910 msg/s, p50 0.12 ms, p99 1.02 ms, 54 threads, 1 GC 25 ms, 0 fail; (3) 300k/30k active (-Xmx14g): create 15573 ms, idle 2.23 GB (7.24 KB/actor), 244534 msg/s, p50 0.10 ms, p99 0.83 ms, 54 threads, 1 GC 31 ms, 0 fail; (4) 400k/40k active (-Xmx14g): create 20030 ms, idle 2.98 GB (7.27 KB/actor), 252460 msg/s, p50 0.10 ms, p99 0.85 ms, 54 threads, 1 GC 16 ms, 0 fail; (5) 500k/50k active (-Xmx14g): create 25502 ms, idle 3.70 GB (7.22 KB/actor), 255747 msg/s, p50 0.10 ms, p99 0.77 ms, 55 threads, 1 GC 56 ms, 0 fail; (6) 1M/100k active (-Xmx16g): create 61510 ms, idle 7.35 GB (7.18 KB/actor), 227376 msg/s, p50 0.10 ms, p95 0.46 ms, p99 0.84 ms, 53 threads, 2 GCs 202 ms, 0 fail."
+    }
+  ],
+  "stages": [
+    { "name": "scheme reactor install & 1513 tests", "exit_code": 0, "expected_code": 0, "timed_out": false },
+    { "name": "parrot jvm interop 50 tests", "exit_code": 0, "expected_code": 0, "timed_out": false },
+    { "name": "100k actor 10%-active probe", "exit_code": 0, "expected_code": 0, "timed_out": false },
+    { "name": "200k actor 10%-active probe", "exit_code": 0, "expected_code": 0, "timed_out": false },
+    { "name": "300k actor 10%-active probe", "exit_code": 0, "expected_code": 0, "timed_out": false },
+    { "name": "400k actor 10%-active probe", "exit_code": 0, "expected_code": 0, "timed_out": false },
+    { "name": "500k actor 10%-active probe", "exit_code": 0, "expected_code": 0, "timed_out": false },
+    { "name": "1M actor 10%-active probe", "exit_code": 0, "expected_code": 0, "timed_out": false }
+  ],
+  "scope": ["T04-03", "T04-04", "T04-05"]
+}

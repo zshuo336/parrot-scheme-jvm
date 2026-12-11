@@ -4,7 +4,7 @@
   <artifactId>parrot-scheme-jvm-parent</artifactId>
   <version>0.2.8</version>
   <packaging>pom</packaging>
-  <modules><module>core</module><module>akka-api</module><module>akka-runtime</module><module>cli</module></modules>
+  <modules><module>core</module><module>akka-api</module><module>akka-runtime</module><module>actor-launcher</module><module>cli</module></modules>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>

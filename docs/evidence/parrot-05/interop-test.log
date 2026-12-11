@@ -1,0 +1,125 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< parrot.protocol:parrot-protocol-jvm >-----------------
+[INFO] Building parrot-protocol-jvm 0.1.0
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-jar-plugin:3.5.0:jar (gateway-source-distribution) @ parrot-protocol-jvm ---
+[INFO] Building jar: /Users/error.d/work/parrot/parrot/interop/jvm/target/source-release/parrot-protocol-jvm-0.1.0-sources.jar
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ parrot-protocol-jvm ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 59 resources
+[INFO] Copying 1 resource to META-INF/parrot/source
+[INFO] Copying 1 resource to META-INF
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:compile (default-compile) @ parrot-protocol-jvm ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- scala-maven-plugin:4.9.2:compile (default) @ parrot-protocol-jvm ---
+[INFO] Compiler bridge file: /Users/error.d/.sbt/1.0/zinc/org.scala-sbt/org.scala-sbt-compiler-bridge_2.13-1.10.0-bin_2.13.16__65.0-1.10.0_20240505T232140.jar
+[INFO] compiling 1 Scala source to /Users/error.d/work/parrot/parrot/interop/jvm/target/classes ...
+[WARNING] /Users/error.d/work/parrot/parrot/interop/jvm/src/main/scala/parrot/protocol/jvm/SchemeComponentSpi.scala:173: patterns after a variable pattern cannot match (SLS 8.1.1)
+[WARNING] /Users/error.d/work/parrot/parrot/interop/jvm/src/main/scala/parrot/protocol/jvm/SchemeComponentSpi.scala:174: unreachable code due to variable pattern 'quote' on line 173
+[WARNING] /Users/error.d/work/parrot/parrot/interop/jvm/src/main/scala/parrot/protocol/jvm/SchemeComponentSpi.scala:175: unreachable code due to variable pattern 'quote' on line 173
+[WARNING] /Users/error.d/work/parrot/parrot/interop/jvm/src/main/scala/parrot/protocol/jvm/SchemeComponentSpi.scala:178: unreachable code due to variable pattern 'quote' on line 173
+[WARNING] /Users/error.d/work/parrot/parrot/interop/jvm/src/main/scala/parrot/protocol/jvm/SchemeComponentSpi.scala:181: unreachable code due to variable pattern 'quote' on line 173
+[WARNING] 5 warnings found
+[INFO] done compiling
+[INFO] compile in 4.9 s
+[INFO] 
+[INFO] --- maven-resources-plugin:2.6:testResources (default-testResources) @ parrot-protocol-jvm ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] skip non existing resourceDirectory /Users/error.d/work/parrot/parrot/interop/jvm/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.1:testCompile (default-testCompile) @ parrot-protocol-jvm ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- scala-maven-plugin:4.9.2:testCompile (default) @ parrot-protocol-jvm ---
+[INFO] Compiler bridge file: /Users/error.d/.sbt/1.0/zinc/org.scala-sbt/org.scala-sbt-compiler-bridge_2.13-1.10.0-bin_2.13.16__65.0-1.10.0_20240505T232140.jar
+[INFO] compile in 0.2 s
+[INFO] 
+[INFO] --- maven-surefire-plugin:2.12.4:test (default-test) @ parrot-protocol-jvm ---
+[INFO] 
+[INFO] --- scalatest-maven-plugin:2.2.0:test (test) @ parrot-protocol-jvm ---
+[INFO] ScalaTest report directory: /Users/error.d/work/parrot/parrot/interop/jvm/target/surefire-reports
+[36mRun starting. Expected test count is: 44[0m
+[32mSchemeInteropSpec:[0m
+[32m- a deployed Rust TOML component config carries the Scheme source[0m
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+[32m- Scheme port routes local BridgeActor ASK and TELL[0m
+[32m- Parrot component ASK receives a Scheme reply[0m
+SLF4J: Failed to load class "org.slf4j.impl.StaticMDCBinder".
+SLF4J: Defaulting to no-operation MDCAdapter implementation.
+SLF4J: See http://www.slf4j.org/codes.html#no_static_mdc_binder for further details.
+[32m- AdminPort deploys a Scheme route and drains it[0m
+[32m- remote path rejects without a registered transport[0m
+[32m- deployed component completes a delivery only after the Scheme handler[0m
+[32m- Scheme receptionist publisher reports registration and closes on port shutdown[0m
+[32m- AdminPort reports a deployed Scheme route as running then stops it[0m
+[32m- deployment failure reports a controlled error and leaves no route[0m
+[32m- a missing local path is not fabricated as a remote actor handle[0m
+[32mSchemeWireSpec:[0m
+PARROT_JVM_REGISTERED=jvm
+[32m- remote ASK preserves the reply correlation, payload and trace parent[0m
+PARROT_JVM_REGISTERED=jvm
+[32m- remote TELL requests a completion receipt and surfaces REPLY_ERR[0m
+PARROT_JVM_REGISTERED=jvm
+[32m- remote deliver waits for its own completion and keeps a clean terminal outcome[0m
+PARROT_JVM_REGISTERED=jvm
+PARROT_JVM_REGISTERED=jvm
+[32m- the Scheme port recovers remote ASK after the peer connection is replaced[0m
+[32mSchemePathSpec:[0m
+[32m- Parrot gateway path parsing accepts the three supported forms[0m
+[32m- nested child paths preserve their relative segments[0m
+[32mRegisteredDeliverySpec:[0m
+[32m- unnegotiated sends, reversed receipts and pending calls at disconnect[0m
+[32m- a cancelled request still owns its queued write until transport completion[0m
+[32m- complete wire bytes stay reserved after flush and are reusable after each terminal outcome[0m
+[32m- a TELL does not accept a business reply and an ASK does not accept a completion receipt[0m
+[32mBridgeAdminV2Spec:[0m
+[32m- frozen vector byte-exact: v2-deploy-props-singleton[0m
+[32m- frozen vector byte-exact: v2-drain[0m
+[32m- frozen vector byte-exact: v2-stop[0m
+[32m- frozen vector byte-exact: v2-status[0m
+[32m- frozen vector byte-exact: v2-reply-deployed[0m
+[32m- frozen vector byte-exact: v2-reply-failed[0m
+[32m- frozen vector semantic values[0m
+[32m- varint boundaries via config length 250/251/65535/65536[0m
+[32m- varint prefix widths at 250/251 boundary[0m
+[32m- roundtrip all artifact variants[0m
+[32m- roundtrip all reply variants[0m
+[32m- decode defenses: bad tag / truncated / trailing / bad variant / empty[0m
+[32m- admin port deploy/status/stop lifecycle[0m
+[32m- admin port drain fast and timeout[0m
+[32m- admin port prefix matching '-' rule[0m
+[32m- admin port dialect mismatch on non-jvm artifact[0m
+[32m- admin port spawn failure rolls back and reports 0x0A06[0m
+[32m- Stop acknowledges actual subtree retirement before same-name redeploy[0m
+?: /var/folders/lt/x1p6xcxx6mv5gyf50ymd6w300000gn/T/parrot-jvm-admin-v213564447221763685962/src-v1/DemoSpi.java???????????????
+?: ??????, ??? -Xlint:unchecked ?????
+?: /var/folders/lt/x1p6xcxx6mv5gyf50ymd6w300000gn/T/parrot-jvm-admin-v213564447221763685962/src-v2/DemoSpi.java???????????????
+?: ??????, ??? -Xlint:unchecked ?????
+[32m- child-first loader: two versions of same class name coexist[0m
+?: /var/folders/lt/x1p6xcxx6mv5gyf50ymd6w300000gn/T/parrot-jvm-admin-v2-pf7765009367864760362/src-pf/DemoSpi.java???????????????
+?: ??????, ??? -Xlint:unchecked ?????
+[32m- child loader parent-first for protocol/akka classes[0m
+?: /var/folders/lt/x1p6xcxx6mv5gyf50ymd6w300000gn/T/parrot artifact ?? #?% 4480393631213979817/src-encoded #?% ??/DemoSpi.java???????????????
+?: ??????, ??? -Xlint:unchecked ?????
+[32m- file URI decoding loads actual classes from reserved and Unicode paths[0m
+[32m- explicit invalid or missing artifact cannot fall back to parent classes[0m
+[32m- buildLoader dialect mismatch and bad uri[0m
+[32m- frame-level admin v2 over netty loopback[0m
+[36mRun completed in 3 seconds, 467 milliseconds.[0m
+[36mTotal number of tests run: 44[0m
+[36mSuites: completed 5, aborted 0[0m
+[36mTests: succeeded 44, failed 0, canceled 0, ignored 0, pending 0[0m
+[32mAll tests passed.[0m
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  9.770 s
+[INFO] Finished at: 2026-12-10T22:11:39+08:00
+[INFO] ------------------------------------------------------------------------

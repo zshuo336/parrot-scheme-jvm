@@ -1,0 +1,6 @@
+host: Apple M2, 8 cores, 14.6.1
+jdk: openjdk version "21" 2023-09-19
+shape: 64-byte payload, concurrency window 64, 3000 messages per actor population
+SCHEME-AKKA-FANOUT {"actors":1,"messages":3000,"concurrency":64,"payload_bytes":64,"elapsed_ms":309,"throughput_per_second":9683,"p50_ms":3.32,"p95_ms":6.01,"p99_ms":147.81,"max_ms":148.76}
+SCHEME-AKKA-FANOUT {"actors":16,"messages":3000,"concurrency":64,"payload_bytes":64,"elapsed_ms":238,"throughput_per_second":12564,"p50_ms":1.0,"p95_ms":2.15,"p99_ms":3.67,"max_ms":146.29}
+SCHEME-AKKA-FANOUT {"actors":256,"messages":3000,"concurrency":64,"payload_bytes":64,"elapsed_ms":95,"throughput_per_second":31379,"p50_ms":1.57,"p95_ms":2.18,"p99_ms":2.59,"max_ms":3.51}

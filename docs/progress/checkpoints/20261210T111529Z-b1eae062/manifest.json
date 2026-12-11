@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-10T11:15:29.173804+00:00",
+  "note": "2026-12-10 本轮完成：Scheme Akka runtime 通过 owner-thread、mailbox、deliver 回执、Receptionist、datum codec、子 actor 回收和失败路径退休测试；Parrot 通过本地 BridgeActor、组件 ASK/TELL/Deliver、Admin deploy/drain/status/stop、真实 Netty 远程 ASK/TELL 和 Receptionist 事件流共 40 项回归。已修复 onStop 线程归属、启动失败伪成功、桥接 deliver 无回执和组件 registry 路径不一致。下一动作：真实 Rust Parrot 对端的 ASK/TELL、TLS、重连、跨进程 trace 与资源压测，再收口 SDK 和发布。",
+  "source_backup": false,
+  "files": {
+    "docs/TASKS.md": "a27f04734380a1902127b86aa1cf565069a7ee417f6ba53a9a6757e40ece6262",
+    "docs/EXECUTION-PLAN.md": "bc19bcfde23e51ac79604e0c5b9fd837d1b38789f0256d1895177d6819347c36",
+    "docs/TODO-MASTER.md": "d5ccd79a64709842cc0ad6fb536b88c0969195083d2a8c0951aca2c706effe94",
+    "docs/progress/config.json": "3d3ebeac34c607afd51a065693aa585fb35f5245ba5e9c30434f9c50d1587460",
+    "docs/progress/current.json": "86e0ce40c6be8d9bae183bfaab10c825110d426071cdb49e5539390147ac57a3",
+    "docs/progress/scope.json": "6a0f487d73bb9ea2540bd281812131db882707e6f193a24e7bf6c1e85dd35bbe",
+    "status.json": "779ec76a5201df6aebb5a8b3c5f6146712154abff1809e0660f080f31dcc94f6"
+  },
+  "evidence": [
+    {
+      "id": "plan-01",
+      "repository": "main",
+      "report": "docs/evidence/plan-01/report.json",
+      "report_sha256": "70de7efdc181c16554f350e68afb4fb27ad271643163fec39d6a7e5ded6496fd",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "runtime-01",
+      "repository": "main",
+      "report": "docs/evidence/runtime-01/report.json",
+      "report_sha256": "ad2caaf7f6fdaffd189d486ec2c6e040b1356ac2807b8b3cd4b744ac2c965501",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "parrot-01",
+      "repository": "main",
+      "report": "docs/evidence/parrot-01/report.json",
+      "report_sha256": "e25dcf9135474548d4ad417fec5fdd3860356b06522fae3629df2179f14640ef",
+      "report_exists": true,
+      "passed": true
+    }
+  ]
+}

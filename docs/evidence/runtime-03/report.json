@@ -1,0 +1,108 @@
+{
+  "passed": true,
+  "success": true,
+  "candidate": {
+    "scheme_repository": "/Users/error.d/work/parrot/parrot-scheme-jvm",
+    "scheme_branch": "codex/scheme-akka-bidirectional",
+    "scheme_head": "e80c3a0ca9bc0321d5ead0c78e538b086d8a115a",
+    "scheme_worktree": "clean except the untracked local Maven mirror settings file",
+    "parrot_repository": "/Users/error.d/work/parrot/parrot",
+    "parrot_branch": "codex/parrot-scheme-akka-interop",
+    "parrot_head": "ecccc5d2d5a27791d2270448058fdbe2e21b86e7"
+  },
+  "command": "cd parrot-scheme-jvm && JAVA_HOME=/opt/homebrew/Cellar/openjdk/21/libexec/openjdk.jdk/Contents/Home mvn -B -s .mvn-central-settings.xml test",
+  "checks": [
+    {
+      "name": "latest full reactor regression",
+      "detail": "Tests run: 1308 core, 3 akka-api, 19 akka-runtime, 67 cli; 1397 total, 0 failures, 0 errors; BUILD SUCCESS"
+    },
+    {
+      "name": "core suite",
+      "detail": "Tests run: 1308, Failures: 0, Errors: 0"
+    },
+    {
+      "name": "akka-api suite",
+      "detail": "Tests run: 3, Failures: 0, Errors: 0"
+    },
+    {
+      "name": "akka-runtime suite",
+      "detail": "Tests run: 19, Failures: 0, Errors: 0 (14 AkkaSchemeActorSystemTest, 3 BuiltinCodecsTest, 1 ActorMailboxTest, 1 TraceParentCodecTest)"
+    },
+    {
+      "name": "cli suite",
+      "detail": "Tests run: 67, Failures: 0, Errors: 0"
+    },
+    {
+      "name": "reactor build",
+      "detail": "BUILD SUCCESS for parent, core, akka-api, akka-runtime and cli"
+    },
+    {
+      "name": "failed handler cleanup",
+      "detail": "A handler failure retires its route, executes onStop exactly once on the owner thread, and later tell returns ACTOR_NOT_FOUND"
+    },
+    {
+      "name": "retirement registry cleanup",
+      "detail": "Explicit stop and handler failure remove the runtime registry entry after retirement; stop does not invoke the stop callback twice"
+    },
+    {
+      "name": "lookup boundary",
+      "detail": "actor-lookup returns only registered local handles; parrot-lookup returns a RemoteActorHandle only for an explicit parrot:// path when a port is configured"
+    },
+    {
+      "name": "startup failure",
+      "detail": "A failed Scheme start propagates SUPERVISION to spawn, publishes no handle, and does not schedule a second stop callback"
+    },
+    {
+      "name": "post-implementation commits",
+      "detail": "Commits a156311, 09fafe1 and e80c3a0 changed design documentation and generated diagrams only; no runtime source changed after functional commit 934d346"
+    }
+  ],
+  "stages": [
+    {
+      "name": "core regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "akka api regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "akka runtime regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "cli regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    }
+  ],
+  "scope": [
+    "T01-01",
+    "T01-02",
+    "T01-03",
+    "T01-04",
+    "T01-05",
+    "T03-01"
+  ],
+  "covered_contracts": [
+    "Every start, message and stop callback runs on the actor's single owner thread, never on an Akka dispatcher thread.",
+    "A full mailbox rejects an ask with an err:scheme.actor#v1 overloaded reply and a deliver with an OVERLOADED receipt without blocking Akka.",
+    "Stop and handler failure drain queued envelopes, fail pending reply targets deterministically, execute onStop once, and retire the owner executor and registry entry.",
+    "A start failure is returned to spawn without publishing a handle. Unsupported restart and escalate policies are rejected.",
+    "Receptionist register/find returns the original route handle, including nested /user/service/worker paths.",
+    "Scheme can send, ask, reply, schedule and cancel local actor operations. Ask timeout completes once.",
+    "A missing local lookup is not fabricated as a remote handle, and explicit parrot:// lookup requires a configured port."
+  ],
+  "limitations": [
+    "Only STOP supervision is implemented. RESUME, RESTART and ESCALATE are rejected at API construction.",
+    "This batch validates the final documentation head. Runtime behavior is unchanged from runtime-02 functional commit 934d346.",
+    "Rust peer, production TLS, reconnect, cross-process trace and performance/exhaustion testing remain outside this batch."
+  ]
+}

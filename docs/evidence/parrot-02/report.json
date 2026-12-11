@@ -1,0 +1,102 @@
+{
+  "passed": true,
+  "success": true,
+  "candidate": {
+    "scheme_repository": "/Users/error.d/work/parrot/parrot-scheme-jvm",
+    "scheme_branch": "codex/scheme-akka-bidirectional",
+    "scheme_head": "934d346cbf50362b644b6b50024050ef97ce4a4b",
+    "parrot_repository": "/Users/error.d/work/parrot/parrot",
+    "parrot_branch": "codex/parrot-scheme-akka-interop",
+    "parrot_head": "ecccc5d2d5a27791d2270448058fdbe2e21b86e7",
+    "scheme_artifacts": "installed to the local Maven repository at 0.2.8 from scheme head 934d346cbf50362b644b6b50024050ef97ce4a4b"
+  },
+  "command": "cd parrot && JAVA_HOME=/opt/homebrew/Cellar/openjdk/21/libexec/openjdk.jdk/Contents/Home mvn -B -s interop/jvm/settings-central.xml -f interop/jvm/pom.xml test -Dsuites=parrot.protocol.jvm.SchemeInteropSpec,parrot.protocol.jvm.SchemeWireSpec,parrot.protocol.jvm.SchemePathSpec,parrot.protocol.jvm.RegisteredDeliverySpec,parrot.protocol.jvm.BridgeAdminV2Spec",
+  "checks": [
+    {
+      "name": "selected interop suites",
+      "detail": "Tests: succeeded 42, failed 0 (SchemeInteropSpec 9, SchemeWireSpec 3, SchemePathSpec 2, RegisteredDeliverySpec 4, BridgeAdminV2Spec 24)"
+    },
+    {
+      "name": "local BridgeActor ask and tell",
+      "detail": "ParrotSchemePort routes local /user/<actor> calls through BridgeActor Ask and Tell with the original type key and payload"
+    },
+    {
+      "name": "component ask and deliver",
+      "detail": "A deployed SchemeComponentSpi answers ASK with the handler reply and completes Deliver only after handler completion"
+    },
+    {
+      "name": "admin lifecycle",
+      "detail": "AdminPort deploy, Drain, Status and Stop succeed; a deployment failure rolls back without publishing a route"
+    },
+    {
+      "name": "gateway binding",
+      "detail": "ParrotGatewayMain creates ParrotSchemePort, configures SchemeGatewayBridge for deployed components, and closes the port before Netty shutdown"
+    },
+    {
+      "name": "remote wire ask",
+      "detail": "A real Netty registered connection carries ASK with /reply prefix, trace parent, correlation and reply payload"
+    },
+    {
+      "name": "remote wire tell",
+      "detail": "TELL requests FLAG_TELL_ACK and completes only after its receipt. REPLY_ERR maps to DeliveryException"
+    },
+    {
+      "name": "reply frame contract",
+      "detail": "An ASK correlation rejects a completion key and a TELL correlation rejects a business reply payload; both produce ProtocolViolation"
+    },
+    {
+      "name": "lookup boundary",
+      "detail": "A missing local /user path is not fabricated as a remote handle by a deployed Scheme component"
+    },
+    {
+      "name": "receptionist publisher",
+      "detail": "ParrotSchemePort.subscribe emits REGISTERED with parrot://gw/jvm/user/<name> and completes when the port closes"
+    }
+  ],
+  "stages": [
+    {
+      "name": "scheme interop suite",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "real wire loopback suite",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "path and delivery regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "admin component regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    }
+  ],
+  "scope": [
+    "T01-01",
+    "T01-02",
+    "T01-04",
+    "T02-01",
+    "T02-02",
+    "T02-03",
+    "T02-04",
+    "T03-02"
+  ],
+  "full_suite": {
+    "command": "mvn -B -s interop/jvm/settings-central.xml -f interop/jvm/pom.xml test",
+    "result": "325 passed, 12 failed, 3 suites aborted",
+    "failure_cause": "All 12 failures read ../../docs/vectors/{admin_v2.json,measured_metrics.json,error-payloads.tsv,wire1-boundaries.tsv,jvm-codecs.tsv}; the docs git submodule is empty because anonymous clone of the private repository failed. None of the failing paths exercise the Scheme bridge."
+  },
+  "limitations": [
+    "No real Rust Parrot process participated. Remote evidence uses a genuine Netty socket with a hand-written Wire peer, so cross-process interoperability, TLS, reconnect and Rust-side trace propagation remain unverified.",
+    "Production routing of the Rust peer through this bridge has not yet been exercised.",
+    "The full interop Maven run cannot pass until the private docs submodule is checked out."
+  ]
+}

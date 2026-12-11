@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "success": true,
+  "candidate": {
+    "scheme_repository": "parrot-scheme-jvm",
+    "scheme_branch": "codex/scheme-akka-bidirectional",
+    "scheme_base_head": "2496674b2be6a6c9565d4b93bb58e15deb5d82bd",
+    "parrot_repository": "parrot",
+    "parrot_branch": "codex/parrot-scheme-akka-interop",
+    "parrot_head": "7d933b4a",
+    "jdk": "Temurin OpenJDK 21.0.9+10-LTS",
+    "host": "Apple M5 Pro, 15 cores, 24 GB RAM, macOS 26.7.1"
+  },
+  "command": "mvn -f parrot-scheme-jvm/pom.xml -B -o -s parrot-scheme-jvm/.mvn-central-settings.xml test; mvn -f parrot/interop/jvm/pom.xml ... scalatest:test; SchemeActivePopulationProbe 1000/10000/20000/50000 10 10 64 64",
+  "checks": [
+    {
+      "name": "plan audit and safety fixes",
+      "detail": "Kept JDK 21 virtual owner threads (required by SchemeCallExecutor blocking mailbox loop). Split Records.identities out of Primitives.SHARED into a lazily allocated per-Fiber map to prevent cross-actor nongenerative UID leakage and HashMap races. Added Cell.readOnly immutability guard on Engine.STATIC_GLOBALS. Preserved strict R6RS visibility and %-prefixed internal helper hiding in Globals. Fixed DEFINE to write via Globals.define() and SET via Env.writable()."
+    },
+    {
+      "name": "static primitives, lazy session ports, pure bootstrap and actor library optimizations",
+      "detail": "Moved stateless Ports/PortOperations/CustomPorts/Records and 15 ControlProcedure singletons plus 44 pure Bootstrap closures into immutable Engine.STATIC_GLOBALS. Lazily initialized per-session current ports. Eliminated default phase-0 LinkedHashSet allocation in ImportScope. Registered (parrot actor) directly as NativeLibrary in SchemeEngineBehavior instead of parsing <akka-host> per actor, and cached validated native export identifiers."
+    },
+    {
+      "name": "scheme full reactor regression with V1-V9 isolation suite",
+      "detail": "core 1317 (including 9 new tests in SharedGlobalsIsolationTest covering V1-V9), akka-api 6, akka-runtime 48, cli 67; total 1438 tests, 0 failures, 0 errors, 0 skipped; BUILD SUCCESS."
+    },
+    {
+      "name": "parrot jvm bidirectional interop regression",
+      "detail": "SchemeInteropSpec, SchemeWireSpec, SchemePathSpec, RegisteredDeliverySpec, BridgeAdminV2Spec: 5 suites, 50 tests succeeded, 0 failed against locally installed 0.2.8 artifact."
+    },
+    {
+      "name": "1000-actor idle heap histogram",
+      "detail": "Per-actor idle heap dropped from ~170 KB-1.1 MB to 34.2 KB/actor (39.3 MB total used heap for 1000 actors; HashMap$Node -95.6%, Engine$Cell -96.2%, Primitives$Native -96.6%)."
+    },
+    {
+      "name": "10%-active population scale matrix",
+      "detail": "64-byte payload, 64 concurrency, 10 msgs/active actor: (1) 10k total / 1k active (-Xmx12g): create 1874 ms, idle 312.9 MB (30.1 KB/actor), 72932 msg/s, p50 0.48 ms, p99 1.97 ms, 0 fail, 0 GC; (2) 20k total / 2k active (-Xmx12g): create 2152 ms, idle 595.9 MB (28.9 KB/actor), 110372 msg/s, p50 0.12 ms, p99 0.84 ms, 0 fail, 0 GC; (3) 50k total / 5k active (-Xmx12g): create 4968 ms, idle 1476.5 MB (28.7 KB/actor), 147559 msg/s, p50 0.19 ms, p99 0.79 ms, 0 fail, 0 GC; (4) 50k total / 5k active (-Xmx6g baseline comparison): create 4436 ms, idle 1451.6 MB (28.3 KB/actor), 141633 msg/s, p50 0.14 ms, p99 0.93 ms, 54 platform threads, 0 fail, 0 GC."
+    }
+  ],
+  "stages": [
+    { "name": "core regression (1317)", "exit_code": 0, "expected_code": 0, "timed_out": false },
+    { "name": "akka-api regression (6)", "exit_code": 0, "expected_code": 0, "timed_out": false },
+    { "name": "akka-runtime regression (48)", "exit_code": 0, "expected_code": 0, "timed_out": false },
+    { "name": "cli regression (67)", "exit_code": 0, "expected_code": 0, "timed_out": false },
+    { "name": "parrot jvm interop (50)", "exit_code": 0, "expected_code": 0, "timed_out": false },
+    { "name": "population probe 10k/20k/50k (-Xmx12g & -Xmx6g)", "exit_code": 0, "expected_code": 0, "timed_out": false }
+  ],
+  "scope": ["T04-01", "T04-02", "T04-03", "T04-04", "T04-05"]
+}

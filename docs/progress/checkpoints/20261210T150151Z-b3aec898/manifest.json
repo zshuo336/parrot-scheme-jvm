@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-10T15:01:51.253036+00:00",
+  "note": "2026-12-10 最终收口：Scheme 1428 项、Parrot 50 项、真实 Rust 明文与 mTLS 2 项、JDK 11 示例和 256 actor 探针通过。drain 超时残留与满载 TELL 观测缺陷已修复。下一动作：无必需工作。",
+  "source_backup": false,
+  "files": {
+    "docs/TASKS.md": "9f804aaf0125f8baf16d1d2b7cce9991124f8639c8c9f7a183727a5578961ca9",
+    "docs/EXECUTION-PLAN.md": "2fee61a1cf48685618c0d7355a30a2d404a6bf2b38f4b8995c649897312e3bc4",
+    "docs/TODO-MASTER.md": "fbf48037f0e1afe940fc79e8a9807699fefc5f09d303a7815ac6245e4299218b",
+    "docs/progress/config.json": "3d3ebeac34c607afd51a065693aa585fb35f5245ba5e9c30434f9c50d1587460",
+    "docs/progress/current.json": "17e8a01825ab3a6706cb2b4910bdc46d7310b6d7be8eef4227dec18d615cc558",
+    "docs/progress/scope.json": "6a0f487d73bb9ea2540bd281812131db882707e6f193a24e7bf6c1e85dd35bbe",
+    "status.json": "69b518ec3093ce02ebeeddaa03b0139344ab6f13f61dd6801ff119bd58be62cf"
+  },
+  "evidence": [
+    {
+      "id": "plan-01",
+      "repository": "main",
+      "report": "docs/evidence/plan-01/report.json",
+      "report_sha256": "70de7efdc181c16554f350e68afb4fb27ad271643163fec39d6a7e5ded6496fd",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "runtime-01",
+      "repository": "main",
+      "report": "docs/evidence/runtime-01/report.json",
+      "report_sha256": "ad2caaf7f6fdaffd189d486ec2c6e040b1356ac2807b8b3cd4b744ac2c965501",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "parrot-01",
+      "repository": "main",
+      "report": "docs/evidence/parrot-01/report.json",
+      "report_sha256": "e25dcf9135474548d4ad417fec5fdd3860356b06522fae3629df2179f14640ef",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "runtime-02",
+      "repository": "main",
+      "report": "docs/evidence/runtime-02/report.json",
+      "report_sha256": "efb7e350e888a73b7889bdba0bf7e0273d60a6cf59a14410ae1e8eb39a0f32dc",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "parrot-02",
+      "repository": "main",
+      "report": "docs/evidence/parrot-02/report.json",
+      "report_sha256": "88377c5a17f1370f99827d5dcce14dadeb1d79a467a045948bfbb6d796331f57",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "runtime-03",
+      "repository": "main",
+      "report": "docs/evidence/runtime-03/report.json",
+      "report_sha256": "cdfdba93057014f101db903cf13acc49a5faf951ee8c8b9c2e84dbbaca447a80",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "parrot-03",
+      "repository": "main",
+      "report": "docs/evidence/parrot-03/report.json",
+      "report_sha256": "b26055fd4d3b2c046c2366d8989c8105208ae4697c728fc3e48808403cda7b92",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "runtime-04",
+      "repository": "main",
+      "report": "docs/evidence/runtime-04/report.json",
+      "report_sha256": "13111b337f1f1e3199bdbccd46283059fa5dc1982e040db1fa2130b17fe265c1",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "parrot-04",
+      "repository": "main",
+      "report": "docs/evidence/parrot-04/report.json",
+      "report_sha256": "edc7b1d0643aa61553a13efc669de2a61b53c32a934b208beaedfe1d4197799c",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "runtime-05",
+      "repository": "main",
+      "report": "docs/evidence/runtime-05/report.json",
+      "report_sha256": "2d1145470f2569385049c3ed89583cdc01eecffcc815dad8fc5a9d2a9e7f955a",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "parrot-05",
+      "repository": "main",
+      "report": "docs/evidence/parrot-05/report.json",
+      "report_sha256": "61fea0b5be98f7249b6c40cf14241d35b8f29d35ca640855d2e233a18ad5ef91",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "runtime-06",
+      "repository": "main",
+      "report": "docs/evidence/runtime-06/report.json",
+      "report_sha256": "67478b8b47471e96c7e45e287877c7e318535f6bcc75ac55cc17bb8b441df3ec",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "parrot-06",
+      "repository": "main",
+      "report": "docs/evidence/parrot-06/report.json",
+      "report_sha256": "8eb7bf86d83f75534081273aee8af00e2f70cb669f53bc8f593a438d871db31a",
+      "report_exists": true,
+      "passed": true
+    }
+  ]
+}

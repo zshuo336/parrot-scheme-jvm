@@ -1,0 +1,103 @@
+{
+  "passed": true,
+  "success": true,
+  "candidate": {
+    "scheme_repository": "/Users/error.d/work/parrot/parrot-scheme-jvm",
+    "scheme_branch": "codex/scheme-akka-bidirectional",
+    "scheme_head": "be9e30cb6215fd127c0574f809f44c35e2348ec9",
+    "parrot_repository": "/Users/error.d/work/parrot/parrot",
+    "parrot_branch": "codex/parrot-scheme-akka-interop",
+    "parrot_head": "eee09a1e5d36eeedc0c29997e04decd419c46027",
+    "scheme_artifacts": "installed to the local Maven repository at 0.2.8"
+  },
+  "command": "cd parrot && JAVA_HOME=/opt/homebrew/Cellar/openjdk/21/libexec/openjdk.jdk/Contents/Home mvn -B -s interop/jvm/settings-central.xml -f interop/jvm/pom.xml test -Dsuites=parrot.protocol.jvm.SchemeInteropSpec,parrot.protocol.jvm.SchemeWireSpec,parrot.protocol.jvm.SchemePathSpec,parrot.protocol.jvm.RegisteredDeliverySpec,parrot.protocol.jvm.BridgeAdminV2Spec",
+  "checks": [
+    {
+      "name": "selected interop suites",
+      "detail": "Tests: succeeded 40, failed 0 (SchemeInteropSpec 8, SchemeWireSpec 3, SchemePathSpec 2, RegisteredDeliverySpec 3, BridgeAdminV2Spec 24)"
+    },
+    {
+      "name": "local BridgeActor ask and tell",
+      "detail": "ParrotSchemePort routes /user/<actor> through BridgeActor Ask and Tell with the original type key and payload"
+    },
+    {
+      "name": "component ask",
+      "detail": "A deployed SchemeComponentSpi answers BridgeAsk with the Scheme handler's reply type key and payload"
+    },
+    {
+      "name": "component tell receipt",
+      "detail": "BridgeDeliver completes with BridgeCompleted only after the Scheme handler runs, and actor-reply without a reply target does not fail the actor"
+    },
+    {
+      "name": "admin lifecycle",
+      "detail": "AdminPort deploy publishes /user/scheme-echo and Drain removes it within the deadline"
+    },
+    {
+      "name": "component status and stop",
+      "detail": "AdminPort reports the deployed Scheme route as running, Stop returns Stopped, and Status afterwards reports the route as absent"
+    },
+    {
+      "name": "deployment rollback",
+      "detail": "A Scheme source whose handle-message is not a procedure returns Failed from Deploy and publishes no ComponentRoutes entry"
+    },
+    {
+      "name": "remote wire ask",
+      "detail": "A real Netty registered connection carries ASK with /reply prefix, trace parent prefix, correlation and reply payload"
+    },
+    {
+      "name": "remote wire tell",
+      "detail": "A real Wire peer sees TELL with FLAG_TELL_ACK and only completes after its receipt; REPLY_ERR maps to DeliveryException"
+    },
+    {
+      "name": "receptionist publisher",
+      "detail": "ParrotSchemePort.subscribe emits REGISTERED with parrot://gw/jvm/user/<name> and completes when the port closes"
+    }
+  ],
+  "stages": [
+    {
+      "name": "scheme interop suite",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "real wire loopback suite",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "path and delivery regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "admin component regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    }
+  ],
+  "scope": [
+    "T01-01",
+    "T01-02",
+    "T01-04",
+    "T02-01",
+    "T02-02",
+    "T02-03",
+    "T02-04",
+    "T03-01",
+    "T03-02"
+  ],
+  "full_suite": {
+    "command": "mvn -B -s interop/jvm/settings-central.xml -f interop/jvm/pom.xml test",
+    "result": "325 passed, 12 failed, 3 suites aborted",
+    "failure_cause": "All 12 failing tests read ../../docs/vectors/{admin_v2.json,measured_metrics.json,error-payloads.tsv,wire1-boundaries.tsv,jvm-codecs.tsv}; the docs git submodule is empty because anonymous clone of the private repository failed."
+  },
+  "limitations": [
+    "No real Rust Parrot process participated. The remote evidence is a genuine Netty socket with a hand-written Wire peer, so cross-process interoperability, TLS, reconnect and Rust-side trace propagation remain unverified.",
+    "Reconnect, TLS and performance acceptance are not covered by this batch.",
+    "The full interop Maven run cannot pass until the private docs submodule is checked out."
+  ]
+}

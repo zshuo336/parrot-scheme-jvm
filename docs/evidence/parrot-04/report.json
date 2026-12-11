@@ -1,0 +1,132 @@
+{
+  "passed": true,
+  "success": true,
+  "candidate": {
+    "scheme_repository": "/Users/error.d/work/parrot/parrot-scheme-jvm",
+    "scheme_branch": "codex/scheme-akka-bidirectional",
+    "scheme_head": "d4a78e55b23b813c103fa9b28558184320c5eece",
+    "parrot_repository": "/Users/error.d/work/parrot/parrot",
+    "parrot_branch": "codex/parrot-scheme-akka-interop",
+    "parrot_head": "79c1f9a516b6cac3a1c20e1459040b3e107a8114",
+    "scheme_artifacts": "installed to the local Maven repository at 0.2.8 from scheme head e7f9dd14185811cb70ebcf613f6ff80b5f587ec1"
+  },
+  "command": "cd parrot && mvn -B -s interop/jvm/settings-central.xml -f interop/jvm/pom.xml test -Dsuites=parrot.protocol.jvm.SchemeInteropSpec,parrot.protocol.jvm.SchemeWireSpec,parrot.protocol.jvm.SchemePathSpec,parrot.protocol.jvm.RegisteredDeliverySpec,parrot.protocol.jvm.BridgeAdminV2Spec; cargo test -p parrot-app --features host --test application_wiring real_rust -- --ignored",
+  "checks": [
+    {
+      "name": "selected interop regression",
+      "detail": "Tests: succeeded 43, failed 0; SchemeInteropSpec 10, SchemeWireSpec 3, SchemePathSpec 2, RegisteredDeliverySpec 4, BridgeAdminV2Spec 24"
+    },
+    {
+      "name": "toml component config",
+      "detail": "A deployed Rust component encodes ComponentSpec.config as TOML. The Scheme component accepts raw source, JSON source, a single TOML source assignment, and literal or multi-line TOML strings. SchemeInteropSpec adds a test for this path"
+    },
+    {
+      "name": "real rust process end to end",
+      "detail": "real_rust_process_deploys_and_calls_a_scheme_component starts the production ProcessGatewayFactory gateway from a Rust test process, deploys a Scheme component over Wire, gets the Scheme reply to a Rust ASK, completes Rust TELL/Deliver, observes component state running, and stops the gateway"
+    },
+    {
+      "name": "local bridge",
+      "detail": "ParrotSchemePort routes local /user/<actor> calls through BridgeActor Ask and Tell with the original type key and payload"
+    },
+    {
+      "name": "admin lifecycle",
+      "detail": "AdminPort deploy, Drain, Status and Stop succeed; a deployment failure rolls back without publishing a route"
+    },
+    {
+      "name": "remote wire",
+      "detail": "A real Netty registered connection carries ASK with /reply prefix, trace parent, correlation and reply payload, and TELL completes only after its receipt"
+    },
+    {
+      "name": "lookup boundary",
+      "detail": "A missing local /user path is not fabricated as a remote handle by a deployed Scheme component"
+    },
+    {
+      "name": "repository state",
+      "detail": "Parrot worktree clean at 6db71bf5 after restoring the ActorRef trait import needed by the process test"
+    },
+    {
+      "name": "real rust mTLS gateway",
+      "detail": "real_rust_mtls_gateway_deploys_and_calls_a_scheme_component runs the Rust host with a CA-issued administrator certificate and a JVM gateway certificate whose CN is the node ID scheme-mtls. The Scheme component is deployed over mTLS, answers a Rust ASK, completes Deliver, reports running and stops. A second gateway with node ID other-identity but the scheme-mtls certificate is rejected before deployment."
+    },
+    {
+      "name": "gateway deployment parameters",
+      "detail": "ProcessGatewayFactory gained with_jvm_environment for spawned JVM TLS variables and with_node_id for a stable certificate-backed node identity. The application_wiring host suite still passes 19 tests with 12 ignored process tests."
+    },
+    {
+      "name": "real rust process tests",
+      "detail": "Both ignored process tests ran: plaintext real_rust_process_deploys_and_calls_a_scheme_component and real_rust_mtls_gateway_deploys_and_calls_a_scheme_component. 2 passed, 0 failed."
+    }
+  ],
+  "stages": [
+    {
+      "name": "scheme interop suite",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "real wire loopback suite",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "path and delivery regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "admin component regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "real rust process gateway",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "real rust mTLS gateway",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    }
+  ],
+  "scope": [
+    "T01-01",
+    "T01-02",
+    "T01-04",
+    "T02-01",
+    "T02-02",
+    "T02-03",
+    "T02-04",
+    "T03-02",
+    "T03-03",
+    "T03-05"
+  ],
+  "covered_contracts": [
+    "A real Rust Parrot process can deploy a Scheme component through the production Wire and Admin path.",
+    "Rust ASK reaches the Scheme handler and the Scheme reply returns to the Rust caller with the original correlation.",
+    "Rust TELL and Deliver complete with a receipt after the Scheme handler finishes.",
+    "A Rust TOML component config carries the Scheme source through to the deployed component.",
+    "Scheme can call local Parrot actors through BridgeActor and remote Parrot paths through the registered Wire connection.",
+    "Component status reports running, and stop_gateway retires the component and its Scheme runtime.",
+    "A Scheme component deploys and serves ASK and Deliver over a mutually authenticated TLS connection from a real Rust process.",
+    "A gateway whose configured node identity differs from its certificate CN is rejected before any component route is published."
+  ],
+  "full_suite": {
+    "command": "mvn -B -s interop/jvm/settings-central.xml -f interop/jvm/pom.xml test",
+    "result": "325 passed, 12 failed, 3 suites aborted",
+    "failure_cause": "All 12 failures read ../../docs/vectors/{admin_v2.json,measured_metrics.json,error-payloads.tsv,wire1-boundaries.tsv,jvm-codecs.tsv}; the docs git submodule is empty because anonymous clone of the private repository failed. None of the failing paths exercise the Scheme bridge."
+  },
+  "limitations": [
+    "Reconnect after connection loss, cross-process CausalTrace propagation and long-running performance or resource exhaustion were not tested against the real Rust peer.",
+    "mTLS evidence is a single deployment and message round trip. Certificate or CRL rotation under live traffic and TLS soak testing remain open.",
+    "The real Rust process tests are round trips, not soak or load tests.",
+    "The full interop Maven run cannot pass until the private docs submodule is checked out.",
+    "No remote push was performed. Both branches exist only in the local repositories."
+  ]
+}

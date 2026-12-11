@@ -1,0 +1,9 @@
+host: Apple M2, 8 cores, macOS 14.6.1
+jdk: OpenJDK 21 (Homebrew build 21), launched from JAVA_HOME=/opt/homebrew/Cellar/openjdk/21/libexec/openjdk.jdk/Contents/Home
+command: java -cp <akka-runtime test classes> parrot.lang.scheme.akka.runtime.SchemeAkkaLoadProbe 20000
+shape: 64-byte payload, 64 concurrent asks, 200 warmup messages
+SCHEME-AKKA-LOAD {"messages":20000,"concurrency":64,"payload_bytes":64,"elapsed_ms":624,"throughput_per_second":32037,"p50_ms":1.1,"p95_ms":4.03,"p99_ms":5.24,"max_ms":148.88,"completed":20200,"failed":0}
+SCHEME-AKKA-LOAD {"messages":20000,"concurrency":64,"payload_bytes":64,"elapsed_ms":592,"throughput_per_second":33752,"p50_ms":1.05,"p95_ms":3.35,"p99_ms":5.4,"max_ms":152.56,"completed":20200,"failed":0}
+SCHEME-AKKA-LOAD {"messages":20000,"concurrency":64,"payload_bytes":64,"elapsed_ms":693,"throughput_per_second":28829,"p50_ms":1.1,"p95_ms":4.68,"p99_ms":13.41,"max_ms":150.4,"completed":20200,"failed":0}
+SCHEME-AKKA-LOAD {"messages":20000,"concurrency":64,"payload_bytes":64,"elapsed_ms":649,"throughput_per_second":30809,"p50_ms":1.18,"p95_ms":3.9,"p99_ms":6.22,"max_ms":148.41,"completed":20200,"failed":0}
+SCHEME-AKKA-LOAD {"messages":20000,"concurrency":64,"payload_bytes":64,"elapsed_ms":618,"throughput_per_second":32313,"p50_ms":1.12,"p95_ms":3.75,"p99_ms":5.2,"max_ms":147.55,"completed":20200,"failed":0}

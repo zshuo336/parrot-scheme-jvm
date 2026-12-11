@@ -1,0 +1,126 @@
+{
+  "passed": true,
+  "success": true,
+  "candidate": {
+    "scheme_repository": "/Users/error.d/work/parrot/parrot-scheme-jvm",
+    "scheme_branch": "codex/scheme-akka-bidirectional",
+    "scheme_head": "5eea17779db7ff213b696f7379b0a3a7878b0294",
+    "scheme_worktree": "clean except the untracked local Maven mirror settings file .mvn-central-settings.xml",
+    "parrot_repository": "/Users/error.d/work/parrot/parrot",
+    "parrot_branch": "codex/parrot-scheme-akka-interop",
+    "parrot_head": "466ee39039ac773d84c4beaed6b321bcfc75abbe",
+    "jdk": "OpenJDK 21.0 (JAVA_HOME=/opt/homebrew/Cellar/openjdk/21/libexec/openjdk.jdk/Contents/Home)",
+    "sdk_zip_sha256": "5e1533332ce8f91840125d216ffa919cbe69e6460a2a9cd27bbbc8b92fb7026e",
+    "previous_sdk_zip_sha256": "02262126ec48b84c5ecfb279b51de277e80a76bcea654c223810997b2d6f2faf",
+    "sdk_build_head": "5eea17779db7ff213b696f7379b0a3a7878b0294"
+  },
+  "command": "cd parrot-scheme-jvm && mvn -B -s .mvn-central-settings.xml test; python3 -B tools/package_sdk.py; bash tools/verify_sdk_upgrade.sh old.zip new.zip out",
+  "checks": [
+    {
+      "name": "final full reactor regression",
+      "detail": "core 1308, akka-api 3, akka-runtime 25, cli 67; 1403 tests, 0 failures, 0 errors; BUILD SUCCESS at scheme head 5eea177"
+    },
+    {
+      "name": "admission race regression",
+      "detail": "SchemeActorRuntime.offer now decides admission from one volatile snapshot. Before the fix, a 20000-message ask probe intermittently returned cancelled:actor stopping for a request on a live actor. AkkaSchemeFaultTest.sustainedAskLoadAdmitsEveryRequest covers 20000 asks with zero rejected and zero failed."
+    },
+    {
+      "name": "local load baseline",
+      "detail": "Apple M2, 8 cores, macOS 14.6.1, OpenJDK 21; 64-byte payload; 64 concurrent asks; 20000 messages. Five runs: 32037, 33752, 28829, 30809, 32313 msg/s; p50 1.05-1.18 ms, p95 3.35-4.68 ms, p99 5.2-13.41 ms. This is a single-host short-run baseline."
+    },
+    {
+      "name": "akka-runtime fault suite",
+      "detail": "AkkaSchemeFaultTest 6 tests: ask timeout then stop, retired handle rejection with async registry removal, concurrent ask single completion, instruction budget termination of infinite loop, delivery receipt exactly once, sustained 20000-ask admission"
+    },
+    {
+      "name": "akka-runtime total",
+      "detail": "25 tests: 14 AkkaSchemeActorSystemTest, 6 AkkaSchemeFaultTest, 3 BuiltinCodecsTest, 1 ActorMailboxTest, 1 TraceParentCodecTest"
+    },
+    {
+      "name": "third party inventory",
+      "detail": "THIRD-PARTY.json scopes are core-and-cli, akka-and-cli and cli-only; Akka, config, scala-java8-compat and slf4j licence files are bundled"
+    },
+    {
+      "name": "sdk packaging",
+      "detail": "SDK zip rebuilt from final scheme head 5a1f0fd after the admission fix; SHA256 5e1533332ce8f91840125d216ffa919cbe69e6460a2a9cd27bbbc8b92fb7026e. SHA256SUMS verified after extraction."
+    },
+    {
+      "name": "sdk examples",
+      "detail": "All 14 checks in examples/check.py pass from the clean extracted SDK, including the Akka Scheme example printing total=42."
+    },
+    {
+      "name": "sdk upgrade and rollback",
+      "detail": "Real 0.2.7 SDK from tag v0.2.7, then final 0.2.8 SDK, then back to 0.2.7. Stage data has 1, 2 and 3 records; the compiled client hash is unchanged across stages."
+    }
+  ],
+  "stages": [
+    {
+      "name": "core regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "akka api regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "akka runtime regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "cli regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "sdk package and extract check",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "sdk examples",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "sdk upgrade and rollback",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    }
+  ],
+  "scope": [
+    "T01-01",
+    "T01-02",
+    "T01-03",
+    "T01-04",
+    "T01-05",
+    "T03-01",
+    "T03-03",
+    "T03-04"
+  ],
+  "covered_contracts": [
+    "Every Scheme callback runs on the actor's single owner thread, and no Akka dispatcher thread executes Scheme code.",
+    "A bounded mailbox rejects ask with overloaded and deliver with an OVERLOADED receipt without blocking Akka.",
+    "Ask timeout, stop, handler failure and concurrent asks each produce exactly one terminal completion with unique reply ownership.",
+    "An infinite Scheme loop is terminated by the instruction budget instead of hanging the owner thread.",
+    "Delivery receipts complete exactly once for accepted messages.",
+    "The extracted SDK runs every bundled example, including Akka actor creation and Scheme message handling.",
+    "A business process can move from 0.2.7 to 0.2.8 and back to 0.2.7 while reading all data written by each stage."
+  ],
+  "limitations": [
+    "The actor supervision policy is STOP only. RESUME, RESTART and ESCALATE are rejected when SpawnOptions is constructed.",
+    "Load numbers describe one Apple M2 host, one JDK and one 64-byte message shape. They are a regression baseline, not a capacity claim.",
+    "No multi-hour resource soak or cross-process load test ran.",
+    "The SDK example check runs on the local macOS host with JDK 21. Other platforms and JDKs were not exercised here.",
+    "The SDK examples and the upgrade client ran on OpenJDK 21 on macOS 14.6.1. Windows, Linux and JDK 11 runtime execution were not exercised in this batch."
+  ]
+}

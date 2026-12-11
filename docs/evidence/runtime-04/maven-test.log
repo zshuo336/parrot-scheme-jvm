@@ -1,0 +1,409 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] parrot-scheme-jvm-parent                                           [pom]
+[INFO] parrot-scheme-jvm                                                  [jar]
+[INFO] parrot-scheme-jvm-akka-api                                         [jar]
+[INFO] parrot-scheme-jvm-akka-runtime                                     [jar]
+[INFO] parrot-scheme-jvm-cli                                              [jar]
+[INFO] 
+[INFO] ------------< parrot.lang.scheme:parrot-scheme-jvm-parent >-------------
+[INFO] Building parrot-scheme-jvm-parent 0.2.8                            [1/5]
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ----------------< parrot.lang.scheme:parrot-scheme-jvm >----------------
+[INFO] Building parrot-scheme-jvm 0.2.8                                   [2/5]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ parrot-scheme-jvm ---
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ parrot-scheme-jvm ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ parrot-scheme-jvm ---
+[INFO] skip non existing resourceDirectory /Users/error.d/work/parrot/parrot-scheme-jvm/core/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ parrot-scheme-jvm ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.4:test (default-test) @ parrot-scheme-jvm ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running parrot.lang.scheme.CustomPortTest
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.097 s -- in parrot.lang.scheme.CustomPortTest
+[INFO] Running parrot.lang.scheme.ExpansionVmTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in parrot.lang.scheme.ExpansionVmTest
+[INFO] Running parrot.lang.scheme.BindingContextIdentityTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.422 s -- in parrot.lang.scheme.BindingContextIdentityTest
+[INFO] Running parrot.lang.scheme.RecordTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.074 s -- in parrot.lang.scheme.RecordTest
+[INFO] Running parrot.lang.scheme.NumericMantissaWidthTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.128 s -- in parrot.lang.scheme.NumericMantissaWidthTest
+[INFO] Running parrot.lang.scheme.FileProgramContractTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.125 s -- in parrot.lang.scheme.FileProgramContractTest
+[INFO] Running parrot.lang.scheme.ExactExponentiationTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.122 s -- in parrot.lang.scheme.ExactExponentiationTest
+[INFO] Running parrot.lang.scheme.FiberTest
+[INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.309 s -- in parrot.lang.scheme.FiberTest
+[INFO] Running parrot.lang.scheme.MacroTemplateValidationTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s -- in parrot.lang.scheme.MacroTemplateValidationTest
+[INFO] Running parrot.lang.scheme.ControlDepthTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.562 s -- in parrot.lang.scheme.ControlDepthTest
+[INFO] Running parrot.lang.scheme.HostReferenceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in parrot.lang.scheme.HostReferenceTest
+[INFO] Running parrot.lang.scheme.CallTraceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.481 s -- in parrot.lang.scheme.CallTraceTest
+[INFO] Running parrot.lang.scheme.SyntaxObjectTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in parrot.lang.scheme.SyntaxObjectTest
+[INFO] Running parrot.lang.scheme.MixedArithmeticContractTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.110 s -- in parrot.lang.scheme.MixedArithmeticContractTest
+[INFO] Running parrot.lang.scheme.ExpansionBindingRestrictionTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in parrot.lang.scheme.ExpansionBindingRestrictionTest
+[INFO] Running parrot.lang.scheme.ZeroExponentiationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in parrot.lang.scheme.ZeroExponentiationTest
+[INFO] Running parrot.lang.scheme.UnicodeContractTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s -- in parrot.lang.scheme.UnicodeContractTest
+[INFO] Running parrot.lang.scheme.MacroLiteralIdentityTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in parrot.lang.scheme.MacroLiteralIdentityTest
+[INFO] Running parrot.lang.scheme.LanguageFoundationTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.104 s -- in parrot.lang.scheme.LanguageFoundationTest
+[INFO] Running parrot.lang.scheme.ExactTranscendentalTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.085 s -- in parrot.lang.scheme.ExactTranscendentalTest
+[INFO] Running parrot.lang.scheme.R5rsCompatibilityContractTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.191 s -- in parrot.lang.scheme.R5rsCompatibilityContractTest
+[INFO] Running parrot.lang.scheme.ExactRangeTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.091 s -- in parrot.lang.scheme.ExactRangeTest
+[INFO] Running parrot.lang.scheme.HashtableContractTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.204 s -- in parrot.lang.scheme.HashtableContractTest
+[INFO] Running parrot.lang.scheme.ExactComplexRangeTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.210 s -- in parrot.lang.scheme.ExactComplexRangeTest
+[INFO] Running parrot.lang.scheme.ListUtilityContractTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.119 s -- in parrot.lang.scheme.ListUtilityContractTest
+[INFO] Running parrot.lang.scheme.BaseNumericContractTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.277 s -- in parrot.lang.scheme.BaseNumericContractTest
+[INFO] Running parrot.lang.scheme.LibraryImportIdentityTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in parrot.lang.scheme.LibraryImportIdentityTest
+[INFO] Running parrot.lang.scheme.CompilationInspectorTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.845 s -- in parrot.lang.scheme.CompilationInspectorTest
+[INFO] Running parrot.lang.scheme.GeneralSemanticsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in parrot.lang.scheme.GeneralSemanticsTest
+[INFO] Running parrot.lang.scheme.PortContractTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.127 s -- in parrot.lang.scheme.PortContractTest
+[INFO] Running parrot.lang.scheme.FilePortTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.066 s -- in parrot.lang.scheme.FilePortTest
+[INFO] Running parrot.lang.scheme.PortTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.089 s -- in parrot.lang.scheme.PortTest
+[INFO] Running parrot.lang.scheme.CompilationCancellationTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in parrot.lang.scheme.CompilationCancellationTest
+[INFO] Running parrot.lang.scheme.IdentifierSyntaxTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.481 s -- in parrot.lang.scheme.IdentifierSyntaxTest
+[INFO] Running parrot.lang.scheme.TranscoderContractTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.181 s -- in parrot.lang.scheme.TranscoderContractTest
+[INFO] Running parrot.lang.scheme.R6rsLexicalExamplesTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.140 s -- in parrot.lang.scheme.R6rsLexicalExamplesTest
+[INFO] Running parrot.lang.scheme.CompilationResourceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in parrot.lang.scheme.CompilationResourceTest
+[INFO] Running parrot.lang.scheme.SourceIdentityTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in parrot.lang.scheme.SourceIdentityTest
+[INFO] Running parrot.lang.scheme.InteractionCancellationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in parrot.lang.scheme.InteractionCancellationTest
+[INFO] Running parrot.lang.scheme.EnumerationContractTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.146 s -- in parrot.lang.scheme.EnumerationContractTest
+[INFO] Running parrot.lang.scheme.ReaderToolBudgetTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in parrot.lang.scheme.ReaderToolBudgetTest
+[INFO] Running parrot.lang.scheme.ExternalR6rsRegressionTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in parrot.lang.scheme.ExternalR6rsRegressionTest
+[INFO] Running parrot.lang.scheme.DescriptorContractTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.168 s -- in parrot.lang.scheme.DescriptorContractTest
+[INFO] Running parrot.lang.scheme.ComplexNumberTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in parrot.lang.scheme.ComplexNumberTest
+[INFO] Running parrot.lang.scheme.MinMaxCheckingTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in parrot.lang.scheme.MinMaxCheckingTest
+[INFO] Running parrot.lang.scheme.DynamicControlTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in parrot.lang.scheme.DynamicControlTest
+[INFO] Running parrot.lang.scheme.EvalTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.351 s -- in parrot.lang.scheme.EvalTest
+[INFO] Running parrot.lang.scheme.SyntaxCaseTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.077 s -- in parrot.lang.scheme.SyntaxCaseTest
+[INFO] Running parrot.lang.scheme.InputInspectionTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in parrot.lang.scheme.InputInspectionTest
+[INFO] Running parrot.lang.scheme.PrimitiveCancellationTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in parrot.lang.scheme.PrimitiveCancellationTest
+[INFO] Running parrot.lang.scheme.HashtableTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in parrot.lang.scheme.HashtableTest
+[INFO] Running parrot.lang.scheme.ReaderTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.166 s -- in parrot.lang.scheme.ReaderTest
+[INFO] Running parrot.lang.scheme.PortRangeContractTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.096 s -- in parrot.lang.scheme.PortRangeContractTest
+[INFO] Running parrot.lang.scheme.RetainedInputHygieneTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in parrot.lang.scheme.RetainedInputHygieneTest
+[INFO] Running parrot.lang.scheme.IdentifierSyntaxProtocolTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.071 s -- in parrot.lang.scheme.IdentifierSyntaxProtocolTest
+[INFO] Running parrot.lang.scheme.NumericRepresentationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.141 s -- in parrot.lang.scheme.NumericRepresentationTest
+[INFO] Running parrot.lang.scheme.SpecializedNumericContractTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.580 s -- in parrot.lang.scheme.SpecializedNumericContractTest
+[INFO] Running parrot.lang.scheme.NumberResourceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in parrot.lang.scheme.NumberResourceTest
+[INFO] Running parrot.lang.scheme.EnumerationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in parrot.lang.scheme.EnumerationTest
+[INFO] Running parrot.lang.scheme.BytevectorLibraryTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in parrot.lang.scheme.BytevectorLibraryTest
+[INFO] Running parrot.lang.scheme.UnicodeLibraryTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in parrot.lang.scheme.UnicodeLibraryTest
+[INFO] Running parrot.lang.scheme.QuasiquoteLiteralTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in parrot.lang.scheme.QuasiquoteLiteralTest
+[INFO] Running parrot.lang.scheme.WideAngleTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.016 s -- in parrot.lang.scheme.WideAngleTest
+[INFO] Running parrot.lang.scheme.BaseObjectContractTest
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.361 s -- in parrot.lang.scheme.BaseObjectContractTest
+[INFO] Running parrot.lang.scheme.FlonumTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in parrot.lang.scheme.FlonumTest
+[INFO] Running parrot.lang.scheme.R6rsLexicalBoundaryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in parrot.lang.scheme.R6rsLexicalBoundaryTest
+[INFO] Running parrot.lang.scheme.StandardListTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.091 s -- in parrot.lang.scheme.StandardListTest
+[INFO] Running parrot.lang.scheme.ExpansionSourceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in parrot.lang.scheme.ExpansionSourceTest
+[INFO] Running parrot.lang.scheme.LogarithmZeroTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in parrot.lang.scheme.LogarithmZeroTest
+[INFO] Running parrot.lang.scheme.SyntaxBodyTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.082 s -- in parrot.lang.scheme.SyntaxBodyTest
+[INFO] Running parrot.lang.scheme.ExecutorScopeTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in parrot.lang.scheme.ExecutorScopeTest
+[INFO] Running parrot.lang.scheme.BitwiseContractTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.587 s -- in parrot.lang.scheme.BitwiseContractTest
+[INFO] Running parrot.lang.scheme.VerifierTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in parrot.lang.scheme.VerifierTest
+[INFO] Running parrot.lang.scheme.EngineTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.327 s -- in parrot.lang.scheme.EngineTest
+[INFO] Running parrot.lang.scheme.ConditionContractTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.120 s -- in parrot.lang.scheme.ConditionContractTest
+[INFO] Running parrot.lang.scheme.BytevectorContractTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.291 s -- in parrot.lang.scheme.BytevectorContractTest
+[INFO] Running parrot.lang.scheme.BodyBindingRegionTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in parrot.lang.scheme.BodyBindingRegionTest
+[INFO] Running parrot.lang.scheme.LibraryPhaseTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in parrot.lang.scheme.LibraryPhaseTest
+[INFO] Running parrot.lang.scheme.HostIOTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in parrot.lang.scheme.HostIOTest
+[INFO] Running parrot.lang.scheme.AsyncHostIOTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.188 s -- in parrot.lang.scheme.AsyncHostIOTest
+[INFO] Running parrot.lang.scheme.ContinuationStackIsolationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in parrot.lang.scheme.ContinuationStackIsolationTest
+[INFO] Running parrot.lang.scheme.RecordContractTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.110 s -- in parrot.lang.scheme.RecordContractTest
+[INFO] Running parrot.lang.scheme.ExpansionReentryTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in parrot.lang.scheme.ExpansionReentryTest
+[INFO] Running parrot.lang.scheme.LibraryTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.039 s -- in parrot.lang.scheme.LibraryTest
+[INFO] Running parrot.lang.scheme.SortingContractTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.254 s -- in parrot.lang.scheme.SortingContractTest
+[INFO] Running parrot.lang.scheme.R6rsReaderGrammarTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.303 s -- in parrot.lang.scheme.R6rsReaderGrammarTest
+[INFO] Running parrot.lang.scheme.LazyPromiseTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in parrot.lang.scheme.LazyPromiseTest
+[INFO] Running parrot.lang.scheme.SyntaxRulesTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in parrot.lang.scheme.SyntaxRulesTest
+[INFO] Running parrot.lang.scheme.LibraryInvocationTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in parrot.lang.scheme.LibraryInvocationTest
+[INFO] Running parrot.lang.scheme.DatumRoundTripTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.376 s -- in parrot.lang.scheme.DatumRoundTripTest
+[INFO] Running parrot.lang.scheme.ExactAxisExponentiationTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in parrot.lang.scheme.ExactAxisExponentiationTest
+[INFO] Running parrot.lang.scheme.NumericLibraryTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in parrot.lang.scheme.NumericLibraryTest
+[INFO] Running parrot.lang.scheme.ProceduralTransformerTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.546 s -- in parrot.lang.scheme.ProceduralTransformerTest
+[INFO] Running parrot.lang.scheme.NativeLibraryTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in parrot.lang.scheme.NativeLibraryTest
+[INFO] Running parrot.lang.scheme.ImplementationRestrictionTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.066 s -- in parrot.lang.scheme.ImplementationRestrictionTest
+[INFO] Running parrot.lang.scheme.SchemeExecutorTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.508 s -- in parrot.lang.scheme.SchemeExecutorTest
+[INFO] Running parrot.lang.scheme.PrimitiveSyntaxTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in parrot.lang.scheme.PrimitiveSyntaxTest
+[INFO] Running parrot.lang.scheme.InteractionBoundaryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in parrot.lang.scheme.InteractionBoundaryTest
+[INFO] Running parrot.lang.scheme.ProgramContextTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in parrot.lang.scheme.ProgramContextTest
+[INFO] Running parrot.lang.scheme.ListPrefixTraversalTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.705 s -- in parrot.lang.scheme.ListPrefixTraversalTest
+[INFO] Running parrot.lang.scheme.PatternBindingIdentityTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in parrot.lang.scheme.PatternBindingIdentityTest
+[INFO] Running parrot.lang.scheme.CallbackDatumReaderTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.892 s -- in parrot.lang.scheme.CallbackDatumReaderTest
+[INFO] Running parrot.lang.scheme.CoreSyntaxControlContractTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.817 s -- in parrot.lang.scheme.CoreSyntaxControlContractTest
+[INFO] Running parrot.lang.scheme.LogarithmBaseTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.084 s -- in parrot.lang.scheme.LogarithmBaseTest
+[INFO] Running parrot.lang.scheme.StandardExportTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.087 s -- in parrot.lang.scheme.StandardExportTest
+[INFO] Running parrot.lang.scheme.ResourceBudgetTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in parrot.lang.scheme.ResourceBudgetTest
+[INFO] Running parrot.lang.scheme.MutableObjectContractTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in parrot.lang.scheme.MutableObjectContractTest
+[INFO] Running parrot.lang.scheme.DerivedSyntaxTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.230 s -- in parrot.lang.scheme.DerivedSyntaxTest
+[INFO] Running parrot.lang.scheme.InteractionTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.475 s -- in parrot.lang.scheme.InteractionTest
+[INFO] Running parrot.lang.scheme.IntrinsicLimitTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.772 s -- in parrot.lang.scheme.IntrinsicLimitTest
+[INFO] Running parrot.lang.scheme.EvalConditionTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in parrot.lang.scheme.EvalConditionTest
+[INFO] Running parrot.lang.scheme.TopLevelProgramTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in parrot.lang.scheme.TopLevelProgramTest
+[INFO] Running parrot.lang.scheme.DuplexPortTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in parrot.lang.scheme.DuplexPortTest
+[INFO] Running parrot.lang.scheme.ExceptionTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.054 s -- in parrot.lang.scheme.ExceptionTest
+[INFO] Running parrot.lang.scheme.ShortestDecimalTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.593 s -- in parrot.lang.scheme.ShortestDecimalTest
+[INFO] Running parrot.lang.scheme.WorkBudgetTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in parrot.lang.scheme.WorkBudgetTest
+[INFO] Running parrot.lang.scheme.FixnumTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in parrot.lang.scheme.FixnumTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1308, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] -----------< parrot.lang.scheme:parrot-scheme-jvm-akka-api >------------
+[INFO] Building parrot-scheme-jvm-akka-api 0.2.8                          [3/5]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ parrot-scheme-jvm-akka-api ---
+[INFO] skip non existing resourceDirectory /Users/error.d/work/parrot/parrot-scheme-jvm/akka-api/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ parrot-scheme-jvm-akka-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ parrot-scheme-jvm-akka-api ---
+[INFO] skip non existing resourceDirectory /Users/error.d/work/parrot/parrot-scheme-jvm/akka-api/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ parrot-scheme-jvm-akka-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.4:test (default-test) @ parrot-scheme-jvm-akka-api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running parrot.lang.scheme.akka.ReplyTargetTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in parrot.lang.scheme.akka.ReplyTargetTest
+[INFO] Running parrot.lang.scheme.akka.SchemeMessageTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in parrot.lang.scheme.akka.SchemeMessageTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ---------< parrot.lang.scheme:parrot-scheme-jvm-akka-runtime >----------
+[INFO] Building parrot-scheme-jvm-akka-runtime 0.2.8                      [4/5]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ parrot-scheme-jvm-akka-runtime ---
+[INFO] skip non existing resourceDirectory /Users/error.d/work/parrot/parrot-scheme-jvm/akka-runtime/src/main/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ parrot-scheme-jvm-akka-runtime ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ parrot-scheme-jvm-akka-runtime ---
+[INFO] skip non existing resourceDirectory /Users/error.d/work/parrot/parrot-scheme-jvm/akka-runtime/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ parrot-scheme-jvm-akka-runtime ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.4:test (default-test) @ parrot-scheme-jvm-akka-runtime ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running parrot.lang.scheme.akka.runtime.AkkaSchemeActorSystemTest
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+SLF4J: Failed to load class "org.slf4j.impl.StaticMDCBinder".
+SLF4J: Defaulting to no-operation MDCAdapter implementation.
+SLF4J: See http://www.slf4j.org/codes.html#no_static_mdc_binder for further details.
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.894 s -- in parrot.lang.scheme.akka.runtime.AkkaSchemeActorSystemTest
+[INFO] Running parrot.lang.scheme.akka.runtime.AkkaSchemeFaultTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.198 s -- in parrot.lang.scheme.akka.runtime.AkkaSchemeFaultTest
+[INFO] Running parrot.lang.scheme.akka.runtime.TraceParentCodecTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in parrot.lang.scheme.akka.runtime.TraceParentCodecTest
+[INFO] Running parrot.lang.scheme.akka.runtime.ActorMailboxTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in parrot.lang.scheme.akka.runtime.ActorMailboxTest
+[INFO] Running parrot.lang.scheme.akka.runtime.BuiltinCodecsTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in parrot.lang.scheme.akka.runtime.BuiltinCodecsTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --------------< parrot.lang.scheme:parrot-scheme-jvm-cli >--------------
+[INFO] Building parrot-scheme-jvm-cli 0.2.8                               [5/5]
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ parrot-scheme-jvm-cli ---
+[INFO] skip non existing resourceDirectory /Users/error.d/work/parrot/parrot-scheme-jvm/cli/src/main/resources
+[INFO] Copying 1 resource from ../licenses/gson to target/classes/META-INF/licenses/gson
+[INFO] Copying 1 resource from ../docs/reference to target/classes/parrot/lang/scheme/cli
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:compile (default-compile) @ parrot-scheme-jvm-cli ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ parrot-scheme-jvm-cli ---
+[INFO] skip non existing resourceDirectory /Users/error.d/work/parrot/parrot-scheme-jvm/cli/src/test/resources
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.13.0:testCompile (default-testCompile) @ parrot-scheme-jvm-cli ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.5.4:test (default-test) @ parrot-scheme-jvm-cli ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running parrot.lang.scheme.cli.LanguageDocumentTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.085 s -- in parrot.lang.scheme.cli.LanguageDocumentTest
+[INFO] Running parrot.lang.scheme.cli.SchemeFormatterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.240 s -- in parrot.lang.scheme.cli.SchemeFormatterTest
+[INFO] Running parrot.lang.scheme.cli.LanguageToolsTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.144 s -- in parrot.lang.scheme.cli.LanguageToolsTest
+[INFO] Running parrot.lang.scheme.cli.LanguageServerTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.061 s -- in parrot.lang.scheme.cli.LanguageServerTest
+[INFO] Running parrot.lang.scheme.cli.JsonIOTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in parrot.lang.scheme.cli.JsonIOTest
+[INFO] Running parrot.lang.scheme.cli.ReplTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.110 s -- in parrot.lang.scheme.cli.ReplTest
+[INFO] Running parrot.lang.scheme.cli.MainTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.383 s -- in parrot.lang.scheme.cli.MainTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 67, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for parrot-scheme-jvm-parent 0.2.8:
+[INFO] 
+[INFO] parrot-scheme-jvm-parent ........................... SUCCESS [  0.004 s]
+[INFO] parrot-scheme-jvm .................................. SUCCESS [ 25.448 s]
+[INFO] parrot-scheme-jvm-akka-api ......................... SUCCESS [  0.307 s]
+[INFO] parrot-scheme-jvm-akka-runtime ..................... SUCCESS [  2.396 s]
+[INFO] parrot-scheme-jvm-cli .............................. SUCCESS [  1.312 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  29.542 s
+[INFO] Finished at: 2026-12-10T21:28:20+08:00
+[INFO] ------------------------------------------------------------------------

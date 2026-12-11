@@ -1,0 +1,112 @@
+{
+  "passed": true,
+  "success": true,
+  "candidate": {
+    "scheme_repository": "/Users/error.d/work/parrot/parrot-scheme-jvm",
+    "scheme_branch": "codex/scheme-akka-bidirectional",
+    "scheme_head": "fb9b336eba36cd4efbdfff5bbbbcbc9ab9698e44",
+    "parrot_repository": "/Users/error.d/work/parrot/parrot",
+    "parrot_branch": "codex/parrot-scheme-akka-interop",
+    "parrot_head": "7d933b4a"
+  },
+  "command": "mvn -B -s settings-central.xml -Dsuites=parrot.protocol.jvm.SchemeInteropSpec,parrot.protocol.jvm.SchemeWireSpec,parrot.protocol.jvm.SchemePathSpec,parrot.protocol.jvm.RegisteredDeliverySpec,parrot.protocol.jvm.BridgeAdminV2Spec scalatest:test; cargo test -p parrot-app --features host --test application_wiring real_rust -- --ignored",
+  "checks": [
+    {
+      "name": "selected interop regression",
+      "detail": "Tests: succeeded 50, failed 0; SchemeInteropSpec 13, SchemeWireSpec 6, SchemePathSpec 2, RegisteredDeliverySpec 4, BridgeAdminV2Spec 24"
+    },
+    {
+      "name": "drain fence",
+      "detail": "AdminPort drain withdraws the component route before the hook returns. A new BridgeActor ASK for the drained path returns ActorNotFound, and Status reports Failed."
+    },
+    {
+      "name": "child route",
+      "detail": "A deployed parent resolves a nested child path and returns its reply. A missing descendant returns ActorNotFound."
+    },
+    {
+      "name": "trace identity",
+      "detail": "A real Wire ASK trace parent reaches the Scheme handler with unchanged trace and span identity."
+    },
+    {
+      "name": "receptionist",
+      "detail": "Scheme registration and deregistration are both delivered through the host Flow.Publisher."
+    },
+    {
+      "name": "disconnect settlement",
+      "detail": "A disconnected peer settles pending ASK and delivery once with ConnectionLost and rejects a new call immediately."
+    },
+    {
+      "name": "late reply",
+      "detail": "An ASK that times out keeps its timeout terminal state when a late reply arrives."
+    },
+    {
+      "name": "real rust process gateway",
+      "detail": "Both ignored process tests ran: plaintext real_rust_process_deploys_and_calls_a_scheme_component and mTLS real_rust_mtls_gateway_deploys_and_calls_a_scheme_component. 2 passed, 0 failed. Each deployed a Scheme component through the production gateway, completed ASK and Deliver, observed running and stopped."
+    }
+  ],
+  "stages": [
+    {
+      "name": "scheme interop suite",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "real wire loopback suite",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "path and delivery regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "admin component regression",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "real rust plaintext gateway",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    },
+    {
+      "name": "real rust mTLS gateway",
+      "exit_code": 0,
+      "expected_code": 0,
+      "timed_out": false
+    }
+  ],
+  "scope": [
+    "T01-01",
+    "T01-02",
+    "T01-04",
+    "T02-01",
+    "T02-02",
+    "T02-03",
+    "T02-04",
+    "T03-02",
+    "T03-03",
+    "T03-05"
+  ],
+  "covered_contracts": [
+    "A drained Scheme component leaves no routable path and rejects a subsequent ASK.",
+    "Local and remote Scheme to Parrot calls preserve type key, payload, correlation and trace identity.",
+    "Parrot ASK, TELL and delivery reach a Scheme handler and return a terminal outcome.",
+    "Pending remote work settles exactly once across disconnect, timeout and late reply.",
+    "Receptionist registration changes reach the host subscriber.",
+    "A nested Scheme child path resolves through the deployed component route.",
+    "A real Rust process deploys and calls the Scheme component over both plaintext Wire and mutual TLS."
+  ],
+  "limitations": [
+    "Cross-process CausalTrace propagation to an external collector was not tested.",
+    "TLS certificate and CRL rotation under live traffic was not tested.",
+    "The full parrot interop Maven run still cannot pass until the private docs submodule is checked out. Its 12 failures are confined to missing docs/vectors files.",
+    "No multi-hour wire soak or multi-host capacity run was performed."
+  ]
+}

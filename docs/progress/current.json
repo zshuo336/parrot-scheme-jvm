@@ -1,0 +1,449 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-11",
+  "scope_change": "完成 T00-T03 双向集成后，审校并推进 T04 三阶段 Scheme actor 内存改造与竞态修复，单 actor 堆占用降至 7.18 KB 并通过 10 万至 100 万（10% 活跃）规模验证。",
+  "headline": "T04 三阶段内存优化收口：单 actor 降至 7.18 KB，100 万（10 万活跃）全量通过，吞吐 227,376 msg/s",
+  "current_task_id": "T04-05",
+  "current_detail": "完成三阶段内存优化与 AkkaSchemeActorSystem.spawnActor 竞态修复：全部 48 个 bootstrap 过程、会话端口、Records.Registry、command-line 沉入只读 Engine.STATIC_GLOBALS（ThreadLocal ACTIVE_FIBER 路由），Ports.Session/Debugger 懒初始化，跨 actor 共享只读 NativeLibrary 与 CompiledProgram 交互字节码，RuntimeSettings.maxActors 放宽至 1,000,000。Scheme 全量 1,513 项（1,438 单元 + 75 CLI 集成）与 Parrot 50 项全绿；1,000,000 actor（100,000 活跃）61.51s 创建完毕，空闲堆 7.35 GB（7.18 KB/actor），100 万条消息吞吐 227,376 msg/s，p50 0.10 ms / p99 0.84 ms，53 平台线程，0 失败。",
+  "boundary": "证据覆盖 1,513 项 Scheme 全量单元/集成测试、50 项 Parrot JVM 互操作套件、三阶段 1,000 actor 堆剖析（56.6 -> 34.2 -> 12.6 KB/actor）及 Apple M5 Pro（15 核、24 GB、macOS 26.7.1、OpenJDK 21.0.9）上 100k/200k/300k/400k/500k（-Xmx14g）与 1,000,000（-Xmx16g）10% 活跃基准测试（7.18-7.52 KB/actor，171k-256k msg/s，p99 0.77-1.02 ms，53-55 平台线程）。完整分析见 docs/PERFORMANCE-REPORT-T04-SCHEME-ACTOR-SCALE.md。",
+  "queue": [
+    "T01-01",
+    "T01-02",
+    "T01-03",
+    "T01-04",
+    "T01-05",
+    "T02-01",
+    "T02-02",
+    "T02-03",
+    "T02-04",
+    "T03-01",
+    "T03-02",
+    "T03-03",
+    "T03-04",
+    "T03-05",
+    "T04-01",
+    "T04-02",
+    "T04-03",
+    "T04-04",
+    "T04-05"
+  ],
+  "delivery_groups": [
+    {
+      "name": "基线",
+      "task_ids": [
+        "T00-01",
+        "T00-02"
+      ]
+    },
+    {
+      "name": "Scheme Akka 实现",
+      "task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T01-05"
+      ]
+    },
+    {
+      "name": "Parrot JVM 集成",
+      "task_ids": [
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04"
+      ]
+    },
+    {
+      "name": "验证与交付",
+      "task_ids": [
+        "T03-01",
+        "T03-02",
+        "T03-03",
+        "T03-04",
+        "T03-05"
+      ]
+    },
+    {
+      "name": "T04 内存改造与规模验证",
+      "task_ids": [
+        "T04-01",
+        "T04-02",
+        "T04-03",
+        "T04-04",
+        "T04-05"
+      ]
+    }
+  ],
+  "batches": [
+    {
+      "id": "plan-01",
+      "title": "跨仓库需求、分支和架构计划基线",
+      "detail": "2026-12-10 在两个仓库完成分支建立，盘点现有 Scheme Engine、Akka Bridge、Wire、Admin、Receptionist 和 tracing 合同，写入任务清单、执行计划和架构设计文档。该批次只裁定计划基线，不裁定运行时代码实现。",
+      "repository": "main",
+      "report": "docs/evidence/plan-01/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T00-01",
+        "T00-02"
+      ],
+      "verified_task_ids": [
+        "T00-01",
+        "T00-02"
+      ],
+      "sha256": "70de7efdc181c16554f350e68afb4fb27ad271643163fec39d6a7e5ded6496fd"
+    },
+    {
+      "id": "runtime-01",
+      "title": "Scheme Akka runtime owner-thread、生命周期和 Receptionist 回归",
+      "detail": "2026-12-10 在 parrot-scheme-jvm 分支执行全量 Maven 测试，验证 owner thread、mailbox 溢出、stop/失败清理、scheduler、Receptionist、ask 超时、deliver 回执、trace 透传和重复 start；同时修正 onStop 跑在 Akka dispatcher 上的线程归属缺陷。",
+      "repository": "main",
+      "report": "docs/evidence/runtime-01/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T01-05",
+        "T03-01"
+      ],
+      "verified_task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T01-05",
+        "T03-01"
+      ],
+      "sha256": "ad2caaf7f6fdaffd189d486ec2c6e040b1356ac2807b8b3cd4b744ac2c965501"
+    },
+    {
+      "id": "parrot-01",
+      "title": "Parrot JVM 本地、组件与真实 Wire 回环互操作",
+      "detail": "2026-12-10 在 parrot 分支执行 38 项相关套件，验证 BridgeActor 本地 ASK/TELL、SchemeComponentSpi 组件 ASK/TELL/Deliver、AdminPort deploy/drain、SchemePath、真实 Netty 连接上的远程 ASK/TELL 回执和 Receptionist Flow.Publisher。",
+      "repository": "main",
+      "report": "docs/evidence/parrot-01/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-04",
+        "T01-05",
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04",
+        "T03-02"
+      ],
+      "verified_task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-04",
+        "T01-05",
+        "T02-01"
+      ],
+      "sha256": "e25dcf9135474548d4ad417fec5fdd3860356b06522fae3629df2179f14640ef"
+    },
+    {
+      "id": "runtime-02",
+      "title": "Scheme Akka runtime 修复复验与最终提交",
+      "detail": "2026-12-10 在 scheme head 934d346cbf50362b644b6b50024050ef97ce4a4b 上执行全量 Maven 测试。验证 owner thread、mailbox、启动与 handler 失败清理、stop 幂等、registry 退休、scheduler、Receptionist、ask 超时、deliver 回执、trace 和 lookup 边界。",
+      "repository": "main",
+      "report": "docs/evidence/runtime-02/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T01-05",
+        "T03-01"
+      ],
+      "verified_task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T01-05",
+        "T03-01"
+      ],
+      "sha256": "efb7e350e888a73b7889bdba0bf7e0273d60a6cf59a14410ae1e8eb39a0f32dc"
+    },
+    {
+      "id": "parrot-02",
+      "title": "Parrot Scheme 双向桥最终互操作回归",
+      "detail": "2026-12-10 在 parrot head ecccc5d2d5a27791d2270448058fdbe2e21b86e7 上执行 42 项相关套件，覆盖本地 BridgeActor、组件 ASK/TELL/Deliver、Admin deploy/drain/stop、真实 Netty Wire 回环、reply 帧合同、lookup 边界、Receptionist 和 gateway binding。",
+      "repository": "main",
+      "report": "docs/evidence/parrot-02/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-04",
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04",
+        "T03-02"
+      ],
+      "verified_task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-04",
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04",
+        "T03-02"
+      ],
+      "sha256": "88377c5a17f1370f99827d5dcce14dadeb1d79a467a045948bfbb6d796331f57"
+    },
+    {
+      "id": "runtime-03",
+      "title": "Scheme Akka runtime 最终文档头全量回归",
+      "detail": "2026-12-10 在 scheme head e80c3a0ca9bc0321d5ead0c78e538b086d8a115a 上重新执行全量 Maven 测试。运行时代码自 934d346 后未变化，本轮只验证文档和静态图提交没有破坏构建。",
+      "repository": "main",
+      "report": "docs/evidence/runtime-03/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T01-05",
+        "T03-01"
+      ],
+      "verified_task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T01-05",
+        "T03-01"
+      ],
+      "sha256": "cdfdba93057014f101db903cf13acc49a5faf951ee8c8b9c2e84dbbaca447a80"
+    },
+    {
+      "id": "parrot-03",
+      "title": "Parrot Scheme 双向桥最终互操作复跑",
+      "detail": "2026-12-10 在 parrot head ecccc5d2d5a27791d2270448058fdbe2e21b86e7 上复跑 42 项 Scheme 相关互操作套件，确认最终 JVM 文档头与 Parrot 桥仍兼容。",
+      "repository": "main",
+      "report": "docs/evidence/parrot-03/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-04",
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04",
+        "T03-02"
+      ],
+      "verified_task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-04",
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04",
+        "T03-02"
+      ],
+      "sha256": "b26055fd4d3b2c046c2366d8989c8105208ae4697c728fc3e48808403cda7b92"
+    },
+    {
+      "id": "runtime-04",
+      "title": "Scheme 运行时、故障矩阵与 SDK 升级回退",
+      "detail": "2026-12-10 在 scheme head d4a78e5 执行全量 Maven 测试、真实 Rust TOML 配置路径、六个故障测试、SDK 重建与示例、0.2.7 到 0.2.8 再回退 0.2.7 的升级演练。",
+      "repository": "main",
+      "report": "docs/evidence/runtime-04/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T03-03",
+        "T03-04"
+      ],
+      "verified_task_ids": [],
+      "sha256": "13111b337f1f1e3199bdbccd46283059fa5dc1982e040db1fa2130b17fe265c1"
+    },
+    {
+      "id": "parrot-04",
+      "title": "Parrot 真实 Rust 明文与 mTLS 部署",
+      "detail": "2026-12-10 在 parrot head 79c1f9a 执行 44 项相关套件和两个真实 Rust 进程测试，覆盖 TOML 组件配置、mTLS 身份校验及证书不匹配拒绝部署。",
+      "repository": "main",
+      "report": "docs/evidence/parrot-04/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04",
+        "T03-02",
+        "T03-03"
+      ],
+      "verified_task_ids": [],
+      "sha256": "edc7b1d0643aa61553a13efc669de2a61b53c32a934b208beaedfe1d4197799c"
+    },
+    {
+      "id": "runtime-05",
+      "title": "Scheme 最终回归、准入竞态修复与负载基线",
+      "detail": "2026-12-10 在 scheme head 5a1f0fd 执行全量 1403 项测试。持续负载发现并修复 SchemeActorRuntime.offer 的状态读取竞态，新增两万条 ASK 回归测试，记录 Apple M2 单机五轮吞吐与延迟基线。 SDK 分包、许可清单、干净解压示例检查和跨版本升级回退在本批次一并裁定。 SDK 包从最终 head 5a1f0fd 重建，摘要 5e1533332ce8f91840125d216ffa919cbe69e6460a2a9cd27bbbc8b92fb7026e。 最终回归在仅文档变更后的 head 5eea177 复跑，1403 项通过。",
+      "repository": "main",
+      "report": "docs/evidence/runtime-05/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T01-03",
+        "T01-04",
+        "T03-01",
+        "T03-03",
+        "T03-04"
+      ],
+      "verified_task_ids": [
+        "T01-03",
+        "T01-04",
+        "T03-01",
+        "T03-03",
+        "T03-04"
+      ],
+      "sha256": "2d1145470f2569385049c3ed89583cdc01eecffcc815dad8fc5a9d2a9e7f955a"
+    },
+    {
+      "id": "parrot-05",
+      "title": "Parrot 最终互操作、重连与真实进程复验",
+      "detail": "2026-12-10 在 parrot head 466ee39 执行 44 项相关套件，包含对端连接关闭后的远程 ASK 重连测试，并复跑真实 Rust 明文与 mTLS 进程测试，2 项全部通过。",
+      "repository": "main",
+      "report": "docs/evidence/parrot-05/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04",
+        "T03-02",
+        "T03-03",
+        "T03-05"
+      ],
+      "verified_task_ids": [
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04",
+        "T03-02",
+        "T03-03",
+        "T03-05"
+      ],
+      "sha256": "61fea0b5be98f7249b6c40cf14241d35b8f29d35ca640855d2e233a18ad5ef91"
+    },
+    {
+      "id": "runtime-06",
+      "title": "Scheme capability、资源额度、drain 与 actor 规模验证",
+      "detail": "2026-12-10 在 scheme head fb9b336 与后续 mailbox、虚拟线程 owner 修复上执行全量 1429 项测试。新增每 actor capability registry、actor 容量、VM 资源额度、满载 TELL dead letter、受控 drain、trace 消息绑定、mailbox 循环 owner 线程、虚拟线程 owner 和 actor 规模验证。JDK 21 下 1 万个 Scheme actor 全部完成且平台线程 25 条，JDK 11 回退平台线程，5 万个 actor 受每 actor 约 170 KB 堆内存限制未完成。",
+      "repository": "main",
+      "report": "docs/evidence/runtime-06/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T01-05",
+        "T02-03",
+        "T02-04",
+        "T03-01",
+        "T03-03",
+        "T03-05"
+      ],
+      "verified_task_ids": [
+        "T01-02",
+        "T01-03",
+        "T01-04",
+        "T02-03",
+        "T02-04",
+        "T03-01",
+        "T03-03"
+      ],
+      "sha256": "f22d42ceff7b2c6cedeaec9196c17964218347cdd0a89b19b4a610a60f9da07e"
+    },
+    {
+      "id": "parrot-06",
+      "title": "Parrot drain fence、断线终态与动态子路径验证",
+      "detail": "2026-12-10 在 parrot head 7d933b4a 执行 50 项相关套件和两个真实 Rust 进程测试，新增 drain 后路由撤销与再次 ASK 得到 ActorNotFound、动态子路径、trace 身份、Receptionist 注销、断线 pending 终态、断线后立即拒绝和迟到回复不改变终态，并复验明文与 mTLS 生产网关部署。",
+      "repository": "main",
+      "report": "docs/evidence/parrot-06/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T01-01",
+        "T01-02",
+        "T01-04",
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T02-04",
+        "T03-02",
+        "T03-03",
+        "T03-05"
+      ],
+      "verified_task_ids": [
+        "T02-01",
+        "T02-02",
+        "T02-03",
+        "T03-02",
+        "T03-05"
+      ],
+      "sha256": "8eb7bf86d83f75534081273aee8af00e2f70cb669f53bc8f593a438d871db31a"
+    },
+    {
+      "id": "runtime-07",
+      "title": "T04 Scheme actor 内存改造、V1-V9 隔离回归与 5 万（10% 活跃）规模验证",
+      "detail": "2026-12-11 完成 T04 计划审校与内存改造：修复 Records.identities 并发泄漏、严格/非严格可见性与 % 隐藏、DEFINE/SET COW 与只读 Cell 保护；实现 44 个纯 Bootstrap 闭包共享、无状态端口拆分与懒初始化、ImportScope 零相位省略及原生 (parrot actor) 注册。Scheme 全量 1,438 项、Parrot 50 项全绿；50,000 actor（5,000 活跃）在 -Xmx6g/-Xmx12g 下均完成，单 actor 堆 28.3-28.7 KB，吞吐 141k-148k msg/s，p99 0.79-0.93 ms，0 失败 / 0 GC。",
+      "repository": "main",
+      "report": "docs/evidence/runtime-07/report.json",
+      "document": "tasks",
+      "task_ids": [
+        "T04-01",
+        "T04-02",
+        "T04-03",
+        "T04-04",
+        "T04-05"
+      ],
+      "verified_task_ids": [
+        "T04-01",
+        "T04-02",
+        "T04-03",
+        "T04-04",
+        "T04-05"
+      ],
+      "sha256": "4e75b0f77163210d191d950549059d4c0ebf1026bdd076c38b94d644f86ef752"
+    },
+    {
+      "id": "runtime-08",
+      "title": "T04 Phase 3 全量静态化、共享字节码、spawn 竞态修复与 10 万至 100 万规模性能报告",
+      "detail": "2026-12-11 完成 Phase 3 深度内存优化与 AkkaSchemeActorSystem.spawnActor 竞态修复：48 个 bootstrap 过程、会话端口、Records.Registry、command-line 全部移入只读 STATIC_GLOBALS（ACTIVE_FIBER 路由），共享只读 NativeLibrary 与 CompiledProgram 交互字节码，maxActors 放宽至 1,000,000。Scheme 1,513 项（1,438 单元 + 75 CLI 集成）与 Parrot 50 项全绿；100k/200k/300k/400k/500k（-Xmx14g）与 1,000,000（-Xmx16g）10% 活跃全档通过，100 万空闲堆 7.35 GB（7.18 KB/actor），吞吐 227,376 msg/s，p99 0.84 ms，53 平台线程，0 失败。报告写入 docs/PERFORMANCE-REPORT-T04-SCHEME-ACTOR-SCALE.md。",
+      "repository": "main",
+      "report": "docs/evidence/runtime-08/report.json",
+      "document": "perf-t04",
+      "task_ids": [
+        "T04-03",
+        "T04-04",
+        "T04-05"
+      ],
+      "verified_task_ids": [
+        "T04-03",
+        "T04-04",
+        "T04-05"
+      ],
+      "sha256": "bbdda3f7e4bb0fe62d3d16df2b427ce3d09d9e63982c107fc06a43555522d799"
+    }
+  ],
+  "limits": [
+    "两个仓库分别位于 codex/scheme-akka-bidirectional 和 codex/parrot-scheme-akka-interop 分支，跨仓库候选必须同时记录两个 HEAD。",
+    "JDK 21 及以上每个 Scheme actor 使用一条虚拟 owner 线程，JDK 11 使用一条平台 owner 线程。",
+    "T04 三阶段内存优化与竞态修复后，100 万个 Scheme actor（10 万活跃）在 -Xmx16g 下完成，空闲堆 7.35 GB（7.18 KB/actor），吞吐 227,376 msg/s，p99 0.84 ms，平台线程 53 条。",
+    "RuntimeSettings.maxActors 上限已放宽至 1,000,000；当前单 actor 7.18 KB 的主要剩余项为虚拟线程停放栈（StackChunk ~4.3 KB）。",
+    "真实 Rust 进程的明文与 mTLS 部署均已验证。跨进程 CausalTrace 只做到 Wire 到 Scheme handler 的身份对照，外部 collector 与多小时资源曲线尚未验证。",
+    "T04 规模数据是 Apple M5 Pro、15 核、24 GB、macOS 26.7.1、OpenJDK 21.0.9 的单机短时共享脚本基线，不是生产网络容量结论。",
+    "远程消息复用现有 BridgeActor、ParrotTransportExtension、Wire 和 Admin 语义。",
+    "parrot/interop/jvm 全量测试的 12 个失败来自未检出的私有 docs submodule，所缺 vector 不在本轮 Scheme 代码路径。",
+    "actor 监督策略只支持 STOP，RESUME、RESTART 和 ESCALATE 在 SpawnOptions 构造时明确拒绝。"
+  ]
+}

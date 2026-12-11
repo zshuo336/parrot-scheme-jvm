@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-10T11:37:47.655104+00:00",
+  "note": "执行计划已按真实监督、指标和互操作边界收紧；两仓库最终回归保留，剩余 T03-03 故障/性能、T03-04 SDK/发布、T03-05 发布收口",
+  "source_backup": false,
+  "files": {
+    "docs/TASKS.md": "42d8e2c4e41f8ae0581f00e95aaaab3a02234bdfad52a33159090594ec8ae676",
+    "docs/EXECUTION-PLAN.md": "58dfa2c1ef054e272ee1bfdf6be2f6570d9cbcf6961a64e78de6f99c0f44cbd5",
+    "docs/TODO-MASTER.md": "fbf48037f0e1afe940fc79e8a9807699fefc5f09d303a7815ac6245e4299218b",
+    "docs/progress/config.json": "3d3ebeac34c607afd51a065693aa585fb35f5245ba5e9c30434f9c50d1587460",
+    "docs/progress/current.json": "60dd3862d599ff48b63db7e333371a6a22b2e8a4e5dc601dce4e0b3fe20f1ea2",
+    "docs/progress/scope.json": "6a0f487d73bb9ea2540bd281812131db882707e6f193a24e7bf6c1e85dd35bbe",
+    "status.json": "7f912503e68549835c54ef941b05ee7ca39714a86a9563ef2d111550fbfb4056"
+  },
+  "evidence": [
+    {
+      "id": "plan-01",
+      "repository": "main",
+      "report": "docs/evidence/plan-01/report.json",
+      "report_sha256": "70de7efdc181c16554f350e68afb4fb27ad271643163fec39d6a7e5ded6496fd",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "runtime-01",
+      "repository": "main",
+      "report": "docs/evidence/runtime-01/report.json",
+      "report_sha256": "ad2caaf7f6fdaffd189d486ec2c6e040b1356ac2807b8b3cd4b744ac2c965501",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "parrot-01",
+      "repository": "main",
+      "report": "docs/evidence/parrot-01/report.json",
+      "report_sha256": "e25dcf9135474548d4ad417fec5fdd3860356b06522fae3629df2179f14640ef",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "runtime-02",
+      "repository": "main",
+      "report": "docs/evidence/runtime-02/report.json",
+      "report_sha256": "efb7e350e888a73b7889bdba0bf7e0273d60a6cf59a14410ae1e8eb39a0f32dc",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "parrot-02",
+      "repository": "main",
+      "report": "docs/evidence/parrot-02/report.json",
+      "report_sha256": "88377c5a17f1370f99827d5dcce14dadeb1d79a467a045948bfbb6d796331f57",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "runtime-03",
+      "repository": "main",
+      "report": "docs/evidence/runtime-03/report.json",
+      "report_sha256": "cdfdba93057014f101db903cf13acc49a5faf951ee8c8b9c2e84dbbaca447a80",
+      "report_exists": true,
+      "passed": true
+    },
+    {
+      "id": "parrot-03",
+      "repository": "main",
+      "report": "docs/evidence/parrot-03/report.json",
+      "report_sha256": "b26055fd4d3b2c046c2366d8989c8105208ae4697c728fc3e48808403cda7b92",
+      "report_exists": true,
+      "passed": true
+    }
+  ]
+}
